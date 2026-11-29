@@ -340,6 +340,25 @@ function answerLesson(ctx: ConvContext, answer: string, evaluation: Evaluation):
   return finish(next, [feedback, questionTurn(next, s.differentQuestion)], [effect]);
 }
 
+/**
+ * For the on-screen (typed) lesson: everything typed in the answer box is an
+ * answer — no command or topic detection — but scoring, feedback, the next
+ * question, giving up and progress effects are exactly the voice lesson's.
+ */
+export function answerTeachBack(ctx: ConvContext, answer: string, lastStyle?: ExplanationStyle): Result {
+  if (ctx.mode !== "learning" || !ctx.conceptId) return { ctx, turns: [], effects: [] };
+  const { text } = redactSecrets(answer);
+  const withStyle: ConvContext = { ...ctx, lastStyle: lastStyle ?? ctx.lastStyle };
+  const pack = getPack(ctx.conceptId, ctx.lang);
+  const evaluation = evaluateAnswer(text, pack.teachBack.rubric, pack.teachBack.misconceptions, ctx.question?.pointIds);
+  return answerLesson(withStyle, text, evaluation);
+}
+
+/** A lesson context waiting for the teach-back answer (no turns, no effects). */
+export function lessonContext(lang: ConvLang, conceptId: ConceptId): ConvContext {
+  return startLesson(initialContext(lang), conceptId).ctx;
+}
+
 /** True when the utterance looks like an attempt at an answer rather than a command. */
 function looksLikeAnswer(evaluation: Evaluation): boolean {
   return evaluation.covered.length > 0 || evaluation.misconceptions.length > 0;

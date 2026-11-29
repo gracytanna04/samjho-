@@ -393,3 +393,33 @@ describe("optional language-model hints", () => {
     expect(r.ctx.mode).toBe("idle");
   });
 });
+
+describe("on-screen lesson uses the same engine", () => {
+  it("typed wrong answer → feedback + a different question, then understood", async () => {
+    const { answerTeachBack, lessonContext } = await import("./conversation");
+    const pack = getPack("otp", "gu");
+    const ctx = lessonContext("gu", "otp");
+    expect(ctx.question?.text).toBe(pack.teachBack.question);
+    const miss = answerTeachBack(ctx, pack.teachBack.examples.wrong[0], "story");
+    const fb = miss.turns.find((t) => t.evaluation);
+    expect(fb?.evaluation?.verdict).not.toBe("understood");
+    expect(miss.ctx.question?.text).not.toBe(pack.teachBack.question);
+    expect(miss.effects[0]).toMatchObject({ type: "teachBack", lastStyle: "story" });
+    const recall = pack.recall.find((r) => r.question === miss.ctx.question?.text)!;
+    const ok = answerTeachBack(miss.ctx, recall.modelAnswer);
+    expect(ok.turns[0].evaluation?.verdict).toBe("understood");
+    expect(ok.ctx.mode).toBe("idle");
+  });
+  it("command words are scored as an answer, not obeyed", async () => {
+    const { answerTeachBack, lessonContext } = await import("./conversation");
+    const r = answerTeachBack(lessonContext("en", "otp"), "tell me a story");
+    expect(r.effects[0]?.type).toBe("teachBack");
+  });
+  it("gives up gently after four misses", async () => {
+    const { answerTeachBack, lessonContext } = await import("./conversation");
+    let ctx = lessonContext("en", "otp");
+    let r = answerTeachBack(ctx, "no idea");
+    for (let i = 0; i < 3 && r.ctx.mode === "learning"; i++) { ctx = r.ctx; r = answerTeachBack(ctx, "no idea"); }
+    expect(r.ctx.mode).toBe("idle");
+  });
+});

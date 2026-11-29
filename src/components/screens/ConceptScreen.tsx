@@ -2,7 +2,7 @@
 
 // A full lesson: explanation ladder → teach-back → adaptive re-explanation → saved progress.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Mic, ArrowLeft, ArrowRight, BookOpenCheck, CheckCircle2, ChevronDown, CircleAlert, Lightbulb, RefreshCw, ScrollText, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
@@ -14,14 +14,13 @@ import { ConceptArt } from "../illustrations";
 import { CONCEPT_ICONS } from "./LearnScreen";
 import { contentLanguage, type ConceptId } from "@/content/concepts";
 import { getPack } from "@/content/packs";
-import { evaluateAnswer, type Evaluation } from "@/engine/evaluate";
-import { recordLevelSeen, recordTeachBack, type ExplanationStyle } from "@/lib/progress";
+import type { Evaluation } from "@/engine/evaluate";
+import { answerTeachBack, lessonContext, type ConvContext } from "@/engine/conversation";
+import { useConversationEffects } from "@/hooks/useConversationEffects";
+import { recordLevelSeen, type ExplanationStyle } from "@/lib/progress";
 import { getLearningStrings } from "@/i18n/learning";
 import { formatDate } from "@/lib/format";
 
-// Which question is being asked: -1 = the teach-back question, n = recall[n].
-// Stored as an index (not text) so it follows a language change.
-type QuestionRef = number;
 
 export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
   const { settings } = useSettings();
@@ -34,13 +33,22 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
   const [step, setStep] = useState(0); // 0 simple, 1 analogy, 2 story, 3 teach-back, 4 done
   const [altIndex, setAltIndex] = useState<number | null>(null);
   const [lastStyle, setLastStyle] = useState<ExplanationStyle>("simple");
-  const [questionRef, setQuestionRef] = useState<QuestionRef>(-1);
-  const question =
-    questionRef < 0
-      ? { text: pack.teachBack.question, pointIds: undefined as string[] | undefined }
-      : { text: pack.recall[questionRef].question, pointIds: pack.recall[questionRef].rubricPointIds };
-  const [attempt, setAttempt] = useState(0);
+  // The teach-back runs on the SAME conversation engine as the voice lesson:
+  // same scoring, feedback, next question, give-up rule and progress effects.
+  const [lesson, setLesson] = useState<ConvContext>(() => lessonContext(lang, conceptId));
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
+  const [gaveUp, setGaveUp] = useState<string | null>(null);
+  const applyEffects = useConversationEffects();
+  // Settings load after the first render: rebuild the lesson in the right language.
+  useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect -- follows the language setting */
+    setLesson(lessonContext(lang, conceptId));
+    setEvaluation(null);
+    setGaveUp(null);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [lang, conceptId]);
+  const attempt = lesson.attempt;
+  const question = lesson.question ?? { text: pack.teachBack.question };
   const [inputKey, setInputKey] = useState(0);
 
   const ladder = useMemo(
@@ -74,30 +82,27 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
   }
 
   function onAnswer(answer: string) {
-    const result = evaluateAnswer(answer, pack.teachBack.rubric, pack.teachBack.misconceptions, question.pointIds);
+    const r = answerTeachBack(lesson, answer, lastStyle);
+    const result = r.turns.find((t) => t.evaluation)?.evaluation ?? null;
+    applyEffects(r.effects);
     setEvaluation(result);
-    update((p, now) =>
-      recordTeachBack(
-        p,
-        conceptId,
-        {
-          verdict: result.verdict,
-          missingPointIds: result.missing.map((m) => m.id),
-          misconceptionIds: result.misconceptions.map((m) => m.id),
-          lastStyle,
-        },
-        now,
-      ),
-    );
-    if (result.verdict === "understood") {
+    if (result?.verdict === "understood") {
       setStep(4);
+      return;
     }
+    if (r.ctx.mode !== "learning") {
+      // Too many tries for now: the engine ended the lesson gently.
+      setGaveUp(r.turns.at(-1)?.text ?? "");
+      return;
+    }
+    setPendingNext(r.ctx);
   }
 
-  /** After a miss: a different explanation and a different question. */
+  // The engine already chose the next (different) question; show it after feedback.
+  const [pendingNext, setPendingNext] = useState<ConvContext | null>(null);
   function tryNextQuestion() {
-    setQuestionRef(attempt % pack.recall.length);
-    setAttempt((a) => a + 1);
+    if (pendingNext) setLesson(pendingNext);
+    setPendingNext(null);
     setEvaluation(null);
     setInputKey((k) => k + 1);
   }
@@ -230,9 +235,16 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
                 <p className="alt-explanation__label"><Sparkles size={16} aria-hidden="true" /> {l.anotherWay}</p>
                 <p lang={lang}>{pack.alternatives[attempt % pack.alternatives.length]}</p>
               </div>
-              <button type="button" className="btn btn--primary" onClick={tryNextQuestion}>
-                <ArrowRight size={18} aria-hidden="true" /> {l.tryQuestion}
-              </button>
+              {gaveUp ? (
+                <>
+                  <p lang={lang}>{gaveUp}</p>
+                  <Link href="/learn" className="btn btn--primary">{l.backToTopics}</Link>
+                </>
+              ) : (
+                <button type="button" className="btn btn--primary" onClick={tryNextQuestion}>
+                  <ArrowRight size={18} aria-hidden="true" /> {l.tryQuestion}
+                </button>
+              )}
             </div>
           )}
         </section>

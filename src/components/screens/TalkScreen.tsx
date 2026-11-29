@@ -13,15 +13,15 @@
 
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   AlertCircle, Check, Keyboard, Pencil, Loader2, Mic, Pause, Phone, Play, RotateCcw, Send, ShieldAlert, Square, Volume2,
 } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
 import { useLearning } from "../LearningProvider";
 import { Waveform } from "../ui/Waveform";
-import { RUKO_EVENT, triggerRuko } from "../GlobalRuko";
+import { RUKO_EVENT } from "../GlobalRuko";
 import { useRecorder } from "@/hooks/useRecorder";
+import { useConversationEffects } from "@/hooks/useConversationEffects";
 import { useAudioPlayback } from "@/hooks/useAudioPlayback";
 import { pauseAudio, resumeAudio, stopAudio } from "@/lib/audioPlayer";
 import { SpeechError, speechErrorMessage, type SpeechErrorCode } from "@/lib/speechErrors";
@@ -32,10 +32,10 @@ import { markDone, markMicStop, markText } from "@/voice/timing";
 import { nextVoiceState, type VoiceState } from "@/voice/conversationState";
 import {
   correctSafety, greet, initialContext, respond, startLesson, startRevision, startSafety,
-  type ConvContext, type Effect, type Result, type Turn,
+  type ConvContext, type Result, type Turn,
 } from "@/engine/conversation";
 import { CONCEPTS, contentLanguage, getConcept, type ConceptId } from "@/content/concepts";
-import { recordLevelSeen, recordRecall, recordTeachBack, summariseProgress } from "@/lib/progress";
+import { summariseProgress } from "@/lib/progress";
 import { redactSecrets } from "@/lib/redact";
 import { getTalkStrings } from "@/i18n/talk";
 import { SAFETY_STRINGS } from "@/i18n/safety";
@@ -49,7 +49,6 @@ const stt = new HttpSpeechInput();
 let nextId = 1;
 
 export function TalkScreen() {
-  const router = useRouter();
   const { t, settings, voiceMode } = useSettings();
   const learning = useLearning();
   const language = settings.language;
@@ -126,21 +125,7 @@ export function TalkScreen() {
     [live, language, fail],
   );
 
-  const applyEffects = useCallback(
-    (effects: Effect[]) => {
-      for (const e of effects) {
-        if (e.type === "levelSeen") learningRef.current.update((p, at) => recordLevelSeen(p, e.conceptId, e.style, at));
-        else if (e.type === "teachBack")
-          learningRef.current.update((p, at) => recordTeachBack(p, e.conceptId, e, at));
-        else if (e.type === "recall") learningRef.current.update((p, at) => recordRecall(p, e.conceptId, e.passed, at));
-        else if (e.type === "showRuko") {
-          triggerRuko();
-          router.push("/ruko");
-        }
-      }
-    },
-    [router],
-  );
+  const applyEffects = useConversationEffects();
 
   /** Shows (and in live mode speaks) an engine result. */
   const apply = useCallback(
