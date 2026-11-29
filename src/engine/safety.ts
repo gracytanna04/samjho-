@@ -20,6 +20,8 @@ export type SafetyAssessment = {
   warningSigns: string[];
   whyItMatters: string;
   safeSteps: string[];
+  /** The step ids behind safeSteps (used to show "Where this comes from"). */
+  stepIds: StepId[];
   clarifyingQuestions: string[];
   showReporting: boolean;
   uncertaintyNote: string;
@@ -222,6 +224,7 @@ export function analyseSituation(input: string, lang: SafetyLang): SafetyAssessm
     whyItMatters:
       level === "high_risk" ? s.why.high : level === "suspicious" ? s.why.suspicious : level === "likely_safe" ? s.why.safe : s.why.unclear,
     safeSteps: steps.map((id) => s.steps[id]),
+    stepIds: [...steps],
     clarifyingQuestions: clarifying,
     showReporting: level === "high_risk" || d("money_lost"),
     uncertaintyNote: s.uncertainty,

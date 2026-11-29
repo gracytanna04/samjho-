@@ -11,9 +11,19 @@ import { useLearning } from "../LearningProvider";
 import { BackupCard } from "../BackupCard";
 import { plannedLanguages, availableLanguages } from "@/i18n/languages";
 import { deleteAllFamilyData } from "@/lib/familyStore";
+import Link from "next/link";
+import { Info, ShieldCheck } from "lucide-react";
+import { useCompanion } from "../CompanionProvider";
+import { PromiseCard } from "../companion/PromiseCard";
+import { ReminderToggle } from "../companion/ReminderToggle";
+import { getCompanionStrings } from "@/i18n/companion";
+import { speakText } from "@/voice/speak";
+import { PREFS_CACHE } from "@/lib/reminders";
 
 export function SettingsScreen() {
-  const { t, voiceMode, resetAll } = useSettings();
+  const { t, voiceMode, resetAll, settings } = useSettings();
+  const c = getCompanionStrings(settings.language);
+  const companion = useCompanion();
   const learning = useLearning();
   const [confirming, setConfirming] = useState(false);
   const [done, setDone] = useState(false);
@@ -22,6 +32,8 @@ export function SettingsScreen() {
   return (
     <main className="page page--narrow">
       <ScreenHeader title={t.settingsTitle} icon={<Settings size={28} />} />
+
+      <PromiseCard />
 
       <section className="card settings-row">
         <span className="settings-row__icon"><Languages size={24} aria-hidden="true" /></span>
@@ -75,6 +87,8 @@ export function SettingsScreen() {
         {voiceMode !== "checking" && <p>{voiceMode === "live" ? t.voiceModeLive : t.voiceModeDemo}</p>}
       </section>
 
+      <ReminderToggle />
+
       <section className="card">
         <div className="settings-row">
           <span className="settings-row__icon"><Database size={24} aria-hidden="true" /></span>
@@ -88,7 +102,7 @@ export function SettingsScreen() {
 
         {done ? (
           <p className="label-safe">
-            <CheckCircle2 size={18} aria-hidden="true" /> {t.deleteDone}
+            <CheckCircle2 size={18} aria-hidden="true" /> <span data-testid="delete-done">{c.deletedSpoken}</span>
           </p>
         ) : confirming ? (
           <div className="confirm-box" role="alertdialog" aria-label={t.deleteConfirm}>
@@ -97,12 +111,18 @@ export function SettingsScreen() {
               <button
                 type="button"
                 className="btn btn--danger"
+                data-testid="delete-yes"
                 onClick={() => {
+                  // Spoken confirmation is in the language chosen before the reset.
+                  const lang = settings.language;
                   resetAll();
                   learning.reset();
+                  companion.reset();
                   void deleteAllFamilyData().catch(() => {});
+                  if (typeof caches !== "undefined") void caches.delete(PREFS_CACHE).catch(() => {});
                   setConfirming(false);
                   setDone(true);
+                  if (voiceMode === "live") void speakText(c.deletedSpoken, lang).catch(() => {});
                 }}
               >
                 {t.deleteYes}
@@ -113,13 +133,17 @@ export function SettingsScreen() {
             </div>
           </div>
         ) : (
-          <button type="button" className="btn btn--danger-outline" onClick={() => setConfirming(true)}>
+          <button type="button" className="btn btn--danger-outline" onClick={() => setConfirming(true)} data-testid="delete-everything">
             <Trash2 size={18} aria-hidden="true" />
             {t.deleteData}
           </button>
         )}
       </section>
       <BackupCard />
+      <nav className="card settings-links" aria-label={c.aboutTitle}>
+        <Link href="/privacy" className="settings-link"><ShieldCheck size={22} aria-hidden="true" /> {c.privacyTitle}</Link>
+        <Link href="/about" className="settings-link"><Info size={22} aria-hidden="true" /> {c.aboutTitle}</Link>
+      </nav>
       {(dev || learning.dayOffset > 0) && (
       <section className="card card--dev">
         <div className="settings-row">

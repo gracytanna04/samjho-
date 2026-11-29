@@ -7,7 +7,7 @@
 import { useState } from "react";
 import { AlertCircle, Loader2, Mic, Send, Square } from "lucide-react";
 import { useSettings } from "./SettingsProvider";
-import { Waveform } from "./ui/Waveform";
+import { MicStatus } from "./companion/MicStatus";
 import { useRecorder } from "@/hooks/useRecorder";
 import { HttpSpeechInput } from "@/providers/browser/httpSpeech";
 import { getLearningStrings } from "@/i18n/learning";
@@ -86,7 +86,7 @@ export function AnswerInput({
         lang={settings.language}
         disabled={disabled}
       />
-      {recorder.recording && <Waveform analyser={recorder.analyser} tone="light" />}
+      {voiceMode === "live" && <MicStatus listening={recorder.recording} analyser={recorder.analyser} />}
       {busy && <p className="muted small" aria-live="polite">{l.transcribing}</p>}
       {hidNumbers && <p className="label-safe small">{t.redactedNote}</p>}
       {error && (

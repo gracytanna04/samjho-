@@ -22,8 +22,8 @@
   width: 56px;
   height: 56px;
   border-radius: 18px;
-  background: rgba(230, 162, 60, 0.18);
-  color: #e6a23c;
+  background: rgba(232, 163, 61, 0.18);
+  color: var(--marigold);
 }
 
 .panel h1 {
@@ -60,8 +60,8 @@
 
 .textarea:focus {
   outline: none;
-  border-color: #e6a23c;
-  box-shadow: 0 0 0 4px rgba(230, 162, 60, 0.2);
+  border-color: var(--marigold);
+  box-shadow: 0 0 0 4px rgba(232, 163, 61, 0.2);
 }
 
 .actions {
@@ -79,7 +79,7 @@
   padding: 0 1.5rem;
   border: none;
   border-radius: 16px;
-  background: #e6a23c;
+  background: var(--marigold);
   color: #10243a;
   font-weight: 800;
   font-size: 1.05rem;
@@ -141,7 +141,7 @@
 }
 
 .exampleChip:hover {
-  border-color: #e6a23c;
+  border-color: var(--marigold);
 }
 
 .result {
@@ -173,7 +173,7 @@
 
 .unclear {
   background: #eef1f5;
-  color: #172f49;
+  color: var(--ink-warm);
   border: 2px solid #c9d2dd;
 }
 
@@ -186,7 +186,7 @@
 .sectionTitle {
   font-size: 1.05rem;
   font-weight: 800;
-  color: #172f49;
+  color: var(--ink-warm);
 }
 
 .signs {
@@ -307,7 +307,7 @@
 .playBtn:focus-visible,
 .clarifyMic:focus-visible,
 .exampleChip:focus-visible {
-  outline: 3px solid #e6a23c;
+  outline: 3px solid var(--marigold);
   outline-offset: 3px;
 }
 
@@ -394,3 +394,11 @@
 .examplesBox { margin-top: 0; }
 .examplesBox .examples { padding-bottom: 0.5rem; }
 .result { scroll-margin-top: 88px; }
+
+/* Read-back before checking: "I heard … Is that right?" */
+.readback {
+  display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem;
+  border-radius: 20px; background: #fff; color: var(--ink-warm); border-left: 6px solid var(--marigold);
+}
+.readbackText { font-size: 1.1rem; font-weight: 600; white-space: pre-wrap; }
+.readback .ghostBtn { color: var(--teal-text); border-color: var(--card-border); }

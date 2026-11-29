@@ -16,16 +16,18 @@ import talk from "../screens/TalkScreen.module.css";
 import css from "./DesignSheet.module.css";
 
 const COLOURS: [string, string, string][] = [
-  ["--deep-navy", "#10243A", "Backgrounds, voice dock"],
-  ["--ink-text", "#172F49", "Body text"],
-  ["--teal", "#167D78", "Primary actions, success"],
-  ["--mint", "#BCE8D9", "Soft highlights"],
-  ["--ivory", "#F7F5EF", "Page"],
-  ["--saffron", "#E6A23C", "Mic, attention"],
-  ["--slate", "#657487", "Icons, borders"],
-  ["--warning", "#D99A37", "Warning fills only"],
+  ["--surface-home", "#FBF7F0", "Everyday page (warm cream)"],
+  ["--surface-card", "#FFFFFF", "Cards (1px #EFE6D8 border)"],
+  ["--sandal", "#F3E7D3", "Today card"],
+  ["--marigold", "#E8A33D", "Mic, celebration, gentle attention"],
+  ["--tulsi", "#3E8E6A", "Success fills, progress (graphics only)"],
+  ["--tulsi-text", "#2F6E52", "Success text"],
+  ["--terracotta", "#B5654A", "Illustration accent only"],
+  ["--ink-warm", "#2B2118", "Body text"],
+  ["--navy", "#10243A", "Header band, voice dock, safety, RUKO"],
+  ["--teal", "#167D78", "Primary actions"],
   ["--danger", "#C94B4B", "RUKO only"],
-  ["--muted", "#5B6A7D", "Small secondary text (role)"],
+  ["--muted", "#65533F", "Small secondary text (role)"],
 ];
 
 type DockSample = { state: string; mic: string; icon: ReactNode; wave: boolean };

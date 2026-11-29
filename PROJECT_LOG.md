@@ -212,3 +212,16 @@ See `PROJECT_STATUS.md` for the feature-by-feature status table.
 
 **Next step**
 - Approve the stack, check Node.js is installed, then scaffold the app.
+
+
+## 29 Nov 2026: Milestone 4 and the warm daily companion
+
+- M4 committed: offline app, progress backup, family summary link, UI fixes, user test plan.
+- Warm companion: warm token layer + contrast test, hand-drawn SVG scenes, 3-screen onboarding,
+  greeting by name, Today's Talk player, Scam of the week pack (5 stories), tulsi progress (no streaks),
+  promise card, trust strip, privacy (with audio) and About pages, sources for every tip, mic state,
+  delete everything with spoken confirmation, safety read-back + navy shift, warmer RUKO copy,
+  opt-in reminders via periodic background sync, celebration, family share + one-time voice note,
+  welcome back, offline / error / not-found states.
+- Tests: 562 unit, 132 browser checks across 5 scripts, 24 screenshots in `docs/screens/`.
+- Open: maker name/photo/contact email for About; native Gujarati review; real-device reminder test.

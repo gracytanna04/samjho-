@@ -46,7 +46,7 @@ describe("settings", () => {
   it("deleteAllData removes every Samjho key", () => {
     const removed: string[] = [];
     deleteAllData({ removeItem: (k) => void removed.push(k) });
-    expect(removed).toEqual(["samjho.settings.v1", "samjho.progress.v1", "samjho.progress.v2", "samjho.family.v1", "samjho.testclock.v1"]);
+    expect(removed).toEqual(["samjho.settings.v1", "samjho.progress.v1", "samjho.progress.v2", "samjho.family.v1", "samjho.testclock.v1", "samjho.companion.v1"]);
   });
 
   it("keeps working when storage throws", () => {

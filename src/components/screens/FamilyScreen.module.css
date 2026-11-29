@@ -8,14 +8,14 @@
 @media (max-width: 420px) { .voiceHead { flex-direction: column; align-items: flex-start; } }
 
 .saved, .recorder, .empty, .draft, .enable, .report { display: flex; flex-direction: column; gap: 0.85rem; }
-.empty { align-items: flex-start; padding: 1rem; border-radius: 16px; background: #F7F5EF; border: 1px dashed #d8d3c6; }
+.empty { align-items: flex-start; padding: 1rem; border-radius: 16px; background: var(--surface-home); border: 1px dashed #d8d3c6; }
 
 .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0; }
-.meta div { background: #F7F5EF; border-radius: 12px; padding: 0.7rem 0.9rem; }
+.meta div { background: var(--surface-home); border-radius: 12px; padding: 0.7rem 0.9rem; }
 .meta dt { font-size: var(--fs-small); color: var(--muted); }
-.meta dd { margin: 0; font-weight: 700; color: #172F49; }
+.meta dd { margin: 0; font-weight: 700; color: var(--ink-warm); }
 
-.field { display: flex; flex-direction: column; gap: 0.35rem; font-weight: 600; color: #172F49; }
+.field { display: flex; flex-direction: column; gap: 0.35rem; font-weight: 600; color: var(--ink-warm); }
 .field input {
   min-height: 52px; padding: 0 1rem; border-radius: 14px; border: 1.5px solid #e4e0d6; background: #fff;
   font: inherit; color: inherit;
@@ -24,21 +24,21 @@
 
 .consent, .toggle {
   display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.85rem 1rem; min-height: 52px;
-  border-radius: 14px; background: #F7F5EF; cursor: pointer; color: #172F49; font-weight: 600;
+  border-radius: 14px; background: var(--surface-home); cursor: pointer; color: var(--ink-warm); font-weight: 600;
 }
 .consent input, .toggle input { width: 28px; height: 28px; margin: 0; accent-color: #167D78; flex-shrink: 0; }
 .toggle > span { display: flex; flex-direction: column; gap: 0.15rem; }
 
 .recordStage {
   display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.75rem 1rem;
-  padding: 1rem; border-radius: 18px; background: #172F49; color: #fff;
+  padding: 1rem; border-radius: 18px; background: var(--ink-warm); color: #fff;
 }
 .recordInfo { display: flex; flex-direction: column; }
 .recordInfo :global(.muted) { color: #b8c6d6; }
 .recordWave { grid-column: 1 / -1; }
 .recordButton {
   width: 76px; height: 76px; border-radius: 50%; border: none; display: grid; place-items: center;
-  background: #E6A23C; color: #10243A; cursor: pointer; box-shadow: 0 0 0 8px rgba(230, 162, 60, 0.18);
+  background: var(--marigold); color: #10243A; cursor: pointer; box-shadow: 0 0 0 8px rgba(232, 163, 61, 0.18);
 }
 .recordButtonOn { background: #C94B4B; color: #fff; box-shadow: 0 0 0 8px rgba(201, 75, 75, 0.25); }
 
@@ -49,10 +49,10 @@
 
 .reportCard { border-left: 5px solid #BCE8D9; }
 .points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-.points li { display: flex; gap: 0.5rem; align-items: flex-start; color: #172F49; }
+.points li { display: flex; gap: 0.5rem; align-items: flex-start; color: var(--ink-warm); }
 .points svg { flex-shrink: 0; color: #167D78; margin-top: 0.25rem; }
 .reportText {
-  margin: 0; padding: 1rem; border-radius: 14px; background: #F7F5EF; border: 1px solid #e4e0d6;
+  margin: 0; padding: 1rem; border-radius: 14px; background: var(--surface-home); border: 1px solid #e4e0d6;
   white-space: pre-wrap; font: inherit; font-size: 0.95rem; color: #10243A;
 }
 

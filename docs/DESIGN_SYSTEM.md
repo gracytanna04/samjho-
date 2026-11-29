@@ -58,3 +58,11 @@ Flat and warm, with local objects (home, phone, passbook). No stock photos, no h
 ## Not done yet
 - Not designed in a design tool: there are no Figma files and no clickable prototype outside the app. The app itself is the prototype for Journeys A and B.
 - The Lesson screen (`ConceptScreen.tsx`) and the Talk screen markup were outside this pass's file ownership. Only their styles inherit the tokens.
+
+
+## Warm layer (Nov 2026)
+
+See `docs/COMPANION.md`. Cream for everyday screens; navy only for the voice dock, safety and RUKO.
+Cards: radius 20 px, 24 px padding, `0 2px 8px rgba(60,40,10,.06)` shadow. Body 19 px Gujarati /
+18 px Latin, line-height 1.7, Noto Sans Gujarati 500 (body) and 700 (headings), Manrope for Latin.
+Contrast for every token pair is enforced by `src/app/contrast.test.ts`.

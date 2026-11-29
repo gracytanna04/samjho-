@@ -6,6 +6,8 @@ a real Sarvam key is marked **Blocked (needs key)** until it is tried on a real 
 
 ## Features
 
+- Warm daily companion (see `docs/COMPANION.md`): onboarding, Today's Talk, Scam of the week, tulsi progress, promise, trust strip, sources, privacy/about, opt-in reminders, celebrations, welcome back, navy safety shift.
+
 | Area | Feature | Status | Notes |
 | --- | --- | --- | --- |
 | UI | Design system (palette, Manrope + Noto Sans scripts, tokens, buttons, focus) | Tested | Screens checked at 390, 820, 1366 px; no sideways scrolling |
@@ -48,13 +50,13 @@ a real Sarvam key is marked **Blocked (needs key)** until it is tried on a real 
 | `SARVAM_TTS_SPEAKER_GU` | No | `pooja_gu_conversational` |
 | `SARVAM_TTS_SPEAKER_EN` | No | `sanchita_en_companion` |
 
-## Tests (last run)
+## Tests (last run, 29 Nov 2026)
 
-- Unit: `npm test`: 197 tests in 11 files, all passing.
-- Type check `npx tsc --noEmit`, lint `npx eslint src`, production build `npm run build`: all clean.
-- Browser journeys (headless Chrome, `~/tools` scripts, not committed): 29 journey checks + 6 Family
-  Voice checks + 11 voice-state checks, all passing, no console errors.
-- Security: built client bundle scanned for the key name/header and a test key value: none found.
+- Unit: `npm test`: 562 passed, 1 skipped (live-Sarvam only), 25 files.
+- `npx tsc --noEmit`, `npx eslint .`, `npm run build`: clean.
+- Browser journeys (`scripts/e2e/`, see `docs/TESTING.md`): journeys 29/29, voice 34/34, family 6/6,
+  M4 20/20, companion 43/43, no page errors.
+- Home interactive on throttled Slow 4G + 4x CPU (localhost, cold cache): ~2.4 s median (target < 2.5 s).
 
 ## Known limitations
 

@@ -22,6 +22,11 @@ import { useAudioPlayback } from "@/hooks/useAudioPlayback";
 import { speakText } from "@/voice/speak";
 import { Waveform } from "../ui/Waveform";
 import { SpeechError, speechErrorMessage, type SpeechErrorCode } from "@/lib/speechErrors";
+import { SourcesList } from "../companion/SourcesList";
+import { MicStatus } from "../companion/MicStatus";
+import { stepSources } from "@/content/sources";
+import { getCompanionStrings } from "@/i18n/companion";
+import { getTalkStrings } from "@/i18n/talk";
 
 const stt = new HttpSpeechInput();
 const MIN_AUDIO_BYTES = 1024;
@@ -32,7 +37,11 @@ export function CheckScreen() {
   const { t, settings, voiceMode } = useSettings();
   const lang: SafetyLang = settings.language === "en" ? "en" : "gu";
   const s = SAFETY_STRINGS[lang];
+  const c = getCompanionStrings(settings.language);
+  const ts = getTalkStrings(lang);
   const playback = useAudioPlayback();
+  /** Read-back: what the voice said, waiting for "Yes, right" or "Fix" before checking. */
+  const [heard, setHeard] = useState<string | null>(null);
 
   const [text, setText] = useState("");
   const [result, setResult] = useState<SafetyAssessment | null>(null);
@@ -87,21 +96,27 @@ export function CheckScreen() {
         } else {
           const prev = textRef.current.trim();
           const next = prev ? `${prev}\n${res.text}` : res.text;
-          setText(next);
-          // Check right away and read the result aloud (live mode only).
-          const r = analyseSituation(next, lang);
-          setResult(r);
-          if (r.redacted) setText(r.redactedText);
-          requestAnimationFrame(() => { resultRef.current?.focus({ preventScroll: true }); resultRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }); });
-          void speakResult(r);
+          // Hide secret-looking numbers before showing or reading back anything.
+          const shown = analyseSituation(next, lang).redactedText;
+          setText(shown);
+          // Read back first: "I heard … Is that right?" The check runs after Yes.
+          setHeard(shown);
+          setResult(null);
+          void speakText([`${ts.heardYou} ${shown}`], settings.language).catch(() => {});
         }
       } catch (err) {
         if (!isAbort(err)) setVoiceError(err instanceof SpeechError ? err.code : "provider_error");
       }
       setVoiceState("idle");
     },
-    [lang, settings.language, speakResult],
+    [lang, settings.language, ts.heardYou],
   );
+
+  function confirmHeard() {
+    if (heard === null) return;
+    setHeard(null);
+    runCheck(heard, { speak: true });
+  }
 
   const recorder = useRecorder({ onAutoStop: (blob) => void handleAudio(blob) });
 
@@ -200,6 +215,13 @@ export function CheckScreen() {
 
             {result.redacted && <p className="label-safe">{s.redactedNote}</p>}
 
+            <section className="card" data-testid="check-steps">
+              <h2 className={styles.sectionTitle}>{s.stepsTitle}</h2>
+              <ol className={styles.steps}>
+                {result.safeSteps.map((step) => <li key={step}>{step}</li>)}
+              </ol>
+            </section>
+
             {result.warningSigns.length > 0 && (
               <section className="card">
                 <h2 className={styles.sectionTitle}>{s.warningSignsTitle}</h2>
@@ -216,12 +238,6 @@ export function CheckScreen() {
               <p>{result.whyItMatters}</p>
             </section>
 
-            <section className="card">
-              <h2 className={styles.sectionTitle}>{s.stepsTitle}</h2>
-              <ol className={styles.steps}>
-                {result.safeSteps.map((step) => <li key={step}>{step}</li>)}
-              </ol>
-            </section>
 
             {result.clarifyingQuestions.length > 0 && (
               <section className="card">
@@ -262,8 +278,9 @@ export function CheckScreen() {
               </section>
             )}
 
-            {result.showReporting && (
-              <section className="card">
+            <SourcesList sources={stepSources(result.stepIds)} tone="dark" />
+
+              <section className={`card${result.showReporting ? " card--urgent" : ""}`}>
                 <h2 className={styles.sectionTitle}>{s.reportTitle}</h2>
                 <a href="tel:1930" className="report-link" onClick={stopAudio}>
                   <Phone size={22} aria-hidden="true" />
@@ -274,7 +291,6 @@ export function CheckScreen() {
                   <span>{s.reportPortal}</span>
                 </a>
               </section>
-            )}
 
             <p className="note">
               <Info size={18} aria-hidden="true" />
@@ -283,13 +299,41 @@ export function CheckScreen() {
     </div>
   );
 
+  const readback = heard !== null && (
+    <section className={styles.readback} aria-labelledby="readback-title" data-testid="check-readback">
+      <h2 id="readback-title" className={styles.sectionTitle}>{ts.heardYou}</h2>
+      <p className={styles.readbackText} lang={lang}>“{heard}”</p>
+      <div className={styles.actions}>
+        <button type="button" className={styles.checkBtn} onClick={confirmHeard} data-testid="check-readback-yes">
+          <CheckCircle2 size={20} aria-hidden="true" /> {ts.yes}
+        </button>
+        <button
+          type="button"
+          className={styles.ghostBtn}
+          onClick={() => {
+            setHeard(null);
+            stopAudio();
+            document.getElementById("situation")?.focus();
+          }}
+          data-testid="check-readback-fix"
+        >
+          {ts.fix}
+        </button>
+      </div>
+    </section>
+  );
+
   return (
+    <div className="safety-zone" data-testid="safety-zone">
     <main className="page page--narrow">
       <Link href="/" className="back-link">
         <ArrowLeft size={20} aria-hidden="true" />
         {t.back}
       </Link>
 
+      <p className="safety-calm" data-testid="safety-calm">{c.safetyCalm}</p>
+
+      {readback}
       {resultBlock}
 
       <section className={styles.panel} aria-labelledby="check-title">
@@ -324,6 +368,7 @@ export function CheckScreen() {
             {voiceState === "recording" ? s.listening : micLabel}
           </p>
           {voiceState === "recording" && <Waveform analyser={recorder.analyser} tone="dark" className={styles.wave} />}
+          {live && <MicStatus listening={voiceState === "recording"} tone="dark" />}
           {!live && voiceMode !== "checking" && <p className={styles.voiceNote}>{s.voiceNeedsLive}</p>}
           {voiceError && (
             <p className={styles.voiceNote} role="alert">{speechErrorMessage(voiceError, t)}</p>
@@ -390,6 +435,7 @@ export function CheckScreen() {
           </section>
       )}
     </main>
+    </div>
   );
 }
 

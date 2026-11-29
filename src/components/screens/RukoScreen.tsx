@@ -15,6 +15,8 @@ import { stopAudio } from "@/lib/audioPlayer";
 import { useAudioPlayback } from "@/hooks/useAudioPlayback";
 import { SpeechError, speechErrorMessage, type SpeechErrorCode } from "@/lib/speechErrors";
 import styles from "./RukoScreen.module.css";
+import { SourcesList } from "../companion/SourcesList";
+import { stepSources } from "@/content/sources";
 
 export function RukoScreen() {
   const { t, settings, voiceMode } = useSettings();
@@ -68,6 +70,7 @@ export function RukoScreen() {
   }
 
   return (
+    <div className="safety-zone" data-testid="safety-zone">
     <main className="page page--narrow" lang={lang}>
       <section className={styles.hero} aria-labelledby="ruko-title">
         <SafetyArt className={styles.art} />
@@ -105,6 +108,7 @@ export function RukoScreen() {
             </li>
           ))}
         </ol>
+        <SourcesList sources={stepSources(["no_secrets", "no_approve", "hang_up", "no_links_apps", "call_bank"])} />
       </section>
 
       <section className={styles.report} aria-labelledby="ruko-report">
@@ -136,5 +140,6 @@ export function RukoScreen() {
         </Link>
       </div>
     </main>
+    </div>
   );
 }

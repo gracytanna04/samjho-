@@ -19,6 +19,8 @@ import {
 import { useSettings } from "../SettingsProvider";
 import { useLearning } from "../LearningProvider";
 import { Waveform } from "../ui/Waveform";
+import { MicStatus } from "../companion/MicStatus";
+import { getCompanionStrings } from "@/i18n/companion";
 import { RUKO_EVENT } from "../GlobalRuko";
 import { useRecorder } from "@/hooks/useRecorder";
 import { useConversationEffects } from "@/hooks/useConversationEffects";
@@ -54,6 +56,7 @@ export function TalkScreen() {
   const language = settings.language;
   const lang = contentLanguage(language);
   const s = getTalkStrings(lang);
+  const cs = getCompanionStrings(lang);
   const safetyStrings = SAFETY_STRINGS[lang];
   const live = voiceMode === "live";
 
@@ -315,7 +318,9 @@ export function TalkScreen() {
   const due = learning.loaded ? summariseProgress(learning.progress, learning.now()).dueIds : [];
 
   return (
+    <div className={mode === "safety" ? "safety-zone safety-zone--talk" : undefined} data-mode={mode}>
     <main className={`page page--narrow ${styles.page}`}>
+      {mode === "safety" && <p className="safety-calm" data-testid="safety-calm">{cs.safetyCalm}</p>}
       <header className={styles.head}>
         <div>
           <h1 className={styles.title}>{s.title}</h1>
@@ -437,6 +442,7 @@ export function TalkScreen() {
 
       <section className={`${styles.dock} ${styles[`dock_${voice}`] ?? ""}`} data-voice-state={voice}>
         <Waveform analyser={analyser} tone="dark" className={styles.wave} />
+        {live && <MicStatus listening={voice === "LISTENING"} tone="dark" />}
         <p className={`${styles.status}${voice === "ERROR" ? ` ${styles.error}` : ""}`} aria-live="assertive">
           {voice === "ERROR" && <AlertCircle size={18} aria-hidden="true" />}
           {live ? statusText : s.demoNote.split(":")[0]}
@@ -519,6 +525,7 @@ export function TalkScreen() {
         </div>
       </section>
     </main>
+    </div>
   );
 }
 

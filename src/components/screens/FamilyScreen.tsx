@@ -17,7 +17,7 @@ import { playAudio, stopAudio } from "@/lib/audioPlayer";
 import { SpeechError, speechErrorMessage, type SpeechErrorCode } from "@/lib/speechErrors";
 import { getFamilyStrings } from "@/i18n/family";
 import {
-  deleteRecording, getRecording, indexedDbBackend, loadFamilySettings, saveFamilySettings, saveRecording,
+  deleteRecording, getRecording, indexedDbBackend, loadFamilySettings, saveFamilySettings, saveRecording, setPlayOnHome,
   type FamilyRecording, type FamilySettings, DEFAULT_FAMILY_SETTINGS,
 } from "@/lib/familyStore";
 import { buildFamilyReport } from "@/lib/familyReport";
@@ -27,6 +27,8 @@ import { summariseProgress } from "@/lib/progress";
 import { useLearning } from "../LearningProvider";
 import { CONCEPTS, contentLanguage } from "@/content/concepts";
 import styles from "./FamilyScreen.module.css";
+import { useCompanion } from "../CompanionProvider";
+import { getCompanionStrings } from "@/i18n/companion";
 
 // We stop at 60 s; useRecorder is given a slightly longer limit so the audio is kept.
 const MAX_MS = 60_000;
@@ -53,6 +55,8 @@ export function FamilyScreen() {
   const { settings, t } = useSettings();
   const { progress, now } = useLearning();
   const f = getFamilyStrings(settings.language);
+  const cs = getCompanionStrings(settings.language);
+  const { setFamilyNotePlayed } = useCompanion();
   const lang = contentLanguage(settings.language);
   const bk = getBackupStrings(settings.language);
   const recorder = useRecorder({ maxMs: 61_000 });
@@ -81,7 +85,7 @@ export function FamilyScreen() {
       setRecording(null);
     }
     setLoaded(true);
-  }, []);
+  }, [setRecording]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time load from device storage
@@ -266,6 +270,22 @@ export function FamilyScreen() {
                 <Trash2 size={18} aria-hidden="true" /> {f.delete}
               </button>
             </div>
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={recording.playOnHome === true}
+                data-testid="play-on-home"
+                onChange={(e) => {
+                  const on = e.target.checked;
+                  void setPlayOnHome(indexedDbBackend, on).then((r) => r && setRecording(r));
+                  if (on) setFamilyNotePlayed(false);
+                }}
+              />
+              <span>
+                {cs.familyNoteToggle}
+                <span className="muted small block">{cs.familyNoteToggleHint}</span>
+              </span>
+            </label>
             {confirmDelete && (
               <div className={styles.confirm} role="alertdialog" aria-label={f.deleteConfirm}>
                 <p>{f.deleteConfirm}</p>

@@ -17,6 +17,8 @@ import { getPack } from "@/content/packs";
 import type { Evaluation } from "@/engine/evaluate";
 import { answerTeachBack, lessonContext, type ConvContext } from "@/engine/conversation";
 import { useConversationEffects } from "@/hooks/useConversationEffects";
+import { SourcesList } from "../companion/SourcesList";
+import { CONCEPT_SOURCES, sourcesFor } from "@/content/sources";
 import { recordLevelSeen, type ExplanationStyle } from "@/lib/progress";
 import { getLearningStrings } from "@/i18n/learning";
 import { formatDate } from "@/lib/format";
@@ -38,7 +40,7 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
   const [lesson, setLesson] = useState<ConvContext>(() => lessonContext(lang, conceptId));
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [gaveUp, setGaveUp] = useState<string | null>(null);
-  const applyEffects = useConversationEffects();
+  const applyEffects = useConversationEffects({ speakCelebration: true });
   // Settings load after the first render: rebuild the lesson in the right language.
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- follows the language setting */
@@ -292,6 +294,7 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
         <details className="disclosure">
           <summary><span><ShieldCheck size={18} aria-hidden="true" /> {l.safetyNotes}</span><ChevronDown size={20} aria-hidden="true" /></summary>
           <ul>{pack.safetyNotes.map((n) => <li key={n} lang={lang}>{n}</li>)}</ul>
+          <SourcesList sources={sourcesFor(CONCEPT_SOURCES[pack.id])} />
         </details>
         {!pack.reviewed && <p className="note small">{l.reviewedDraft}</p>}
       </section>

@@ -1,82 +1,114 @@
 "use client";
 
-// Home: speak first. One giant mic, one "Today" card, three entry points.
-// Nothing else above the fold on a 360px phone.
+// Home: "ghar jevu" (like home). Greeting with the person's name, the Today
+// card (one 60-second item), one giant mic, three entry points, and kind
+// progress (a tulsi plant, never a streak). Samjho's promise sits below.
 
+import { useEffect } from "react";
 import Link from "next/link";
-import { BookOpen, CheckCircle2, ChevronRight, HeartHandshake, Mic, RotateCcw, ShieldAlert, ShieldCheck } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { BookOpen, ChevronRight, HeartHandshake, Mic, ShieldAlert } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
 import { useLearning } from "../LearningProvider";
-import { ConceptArt } from "../illustrations";
+import { useCompanion } from "../CompanionProvider";
+import { ChaiPassbookScene, JhulaScene } from "../scenes";
+import { PromiseCard } from "../companion/PromiseCard";
+import { TulsiProgress } from "../companion/TulsiProgress";
+import { WelcomeBack } from "../companion/WelcomeBack";
+import { FamilyNoteCard } from "../companion/FamilyNoteCard";
 import { CONCEPTS, contentLanguage } from "@/content/concepts";
-import { summariseProgress } from "@/lib/progress";
+import { getStory } from "@/content/stories";
+import { getCompanionStrings } from "@/i18n/companion";
+import { greetingSlot, learnedToday } from "@/lib/companion";
+import { pickToday, todayHref } from "@/lib/today";
+
+function Greeting() {
+  const { settings, t } = useSettings();
+  const c = getCompanionStrings(settings.language);
+  const { companion, loaded } = useCompanion();
+  const { now, loaded: learningLoaded } = useLearning();
+  const slot = learningLoaded ? greetingSlot(now()) : "day";
+  const word = slot === "morning" ? c.greetMorning : slot === "evening" ? c.greetEvening : c.greetDay;
+  const name = loaded ? companion.name : "";
+  return (
+    <header className="home-greeting">
+      <h1 id="home-title" className="home-greeting__title" data-testid="greeting">
+        {word}{name ? `, ${name}` : ""}
+      </h1>
+      <p className="home-greeting__sub">{t.heroTitle}</p>
+    </header>
+  );
+}
 
 function TodayCard() {
-  const { t, settings } = useSettings();
+  const { settings } = useSettings();
+  const c = getCompanionStrings(settings.language);
   const lang = contentLanguage(settings.language);
   const { progress, loaded, now } = useLearning();
-  if (!loaded) return <div className="today-card today-card--loading" aria-hidden="true" />;
+  const { companion, loaded: cLoaded } = useCompanion();
+  if (!loaded || !cLoaded) return <div className="today-card today-card--loading" aria-hidden="true" />;
 
-  const s = summariseProgress(progress, now());
-  if (s.due > 0) {
-    const first = CONCEPTS.find((c) => c.id === s.dueIds[0])!;
-    return (
-      <Link href="/talk?mode=revise" className="today-card today-card--due">
-        <span className="today-card__icon"><RotateCcw size={26} aria-hidden="true" /></span>
-        <span className="today-card__body">
-          <span className="today-card__eyebrow">{t.todayTitle}</span>
-          <span className="today-card__title">{t.todayReviseTitle}</span>
-          <span className="today-card__text">
-            {first.text[lang].title}
-            {s.due > 1 ? ` +${s.due - 1}` : ""} · {t.todayReviseBody}
-          </span>
-        </span>
-        <ChevronRight size={24} aria-hidden="true" className="today-card__chevron" />
-      </Link>
-    );
-  }
-
-  const next = CONCEPTS.find((c) => progress.concepts[c.id]?.status !== "learned");
-  if (next) {
-    return (
-      <Link href={`/talk?learn=${next.id}`} className="today-card">
-        <span className="today-card__art"><ConceptArt conceptId={next.id} /></span>
-        <span className="today-card__body">
-          <span className="today-card__eyebrow">{t.todayTitle} · {t.todayNextTitle}</span>
-          <span className="today-card__title">{next.text[lang].title}</span>
-          <span className="today-card__text">{t.todayNextBody}</span>
-        </span>
-        <ChevronRight size={24} aria-hidden="true" className="today-card__chevron" />
-      </Link>
-    );
+  const item = pickToday(progress, now(), companion.storiesDone);
+  const doneToday = learnedToday(companion, now());
+  let kind = "";
+  let title = "";
+  if (item.kind === "revise") {
+    kind = c.todayRevise;
+    title = CONCEPTS.find((x) => x.id === item.conceptId)!.text[lang].title;
+  } else if (item.kind === "lesson") {
+    kind = c.todayLesson;
+    title = CONCEPTS.find((x) => x.id === item.conceptId)!.text[lang].title;
+  } else if (item.kind === "story") {
+    kind = c.todayStory;
+    title = getStory(item.storyId)!.text[lang].title;
+  } else {
+    kind = c.todayAllDone;
+    title = c.todayAllDoneBody;
   }
 
   return (
-    <div className="today-card today-card--done">
-      <span className="today-card__icon"><CheckCircle2 size={26} aria-hidden="true" /></span>
-      <span className="today-card__body">
-        <span className="today-card__eyebrow">{t.todayTitle}</span>
-        <span className="today-card__title">{t.todayDoneTitle}</span>
-        <span className="today-card__text">{t.todayDoneBody}</span>
-      </span>
-    </div>
+    <section className="today-card" aria-labelledby="today-title" data-testid="today-card" data-kind={item.kind}>
+      <ChaiPassbookScene alt="" className="today-card__scene" />
+      <div className="today-card__body">
+        <p className="today-card__eyebrow">{c.todayEyebrow} · {kind}</p>
+        <h2 id="today-title" className="today-card__title">{title}</h2>
+        {doneToday && <p className="today-card__text">{c.todayDoneToday}</p>}
+      </div>
+      {item.kind !== "allDone" && (
+        <Link href={todayHref(item)} className="today-card__listen" data-testid="today-listen">
+          <span>{doneToday ? c.oneMore : c.todayListen}</span>
+          <ChevronRight size={22} aria-hidden="true" />
+        </Link>
+      )}
+    </section>
   );
 }
 
 export function HomeScreen() {
-  const { t } = useSettings();
+  const { t, settings } = useSettings();
+  const c = getCompanionStrings(settings.language);
+  const { companion, loaded } = useCompanion();
+  const router = useRouter();
+
+  // First visit: a short, skippable welcome (3 screens).
+  useEffect(() => {
+    if (loaded && !companion.onboarded) router.replace("/welcome");
+  }, [loaded, companion.onboarded, router]);
+
   return (
     <main className="page page--home">
-      <section className="home-hero" aria-labelledby="home-title">
-        <h1 id="home-title" className="home-hero__title">{t.heroTitle}</h1>
-        <Link href="/talk" className="home-mic" aria-describedby="home-mic-hint">
+      <Greeting />
+      <WelcomeBack />
+      <FamilyNoteCard />
+      <TodayCard />
+
+      <section className="home-hero" aria-label={t.talkCta}>
+        <Link href="/talk" className="home-mic" aria-describedby="home-mic-hint" data-testid="home-mic">
           <span className="home-mic__button"><Mic size={52} aria-hidden="true" /></span>
           <span className="home-mic__label">{t.talkCta}</span>
           <span id="home-mic-hint" className="home-mic__hint">{t.talkHint}</span>
         </Link>
       </section>
-
-      <TodayCard />
 
       <nav className="entry-row" aria-label={t.appName}>
         <Link href="/learn" className="entry">
@@ -96,9 +128,14 @@ export function HomeScreen() {
         </Link>
       </nav>
 
-      <p className="home-privacy">
-        <ShieldCheck size={20} aria-hidden="true" />
-        {t.homePrivacy}
+      <TulsiProgress />
+
+      <JhulaScene alt="" className="home-scene" />
+      <PromiseCard compact />
+      <p className="home-links">
+        <Link href="/privacy">{c.privacyTitle}</Link>
+        <span aria-hidden="true"> · </span>
+        <Link href="/about">{c.aboutTitle}</Link>
       </p>
     </main>
   );

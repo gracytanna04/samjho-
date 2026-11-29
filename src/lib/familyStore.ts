@@ -12,6 +12,8 @@ export type FamilyRecording = {
   consentAt: string; // ISO
   createdAt: string; // ISO
   durationMs: number;
+  /** Family circle: play once on the elder's Home as an encouragement note (opt-in). */
+  playOnHome?: boolean;
 };
 
 export const RECORDING_ID = "family-voice";
@@ -59,6 +61,15 @@ export async function getRecording(backend: FamilyBackend): Promise<FamilyRecord
   const record = await backend.get(RECORDING_ID);
   // Ignore anything that somehow lacks consent.
   return record && record.consentGiven === true ? record : undefined;
+}
+
+/** Turn the "play once on Home" encouragement note on or off. */
+export async function setPlayOnHome(backend: FamilyBackend, value: boolean): Promise<FamilyRecording | undefined> {
+  const record = await getRecording(backend);
+  if (!record) return undefined;
+  const next = { ...record, playOnHome: value };
+  await backend.put(next);
+  return next;
 }
 
 export async function deleteRecording(backend: FamilyBackend): Promise<void> {

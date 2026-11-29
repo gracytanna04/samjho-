@@ -6,6 +6,7 @@ import { LogoMark } from "./Logo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { useSettings } from "./SettingsProvider";
 import { ModeChip } from "./ui/ModeChip";
+import { TrustStrip } from "./companion/TrustStrip";
 
 export function AppHeader() {
   const { t } = useSettings();
@@ -26,6 +27,9 @@ export function AppHeader() {
             <Settings size={22} aria-hidden="true" />
           </Link>
         </div>
+      </div>
+      <div className="app-header__trust">
+        <TrustStrip />
       </div>
     </header>
   );

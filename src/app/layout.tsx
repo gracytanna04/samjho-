@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/manrope";
-import "@fontsource/noto-sans-gujarati/400.css";
 import "@fontsource/noto-sans-gujarati/500.css";
-import "@fontsource/noto-sans-gujarati/600.css";
 import "@fontsource/noto-sans-gujarati/700.css";
 // Other Indian scripts (planned languages). Each only downloads when used.
 import "@fontsource/noto-sans-devanagari/500.css";
@@ -16,6 +14,9 @@ import "@fontsource/noto-sans-oriya/500.css";
 import "./globals.css";
 import { SettingsProvider } from "@/components/SettingsProvider";
 import { LearningProvider } from "@/components/LearningProvider";
+import { CompanionProvider } from "@/components/CompanionProvider";
+import { Celebration } from "@/components/companion/Celebration";
+import { OfflineBanner } from "@/components/companion/OfflineBanner";
 import { TestModeBanner } from "@/components/TestModeBanner";
 import { DemoBanner } from "@/components/DemoBanner";
 import { AppHeader } from "@/components/AppHeader";
@@ -42,14 +43,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <SettingsProvider>
           <LearningProvider>
-            <a href="#main" className="skip-link">Skip to content</a>
-            <AppHeader />
-            <DemoBanner />
-            <TestModeBanner />
-            <div id="main">{children}</div>
-            <GlobalRuko />
-            <DevPanel />
-            <OfflineSupport />
+            <CompanionProvider>
+              <a href="#main" className="skip-link">Skip to content</a>
+              <AppHeader />
+              <OfflineBanner />
+              <DemoBanner />
+              <TestModeBanner />
+              <div id="main">{children}</div>
+              <GlobalRuko />
+              <Celebration />
+              <DevPanel />
+              <OfflineSupport />
+            </CompanionProvider>
           </LearningProvider>
         </SettingsProvider>
       </body>

@@ -58,7 +58,7 @@
 .primary:focus-visible,
 .secondary:focus-visible,
 .reportLink:focus-visible {
-  outline: 3px solid #e6a23c;
+  outline: 3px solid var(--marigold);
   outline-offset: 3px;
 }
 
@@ -80,14 +80,14 @@
 
 .report {
   background: #fff8ec;
-  border-color: #e6a23c;
-  color: #172f49;
+  border-color: var(--marigold);
+  color: var(--ink-warm);
 }
 
 .sectionTitle {
   font-size: 1.15rem;
   font-weight: 800;
-  color: #172f49;
+  color: var(--ink-warm);
 }
 
 .steps {
@@ -185,7 +185,7 @@
 
 .secondary {
   background: #fff;
-  color: #172f49;
+  color: var(--ink-warm);
   border: 1.5px solid #c9d2dd;
 }
 
@@ -201,4 +201,9 @@
   .title {
     font-size: 1.6rem;
   }
+}
+
+/* On the navy safety background, the limits note needs light text (9.9:1). */
+:global(.safety-zone) .limits {
+  color: #d6dee8;
 }
