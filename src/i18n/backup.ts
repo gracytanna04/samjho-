@@ -1,3 +1,4 @@
+import { withReviewed } from "@/content/reviewOverrides";
 // Strings for progress backup and the family summary link. Gujarati is a draft.
 
 export type BackupStrings = {
@@ -75,4 +76,7 @@ const en: BackupStrings = {
   openSamjho: "Open Samjho",
 };
 
-export const getBackupStrings = (lang: string): BackupStrings => (lang === "en" ? en : gu);
+/** Raw Gujarati draft, for the reviewer sheet. */
+export const BACKUP_GU_DRAFT = gu;
+const guReviewed = withReviewed("backup", gu);
+export const getBackupStrings = (lang: string): BackupStrings => (lang === "en" ? en : guReviewed);

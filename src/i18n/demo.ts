@@ -1,0 +1,69 @@
+import { withReviewed } from "@/content/reviewOverrides";
+// Judge demo landing page (/demo). Gujarati is a draft and needs native-speaker review.
+
+export type DemoStrings = {
+  title: string;
+  sub: string;
+  scan: string;
+  paths: { id: "learn" | "check" | "ruko"; title: string; goal: string; time: string; href: string }[];
+  hearGujarati: string;
+  hearGujaratiLine: string;
+  hearDemo: string;
+  langTitle: string;
+  evidenceTitle: string;
+  evidenceNone: string;
+  evidenceSome: (n: number) => string;
+  teachBack: string;
+  recall3: string;
+  small: (n: number) => string;
+  honest: string;
+};
+
+const gu: DemoStrings = {
+  title: "સમજો 3 મિનિટમાં અજમાવો",
+  sub: "ગુજરાતીમાં બોલતો બેંકિંગ અને છેતરપિંડી-સલામતીનો સાથી, વડીલો માટે.",
+  scan: "તમારા ફોનથી સ્કેન કરો",
+  paths: [
+    { id: "learn", title: "OTP સલામતી શીખો", goal: "એક મિનિટનો પાઠ સાંભળો, પછી તમારા શબ્દોમાં સમજાવો.", time: "≈ 1 મિનિટ", href: "/talk?learn=otp" },
+    { id: "check", title: "શંકાસ્પદ ફોન તપાસો", goal: "શું થયું તે કહો અને શાંત, સ્પષ્ટ પગલાં મેળવો.", time: "≈ 1 મિનિટ", href: "/check" },
+    { id: "ruko", title: "RUKO દબાવો", goal: "એક દબાણ બધું અટકાવે અને શું કરવું તે બતાવે.", time: "≈ 20 સેકન્ડ", href: "/ruko" },
+  ],
+  hearGujarati: "ગુજરાતી અવાજ સાંભળો",
+  hearGujaratiLine: "નમસ્તે. હું સમજો છું. તમારો OTP ક્યારેય કોઈને ન કહો, બેંકને પણ નહીં.",
+  hearDemo: "ડેમો મોડ: અવાજ બંધ છે.",
+  langTitle: "ભાષા",
+  evidenceTitle: "વડીલો સાથેની ચકાસણી",
+  evidenceNone: "સાચા વપરાશકારો સાથેની ચકાસણી હજી શરૂ થઈ નથી. પરિણામો આવશે ત્યારે અહીં, સંખ્યા સાથે, દેખાશે.",
+  evidenceSome: (n) => `${n} વડીલો સાથે ચકાસણી (સંમતિ સાથે)`,
+  teachBack: "પોતાના શબ્દોમાં સાચું સમજાવ્યું",
+  recall3: "3 દિવસ પછી યાદ રહ્યું",
+  small: (n) => `n = ${n}, આંકડાકીય રીતે નિર્ણાયક નથી`,
+  honest: "આ સંખ્યાઓ ફક્ત સંમતિ આપેલા સત્રોમાંથી છે.",
+};
+
+const en: DemoStrings = {
+  title: "Try Samjho in 3 minutes",
+  sub: "A Gujarati-speaking companion for banking and scam safety, made for elders.",
+  scan: "Scan with your phone",
+  paths: [
+    { id: "learn", title: "Learn OTP safety", goal: "Hear a one-minute lesson, then explain it back in your own words.", time: "≈ 1 min", href: "/talk?learn=otp" },
+    { id: "check", title: "Check a suspicious call", goal: "Say what happened and get calm, clear next steps.", time: "≈ 1 min", href: "/check" },
+    { id: "ruko", title: "Press RUKO", goal: "One tap stops everything and shows what to do.", time: "≈ 20 s", href: "/ruko" },
+  ],
+  hearGujarati: "Hear the Gujarati voice",
+  hearGujaratiLine: "નમસ્તે. હું સમજો છું. તમારો OTP ક્યારેય કોઈને ન કહો, બેંકને પણ નહીં.",
+  hearDemo: "Demo mode: voice is off.",
+  langTitle: "Language",
+  evidenceTitle: "Testing with elders",
+  evidenceNone: "Testing with real users has not started yet. Results will appear here, with the sample size, once sessions are done.",
+  evidenceSome: (n) => `Tested with ${n} elders (with consent)`,
+  teachBack: "Explained it correctly in their own words",
+  recall3: "Remembered it 3 days later",
+  small: (n) => `n = ${n}, not statistically significant`,
+  honest: "These numbers come only from consented study sessions.",
+};
+
+/** Raw Gujarati draft, for the reviewer sheet. */
+export const DEMO_GU_DRAFT = gu;
+export const DEMO_STRINGS = { gu: withReviewed("demo", gu), en };
+export const getDemoStrings = (lang: string): DemoStrings => (lang === "en" ? en : DEMO_STRINGS.gu);

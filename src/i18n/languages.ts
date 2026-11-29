@@ -9,6 +9,7 @@
 // Speech support checked against Sarvam docs on 29 Nov 2026.
 
 import { LANGUAGE_MATRIX, type LiveStatus, type UserFacing } from "@/config/languages";
+import { guLanguageAllowed } from "@/content/contentGate";
 
 export type LanguageCode = "gu" | "en" | "hi" | "mr" | "bn" | "ta" | "te" | "kn" | "pa" | "ml" | "od";
 
@@ -39,7 +40,8 @@ const APP_CODES: LanguageCode[] = ["gu", "en", "hi", "mr", "bn", "ta", "te", "kn
 export const LANGUAGES: LanguageInfo[] = APP_CODES.map((code) => {
   const m = LANGUAGE_MATRIX.find((l) => l.id === code);
   if (!m) throw new Error(`language ${code} missing from the matrix`);
-  const contentReady = m.contentStatus !== "none";
+  // In production (strict gate) Gujarati appears only once reviewers approve it.
+  const contentReady = m.contentStatus !== "none" && (code !== "gu" || guLanguageAllowed());
   return {
     code,
     nativeName: m.nativeName,
@@ -56,7 +58,8 @@ export const LANGUAGES: LanguageInfo[] = APP_CODES.map((code) => {
   };
 });
 
-export const DEFAULT_LANGUAGE: LanguageCode = "gu";
+/** Gujarati first; English only while Gujarati is held back by the review gate. */
+export const DEFAULT_LANGUAGE: LanguageCode = LANGUAGES.find((l) => l.code === "gu")?.contentReady ? "gu" : "en";
 
 export function availableLanguages(): LanguageInfo[] {
   return LANGUAGES.filter((l) => l.available && l.contentReady);

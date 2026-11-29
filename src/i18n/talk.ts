@@ -1,3 +1,4 @@
+import { withReviewed } from "@/content/reviewOverrides";
 // Labels for the "Talk to Samjho" conversation screen (not spoken).
 // Gujarati is a draft and needs native-speaker review.
 
@@ -21,6 +22,8 @@ export type TalkStrings = {
   quickTitle: string;
   quick: { label: string; say: string }[];
   startTitle: string;
+  moreTopics: string;
+  fewerTopics: string;
   learnTopic: string;
   reviseNow: string;
   checkSituation: string;
@@ -72,6 +75,8 @@ const gu: TalkStrings = {
     { label: "સમજાયું નહીં", say: "સમજાયું નહીં" },
   ],
   startTitle: "શરૂ કરવા માટે",
+  moreTopics: "વધુ વિષયો",
+  fewerTopics: "ઓછા વિષયો",
   learnTopic: "શીખો",
   reviseNow: "રિવિઝન કરો",
   checkSituation: "શંકાસ્પદ ફોન / મેસેજ વિશે કહો",
@@ -123,6 +128,8 @@ const en: TalkStrings = {
     { label: "I don't understand", say: "I don't understand" },
   ],
   startTitle: "To get started",
+  moreTopics: "More topics",
+  fewerTopics: "Fewer topics",
   learnTopic: "Learn",
   reviseNow: "Revise now",
   checkSituation: "Tell me about a suspicious call or message",
@@ -142,5 +149,7 @@ const en: TalkStrings = {
   modeLabels: { idle: "Conversation", learning: "Lesson", revision: "Revision", safety: "Safety check" },
 };
 
-export const TALK_STRINGS = { gu, en } as const;
-export const getTalkStrings = (lang: string): TalkStrings => (lang === "en" ? en : gu);
+/** Raw Gujarati draft, for the reviewer sheet. */
+export const TALK_GU_DRAFT = gu;
+export const TALK_STRINGS = { gu: withReviewed("talk", gu), en } as const;
+export const getTalkStrings = (lang: string): TalkStrings => (lang === "en" ? en : TALK_STRINGS.gu);

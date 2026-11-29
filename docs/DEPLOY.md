@@ -1,0 +1,51 @@
+# Deploy and push: prepared, NOT run
+
+Nothing here has been run. These steps publish code and create a public site, so they wait for your "go".
+Free tiers are enough (Vercel Hobby, GitHub free). Sarvam usage costs money once your free ₹100 credit is used.
+
+## 1. Push to GitHub
+
+Create an **empty private** repo on github.com called `samjho` (no README), then on your Mac:
+
+```
+cd ~/Desktop/samjho
+git remote add origin https://github.com/<your-username>/samjho.git
+git push -u origin main
+```
+
+The pre-commit hook already blocks keys. `.env.local` is ignored by Git.
+
+## 2. Deploy on Vercel (website, no command line needed)
+
+1. vercel.com → **Add New → Project** → import `samjho`. Keep the defaults (Next.js is detected).
+2. Before the first deploy: **Settings → Environment Variables**, add for **Production and Preview**:
+   `SARVAM_API_KEY`, `VOICE_MODE=live`, `SARVAM_DAILY_CHAR_BUDGET=200000`, `SARVAM_DAILY_STT_BUDGET=3000`,
+   and `NEXT_PUBLIC_CONTENT_GATE` (`strict` or `preview`, your choice; see LAUNCH_CHECKLIST.md §6).
+3. **Deploy**. You get `https://samjho-xxxx.vercel.app`.
+
+Or with the Vercel command line instead of the website:
+
+```
+npm i -g vercel
+vercel link
+vercel env add SARVAM_API_KEY production      # paste the key when asked (repeat for preview)
+vercel env add VOICE_MODE production          # live
+vercel env add SARVAM_DAILY_CHAR_BUDGET production
+vercel --prod
+```
+
+## 3. After deploying (I can do these once you share the URL)
+
+```
+npm run check:launch -- https://samjho-xxxx.vercel.app --live
+node scripts/uptime-check.mjs https://samjho-xxxx.vercel.app
+node scripts/e2e/live-smoke.mjs https://samjho-xxxx.vercel.app        # judge path on the real site, real voice
+```
+
+- Open `https://…/api/health?dev=1` once: `ttsOk` and `sttOk` should be `true`.
+- On GitHub: Settings → Secrets and variables → Actions → **Variables** → add `SAMJHO_URL` (turns on the uptime check).
+- Print the QR from `https://…/demo` for judges.
+
+## Domain
+
+No custom domain is set up. Changing the domain is your call. The `*.vercel.app` address works and has HTTPS, which phones need for the microphone.

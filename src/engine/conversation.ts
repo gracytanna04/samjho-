@@ -69,7 +69,9 @@ export type Effect =
       lastStyle?: ExplanationStyle;
     }
   | { type: "recall"; conceptId: ConceptId; passed: boolean }
-  | { type: "showRuko" };
+  | { type: "showRuko" }
+  /** Signals for on-device learning metrics / study mode (no text is recorded). */
+  | { type: "signal"; signal: "dont_understand" | "retry" };
 
 export type Result = { ctx: ConvContext; turns: Turn[]; effects: Effect[] };
 export type ConvInput = {
@@ -280,7 +282,7 @@ function learningCommand(ctx: ConvContext, command: Command): Result | null {
           { role: "samjho", text: pack.definition, kind: "explanation", level: "simple" },
           questionTurn(next, s.questionAgain),
         ],
-        [{ type: "levelSeen", conceptId, style: "alternative" }],
+        [{ type: "levelSeen", conceptId, style: "alternative" }, { type: "signal", signal: "dont_understand" }],
       );
     }
     case "repeat":
@@ -433,10 +435,14 @@ function respondRevision(ctx: ConvContext, text: string): Result {
     }
     if (command === "dont_understand" || command === "example" || command === "story") {
       const body = command === "story" ? pack.story : command === "example" ? pack.analogy : pack.simple;
-      return finish(ctx, [
-        { role: "samjho", text: body, kind: "explanation" },
-        { role: "samjho", text: `${s.questionAgain} ${ctx.question?.text ?? ""}`, kind: "question" },
-      ]);
+      return finish(
+        ctx,
+        [
+          { role: "samjho", text: body, kind: "explanation" },
+          { role: "samjho", text: `${s.questionAgain} ${ctx.question?.text ?? ""}`, kind: "question" },
+        ],
+        command === "dont_understand" ? [{ type: "signal", signal: "dont_understand" }] : [],
+      );
     }
   }
 
@@ -646,7 +652,7 @@ export function respond(ctx: ConvContext, input: ConvInput, deps: ConvDeps): Res
   const { text, redacted } = redactSecrets(input.text ?? "");
   if (input.lowConfidence || nonSpaceLength(text) < 2) {
     // Never guess: ask again and keep the context exactly as it was.
-    return { ctx, turns: [{ role: "samjho", text: STR(ctx).lowConfidence, kind: "help" }], effects: [] };
+    return { ctx, turns: [{ role: "samjho", text: STR(ctx).lowConfidence, kind: "help" }], effects: [{ type: "signal", signal: "retry" }] };
   }
   const hinted = applyHint(ctx, text, input.hint, deps);
   if (hinted) return hinted;

@@ -17,6 +17,7 @@ import { redactSecrets } from "@/lib/redact";
 import { getServerConfig } from "@/server/config";
 import { createSttProvider, SarvamTtsProvider } from "./sarvam";
 import { errorResponse } from "./respond";
+import { logEvent } from "@/server/monitor";
 import { allowRequest, clientKey, spendChars, spendStt } from "./limits";
 import { validateAudio, validateSpeaker, validateSttLanguage, validateText, validateTtsLanguage } from "./validate";
 
@@ -36,12 +37,12 @@ export async function handleStt(request: Request, fetchImpl: typeof fetch = fetc
     });
     const lang = validateSttLanguage(form.get("language") ?? form.get("language_code"));
     const audio = await validateAudio(form.get("audio") ?? form.get("file"), form.get("durationMs"));
-    if (!spendStt(config.limits.dailyStt)) throw new SpeechError("rate_limited");
+    if (!spendStt(config.limits.dailyStt)) throw new SpeechError("budget_exhausted");
 
     const result = await createSttProvider(config.sttProvider, config.sarvam!, fetchImpl).transcribe(audio, lang);
     // Hide anything that looks like an OTP, PIN, CVV, card number or password before it leaves the server.
     const { text, redacted } = redactSecrets(result.transcript);
-    console.info(`[stt] ok ${result.ms}ms`);
+    logEvent("info", "stt.ok", { ms: result.ms });
     return NextResponse.json(
       {
         transcript: text,
@@ -67,10 +68,10 @@ export async function handleTts(request: Request, fetchImpl: typeof fetch = fetc
     const langId = validateTtsLanguage(body.languageCode ?? body.language);
     const text = validateText(body.text);
     const speaker = validateSpeaker(body.speaker);
-    if (!spendChars(text.length, config.limits.dailyChars)) throw new SpeechError("rate_limited");
+    if (!spendChars(text.length, config.limits.dailyChars)) throw new SpeechError("budget_exhausted");
 
     const out = await new SarvamTtsProvider(config.sarvam!, fetchImpl).synthesize(text, langId, { speaker });
-    console.info(`[tts] ok chars=${out.chars} chunks=${out.chunks} ${out.ms}ms`);
+    logEvent("info", "tts.ok", { ms: out.ms, chars: out.chars, chunks: out.chunks });
     return new Response(out.audio as BodyInit, {
       headers: {
         "content-type": out.mime,

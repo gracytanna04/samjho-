@@ -1232,3 +1232,41 @@ main { overflow-wrap: anywhere; }
 .concept-grid > li, .concept-card__body { min-width: 0; }
 /* The brand shrinks first; the header only wraps when the controls alone don't fit (large text). */
 .app-header__inner > .brand { flex: 1 1 0; min-width: 44px; }
+.chip--quiet { background: transparent; border-style: dashed; font-weight: 700; color: var(--teal-text); }
+.metric-list { list-style: none; padding: 0; margin: var(--sp-2) 0; display: grid; gap: var(--sp-2); }
+.metric { display: flex; gap: var(--sp-2); align-items: flex-start; }
+.metric > svg { flex-shrink: 0; color: var(--teal-text); margin-top: 4px; }
+.metric__value { font-size: 1.75rem; font-weight: 800; margin: 4px 0; color: var(--ink-warm); }
+.metric__recall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+.metric__recall dt { font-size: var(--fs-small); color: var(--ink-soft, inherit); }
+.metric__recall dd { margin: 0; font-size: 1.35rem; font-weight: 800; }
+.demo__title { font-size: clamp(1.8rem, 6vw, 2.6rem); margin: var(--sp-2) 0 4px; }
+.demo__sub { font-size: 1.1rem; margin: 0 0 var(--sp-2); }
+.demo__langs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: var(--sp-2); }
+.demo__lang { min-height: 48px; min-width: 96px; padding: 8px 16px; border-radius: 999px; border: 2px solid var(--teal-text); background: transparent; color: var(--teal-text); font-weight: 700; font-size: 1rem; cursor: pointer; }
+.demo__lang.is-on { background: var(--teal-text); color: #fff; }
+.demo__qr { display: flex; gap: var(--sp-2); align-items: center; }
+.demo__qrcode { width: 132px; height: 132px; flex-shrink: 0; background: #fff; border-radius: 8px; }
+.demo__qrcode svg { width: 100%; height: 100%; display: block; }
+.demo__scan { font-weight: 800; margin: 0 0 4px; }
+.demo__url { margin: 0; font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+.demo__paths { list-style: none; padding: 0; margin: var(--sp-2) 0; display: grid; gap: 12px; }
+.demo__path { display: flex; align-items: center; gap: 12px; padding: 16px; min-height: 88px; border-radius: var(--radius); background: var(--ivory); border: 1px solid var(--card-border); color: var(--ink-warm); text-decoration: none; }
+.demo__path:hover { border-color: var(--teal); }
+.demo__path--ruko { background: #fff1ee; border-color: #e3b5ab; }
+.demo__num { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: var(--navy, #10243a); color: #fff; font-weight: 800; }
+.demo__pathtext { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.demo__pathtext strong { font-size: 1.15rem; }
+.demo__hear { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; margin-bottom: var(--sp-2); }
+@media (max-width: 380px) { .demo__qr { flex-direction: column; align-items: flex-start; } }
+/* /demo: on phones the guided paths come first (the QR is for a projector or a second phone);
+   on wide screens the QR sits beside the paths. */
+.demo__main { display: flex; flex-direction: column; gap: var(--sp-2); }
+.demo__main .demo__qr { order: 2; }
+.demo__main .demo__paths { order: 1; margin: 0; }
+@media (min-width: 900px) {
+  .demo { max-width: 1040px; }
+  .demo__main { display: grid; grid-template-columns: 300px 1fr; align-items: start; }
+  .demo__main .demo__qr { order: 0; flex-direction: column; text-align: center; }
+  .demo__main .demo__qr .demo__qrcode { width: 220px; height: 220px; }
+}

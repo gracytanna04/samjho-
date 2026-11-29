@@ -9,6 +9,7 @@ import { useSettings } from "../SettingsProvider";
 import { ScreenHeader } from "../ui/ScreenHeader";
 import { GrandmaGrandchildScene } from "../scenes";
 import { getCompanionStrings } from "@/i18n/companion";
+import { fullyNativeReviewed } from "@/content/contentGate";
 
 /** The maker's initials. Replace with a real photo/name when the maker provides one. */
 const MAKER_INITIALS = "S";
@@ -44,7 +45,8 @@ export function AboutScreen() {
       </section>
       <section className="card">
         <h2 className="card__title">{c.aboutDraft}</h2>
-        <p>{c.aboutDraftBody}</p>
+        {/* Shown ONLY when every Gujarati string and lesson is approved in review-clearance.json. */}
+        {fullyNativeReviewed() ? <p data-testid="reviewed-line"><strong>{c.aboutReviewed}</strong></p> : <p>{c.aboutDraftBody}</p>}
       </section>
       <section className="card">
         <h2 className="card__title">{c.aboutContact}</h2>

@@ -12,12 +12,13 @@ import { BackupCard } from "../BackupCard";
 import { plannedLanguages, availableLanguages } from "@/i18n/languages";
 import { deleteAllFamilyData } from "@/lib/familyStore";
 import Link from "next/link";
-import { Info, ShieldCheck } from "lucide-react";
+import { BarChart3, Info, ShieldCheck } from "lucide-react";
 import { useCompanion } from "../CompanionProvider";
 import { PromiseCard } from "../companion/PromiseCard";
 import { ReminderToggle } from "../companion/ReminderToggle";
 import { getCompanionStrings } from "@/i18n/companion";
 import { speakText } from "@/voice/speak";
+import { getMetricsStrings } from "@/i18n/metrics";
 import { PREFS_CACHE } from "@/lib/reminders";
 
 export function SettingsScreen() {
@@ -144,6 +145,7 @@ export function SettingsScreen() {
       </section>
       <BackupCard />
       <nav className="card settings-links" aria-label={c.aboutTitle}>
+        <Link href="/my-learning" className="settings-link" data-testid="my-learning-link"><BarChart3 size={22} aria-hidden="true" /> {getMetricsStrings(settings.language).link}</Link>
         <Link href="/privacy" className="settings-link"><ShieldCheck size={22} aria-hidden="true" /> {c.privacyTitle}</Link>
         <Link href="/about" className="settings-link"><Info size={22} aria-hidden="true" /> {c.aboutTitle}</Link>
       </nav>

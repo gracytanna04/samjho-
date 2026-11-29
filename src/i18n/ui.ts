@@ -6,6 +6,7 @@
 // reviewed by a fluent native speaker. It must be reviewed before launch.
 
 import type { LanguageCode } from "./languages";
+import { withReviewed } from "@/content/reviewOverrides";
 
 export type UiStrings = {
   // Common
@@ -94,6 +95,9 @@ export type UiStrings = {
   errBadRequest: string;
   errNoKey: string;
   errTooLong: string;
+  errBudget: string;
+  voiceResting: string;
+  voiceRestingBody: string;
 
   // Learn
   learnTitle: string;
@@ -258,6 +262,9 @@ const gu: UiStrings = {
   errBadRequest: "આ વિનંતી પ્રક્રિયા કરી શકાઈ નહીં.",
   errNoKey: "અવાજ હમણાં આરામ કરે છે. તમે લખીને પૂછી શકો છો.",
   errTooLong: "બહુ લાંબું થઈ ગયું. 30 સેકન્ડથી ટૂંકું બોલો.",
+  errBudget: "આજે અવાજ આરામ કરે છે. તમે વાંચી અને લખી શકો છો. પહેલાં સાંભળેલા પાઠ ફરી વાગી શકે છે.",
+  voiceResting: "અવાજ થોડી વાર આરામ કરે છે.",
+  voiceRestingBody: "બધું લખાણમાં ચાલુ છે. પહેલાં સાંભળેલા પાઠ હજી વાગે છે.",
 
   learnTitle: "બેંકિંગ શીખો",
   learnSubtitle: "એક વિષય પસંદ કરો. દરેક પાઠ સરળ ભાષામાં, પગલે પગલે.",
@@ -417,6 +424,9 @@ const en: UiStrings = {
   errBadRequest: "This request couldn't be processed.",
   errNoKey: "Voice is resting. You can type instead.",
   errTooLong: "That was a bit long. Please speak for under 30 seconds.",
+  errBudget: "Voice is resting for today. You can still read and type, and lessons you already heard can play again.",
+  voiceResting: "Voice is resting for a little while.",
+  voiceRestingBody: "Everything still works as text. Lessons you already heard still play.",
 
   learnTitle: "Learn Banking",
   learnSubtitle: "Pick a topic. Every lesson uses simple words, one step at a time.",
@@ -494,7 +504,9 @@ const en: UiStrings = {
 };
 
 // Only languages with `available: true` need an entry here.
-const UI: Partial<Record<LanguageCode, UiStrings>> = { gu, en };
+/** Raw Gujarati draft, for the reviewer sheet. */
+export const UI_GU_DRAFT = gu;
+const UI: Partial<Record<LanguageCode, UiStrings>> = { gu: withReviewed("ui", gu), en };
 
 export function getUiStrings(code: LanguageCode): UiStrings {
   const strings = UI[code];

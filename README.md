@@ -1,21 +1,76 @@
-# Samjho — Understand Before You Trust
+# Samjho · સમજો: Understand Before You Trust
 
-A Gujarati-first, multilingual, voice-first banking literacy and scam-safety companion for India.
+A Gujarati-first, voice-first banking literacy and scam-safety companion for elders in India.
 
-Core journey: **TEACH → UNDERSTAND → REMEMBER → RECOGNISE → PROTECT**
+**Live link:** not deployed yet (waiting for the owner's go-ahead; see [docs/DEPLOY.md](docs/DEPLOY.md)).
+Once live, open **`/demo`** on the site: it shows a QR code and three guided 1-minute paths for judges.
 
-## Status
+## In 30 seconds
 
-- **Phase A (redesign): done.** New design system, home screen, voice screen and all other screens.
-- **Phase B (Gujarati voice engine): built and tested with simulated responses.** It needs a real
-  Sarvam API key on your computer for the final live test (see below).
-- Lessons with teach-back, revision scheduling, the scam checker, Family Voice and the family report are built and tested. See `PROJECT_STATUS.md`.
+You press one big button and ask, in Gujarati, "OTP એટલે શું?". Samjho explains it aloud in simple words, asks you to
+explain it back, and checks again after 3, 7 and 21 days so you remember. Got a strange call? Tell Samjho what happened and
+it gives calm, clear steps (hang up, never share the OTP, call your bank or 1930). A **RUKO** (stop) button on every screen
+stops everything. Whether something is risky is decided by fixed, tested rules, never by an AI guess. Your voice is never
+stored, progress stays on your phone, and there are no ads or trackers.
 
-## Safety promises (apply from day one)
+| Home | Voice lesson | Safety check | RUKO | My learning | Judge demo |
+| --- | --- | --- | --- | --- | --- |
+| ![Home](docs/screens/launch/home-360-gu.png) | ![Talk](docs/screens/launch/talk-360-gu.png) | ![Check](docs/screens/launch/check-360-en.png) | ![RUKO](docs/screens/launch/ruko-360-gu.png) | ![My learning](docs/screens/launch/my-learning-360-en.png) | ![Demo](docs/screens/launch/demo-360-en.png) |
 
-- Samjho never asks for or stores OTPs, UPI PINs, CVVs, passwords or full card numbers.
-- API keys are never put in frontend code or committed to Git.
-- Every mock or demo feature is clearly labelled as a demo.
+Screenshots at 360 px from the local build (Gujarati text is a draft until reviewed).
+
+## Status (29 Nov 2026)
+
+- Built and tested: voice lessons with teach-back and spaced revision, the suspicious-call checker, RUKO, Family Voice,
+  the daily companion, "My learning", researcher study mode, and the judge demo page.
+- **Not yet done, and not claimed:** a run against the real Sarvam API (needs your key), native-speaker and banking review
+  of the Gujarati text, and testing with real elders. Kits for all three are ready:
+  [LANGUAGE_REPORT](docs/LANGUAGE_REPORT.md) · [REVIEW_SHEET](docs/REVIEW_SHEET.csv) · [USER_TEST_KIT](docs/USER_TEST_KIT.md).
+- Launch readiness: [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md). Judges: [docs/JUDGE_FAQ.md](docs/JUDGE_FAQ.md) · [docs/PITCH.md](docs/PITCH.md).
+
+## Privacy in short
+
+- Voice goes to our server, then to Sarvam to be transcribed, and is **never stored**. Server logs hold only error codes and timings.
+- Digits that look like an OTP, PIN, CVV or card number are hidden before any text leaves the server.
+- Progress, settings and "My learning" live only in your browser. Settings → "Delete everything" removes all of it.
+- No accounts, no ads, no analytics, no third-party scripts (the Content-Security-Policy blocks them).
+- Researcher mode (`?study=1`) records counts and timings on the device only: no audio, no words, no names.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  subgraph Phone["Phone browser"]
+    UI["Screens: Today, Talk, Learn, Check, RUKO, My learning, /demo"]
+    ENG["Deterministic engines: conversation, teach-back rubric, safety rules"]
+    LS[("localStorage: progress, settings, metrics")]
+    UI --> ENG --> LS
+  end
+  subgraph Server["Next.js server (Vercel)"]
+    STT["/api/stt"]
+    TTS["/api/tts"]
+    CFG["config.ts: key, budgets, rate limits"]
+    RED["Redaction: OTP / PIN / card digits"]
+  end
+  SARVAM[("Sarvam AI: Saaras STT, Bulbul TTS")]
+  UI -- "audio (not stored)" --> STT
+  UI -- "lesson text" --> TTS
+  STT --> RED
+  TTS --> RED
+  RED -- "api-subscription-key (server only)" --> SARVAM
+```
+
+## Tests and how to run them
+
+| What | Command | Notes |
+| --- | --- | --- |
+| Unit tests | `npm test` | 630+ tests: engines, safety rules, redaction, config, routes, review gate, metrics, study CSV |
+| Type check and lint | `npx tsc --noEmit` · `npm run lint` | |
+| Key safety | `npm run check:secrets` · `npm run build && npm run check:bundle` | also runs as a pre-commit hook |
+| Launch checklist (automated part) | `npm start` then `npm run check:launch` | headers, manifest, icons, health hidden, bundle |
+| Browser journeys | `node scripts/e2e/<name>.mjs` | need Chrome + `puppeteer-core`; see [docs/TESTING.md](docs/TESTING.md). Voice journeys use a local fake Sarvam (`scripts/e2e/mock-sarvam.mjs`) and say so |
+| Real Sarvam quality | `npm run probe:languages` | needs your key; writes docs/LANGUAGE_REPORT.md |
+| Live site smoke test | `node scripts/e2e/live-smoke.mjs https://…` | after deploying |
 
 ## Run it on your computer
 

@@ -17,6 +17,8 @@ import { LearningProvider } from "@/components/LearningProvider";
 import { CompanionProvider } from "@/components/CompanionProvider";
 import { Celebration } from "@/components/companion/Celebration";
 import { OfflineBanner } from "@/components/companion/OfflineBanner";
+import { VoiceRestingBanner } from "@/components/companion/VoiceRestingBanner";
+import { LearningTracker } from "@/components/LearningTracker";
 import { TestModeBanner } from "@/components/TestModeBanner";
 import { DemoBanner } from "@/components/DemoBanner";
 import { AppHeader } from "@/components/AppHeader";
@@ -47,11 +49,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <a href="#main" className="skip-link">Skip to content</a>
               <AppHeader />
               <OfflineBanner />
+              <VoiceRestingBanner />
               <DemoBanner />
               <TestModeBanner />
               <div id="main">{children}</div>
               <GlobalRuko />
               <Celebration />
+              <LearningTracker />
               <DevPanel />
               <OfflineSupport />
             </CompanionProvider>

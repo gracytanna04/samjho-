@@ -117,7 +117,8 @@ describe("POST /api/tts", () => {
     vi.stubEnv("SARVAM_DAILY_CHAR_BUDGET", "10");
     resetServerConfigForTests();
     const res = await handleTts(ttsRequest({ text: "This is longer than ten.", languageCode: "en" }), vi.fn());
-    expect(res.status).toBe(429);
+    expect(res.status).toBe(503);
+    expect((await res.json()).error).toBe("budget_exhausted");
   });
 
   it("5xx twice → provider_error (the app then shows text)", async () => {

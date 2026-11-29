@@ -1,0 +1,16 @@
+# Uptime check every 30 minutes (free, never calls Sarvam).
+# Set the repository variable SAMJHO_URL (Settings → Secrets and variables → Actions → Variables).
+# GitHub emails the repo owner when a scheduled run fails.
+name: uptime
+on:
+  schedule: [{ cron: "*/30 * * * *" }]
+  workflow_dispatch:
+jobs:
+  check:
+    if: ${{ vars.SAMJHO_URL != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/uptime-check.mjs "${{ vars.SAMJHO_URL }}"

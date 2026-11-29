@@ -4,6 +4,7 @@
 import type { LanguageCode } from "@/i18n/languages";
 import { isSpeechErrorCode, SpeechError } from "@/lib/speechErrors";
 import type { SpeechInputProvider, SpeechOutputProvider, Transcript } from "../types";
+import { noteVoiceFailure } from "@/voice/voiceHealth";
 
 async function readError(res: Response): Promise<SpeechError> {
   const data = (await res.json().catch(() => null)) as { error?: unknown } | null;
@@ -34,7 +35,11 @@ export class HttpSpeechInput implements SpeechInputProvider {
     form.append("audio", audio, "speech");
     form.append("language", language);
     const res = await safeFetch("/api/stt", { method: "POST", body: form, signal });
-    if (!res.ok) throw await readError(res);
+    if (!res.ok) {
+      const err = await readError(res);
+      noteVoiceFailure(err.code);
+      throw err;
+    }
     const data = (await res.json()) as { transcript: string; redacted?: boolean; languageCode?: string | null };
     return { text: data.transcript, language, redacted: Boolean(data.redacted), heardLanguage: data.languageCode ?? null };
   }
@@ -55,7 +60,11 @@ export class HttpSpeechOutput implements SpeechOutputProvider {
       body: JSON.stringify({ text, languageCode: language }),
       signal,
     });
-    if (!res.ok) throw await readError(res);
+    if (!res.ok) {
+      const err = await readError(res);
+      noteVoiceFailure(err.code);
+      throw err;
+    }
     return res.blob();
   }
 }

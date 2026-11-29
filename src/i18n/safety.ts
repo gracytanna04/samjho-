@@ -2,6 +2,7 @@
 // NOTE: Gujarati text is a first draft and needs native-speaker review.
 
 export type SafetyLang = "gu" | "en";
+import { withReviewed } from "@/content/reviewOverrides";
 
 export type SignalId =
   | "share_otp"
@@ -360,7 +361,9 @@ const en: SafetyStrings = {
   },
 };
 
-export const SAFETY_STRINGS: Record<SafetyLang, SafetyStrings> = { gu, en };
+/** Raw Gujarati draft, for the reviewer sheet. */
+export const SAFETY_GU_DRAFT = gu;
+export const SAFETY_STRINGS: Record<SafetyLang, SafetyStrings> = { gu: withReviewed("safety", gu), en };
 
 export const SAFETY_EXAMPLES: Record<SafetyLang, string[]> = {
   gu: [

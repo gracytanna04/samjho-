@@ -1,13 +1,15 @@
 "use client";
 
+import { visibleConcepts } from "@/content/visible";
+import { getMetricsStrings } from "@/i18n/metrics";
 import Link from "next/link";
-import { Banknote, BookOpen, ChevronRight, CreditCard, HandCoins, Headset, KeyRound, Link2Off, Lock, MessageSquareLock, MonitorSmartphone, QrCode, ShieldAlert, SignalZero, UserCheck } from "lucide-react";
+import { BarChart3, Banknote, BookOpen, ChevronRight, CreditCard, HandCoins, Headset, KeyRound, Link2Off, Lock, MessageSquareLock, MonitorSmartphone, QrCode, ShieldAlert, SignalZero, UserCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { useSettings } from "../SettingsProvider";
 import { useLearning } from "../LearningProvider";
 import { ScreenHeader } from "../ui/ScreenHeader";
 import { ConceptArt } from "../illustrations";
-import { CONCEPTS, contentLanguage, type ConceptId } from "@/content/concepts";
+import { contentLanguage, type ConceptId } from "@/content/concepts";
 import { getPack } from "@/content/packs";
 import { getLearningStrings } from "@/i18n/learning";
 import { useCompanion } from "../CompanionProvider";
@@ -55,7 +57,7 @@ export function LearnScreen() {
         </Link>
       )}
       <ul className="concept-grid">
-        {CONCEPTS.map((c, i) => {
+        {visibleConcepts(lang).map((c, i) => {
           const pack = getPack(c.id, lang);
           const status = progress.concepts[c.id]?.status;
           return (
@@ -75,6 +77,11 @@ export function LearnScreen() {
           );
         })}
       </ul>
+      <Link href="/my-learning" className="story-link" data-testid="learn-my-learning">
+        <BarChart3 size={24} aria-hidden="true" />
+        <span className="story-link__title">{getMetricsStrings(settings.language).title}</span>
+        <ChevronRight size={22} aria-hidden="true" />
+      </Link>
     </main>
   );
 }

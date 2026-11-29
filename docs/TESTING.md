@@ -63,3 +63,14 @@ Last results: journeys 29/29, voice 34/34, family 6/6, M4 20/20, companion 43/43
 | Key not in `.next/static` | `npm run build && SARVAM_API_KEY=… npm run check:bundle` | real build, canary key |
 | Browser: live mode, provider down, key rejected, demo, health, logs | `scripts/e2e/live-keys.mjs` with `scripts/e2e/mock-sarvam.mjs` | our server real, **Sarvam simulated** |
 | Real Sarvam quality per language | `npm run probe:languages` → `docs/LANGUAGE_REPORT.md` | **real, run on your machine** (not run yet) |
+
+## Launch, study and demo (29 Nov 2026)
+
+| Check | How | Real or simulated |
+| --- | --- | --- |
+| Security headers, manifest, ping, bundle, secrets, budget env | `npm run check:launch -- http://localhost:3102` | real build |
+| Headers, voice resting (provider down, budget used up), content gate strict vs preview, study mode + CSV, My learning, /demo | `scripts/e2e/launch.mjs` | our server real, **Sarvam simulated** |
+| Judge path on a real URL | `node scripts/e2e/live-smoke.mjs <url>` | run locally only so far |
+| 360/1280 × gu/en × states (slow 4G, 200% text, mic denied, offline, provider down, a11y names) | `scripts/e2e/qa.mjs` | headless Chrome |
+| Review import diff/apply | `npm run review:import -- docs/REVIEW_SHEET.csv [--apply]` | real (tested apply-then-revert) |
+| Monitoring keeps no text | `src/server/monitor.test.ts` | real |

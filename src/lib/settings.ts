@@ -20,6 +20,8 @@ export const ALL_STORAGE_KEYS = [
   "samjho.family.v1",
   "samjho.testclock.v1",
   "samjho.companion.v1",
+  "samjho.metrics.v1",
+  "samjho.study.v1",
 ] as const;
 
 export const DEFAULT_SETTINGS: Settings = {

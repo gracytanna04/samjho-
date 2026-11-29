@@ -1,6 +1,8 @@
 // All concept packs, by concept and language.
 import type { ConceptId } from "../concepts";
 import type { ConceptPack } from "../schema";
+import { mapPackText } from "../packText";
+import { LEDGER, reviewedText } from "../reviewOverrides";
 import { otpPack } from "./otp";
 import { upiPinPack } from "./upi-pin";
 import { kycPack } from "./kyc";
@@ -31,6 +33,16 @@ export const PACKS: Record<ConceptId, Record<"gu" | "en", ConceptPack>> = {
   "fake-kyc-link": fakeKycLinkPack,
 };
 
+// Raw drafts stay in PACKS (the reviewer sheet reads them). getPack returns
+// Gujarati with reviewer-approved text applied.
+const reviewedGu = new Map<ConceptId, ConceptPack>();
+
 export function getPack(id: ConceptId, lang: "gu" | "en"): ConceptPack {
-  return PACKS[id][lang];
+  if (lang !== "gu" || Object.keys(LEDGER).length === 0) return PACKS[id][lang];
+  let p = reviewedGu.get(id);
+  if (!p) {
+    p = mapPackText(PACKS[id].gu, (rowId, text) => reviewedText(rowId, text));
+    reviewedGu.set(id, p);
+  }
+  return p;
 }

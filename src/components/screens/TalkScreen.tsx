@@ -36,7 +36,8 @@ import {
   correctSafety, greet, initialContext, respond, startLesson, startRevision, startSafety,
   type ConvContext, type Result, type Turn,
 } from "@/engine/conversation";
-import { CONCEPTS, contentLanguage, getConcept, type ConceptId } from "@/content/concepts";
+import { contentLanguage, getConcept, type ConceptId } from "@/content/concepts";
+import { visibleConcepts } from "@/content/visible";
 import { summariseProgress } from "@/lib/progress";
 import { redactSecrets } from "@/lib/redact";
 import { getTalkStrings } from "@/i18n/talk";
@@ -56,6 +57,7 @@ export function TalkScreen() {
   const language = settings.language;
   const lang = contentLanguage(language);
   const s = getTalkStrings(lang);
+  const [showAllTopics, setShowAllTopics] = useState(false);
   const cs = getCompanionStrings(lang);
   const safetyStrings = SAFETY_STRINGS[lang];
   const live = voiceMode === "live";
@@ -410,11 +412,16 @@ export function TalkScreen() {
         <section className={styles.starters} aria-label={s.startTitle}>
           <h2 className={styles.smallTitle}>{s.startTitle}</h2>
           <div className={styles.chips}>
-            {CONCEPTS.map((c) => (
+            {visibleConcepts(lang).slice(0, showAllTopics ? undefined : 3).map((c) => (
               <button key={c.id} type="button" className="chip" onClick={() => apply(startLesson(ctxRef.current, c.id))} disabled={busy}>
                 {s.learnTopic}: {c.text[lang].title}
               </button>
             ))}
+            {visibleConcepts(lang).length > 3 && (
+              <button type="button" className="chip chip--quiet" aria-expanded={showAllTopics} data-testid="more-topics" onClick={() => setShowAllTopics((v) => !v)}>
+                {showAllTopics ? s.fewerTopics : s.moreTopics}
+              </button>
+            )}
             {due.length > 0 && (
               <button type="button" className={`chip ${styles.chipAccent}`} onClick={() => apply(startRevision(ctxRef.current, due))} disabled={busy}>
                 <RotateCcw size={16} aria-hidden="true" /> {s.reviseNow} ({due.length})

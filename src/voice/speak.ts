@@ -11,6 +11,8 @@ import { playQueue } from "@/lib/audioPlayer";
 import { splitIntoChunks } from "./chunk";
 import { getCachedAudio, putCachedAudio } from "./audioCache";
 import { markChunk } from "./timing";
+import { SpeechError } from "@/lib/speechErrors";
+import { isVoiceResting, noteVoiceFailure, voiceRestingReason } from "./voiceHealth";
 
 const tts = new HttpSpeechOutput();
 
@@ -20,7 +22,15 @@ async function produce(chunk: string, language: LanguageCode, signal?: AbortSign
     markChunk(true);
     return cached;
   }
-  const audio = await tts.speak(chunk, language, signal);
+  // Voice is resting after a failure: don't keep calling a service that is down.
+  if (isVoiceResting()) throw new SpeechError(voiceRestingReason() ?? "provider_error");
+  let audio: Blob;
+  try {
+    audio = await tts.speak(chunk, language, signal);
+  } catch (err) {
+    if (err instanceof SpeechError) noteVoiceFailure(err.code);
+    throw err;
+  }
   markChunk(false);
   void putCachedAudio(language, chunk, audio);
   return audio;

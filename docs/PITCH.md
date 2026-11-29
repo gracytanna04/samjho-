@@ -1,0 +1,33 @@
+# Samjho · સમજો: one page
+
+**Problem.** Indians lost **₹22,845 crore to cyber fraud in 2024**, and 22.68 lakh cyber-crime complaints were registered
+(Government reply in Parliament, July 2025; reported by [Scroll](https://scroll.in/latest/1084796/indians-lost-rs-22845-crore-to-cyber-fraud-in-2024-a-206-rise-from-previous-year-centre)
+and [IBTimes](https://www.ibtimes.co.in/over-22-6-lakh-cyber-crimes-registered-over-rs-22845-crore-lost-by-citizens-2024-centre-893487)).
+Scams target what people don't understand (OTP, UPI PIN, KYC), and banking help is mostly written English.
+
+**Who it's for.** Gujarati-speaking elders (55+) who use a smartphone for WhatsApp and calls, and their families who worry about them.
+
+**What it does.** A warm, voice-first companion. You speak, it answers in Gujarati:
+learn one banking idea a day, explain it back in your own words, revise it days later, and check a suspicious call before acting.
+A RUKO (stop) button on every screen stops everything and shows calm next steps, including 1930 and cybercrime.gov.in.
+
+**What's unique**
+
+- **Gujarati-first voice.** Built for Gujarati speech, with Sarvam's Indian-language voices, not English with translation.
+- **Deterministic safety rules.** Whether something is risky is decided by fixed, tested rules, never by an AI guess. AI only helps with listening and speaking.
+- **Teach-back and spaced revision.** People explain each idea in their own words, and Samjho checks again after 3, 7 and 21 days. That builds memory, not just exposure.
+- **Privacy by design.** Voice is never stored. Progress stays on the phone. No ads, no trackers, no accounts. OTP/PIN/card digits are hidden before anything leaves the phone.
+
+**Evidence so far (honest).**
+
+- Engineering: 630+ automated unit tests and 190+ browser checks, including forced failures (voice service down, budget used up, offline, microphone denied).
+- Real-user testing: **not started yet.** A ready-to-run kit for 5–8 elders is in `docs/USER_TEST_KIT.md`; results will be reported with sample size ("n = 6, not statistically significant").
+- Live Sarvam language quality: a probe script is ready (`docs/LANGUAGE_REPORT.md`) and has not yet been run on a real key.
+
+**Honest limits.** Gujarati text is a draft until native speakers and banking experts review it; the production site shows only reviewed Gujarati.
+Samjho can't listen to calls, can't block fraud, and doesn't connect to any bank. Voice needs internet. Small sample sizes will come first.
+
+**Roadmap.** (1) Native and banking review of all Gujarati; user study with 5–8 elders. (2) Real-key language probe; Hindi and Marathi content.
+(3) Pilots with senior-citizen groups and NGOs in Gujarat. (4) Family features: shared progress the elder chooses to send.
+
+**Ask.** Help with native-speaker and banking reviewers, introductions to elder groups for testing, and Sarvam API credits for the pilot.

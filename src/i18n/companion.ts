@@ -6,6 +6,7 @@
 // NOTE: Gujarati is a DRAFT until a fluent native speaker reviews it.
 
 import type { LanguageCode } from "./languages";
+import { withReviewed } from "@/content/reviewOverrides";
 
 export type CompanionStrings = {
   // ---- Samjho's promise (fixed, tested string) ----
@@ -21,6 +22,8 @@ export type CompanionStrings = {
   deleteHow: string;
   // ---- About ----
   aboutTitle: string;
+  /** Shown only once every Gujarati string is approved by native speakers. */
+  aboutReviewed: string;
   aboutWho: string;
   aboutWhoBody: string;
   aboutMakerPlaceholder: string;
@@ -158,6 +161,7 @@ const gu: CompanionStrings = {
     "સમજો તમારી માહિતી આ ફોનમાં જ રાખે છે. તમે માઇક દબાવો ત્યારે જ હું સાંભળું છું. તમારો અવાજ ફક્ત લખાણમાં ફેરવવા માટે મોકલાય છે, રાખવામાં આવતો નથી. અહીં જાહેરાત નથી, ટ્રેકિંગ નથી. સેટિંગ્સમાં એક બટનથી બધું ભૂંસી શકાય છે.",
   deleteHow: "બધું ભૂંસવા માટે: સેટિંગ્સ → બધું ભૂંસી નાખો.",
   aboutTitle: "સમજો વિશે",
+  aboutReviewed: "ગુજરાતી લખાણ મૂળ ગુજરાતી ભાષીઓએ અને બેંકિંગ સલામતીના લખાણ બેંકિંગ જાણકારોએ તપાસ્યા છે.",
   aboutWho: "કોણે બનાવ્યું",
   aboutWhoBody: "સમજો એક નાના, સ્વતંત્ર પ્રોજેક્ટ તરીકે બનાવવામાં આવ્યું છે. તે કોઈ બેંક કે સરકારી સંસ્થાનું નથી.",
   aboutMakerPlaceholder: "બનાવનારનું નામ અને ફોટો અહીં આવશે (હજી ઉમેરવાનું બાકી).",
@@ -296,6 +300,7 @@ const en: CompanionStrings = {
     "Samjho keeps your data on this phone. I listen only when you tap the mic. Your voice is sent only to turn it into text, and is not kept. There are no ads and no tracking. You can delete everything with one button in Settings.",
   deleteHow: "To delete everything: Settings → Delete everything.",
   aboutTitle: "About Samjho",
+  aboutReviewed: "Reviewed by native speakers. The Gujarati text was checked by native Gujarati speakers, and the safety content by banking experts.",
   aboutWho: "Who built it",
   aboutWhoBody: "Samjho is built as a small, independent project. It does not belong to any bank or government body.",
   aboutMakerPlaceholder: "The maker's name and photo go here (not added yet).",
@@ -415,10 +420,12 @@ const en: CompanionStrings = {
   draft: "Draft",
 };
 
-export const COMPANION_STRINGS: Record<"gu" | "en", CompanionStrings> = { gu, en };
+/** Raw Gujarati draft, for the reviewer sheet. */
+export const COMPANION_GU_DRAFT = gu;
+export const COMPANION_STRINGS: Record<"gu" | "en", CompanionStrings> = { gu: withReviewed("companion", gu), en };
 
 export function getCompanionStrings(lang: LanguageCode): CompanionStrings {
-  return lang === "en" ? en : gu;
+  return lang === "en" ? en : COMPANION_STRINGS.gu;
 }
 
 /** The promise must always mention these four secrets (tested). */

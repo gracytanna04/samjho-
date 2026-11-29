@@ -50,20 +50,23 @@ a real Sarvam key is marked **Blocked (needs key)** until it is tried on a real 
 | `SARVAM_TTS_SPEAKER_GU` | No | `pooja_gu_conversational` |
 | `SARVAM_TTS_SPEAKER_EN` | No | `sanchita_en_companion` |
 
-## Tests (last run, 29 Nov 2026)
+## Tests (last run, 29 Nov 2026, launch prompt)
 
-- Unit: `npm test`: 562 passed, 1 skipped (live-Sarvam only), 25 files.
+- Unit: `npm test`: 631 passed, 1 skipped (live-Sarvam only), 34 files.
 - `npx tsc --noEmit`, `npx eslint .`, `npm run build`: clean.
-- Browser journeys (`scripts/e2e/`, see `docs/TESTING.md`): journeys 29/29, voice 34/34, family 6/6,
-  M4 20/20, companion 43/43, no page errors.
-- Home interactive on throttled Slow 4G + 4x CPU (localhost, cold cache): ~2.4 s median (target < 2.5 s).
+- Browser (`scripts/e2e/`, see `docs/TESTING.md`): journeys 29/29, voice 34/34, family 6/6, M4 20/20,
+  companion 43/43, live-keys 25/25, launch 31/31, live-smoke 9/9 (local), QA sweep 69 combos 0 issues.
+- `npm run check:launch`: 21/22 (only missing item: `SARVAM_DAILY_CHAR_BUDGET` in your env).
+- Home interactive on throttled Slow 4G + 4x CPU (localhost): ~2.46 s (target < 2.5 s, borderline).
 
 ## Known limitations
 
 - Real Sarvam speech has not been heard yet (no key in the build environment).
 - Keyword rubrics can miss unusual phrasing or be fooled by negation. They were tuned on the
   example answers; real user testing will surface gaps.
-- All Gujarati text is an unreviewed draft.
+- All Gujarati text is an unreviewed draft. With `NEXT_PUBLIC_CONTENT_GATE=strict` (production default) the site shows English until strings are native_reviewed (safety: banking_reviewed) via `npm run review:import`.
+- At 360 px the header wraps to 3 rows (~175 px).
+- Not deployed yet; commands in `docs/DEPLOY.md`.
 - Microphone needs `localhost` or `https`.
 - Progress is per-device (no account sync yet). The v2 format has `updatedAt` per concept so it can be
   merged into a server later.

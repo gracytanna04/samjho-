@@ -16,7 +16,8 @@ import { CONCEPT_ICONS } from "./LearnScreen";
 import { contentLanguage, type ConceptId } from "@/content/concepts";
 import { getPack } from "@/content/packs";
 import { evaluateAnswer, type Evaluation } from "@/engine/evaluate";
-import { recordRecall, summariseProgress } from "@/lib/progress";
+import { daysSinceLearned, recordRecall, summariseProgress, REVIEW_INTERVAL_DAYS } from "@/lib/progress";
+import { trackLearning } from "@/lib/learningEvents";
 import { getLearningStrings } from "@/i18n/learning";
 import { daysBetween, formatDate } from "@/lib/format";
 
@@ -42,6 +43,7 @@ function RecallSession({ conceptId, onClose }: { conceptId: ConceptId; onClose: 
       return;
     }
     const passed = result.verdict === "understood";
+    trackLearning({ type: "recall", conceptId, passed, intervalDays: REVIEW_INTERVAL_DAYS[progress.concepts[conceptId]?.intervalIndex ?? 0] ?? 1, daysSinceLearned: daysSinceLearned(progress, conceptId, now()) });
     update((p, at) => recordRecall(p, conceptId, passed, at));
     setPhase(passed ? "passed" : "failed");
   }

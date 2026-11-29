@@ -15,6 +15,12 @@ export const LEGACY_PROGRESS_KEY = "samjho.progress.v1";
 
 /** Recall schedule in days: day 1, 3, 7, 21. */
 export const REVIEW_INTERVAL_DAYS = [1, 3, 7, 21] as const;
+
+/** Days (with decimals) since the concept was learned, or null. For on-device metrics. */
+export function daysSinceLearned(progress: Progress, id: ConceptId, now: Date): number | null {
+  const at = progress.concepts[id]?.learnedAt;
+  return at ? (now.getTime() - new Date(at).getTime()) / 86_400_000 : null;
+}
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type ExplanationStyle = "simple" | "analogy" | "story" | "alternative";

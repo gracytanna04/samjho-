@@ -225,3 +225,12 @@ See `PROJECT_STATUS.md` for the feature-by-feature status table.
   welcome back, offline / error / not-found states.
 - Tests: 562 unit, 132 browser checks across 5 scripts, 24 screenshots in `docs/screens/`.
 - Open: maker name/photo/contact email for About; native Gujarati review; real-device reminder test.
+
+## 29 Nov 2026 — Launch, real-user proof, judge demo
+
+- Security headers (CSP, HSTS, nosniff, Referrer-Policy, Permissions-Policy mic=self), privacy-safe JSON logs, `/api/ping` + uptime workflow.
+- Voice "resting" circuit breaker + banner; new `budget_exhausted` error; forced-failure tests.
+- Review pipeline: `docs/REVIEW_SHEET.csv` export, import with diff, ledger, strict/preview content gate, "Reviewed by native speakers" only when true.
+- `?study=1` researcher mode (on-device, CSV export), `/my-learning` metrics, `/demo` with QR and 3 paths.
+- Docs: LAUNCH_CHECKLIST, DEPLOY, USER_TEST_KIT, USER_TEST_RESULTS, DEMO_SCRIPT, PITCH, JUDGE_FAQ; README rewritten.
+- Tests: 631 unit; browser launch 31/31, QA sweep 69 combos clean. Not deployed or pushed.

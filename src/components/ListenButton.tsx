@@ -3,16 +3,14 @@
 // Speaks a piece of text with the server's text-to-speech (live mode only).
 // The audio always matches the text passed in. In demo mode it says so.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertCircle, Loader2, Square, Volume2 } from "lucide-react";
 import { useSettings } from "./SettingsProvider";
-import { HttpSpeechOutput } from "@/providers/browser/httpSpeech";
-import { playAudio, stopAudio } from "@/lib/audioPlayer";
+import { stopAudio } from "@/lib/audioPlayer";
+import { speakText } from "@/voice/speak";
 import { useAudioPlayback } from "@/hooks/useAudioPlayback";
 import { getLearningStrings } from "@/i18n/learning";
 import { SpeechError, speechErrorMessage, type SpeechErrorCode } from "@/lib/speechErrors";
-
-const tts = new HttpSpeechOutput();
 
 export function ListenButton({ text, compact = false }: { text: string; compact?: boolean }) {
   const { t, settings, voiceMode } = useSettings();
@@ -20,7 +18,6 @@ export function ListenButton({ text, compact = false }: { text: string; compact?
   const playback = useAudioPlayback();
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
   const [error, setError] = useState<SpeechErrorCode | null>(null);
-  const cache = useRef<{ text: string; blob: Blob } | null>(null);
 
   // If something else stops the audio (e.g. RUKO), go back to idle.
   useEffect(() => {
@@ -45,10 +42,11 @@ export function ListenButton({ text, compact = false }: { text: string; compact?
     setError(null);
     setState("loading");
     try {
-      const blob = cache.current?.text === text ? cache.current.blob : await tts.speak(text, settings.language);
-      cache.current = { text, blob };
+      // Shared path: sentence chunks, cached lesson audio first, and no provider
+      // calls while voice is resting after a failure (graceful degradation).
+      const done = speakText(text, settings.language);
       setState("playing");
-      await playAudio(blob);
+      await done;
       setState("idle");
     } catch (err) {
       setState("idle");

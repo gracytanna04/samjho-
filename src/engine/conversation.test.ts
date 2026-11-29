@@ -145,7 +145,7 @@ describe("Gujarati OTP lesson", () => {
     r = respond(r.ctx, { text: "samjayu nahi" }, noDue);
     expect(r.turns[0].text).toContain(CONVERSATION_STRINGS.gu.simplerIntro);
     expect(r.turns.at(-1)?.kind).toBe("question");
-    expect(r.effects).toEqual([{ type: "levelSeen", conceptId: "otp", style: "alternative" }]);
+    expect(r.effects).toEqual([{ type: "levelSeen", conceptId: "otp", style: "alternative" }, { type: "signal", signal: "dont_understand" }]);
   });
 
   it("ask me a question repeats the current question", () => {
@@ -348,7 +348,7 @@ describe("robustness", () => {
     const r = respond(start.ctx, { text: "OTP ક્યારેય ન આપવો", lowConfidence: true }, noDue);
     expect(r.ctx).toBe(start.ctx);
     expect(r.turns[0].text).toBe(CONVERSATION_STRINGS.gu.lowConfidence);
-    expect(r.effects).toEqual([]);
+    expect(r.effects).toEqual([{ type: "signal", signal: "retry" }]);
   });
 
   it("near-empty input asks to repeat", () => {

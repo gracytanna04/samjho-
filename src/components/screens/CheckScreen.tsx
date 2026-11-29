@@ -5,6 +5,7 @@
 // result is read aloud (Stop / Pause / Replay available). Typing remains a
 // fallback, and demo mode works fully by text. RUKO is global (GlobalRuko).
 
+import { trackLearning } from "@/lib/learningEvents";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -73,6 +74,7 @@ export function CheckScreen() {
   function runCheck(description: string, opts: { speak?: boolean } = {}) {
     const r = analyseSituation(description, lang);
     setResult(r);
+    trackLearning({ type: "safetyCheck", level: r.level });
     if (r.redacted) setText(r.redactedText);
     requestAnimationFrame(() => { resultRef.current?.focus({ preventScroll: true }); resultRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }); });
     if (opts.speak && live) void speakResult(r);

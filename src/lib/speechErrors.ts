@@ -12,6 +12,7 @@ export type SpeechErrorCode =
   | "too_long" // recording over 30 s or too many bytes
   | "no_speech" // provider returned an empty transcript
   | "rate_limited"
+  | "budget_exhausted" // today's voice budget is used up: text only until tomorrow
   | "bad_request"
   | "provider_error"
   | "mic_denied"
@@ -27,6 +28,7 @@ export const SPEECH_ERROR_CODES: readonly SpeechErrorCode[] = [
   "too_long",
   "no_speech",
   "rate_limited",
+  "budget_exhausted",
   "bad_request",
   "provider_error",
   "mic_denied",
@@ -56,6 +58,7 @@ export function speechErrorMessage(code: SpeechErrorCode, t: UiStrings): string 
     case "network": return t.errNetwork;
     case "auth": return t.errAuth;
     case "rate_limited": return t.errRateLimited;
+    case "budget_exhausted": return t.errBudget;
     case "bad_request": return t.errBadRequest;
     case "no_key": return t.errNoKey;
     case "provider_error": return t.errProvider;

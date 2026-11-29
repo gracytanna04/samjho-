@@ -5,6 +5,7 @@
 // NOTE: Gujarati is a DRAFT and must be reviewed by a fluent native speaker.
 // The stories are illustrative examples, not real people or real cases.
 
+import { withReviewed } from "./reviewOverrides";
 import type { ReviewStatus } from "./schema";
 import type { SourceId } from "./sources";
 
@@ -35,7 +36,8 @@ export type Story = {
   text: Record<StoryLang, StoryText>;
 };
 
-export const STORIES: Story[] = [
+/** Raw drafts (the reviewer sheet reads these). Use STORIES, which applies approved text. */
+export const STORIES_DRAFT: Story[] = [
   {
     id: "diwali-offer",
     months: [10, 11],
@@ -172,6 +174,8 @@ export const STORIES: Story[] = [
     },
   },
 ];
+
+export const STORIES: Story[] = STORIES_DRAFT.map((st) => ({ ...st, text: { ...st.text, gu: withReviewed(`stories.${st.id}`, st.text.gu) } }));
 
 /** ISO-like week number, used to rotate the story once a week. */
 export function weekNumber(d: Date): number {
