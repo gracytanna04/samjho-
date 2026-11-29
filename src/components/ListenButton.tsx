@@ -12,7 +12,11 @@ import { useAudioPlayback } from "@/hooks/useAudioPlayback";
 import { getLearningStrings } from "@/i18n/learning";
 import { SpeechError, speechErrorMessage, type SpeechErrorCode } from "@/lib/speechErrors";
 
-export function ListenButton({ text, compact = false }: { text: string; compact?: boolean }) {
+/**
+ * iconOnly: a round speaker button with no visible words ("read nothing" screens, Part A2):
+ * one tap reads the block aloud. `label` names it for screen readers.
+ */
+export function ListenButton({ text, compact = false, iconOnly = false, label }: { text: string; compact?: boolean; iconOnly?: boolean; label?: string }) {
   const { t, settings, voiceMode } = useSettings();
   const l = getLearningStrings(settings.language);
   const playback = useAudioPlayback();
@@ -30,7 +34,7 @@ export function ListenButton({ text, compact = false }: { text: string; compact?
 
   if (voiceMode !== "live") {
     // In demo mode, say once (not on every small button) that no audio exists.
-    return voiceMode === "demo" && !compact ? <span className="label-demo">{t.demoNoAudio}</span> : null;
+    return voiceMode === "demo" && !compact && !iconOnly ? <span className="label-demo">{t.demoNoAudio}</span> : null;
   }
 
   async function onClick() {
@@ -54,11 +58,21 @@ export function ListenButton({ text, compact = false }: { text: string; compact?
     }
   }
 
+  if (iconOnly) {
+    const name = state === "playing" ? l.stopListening : (label ?? l.listen);
+    return (
+      <button type="button" className={`speak-icon${state === "playing" ? " is-playing" : ""}`} data-speak onClick={onClick} disabled={state === "loading"} aria-label={name} title={name}>
+        {state === "loading" ? <Loader2 size={22} className="spin" aria-hidden="true" /> : state === "playing" ? <Square size={18} fill="currentColor" aria-hidden="true" /> : <Volume2 size={24} aria-hidden="true" />}
+      </button>
+    );
+  }
+
   return (
     <span className="listen">
       <button
         type="button"
         className={`btn ${state === "playing" ? "btn--danger" : "btn--secondary"}${compact ? " btn--sm" : ""}`}
+        data-speak
         onClick={onClick}
         disabled={state === "loading"}
         aria-live="polite"

@@ -107,10 +107,18 @@ describe("POST /api/tts", () => {
     expect(JSON.parse(f.mock.calls[0][1].body).text).not.toContain("123456");
   });
 
-  it("accepts a Sarvam code and a speaker, and uses v3 for Odia", async () => {
+  it("accepts a Sarvam code and a speaker, and uses v3 for Odia and Malayalam (no v4-flash voice)", async () => {
     const f = vi.fn().mockResolvedValue(json({ audios: [Buffer.from("x").toString("base64")] }));
-    await handleTts(ttsRequest({ text: "Namaskar.", languageCode: "od-IN" }), f);
+    await handleTts(ttsRequest({ text: "ନମସ୍କାର।", languageCode: "od-IN" }), f);
     expect(JSON.parse(f.mock.calls[0][1].body)).toMatchObject({ model: "bulbul:v3", speaker: "shreya" });
+    await handleTts(ttsRequest({ text: "നമസ്കാരം.", languageCode: "ml-IN" }), f);
+    expect(JSON.parse(f.mock.calls[1][1].body)).toMatchObject({ model: "bulbul:v3", speaker: "kavya" });
+  });
+
+  it("an English safety line in a preview language is read with the English/Hindi voice", async () => {
+    const f = vi.fn().mockResolvedValue(json({ audios: [Buffer.from("x").toString("base64")] }));
+    await handleTts(ttsRequest({ text: "Call 1930 / 1930 पर कॉल करें", languageCode: "ta-IN" }), f);
+    expect(JSON.parse(f.mock.calls[0][1].body)).toMatchObject({ language_code: "hi-IN" });
   });
 
   it("stops at the daily character budget", async () => {

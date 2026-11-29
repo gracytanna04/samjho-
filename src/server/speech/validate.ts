@@ -91,3 +91,19 @@ export function validateText(value: unknown): string {
   if (!text || text.length > MAX_TTS_CHARS) throw new SpeechError("bad_request");
   return text;
 }
+
+const SCRIPT: Record<string, RegExp> = {
+  hi: /[ऀ-ॿ]/, mr: /[ऀ-ॿ]/, bn: /[ঀ-৿]/, pa: /[਀-੿]/, gu: /[઀-૿]/,
+  od: /[଀-୿]/, ta: /[஀-௿]/, te: /[ఀ-౿]/, kn: /[ಀ-೿]/, ml: /[ഀ-ൿ]/,
+};
+
+/**
+ * A preview language shows unlocked safety lines in English (+ locked Hindi), never as an
+ * unchecked translation. Such a line has none of the language's own script, so it is read
+ * with the Hindi voice (if it has Hindi) or the English voice, not a Tamil voice reading English.
+ */
+export function voiceLanguageFor(text: string, langId: string): string {
+  const own = SCRIPT[langId];
+  if (!own || langId === "gu" || langId === "hi" || own.test(text)) return langId;
+  return SCRIPT.hi.test(text) ? "hi" : "en";
+}

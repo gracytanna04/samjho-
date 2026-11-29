@@ -63,6 +63,8 @@ export type SafetyStrings = {
   levelSuspicious: string;
   levelUnclear: string;
   levelSafe: string;
+  /** One big word for the verdict: the result is understood from icon + colour + this word alone. */
+  verdictWord: { high: string; suspicious: string; unclear: string; safe: string };
   warningSignsTitle: string;
   whyTitle: string;
   stepsTitle: string;
@@ -107,6 +109,8 @@ export type SafetyStrings = {
    */
   signalReadback: Partial<Record<SignalId, string>>;
   steps: Record<StepId, string>;
+  /** Each step in ≤ 6 words, shown big with its icon; the full sentence is spoken and read by screen readers. */
+  stepsShort: Record<StepId, string>;
   why: { high: string; suspicious: string; unclear: string; safe: string };
   clarify: { who: string; what: string; money: string };
   /** The 3 golden rules, shown and spoken after EVERY check, whatever the level. */
@@ -133,6 +137,7 @@ const gu: SafetyStrings = {
   levelSuspicious: "શંકાસ્પદ લાગે છે",
   levelUnclear: "મને ખાતરી નથી. તપાસ ન કરો ત્યાં સુધી તેને જોખમી ગણો",
   levelSafe: "સામાન્ય બેંકિંગ પગલું લાગે છે",
+  verdictWord: { high: "રોકો", suspicious: "સાવધાન", unclear: "ખાતરી નથી", safe: "સામાન્ય" },
   warningSignsTitle: "ચેતવણીના સંકેતો",
   whyTitle: "આ કેમ મહત્વનું છે",
   stepsTitle: "હવે શું કરવું",
@@ -153,8 +158,8 @@ const gu: SafetyStrings = {
   rukoSub: "રુકો",
   resultTitle: "તપાસનું પરિણામ",
   tellWhatHappened: "શું થયું તે કહો",
-  rukoScreenTitle: "રુકો. તમે કોઈ મુશ્કેલીમાં નથી.",
-  rukoScreenIntro: "ચાલો, સાથે રોકાઈએ. ઊંડો શ્વાસ લો. આ પગલાં એક પછી એક કરીએ.",
+  rukoScreenTitle: "રુકો. તમે મુશ્કેલીમાં નથી.",
+  rukoScreenIntro: "ધીમો, ઊંડો શ્વાસ લો.",
   rukoStepsTitle: "હમણાં શું કરવું",
   rukoReportBody: "પૈસા ગયા હોય કે છેતરપિંડીની શંકા હોય તો આ ફરિયાદના વિકલ્પો છે. સમજો તમારા વતી ફરિયાદ કરતું નથી અને પૈસા પાછા લાવી શકતું નથી.",
   rukoLimits: "સમજો ફોન કૉલ સાંભળી શકતું નથી, કૉલ કરનારને ચકાસી શકતું નથી અને બેંક સાથે જોડાયેલું નથી. શંકા હોય તો બેંકને જાતે ફોન કરો.",
@@ -235,6 +240,23 @@ const gu: SafetyStrings = {
     official_number: "બેંકનો નંબર ફક્ત કાર્ડ, પાસબુક કે સત્તાવાર ઍપમાંથી લો, ગૂગલ પરથી નહીં.",
     loan_registered: "લોન ફક્ત બેંક કે RBI માં નોંધાયેલી સંસ્થા પાસેથી લો. લોન પહેલાં કોઈ ફી ન ભરો.",
   },
+  stepsShort: {
+    no_secrets: "OTP, PIN, CVV કોઈને ન આપો",
+    no_approve: "અજાણી પેમેન્ટ રિક્વેસ્ટ મંજૂર ન કરો",
+    hang_up: "ફોન મૂકી દો, જવાબ ન આપો",
+    no_links_apps: "અજાણી લિંક કે ઍપ નહીં",
+    call_bank: "બેંકને જાતે ફોન કરો",
+    report: "ફરિયાદ: 1930 પર ફોન કરો",
+    lost_1930: "હમણાં જ 1930 પર ફોન કરો",
+    lost_portal: "cybercrime.gov.in પર ફરિયાદ કરો",
+    lost_block: "કાર્ડ અને UPI તરત બંધ કરાવો",
+    verify_official: "શંકા હોય તો શાખામાં પૂછો",
+    receive_no_pin: "પૈસા મેળવવા PIN ન જોઈએ",
+    call_operator: "ઓપરેટર અને બેંકને તરત ફોન કરો",
+    no_agency_money: "પોલીસ ફોન પર ધરપકડ ન કરે",
+    official_number: "નંબર ફક્ત કાર્ડ કે પાસબુકમાંથી",
+    loan_registered: "લોન પહેલાં કોઈ ફી નહીં",
+  },
   why: {
     high: "આ માહિતી કે મંજૂરીથી કોઈ તમારા ખાતામાંથી પૈસા કાઢી શકે છે. એક વખત પૈસા ગયા પછી પાછા મેળવવા મુશ્કેલ છે.",
     suspicious: "આ સ્થિતિમાં છેતરપિંડીના સામાન્ય સંકેતો છે. આગળ વધતા પહેલાં બેંક સાથે જાતે ખાતરી કરો.",
@@ -258,7 +280,7 @@ const gu: SafetyStrings = {
 };
 
 const en: SafetyStrings = {
-  title: "Check a Suspicious Situation",
+  title: "Check a call or message",
   subtitle: "Say or type what happened. Samjho will show warning signs and safe next steps.",
   inputLabel: "What happened?",
   placeholder: "e.g. Someone called saying they are from my bank and asked for my OTP.",
@@ -273,6 +295,7 @@ const en: SafetyStrings = {
   levelSuspicious: "Looks suspicious",
   levelUnclear: "I'm not sure. Treat it as risky until you check",
   levelSafe: "Looks like a normal banking step",
+  verdictWord: { high: "STOP", suspicious: "CAREFUL", unclear: "UNSURE", safe: "NORMAL" },
   warningSignsTitle: "Warning signs",
   whyTitle: "Why it matters",
   stepsTitle: "What to do now",
@@ -293,8 +316,8 @@ const en: SafetyStrings = {
   rukoSub: "Stop",
   resultTitle: "Check result",
   tellWhatHappened: "Tell me what happened",
-  rukoScreenTitle: "Stop. You are not in trouble.",
-  rukoScreenIntro: "Let's stop together. Take a slow breath, and we'll follow these steps one by one.",
+  rukoScreenTitle: "Stop. You're not in trouble.",
+  rukoScreenIntro: "Take a slow, deep breath.",
   rukoStepsTitle: "What to do right now",
   rukoReportBody: "If money was taken or you suspect fraud, these are your reporting options. Samjho does not report for you and cannot reverse transactions.",
   rukoLimits: "Samjho can't listen to calls, can't verify callers and is not connected to any bank. If in doubt, call your bank yourself.",
@@ -374,6 +397,23 @@ const en: SafetyStrings = {
     no_agency_money: "Real police or agencies don't arrest anyone over a call or ask for money. Cut the call.",
     official_number: "Take your bank's number only from your card, passbook or official app, not from Google.",
     loan_registered: "Borrow only from a bank or an RBI-registered lender. Never pay a fee before the loan.",
+  },
+  stepsShort: {
+    no_secrets: "Never share OTP, PIN, CVV",
+    no_approve: "Don't approve payment requests",
+    hang_up: "Hang up. Don't reply.",
+    no_links_apps: "No unknown links or apps",
+    call_bank: "Call your bank yourself",
+    report: "Report: call 1930",
+    lost_1930: "Call 1930 right now",
+    lost_portal: "Complain at cybercrime.gov.in",
+    lost_block: "Block card and UPI now",
+    verify_official: "Still unsure? Ask your branch",
+    receive_no_pin: "No PIN to receive money",
+    call_operator: "Call operator and bank now",
+    no_agency_money: "Police never arrest by phone",
+    official_number: "Bank number: card or passbook",
+    loan_registered: "No fee before a loan",
   },
   why: {
     high: "With this information or approval, someone can take money from your account. Once money is gone it is hard to get back.",

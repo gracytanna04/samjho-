@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/manrope";
-import "@fontsource/noto-sans-gujarati/500.css";
-import "@fontsource/noto-sans-gujarati/700.css";
+import "./fonts.css"; // every Indian script: the phone's own font first, download only if missing
 // Fonts for planned languages are added back when a language is actually offered
 // (keeps the CSS every page downloads small on cheap phones).
 import "./globals.css";
@@ -16,8 +15,6 @@ import { DemoBanner } from "@/components/DemoBanner";
 import { AppHeader } from "@/components/AppHeader";
 import { GlobalRuko } from "@/components/GlobalRuko";
 import { LazyExtras } from "@/components/LazyExtras";
-import { OfflineSupport } from "@/components/OfflineSupport";
-import { UndoBar } from "@/components/UndoBar";
 import { DEFAULT_LANGUAGE, availableLanguages } from "@/i18n/languages";
 
 // Applies the saved comfort settings (text size, bright mode) before the first paint,
@@ -55,10 +52,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <TestModeBanner />
               <div id="main">{children}</div>
               <GlobalRuko />
-              <UndoBar />
               <LearningTracker />
               <LazyExtras />
-              <OfflineSupport />
             </CompanionProvider>
           </LearningProvider>
         </SettingsProvider>

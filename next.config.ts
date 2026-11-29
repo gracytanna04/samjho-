@@ -1,4 +1,13 @@
 import type { NextConfig } from "next";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+
+// Changes whenever frozen or locked translations change, so phones fetch the new version.
+const i18nRev = createHash("sha256")
+  .update(readFileSync("src/i18n/extra/frozen.json"))
+  .update(readFileSync("src/i18n/extra/locked.json"))
+  .digest("hex")
+  .slice(0, 10);
 
 // Security headers for every response.
 // - CSP: everything comes from our own origin. Sarvam is called ONLY by our
@@ -46,6 +55,7 @@ const nextConfig: NextConfig = {
   // Styles arrive with the HTML: no render-blocking CSS request on slow 3G/4G (Part 5 speed).
   experimental: { inlineCss: true },
   poweredByHeader: false,
+  env: { NEXT_PUBLIC_I18N_REV: i18nRev }, // a content hash, not a secret
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },

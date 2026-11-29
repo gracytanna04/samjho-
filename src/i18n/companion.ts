@@ -116,6 +116,8 @@ export type CompanionStrings = {
   deletedSpoken: string;
   // ---- Safety / RUKO calm lines ----
   safetyCalm: string;
+  /** Opens the written words of a lesson or story (voice comes first). */
+  readWords: string;
   rukoTogether: string;
   // ---- States ----
   offline: string;
@@ -256,7 +258,8 @@ const gu: CompanionStrings = {
   micOff: "માઇક બંધ છે",
   micOn: "સાંભળું છું… બંધ કરવા દબાવો",
   deletedSpoken: "બધું આ ફોનમાંથી ભૂંસાઈ ગયું છે.",
-  safetyCalm: "ધીમે ધીમે કરીએ. તમે કોઈ મુશ્કેલીમાં નથી.",
+  safetyCalm: "તમે મુશ્કેલીમાં નથી.",
+  readWords: "શબ્દો વાંચો",
   rukoTogether: "તમે કોઈ મુશ્કેલીમાં નથી. ચાલો, સાથે રોકાઈએ.",
   offline: "ઇન્ટરનેટ નથી.",
   offlineBody: "તમારા સાચવેલા પાઠ હજી ચાલે છે.",
@@ -395,7 +398,8 @@ const en: CompanionStrings = {
   micOff: "Mic is off",
   micOn: "Listening… tap to stop",
   deletedSpoken: "Everything has been deleted from this phone.",
-  safetyCalm: "Let's go slowly. You are not in trouble.",
+  safetyCalm: "You are not in trouble.",
+  readWords: "Read the words",
   rukoTogether: "You are not in trouble. Let's stop together.",
   offline: "No internet.",
   offlineBody: "Your saved lessons still work.",

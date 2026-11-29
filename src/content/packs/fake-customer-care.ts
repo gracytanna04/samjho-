@@ -1,10 +1,8 @@
 // Fake customer-care number pack. Draft: needs native Gujarati and banking review.
 import type { ConceptPack } from "../schema";
 
-export const FAKE_CUSTOMER_CARE_VOICE = {
-  gu: "ગૂગલ કે સોશિયલ મીડિયા પર મળેલો કસ્ટમર કેર નંબર ખોટો હોઈ શકે. બેંકનો નંબર ફક્ત કાર્ડની પાછળ, પાસબુકમાં કે બેંકની સત્તાવાર ઍપમાંથી લો. સાચો કસ્ટમર કેર ક્યારેય OTP, PIN નથી માંગતો કે ઍપ નાખવાનું નથી કહેતો.",
-  en: "A customer care number found on Google or social media can be fake. Take your bank's number only from the back of your card, your passbook or the bank's official app. Real customer care never asks for your OTP or PIN, or asks you to install an app.",
-};
+import { FAKE_CUSTOMER_CARE_VOICE } from "../scamVoice";
+export { FAKE_CUSTOMER_CARE_VOICE };
 
 export const fakeCustomerCarePack: Record<"gu" | "en", ConceptPack> = {
   gu: {

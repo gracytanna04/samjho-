@@ -8,14 +8,7 @@
 
 import type { LanguageCode } from "@/i18n/languages";
 import { itemTextTable } from "@/i18n/extra/registry";
-import { UPI_COLLECT_VOICE } from "./packs/upi-collect";
-import { QR_SCAM_VOICE } from "./packs/qr-scam";
-import { SCREEN_SHARE_VOICE } from "./packs/screen-share";
-import { FAKE_LOAN_APP_VOICE } from "./packs/fake-loan-app";
-import { SIM_SWAP_VOICE } from "./packs/sim-swap";
-import { FAKE_CUSTOMER_CARE_VOICE } from "./packs/fake-customer-care";
-import { DIGITAL_ARREST_VOICE } from "./packs/digital-arrest";
-import { FAKE_KYC_LINK_VOICE } from "./packs/fake-kyc-link";
+import { UPI_COLLECT_VOICE, QR_SCAM_VOICE, SCREEN_SHARE_VOICE, FAKE_LOAN_APP_VOICE, SIM_SWAP_VOICE, FAKE_CUSTOMER_CARE_VOICE, DIGITAL_ARREST_VOICE, FAKE_KYC_LINK_VOICE } from "./scamVoice";
 
 export type ConceptId =
   | "otp"

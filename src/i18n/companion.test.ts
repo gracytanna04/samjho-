@@ -44,7 +44,7 @@ describe("tone: no dark patterns", () => {
     for (const lang of ["gu", "en"] as const) expect(COMPANION_STRINGS[lang].welcomeBack).not.toMatch(/\d/);
   });
   it("the safety and RUKO lines reassure", () => {
-    expect(COMPANION_STRINGS.en.safetyCalm).toBe("Let's go slowly. You are not in trouble.");
+    expect(COMPANION_STRINGS.en.safetyCalm).toBe("You are not in trouble.");
     expect(COMPANION_STRINGS.en.rukoTogether).toBe("You are not in trouble. Let's stop together.");
   });
   it("Gujarati uses the respectful તમે form, not તું", () => {

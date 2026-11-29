@@ -17,8 +17,9 @@ stored, progress stays on your phone, and there are no ads or trackers.
 | --- | --- | --- | --- | --- | --- |
 | ![Home](docs/screens/launch/home-360-gu.png) | ![Talk](docs/screens/launch/talk-360-gu.png) | ![Check](docs/screens/launch/check-360-en.png) | ![RUKO](docs/screens/launch/ruko-360-gu.png) | ![My learning](docs/screens/launch/my-learning-360-en.png) | ![Demo](docs/screens/launch/demo-360-en.png) |
 
-With a Sarvam key, 9 more Indian languages can be chosen. They are machine translated and unreviewed, and
-labelled so in the app (see [DEPLOY.md](docs/DEPLOY.md#languages-what-translation-costs-and-how-to-pay-only-once)).
+**Languages:** Gujarati first (native-speaker review in progress); English; 9 more languages in preview
+(machine translated, unreviewed; offered only after their one-time translation is frozen; safety lines stay in
+English + checked Hindi until a native reader locks them) (see [DEPLOY.md](docs/DEPLOY.md#languages-what-translation-costs-and-how-to-pay-only-once)).
 
 Screenshots at 360 px from the local build (Gujarati text is a draft until reviewed).
 

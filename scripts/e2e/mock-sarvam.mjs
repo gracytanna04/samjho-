@@ -11,7 +11,7 @@ import http from "node:http";
 
 const PORT = Number(process.argv[2] ?? 4010);
 const EXPECT_KEY = process.env.MOCK_EXPECT_KEY ?? "";
-const state = { mode: "ok", transcript: "OTP એટલે શું?", stt: 0, tts: 0, keyOk: null, lastTtsText: "", ttsModels: [], dicts: 0, translate: 0, translateChars: 0, lastTranslate: null };
+const state = { mode: "ok", transcript: "OTP એટલે શું?", stt: 0, tts: 0, keyOk: null, lastTtsText: "", ttsModels: [], dicts: 0, translate: 0, translateChars: 0, lastTranslate: null, translateLog: [] };
 // Simulated translation: English → a language gets a native-script marker word in front;
 // a language → English removes it. Real wording is NOT produced (this is a fake).
 const MARK = { "hi-IN": "हि", "mr-IN": "म", "bn-IN": "বা", "ta-IN": "த", "te-IN": "తె", "kn-IN": "ಕ", "pa-IN": "ਪੰ", "ml-IN": "മ", "od-IN": "ଓ" };
@@ -44,9 +44,10 @@ const send = (res, status, obj) => { res.writeHead(status, { "content-type": "ap
 http.createServer(async (req, res) => {
   const body = await readBody(req);
   if (req.url === "/__mock/mode") { state.mode = JSON.parse(body.toString()).mode; return send(res, 200, { ok: true }); }
+  if (req.url === "/__mock/translate-flaw") { state.translateFlaw = JSON.parse(body.toString()).flaw; return send(res, 200, { ok: true }); }
   if (req.url === "/__mock/transcript") { state.transcript = JSON.parse(body.toString()).text; return send(res, 200, { ok: true }); }
   if (req.url === "/__mock/stats") return send(res, 200, state);
-  if (req.url === "/__mock/reset") { Object.assign(state, { mode: "ok", stt: 0, tts: 0, keyOk: null, lastTtsText: "", ttsModels: [], translate: 0, translateChars: 0, lastTranslate: null }); return send(res, 200, { ok: true }); }
+  if (req.url === "/__mock/reset") { Object.assign(state, { mode: "ok", stt: 0, tts: 0, keyOk: null, lastTtsText: "", ttsModels: [], translate: 0, translateChars: 0, lastTranslate: null, translateFlaw: null, translateLog: [] }); return send(res, 200, { ok: true }); }
 
   // Record only whether the right key arrived (never echo it).
   const key = req.headers["api-subscription-key"];
@@ -75,10 +76,15 @@ http.createServer(async (req, res) => {
     const j = JSON.parse(body.toString());
     state.translate++;
     state.translateChars += j.input.length;
+    state.translateLog.push({ from: j.source_language_code, to: j.target_language_code });
     state.lastTranslate = { from: j.source_language_code, to: j.target_language_code, model: j.model, mode: j.mode, chars: j.input.length };
     if (j.input.length > 1000) return send(res, 400, { error: { message: "input too long (simulated)" } });
     let out = j.input;
-    if (j.source_language_code === "en-IN") out = `${MARK[j.target_language_code] ?? "?"} ${j.input}`;
+    if (j.source_language_code === "en-IN") {
+      out = `${MARK[j.target_language_code] ?? "?"} ${j.input}`;
+      // "lossy": a bad translator that drops "never"/"don't" and spells OTP out (tests the QA and glossary checks)
+      if (state.translateFlaw === "lossy") out = out.replace(/\b(never|Never|don't|Don't) /g, "").replace(/\bOTP\b/g, "ஓடிபி");
+    }
     else if (j.target_language_code === "en-IN") out = j.input.replace(new RegExp(`^${MARK[j.source_language_code] ?? "\\0"}\\s*`), "");
     return send(res, 200, { request_id: "sim", translated_text: out, source_language_code: j.source_language_code });
   }

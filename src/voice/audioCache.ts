@@ -6,7 +6,9 @@
 // The key includes the voice (model + speaker), so changing the voice never
 // plays old audio.
 
-import { audioKey, isFixedChunk } from "./fixedLines";
+// fixedLines pulls in every lesson pack: load it only when audio is actually cached or played,
+// never on Home's first load (Part A1 speed).
+const fixedLines = () => import("./fixedLines");
 
 const CACHE_NAME = "samjho-tts-v1";
 type Manifest = { voices: Record<string, string>; files: Record<string, string> };
@@ -30,6 +32,7 @@ function manifest(): Promise<Manifest | null> {
 }
 
 async function keyFor(lang: string, chunk: string): Promise<string | null> {
+  const { audioKey, isFixedChunk } = await fixedLines();
   if (!isFixedChunk(lang, chunk)) return null;
   const voice = (await voices())[lang];
   return voice ? audioKey(voice, lang, chunk) : null;

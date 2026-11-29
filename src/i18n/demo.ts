@@ -11,6 +11,8 @@ export type DemoStrings = {
   hearGujaratiLine: string;
   hearDemo: string;
   langTitle: string;
+  /** Honest language line: never "supports 11 languages" without the qualifier. */
+  langStatus: (guReviewed: boolean, previews: number) => string;
   evidenceTitle: string;
   evidencePending: (date: string | null) => string;
   evidenceSome: (n: number) => string;
@@ -36,6 +38,7 @@ const gu: DemoStrings = {
   hearGujaratiLine: "નમસ્તે. હું સમજો છું. તમારો OTP ક્યારેય કોઈને ન કહો, બેંકને પણ નહીં.",
   hearDemo: "ડેમો મોડ: અવાજ બંધ છે.",
   langTitle: "ભાષા",
+  langStatus: (r, n) => `${r ? "ગુજરાતી મૂળ ભાષીઓએ તપાસેલું" : "ગુજરાતી પહેલું (મૂળ ભાષીની તપાસ ચાલુ છે)"}${n ? `; બીજી ${n} ભાષાઓ પ્રિવ્યૂમાં (મશીન અનુવાદ)` : ""}.`,
   evidenceTitle: "વડીલો સાથેની ચકાસણી",
   evidencePending: (date) => (date ? `ચકાસણી ચાલુ છે. પરિણામો ${date} સુધીમાં.` : "ચકાસણી ચાલુ છે. પરિણામો થોડા સમયમાં."),
   evidenceSome: (n) => `${n} વડીલો સાથે ચકાસણી (સંમતિ સાથે)`,
@@ -61,6 +64,7 @@ const en: DemoStrings = {
   hearGujaratiLine: "નમસ્તે. હું સમજો છું. તમારો OTP ક્યારેય કોઈને ન કહો, બેંકને પણ નહીં.",
   hearDemo: "Demo mode: voice is off.",
   langTitle: "Language",
+  langStatus: (r, n) => `${r ? "Gujarati reviewed by native speakers" : "Gujarati first (native-speaker review in progress)"}${n ? `; ${n} more languages in preview (machine translated)` : ""}.`,
   evidenceTitle: "Testing with elders",
   evidencePending: (date) => (date ? `Testing in progress — results by ${date}.` : "Testing in progress — results to follow."),
   evidenceSome: (n) => `Tested with ${n} elders (with consent)`,

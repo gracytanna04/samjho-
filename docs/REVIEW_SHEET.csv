@@ -582,7 +582,7 @@ ui.limitsNote,"Samjho can't listen to phone calls, can't verify who is calling, 
 ui.checkerComing,Describing your situation by voice arrives in the next phase.,તમારી સ્થિતિ બોલીને તપાસવાની સુવિધા આગળના તબક્કામાં આવશે.,App text,,draft,,c93f478b
 ui.reviseTitle,Revise What I Learned,શીખેલું ફરી યાદ કરો,App text,,draft,,ef265479
 ui.reviseSubtitle,"Topics come back on day 1, 3, 7 and 21.","દિવસ 1, 3, 7 અને 21 પર વિષયો ફરી પૂછવામાં આવશે.",App text,,draft,,6f7f1649
-ui.reviseEmpty,Nothing to revise yet. Finish a lesson first.,હજી યાદ કરવા માટે કંઈ નથી. પહેલાં એક પાઠ પૂરો કરો.,App text,,draft,,5e0b4326
+ui.reviseEmpty,Learn a lesson first.,પહેલાં એક પાઠ શીખો.,App text,,draft,,ef074b30
 ui.reviseDue,Due today,આજે યાદ કરવાના,App text,,draft,,7349a225
 ui.reviseUpcoming,Coming up,પછી યાદ કરવાના,App text,,draft,,b1b5e9dd
 ui.familyTitle,Family Voice,પરિવારનો અવાજ,App text,,draft,,a09d70de
@@ -619,6 +619,8 @@ ui.homePrivacy,"Samjho never asks for your OTP, PIN or password. Your data stays
 ui.draftPill,Draft translation,ડ્રાફ્ટ અનુવાદ,App text,,draft,,3ee45425
 ui.draftNote,Gujarati text is still a draft. A native speaker and a banking expert will review it.,ગુજરાતી લખાણ હજી ડ્રાફ્ટ છે. મૂળ ગુજરાતી ભાષી અને બેંકિંગ નિષ્ણાત તપાસશે.,App text,,draft,,3facd364
 ui.machinePill,Machine translated,મશીન અનુવાદ,App text,,draft,,13ddbc42
+ui.previewGroup,Preview languages (machine translated),પ્રિવ્યૂ ભાષાઓ (મશીન અનુવાદ),App text,,draft,,1acb4513
+ui.previewSpoken,This language is new. Ask a family member if anything is unclear.,આ ભાષા નવી છે. કંઈ સમજાય નહીં તો પરિવારના કોઈ સભ્યને પૂછો.,App text,,draft,,ef431280
 ui.machineNote,This language is machine-translated from English and has not been checked by a native speaker. There may be mistakes. The safety rules stay the same.,આ ભાષા અંગ્રેજીમાંથી મશીનથી અનુવાદિત છે અને કોઈ મૂળ ભાષીએ તપાસી નથી. ભૂલો હોઈ શકે. સલામતીના નિયમો એ જ રહે છે.,App text,,draft,,192c7fa8
 ui.langLoading,Getting the language…,ભાષા લાવી રહ્યા છીએ…,App text,,draft,,ae299fc9
 ui.langLoadFailed,Couldn't get this language right now. Check the internet and try again.,આ ભાષા અત્યારે લાવી શકાઈ નહીં. ઇન્ટરનેટ તપાસીને ફરી પ્રયત્ન કરો.,App text,,draft,,626a7042
@@ -733,7 +735,8 @@ companion.familyNoteToggleHint,"It shows once when the elder opens Home, then hi
 companion.micOff,Mic is off,માઇક બંધ છે,Daily companion,,draft,,a8927302
 companion.micOn,Listening… tap to stop,સાંભળું છું… બંધ કરવા દબાવો,Daily companion,,draft,,75d79fcf
 companion.deletedSpoken,Everything has been deleted from this phone.,બધું આ ફોનમાંથી ભૂંસાઈ ગયું છે.,Daily companion,,draft,,03965e3e
-companion.safetyCalm,Let's go slowly. You are not in trouble.,ધીમે ધીમે કરીએ. તમે કોઈ મુશ્કેલીમાં નથી.,Daily companion,,draft,,c171cf15
+companion.safetyCalm,You are not in trouble.,તમે મુશ્કેલીમાં નથી.,Daily companion,,draft,,2fb7cc75
+companion.readWords,Read the words,શબ્દો વાંચો,Daily companion,,draft,,9e638e65
 companion.rukoTogether,You are not in trouble. Let's stop together.,"તમે કોઈ મુશ્કેલીમાં નથી. ચાલો, સાથે રોકાઈએ.",Daily companion,,draft,,0f6c05ad
 companion.offline,No internet.,ઇન્ટરનેટ નથી.,Daily companion,,draft,,40d732b7
 companion.offlineBody,Your saved lessons still work.,તમારા સાચવેલા પાઠ હજી ચાલે છે.,Daily companion,,draft,,cd8bff39
@@ -927,7 +930,7 @@ talk.modeLabels.idle,Conversation,વાતચીત,Talk screen,,draft,,fb23df7
 talk.modeLabels.learning,Lesson,પાઠ,Talk screen,,draft,,c60e081b
 talk.modeLabels.revision,Revision,રિવિઝન,Talk screen,,draft,,bd1af735
 talk.modeLabels.safety,Safety check,સલામતી તપાસ,Talk screen,,draft,,87f7ad19
-safety.title,Check a Suspicious Situation,શંકાસ્પદ સ્થિતિ તપાસો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,ed996592
+safety.title,Check a call or message,શંકાસ્પદ સ્થિતિ તપાસો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,ed996592
 safety.subtitle,Say or type what happened. Samjho will show warning signs and safe next steps.,શું થયું તે બોલો અથવા લખો. સમજો ચેતવણીના સંકેતો અને સલામત પગલાં બતાવશે.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,942506dc
 safety.inputLabel,What happened?,શું થયું?,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,7e37a34c
 safety.placeholder,e.g. Someone called saying they are from my bank and asked for my OTP.,દા.ત. કોઈએ ફોન કરીને બેંકમાંથી બોલું છું કહી OTP માંગ્યો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,bfedda4c
@@ -941,6 +944,10 @@ safety.levelHigh,High risk: stop now,ખૂબ જોખમી: હમણાં 
 safety.levelSuspicious,Looks suspicious,શંકાસ્પદ લાગે છે,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,dc2b934f
 safety.levelUnclear,I'm not sure. Treat it as risky until you check,મને ખાતરી નથી. તપાસ ન કરો ત્યાં સુધી તેને જોખમી ગણો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,b38fad41
 safety.levelSafe,Looks like a normal banking step,સામાન્ય બેંકિંગ પગલું લાગે છે,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,bc73db1d
+safety.verdictWord.high,STOP,રોકો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,920ca968
+safety.verdictWord.suspicious,CAREFUL,સાવધાન,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,98ab7c53
+safety.verdictWord.unclear,UNSURE,ખાતરી નથી,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,1bdf1ebe
+safety.verdictWord.safe,NORMAL,સામાન્ય,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,d3d54c3f
 safety.warningSignsTitle,Warning signs,ચેતવણીના સંકેતો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,1a25ca4b
 safety.whyTitle,Why it matters,આ કેમ મહત્વનું છે,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,416d5b69
 safety.stepsTitle,What to do now,હવે શું કરવું,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,ce7a4c7c
@@ -961,8 +968,8 @@ safety.clear,Clear,સાફ કરો,SAFETY check and RUKO (needs banking revi
 safety.rukoSub,Stop,રુકો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,ecaf9f12
 safety.resultTitle,Check result,તપાસનું પરિણામ,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,f5f4b3be
 safety.tellWhatHappened,Tell me what happened,શું થયું તે કહો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,83d47a93
-safety.rukoScreenTitle,Stop. You are not in trouble.,રુકો. તમે કોઈ મુશ્કેલીમાં નથી.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,6d6dec50
-safety.rukoScreenIntro,"Let's stop together. Take a slow breath, and we'll follow these steps one by one.","ચાલો, સાથે રોકાઈએ. ઊંડો શ્વાસ લો. આ પગલાં એક પછી એક કરીએ.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,de24592c
+safety.rukoScreenTitle,Stop. You're not in trouble.,રુકો. તમે મુશ્કેલીમાં નથી.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,7c312d26
+safety.rukoScreenIntro,"Take a slow, deep breath.","ધીમો, ઊંડો શ્વાસ લો.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,2f2026ec
 safety.rukoStepsTitle,What to do right now,હમણાં શું કરવું,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,fa062e7b
 safety.rukoReportBody,"If money was taken or you suspect fraud, these are your reporting options. Samjho does not report for you and cannot reverse transactions.",પૈસા ગયા હોય કે છેતરપિંડીની શંકા હોય તો આ ફરિયાદના વિકલ્પો છે. સમજો તમારા વતી ફરિયાદ કરતું નથી અને પૈસા પાછા લાવી શકતું નથી.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,b415acd2
 safety.rukoLimits,"Samjho can't listen to calls, can't verify callers and is not connected to any bank. If in doubt, call your bank yourself.","સમજો ફોન કૉલ સાંભળી શકતું નથી, કૉલ કરનારને ચકાસી શકતું નથી અને બેંક સાથે જોડાયેલું નથી. શંકા હોય તો બેંકને જાતે ફોન કરો.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,8fb67b02
@@ -1037,6 +1044,21 @@ safety.steps.call_operator,"From another phone, call your mobile operator and yo
 safety.steps.no_agency_money,Real police or agencies don't arrest anyone over a call or ask for money. Cut the call.,સાચી પોલીસ કે કોઈ એજન્સી ફોન પર ધરપકડ નથી કરતી અને પૈસા નથી માંગતી. કૉલ કાપી નાખો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,659423c7
 safety.steps.official_number,"Take your bank's number only from your card, passbook or official app, not from Google.","બેંકનો નંબર ફક્ત કાર્ડ, પાસબુક કે સત્તાવાર ઍપમાંથી લો, ગૂગલ પરથી નહીં.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,6bbcbf9b
 safety.steps.loan_registered,Borrow only from a bank or an RBI-registered lender. Never pay a fee before the loan.,લોન ફક્ત બેંક કે RBI માં નોંધાયેલી સંસ્થા પાસેથી લો. લોન પહેલાં કોઈ ફી ન ભરો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,18d4343d
+safety.stepsShort.no_secrets,"Never share OTP, PIN, CVV","OTP, PIN, CVV કોઈને ન આપો",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,1ce42912
+safety.stepsShort.no_approve,Don't approve payment requests,અજાણી પેમેન્ટ રિક્વેસ્ટ મંજૂર ન કરો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,df3811bc
+safety.stepsShort.hang_up,Hang up. Don't reply.,"ફોન મૂકી દો, જવાબ ન આપો",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,b3e3d2ed
+safety.stepsShort.no_links_apps,No unknown links or apps,અજાણી લિંક કે ઍપ નહીં,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,a73b8065
+safety.stepsShort.call_bank,Call your bank yourself,બેંકને જાતે ફોન કરો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,eeb7c3c1
+safety.stepsShort.report,Report: call 1930,ફરિયાદ: 1930 પર ફોન કરો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,02ab2347
+safety.stepsShort.lost_1930,Call 1930 right now,હમણાં જ 1930 પર ફોન કરો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,91c2868c
+safety.stepsShort.lost_portal,Complain at cybercrime.gov.in,cybercrime.gov.in પર ફરિયાદ કરો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,0d2a851e
+safety.stepsShort.lost_block,Block card and UPI now,કાર્ડ અને UPI તરત બંધ કરાવો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,20e32b7c
+safety.stepsShort.verify_official,Still unsure? Ask your branch,શંકા હોય તો શાખામાં પૂછો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,e25115ac
+safety.stepsShort.receive_no_pin,No PIN to receive money,પૈસા મેળવવા PIN ન જોઈએ,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,84a6fa86
+safety.stepsShort.call_operator,Call operator and bank now,ઓપરેટર અને બેંકને તરત ફોન કરો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,1b2c5851
+safety.stepsShort.no_agency_money,Police never arrest by phone,પોલીસ ફોન પર ધરપકડ ન કરે,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,d42c933d
+safety.stepsShort.official_number,Bank number: card or passbook,નંબર ફક્ત કાર્ડ કે પાસબુકમાંથી,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,f378d17c
+safety.stepsShort.loan_registered,No fee before a loan,લોન પહેલાં કોઈ ફી નહીં,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,eda1fa86
 safety.why.high,"With this information or approval, someone can take money from your account. Once money is gone it is hard to get back.",આ માહિતી કે મંજૂરીથી કોઈ તમારા ખાતામાંથી પૈસા કાઢી શકે છે. એક વખત પૈસા ગયા પછી પાછા મેળવવા મુશ્કેલ છે.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,6a3c8941
 safety.why.suspicious,This situation has common signs of fraud. Check with your bank yourself before doing anything.,આ સ્થિતિમાં છેતરપિંડીના સામાન્ય સંકેતો છે. આગળ વધતા પહેલાં બેંક સાથે જાતે ખાતરી કરો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,de87a799
 safety.why.unclear,"I didn't find a known warning sign, but that does not mean it is safe. New tricks appear every day, so check with your bank yourself.","મને કોઈ જાણીતો સંકેત ન મળ્યો, પણ એનો અર્થ 'સલામત' નથી. નવી યુક્તિઓ રોજ આવે છે, એટલે બેંકને જાતે ફોન કરીને ખાતરી કરો.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,9c4a6e18
@@ -1194,6 +1216,7 @@ demo.hearGujarati,Hear the Gujarati voice,ગુજરાતી અવાજ સ
 demo.hearGujaratiLine,"નમસ્તે. હું સમજો છું. તમારો OTP ક્યારેય કોઈને ન કહો, બેંકને પણ નહીં.","નમસ્તે. હું સમજો છું. તમારો OTP ક્યારેય કોઈને ન કહો, બેંકને પણ નહીં.",Judge demo page,,draft,,b3a4a500
 demo.hearDemo,Demo mode: voice is off.,ડેમો મોડ: અવાજ બંધ છે.,Judge demo page,,draft,,d1fc9675
 demo.langTitle,Language,ભાષા,Judge demo page,,draft,,92cacf4f
+demo.langStatus,Gujarati reviewed by native speakers; {2} more languages in preview (machine translated).,ગુજરાતી મૂળ ભાષીઓએ તપાસેલું; બીજી {2} ભાષાઓ પ્રિવ્યૂમાં (મશીન અનુવાદ).,Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,23cbaf55
 demo.evidenceTitle,Testing with elders,વડીલો સાથેની ચકાસણી,Judge demo page,,draft,,c797283c
 demo.evidencePending,Testing in progress — results by {1}.,ચકાસણી ચાલુ છે. પરિણામો {1} સુધીમાં.,Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,1db31e70
 demo.evidenceSome,Tested with {1} elders (with consent),{1} વડીલો સાથે ચકાસણી (સંમતિ સાથે),Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,648e54eb

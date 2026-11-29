@@ -171,6 +171,8 @@ export type UiStrings = {
   machinePill: string;
   machineNote: string;
   langLoading: string;
+  previewGroup: string;
+  previewSpoken: string;
   langLoadFailed: string;
   voiceTested: string;
   voiceUntested: string;
@@ -296,7 +298,7 @@ const gu: UiStrings = {
 
   reviseTitle: "શીખેલું ફરી યાદ કરો",
   reviseSubtitle: "દિવસ 1, 3, 7 અને 21 પર વિષયો ફરી પૂછવામાં આવશે.",
-  reviseEmpty: "હજી યાદ કરવા માટે કંઈ નથી. પહેલાં એક પાઠ પૂરો કરો.",
+  reviseEmpty: "પહેલાં એક પાઠ શીખો.",
   reviseDue: "આજે યાદ કરવાના",
   reviseUpcoming: "પછી યાદ કરવાના",
 
@@ -335,6 +337,8 @@ const gu: UiStrings = {
   draftPill: "ડ્રાફ્ટ અનુવાદ",
   draftNote: "ગુજરાતી લખાણ હજી ડ્રાફ્ટ છે. મૂળ ગુજરાતી ભાષી અને બેંકિંગ નિષ્ણાત તપાસશે.",
   machinePill: "મશીન અનુવાદ",
+  previewGroup: "પ્રિવ્યૂ ભાષાઓ (મશીન અનુવાદ)",
+  previewSpoken: "આ ભાષા નવી છે. કંઈ સમજાય નહીં તો પરિવારના કોઈ સભ્યને પૂછો.",
   machineNote: "આ ભાષા અંગ્રેજીમાંથી મશીનથી અનુવાદિત છે અને કોઈ મૂળ ભાષીએ તપાસી નથી. ભૂલો હોઈ શકે. સલામતીના નિયમો એ જ રહે છે.",
   langLoading: "ભાષા લાવી રહ્યા છીએ…",
   langLoadFailed: "આ ભાષા અત્યારે લાવી શકાઈ નહીં. ઇન્ટરનેટ તપાસીને ફરી પ્રયત્ન કરો.",
@@ -462,7 +466,7 @@ const en: UiStrings = {
 
   reviseTitle: "Revise What I Learned",
   reviseSubtitle: "Topics come back on day 1, 3, 7 and 21.",
-  reviseEmpty: "Nothing to revise yet. Finish a lesson first.",
+  reviseEmpty: "Learn a lesson first.",
   reviseDue: "Due today",
   reviseUpcoming: "Coming up",
 
@@ -501,6 +505,8 @@ const en: UiStrings = {
   draftPill: "Draft translation",
   draftNote: "Gujarati text is still a draft. A native speaker and a banking expert will review it.",
   machinePill: "Machine translated",
+  previewGroup: "Preview languages (machine translated)",
+  previewSpoken: "This language is new. Ask a family member if anything is unclear.",
   machineNote: "This language is machine-translated from English and has not been checked by a native speaker. There may be mistakes. The safety rules stay the same.",
   langLoading: "Getting the language…",
   langLoadFailed: "Couldn't get this language right now. Check the internet and try again.",

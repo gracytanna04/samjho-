@@ -128,7 +128,7 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
         <span className="voice-lesson-cta__mic"><Mic size={28} aria-hidden="true" /></span>
         <span>
           <strong>{l.learnByVoice}</strong>
-          <span className="voice-lesson-cta__hint">{l.learnByVoiceHint}</span>
+          <span className="voice-lesson-cta__hint sr-only">{l.learnByVoiceHint}</span>
         </span>
       </Link>
 

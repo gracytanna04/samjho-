@@ -102,6 +102,7 @@ async function typeTalk(p, s) {
   const prog = await p.evaluate(() => JSON.parse(localStorage.getItem("samjho.progress.v2") || "{}"));
   check("J1 lesson finished by teach-back (OTP learned)", prog.concepts?.otp?.status === "learned", prog.concepts?.otp?.status);
   await p.goto(LIVE + "/check", { waitUntil: "networkidle0" });
+  await p.$eval("details summary", (e) => e.scrollIntoView({ block: "center" })).catch(() => {});
   await p.click("details summary").catch(() => {});
   await sleep(200);
   const chips = await p.$$('[class*="exampleChip"]');

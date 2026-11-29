@@ -11,14 +11,14 @@ import { BookOpen, ShieldQuestion, Hand, Volume2, ChevronRight } from "lucide-re
 import { useSettings } from "../SettingsProvider";
 import { getDemoStrings } from "@/i18n/demo";
 import { speakText } from "@/voice/speak";
-import { availableLanguages } from "@/i18n/languages";
+import { availableLanguages, getLanguage } from "@/i18n/languages";
 import evidence from "@/content/evidence.json";
 import { demoEvidence } from "@/lib/evidence";
 
 const ICON = { learn: BookOpen, check: ShieldQuestion, ruko: Hand } as const;
 
 export function DemoScreen() {
-  const { settings, setLanguage, voiceMode } = useSettings();
+  const { settings, setLanguage, voiceMode, previewLangs } = useSettings();
   const d = getDemoStrings(settings.language);
   const [qr, setQr] = useState("");
   const [url, setUrl] = useState("");
@@ -44,6 +44,8 @@ export function DemoScreen() {
   }
 
   const e = demoEvidence(evidence);
+  // Gujarati first; preview languages only once the server has their frozen text.
+  const demoLangs = availableLanguages().filter((l) => !l.machine || previewLangs.includes(l.code));
 
   return (
     <main className="page page--narrow demo" data-testid="demo">
@@ -51,12 +53,13 @@ export function DemoScreen() {
       <p className="demo__sub">{d.sub}</p>
 
       <div className="demo__langs" role="group" aria-label={d.langTitle}>
-        {availableLanguages().map((l) => (
+        {demoLangs.map((l) => (
           <button key={l.code} type="button" className={`demo__lang${settings.language === l.code ? " is-on" : ""}`} aria-pressed={settings.language === l.code} onClick={() => setLanguage(l.code)} lang={l.code}>
             {l.nativeName}
           </button>
         ))}
       </div>
+      <p className="demo__langstatus" data-testid="demo-langstatus">{d.langStatus(getLanguage("gu").nativeReviewed, previewLangs.length)}</p>
 
       <div className="demo__main">
       <section className="card demo__qr" aria-label={d.scan}>

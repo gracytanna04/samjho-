@@ -1,10 +1,8 @@
 // Fake instant-loan app pack. Draft: needs native Gujarati and banking review.
 import type { ConceptPack } from "../schema";
 
-export const FAKE_LOAN_APP_VOICE = {
-  gu: "તરત લોન આપતી ઘણી ઍપ ખોટી હોય છે. તે પહેલાં 'પ્રોસેસિંગ ફી' માંગે છે, કે તમારા કોન્ટેક્ટ અને ફોટા જોવાની પરવાનગી માંગે છે. લોન ફક્ત બેંક કે RBI માં નોંધાયેલી સંસ્થા પાસેથી લો, અને લોન પહેલાં કોઈ ફી ન ભરો.",
-  en: "Many instant loan apps are fake. They ask for a 'processing fee' first, or for permission to see your contacts and photos. Borrow only from a bank or an RBI-registered lender, and never pay a fee before getting a loan.",
-};
+import { FAKE_LOAN_APP_VOICE } from "../scamVoice";
+export { FAKE_LOAN_APP_VOICE };
 
 export const fakeLoanAppPack: Record<"gu" | "en", ConceptPack> = {
   gu: {

@@ -6,12 +6,18 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronDown, Languages } from "lucide-react";
 import { availableLanguages, getLanguage, type LanguageCode } from "@/i18n/languages";
+import { getUiStrings } from "@/i18n/ui";
+import { ELDER_STRINGS } from "@/i18n/elder";
+import { speakText } from "@/voice/speak";
 import { useSettings } from "./SettingsProvider";
 
 export function LanguageSwitcher() {
-  const { settings, t, setLanguage, canTranslate, languageState } = useSettings();
-  // Machine-translated languages need the server's translator (live key); hidden otherwise.
-  const options = availableLanguages().filter((l) => !l.machine || canTranslate || l.code === settings.language);
+  const { settings, t, setLanguage, previewLangs, languageState, voiceMode } = useSettings();
+  // Gujarati first, English second, then the preview (machine-translated) languages, which are
+  // offered only once the server has their frozen, already-paid-for text.
+  const options = availableLanguages().filter((l) => !l.machine || previewLangs.includes(l.code) || l.code === settings.language);
+  const firstPreview = options.findIndex((l) => l.machine);
+  const [note, setNote] = useState<{ code: LanguageCode; text: string } | null>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -39,9 +45,15 @@ export function LanguageSwitcher() {
   }
 
   function choose(code: LanguageCode) {
-    setLanguage(code);
     setOpen(false);
     buttonRef.current?.focus();
+    void setLanguage(code).then((ok) => {
+      if (!ok || !getLanguage(code).machine) return setNote(null);
+      // One calm line, in the new language, shown and (with live voice) spoken once.
+      const text = getUiStrings(code).previewSpoken;
+      setNote({ code, text });
+      if (voiceMode === "live") speakText(text, code).catch(() => {});
+    });
   }
 
   function onListKey(e: React.KeyboardEvent) {
@@ -97,7 +109,12 @@ export function LanguageSwitcher() {
         >
           {options.map((lang, i) => {
             const selected = lang.code === settings.language;
-            return (
+            return [
+              i === firstPreview && (
+                <li key="preview-group" role="presentation" className="lang__group">
+                  {t.previewGroup}
+                </li>
+              ),
               <li
                 key={lang.code}
                 id={`${listId}-${lang.code}`}
@@ -111,16 +128,22 @@ export function LanguageSwitcher() {
                   <span lang={lang.code}>{lang.nativeName}</span>
                   <span className="lang__english">{lang.englishName}</span>
                 </span>
-                {lang.machine ? (
-                  <span className="draft-pill" title={t.machineNote}>{t.machinePill}</span>
-                ) : (
-                  !lang.nativeReviewed && lang.code !== "en" && <span className="draft-pill" title={t.draftNote}>{t.draftPill}</span>
+                {!lang.machine && !lang.nativeReviewed && lang.code !== "en" && (
+                  <span className="draft-pill" title={t.draftNote}>{t.draftPill}</span>
                 )}
                 {selected && <Check size={20} aria-hidden="true" />}
-              </li>
-            );
+              </li>,
+            ];
           })}
         </ul>
+      )}
+      {note && note.code === settings.language && (
+        <p className="lang__note" role="status" lang={note.code}>
+          {note.text}
+          <button type="button" className="lang__note-close" onClick={() => setNote(null)} aria-label={ELDER_STRINGS[settings.language].close}>
+            ×
+          </button>
+        </p>
       )}
       {languageState?.status === "failed" && (
         <p className="lang__error" role="alert">{t.langLoadFailed}</p>

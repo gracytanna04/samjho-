@@ -36,11 +36,11 @@ export function RukoScreen() {
   }, []);
 
   const steps = [
-    { icon: <Ban size={24} />, text: s.steps.no_secrets },
-    { icon: <Hand size={24} />, text: s.steps.no_approve },
-    { icon: <PhoneOff size={24} />, text: s.steps.hang_up },
-    { icon: <Link2Off size={24} />, text: s.steps.no_links_apps },
-    { icon: <ShieldCheck size={24} />, text: s.steps.call_bank },
+    { icon: <Ban size={24} />, text: s.steps.no_secrets, short: s.stepsShort.no_secrets },
+    { icon: <Hand size={24} />, text: s.steps.no_approve, short: s.stepsShort.no_approve },
+    { icon: <PhoneOff size={24} />, text: s.steps.hang_up, short: s.stepsShort.hang_up },
+    { icon: <Link2Off size={24} />, text: s.steps.no_links_apps, short: s.stepsShort.no_links_apps },
+    { icon: <ShieldCheck size={24} />, text: s.steps.call_bank, short: s.stepsShort.call_bank },
   ];
 
   const speaking = playback.state !== "idle";
@@ -80,7 +80,7 @@ export function RukoScreen() {
         </div>
         <div className={styles.heroActions}>
           {voiceMode === "live" ? (
-            <button type="button" className={styles.readBtn} onClick={readAloud} aria-pressed={speaking}>
+            <button type="button" className={styles.readBtn} data-speak-page onClick={readAloud} aria-pressed={speaking}>
               {playback.state === "buffering" ? (
                 <Loader2 size={20} className="spin" aria-hidden="true" />
               ) : speaking ? (
@@ -98,13 +98,15 @@ export function RukoScreen() {
       </section>
 
       <section className={styles.card} aria-labelledby="ruko-steps">
-        <h2 id="ruko-steps" className={styles.sectionTitle}>{s.rukoStepsTitle}</h2>
+        <h2 id="ruko-steps" className="sr-only">{s.rukoStepsTitle}</h2>
         <ol className={styles.steps}>
           {steps.map((st, i) => (
             <li key={st.text}>
               <span className={styles.num} aria-hidden="true">{i + 1}</span>
               <span className={styles.stepIcon} aria-hidden="true">{st.icon}</span>
-              <span className={styles.stepText}>{st.text}</span>
+              {/* icon + ≤ 6 words on screen; "Read aloud" and screen readers give the full sentence */}
+              <span className={styles.stepText} aria-hidden="true">{st.short}</span>
+              <span className="sr-only">{st.text}</span>
             </li>
           ))}
         </ol>

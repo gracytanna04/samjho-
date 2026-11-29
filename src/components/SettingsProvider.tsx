@@ -18,11 +18,12 @@ type SettingsContextValue = {
   settings: Settings;
   t: UiStrings;
   voiceMode: VoiceMode;
-  setLanguage: (language: LanguageCode) => void;
+  setLanguage: (language: LanguageCode) => Promise<boolean>;
   /** Changes whenever a language bundle finishes loading (screens re-render with its text). */
   stringsVersion: number;
   /** The server can machine-translate extra languages (live key + SARVAM_TRANSLATE on). */
-  canTranslate: boolean;
+  /** Preview (machine-translated) languages the server can serve: frozen, already paid for. */
+  previewLangs: string[];
   /** Language being fetched, or the one that failed to load. */
   languageState: { code: LanguageCode; status: "loading" | "failed" } | null;
   /** Change comfort settings (speed, text size, bright mode, sounds, family number). */
@@ -37,7 +38,7 @@ const SettingsContext = createContext<SettingsContextValue | null>(null);
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [voiceMode, setVoiceMode] = useState<VoiceMode>("checking");
-  const [canTranslate, setCanTranslate] = useState(false);
+  const [previewLangs, setPreviewLangs] = useState<string[]>([]);
   const [languageState, setLanguageState] = useState<SettingsContextValue["languageState"]>(null);
 
   // localStorage only exists in the browser, so we read it after the first render.
@@ -51,10 +52,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     fetch("/api/speech/status", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : { live: false }))
-      .then((d: { live?: boolean; translate?: boolean }) => {
+      .then((d: { live?: boolean; previewLangs?: string[] }) => {
         if (cancelled) return;
         setVoiceMode(d.live ? "live" : "demo");
-        setCanTranslate(!!d.translate);
+        setPreviewLangs(Array.isArray(d.previewLangs) ? d.previewLangs : []);
       })
       .catch(() => !cancelled && setVoiceMode("demo"));
     return () => {
@@ -83,7 +84,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       await loadLanguage(language);
     } catch {
       setLanguageState({ code: language, status: "failed" });
-      return; // stay in the current language
+      return false; // stay in the current language
     }
     setLanguageState(null);
     setSettings((prev) => {
@@ -91,6 +92,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       saveSettings(window.localStorage, next);
       return next;
     });
+    return true;
   }, []);
 
   // Comfort settings apply app-wide. The same attributes are set before first paint
@@ -124,7 +126,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   return (
     <SettingsContext.Provider
-      value={{ settings, t: getUiStrings(settings.language), voiceMode, setLanguage, stringsVersion, canTranslate, languageState, updateSettings, replaceSettings, resetAll }}
+      value={{ settings, t: getUiStrings(settings.language), voiceMode, setLanguage, stringsVersion, previewLangs, languageState, updateSettings, replaceSettings, resetAll }}
     >
       {children}
     </SettingsContext.Provider>

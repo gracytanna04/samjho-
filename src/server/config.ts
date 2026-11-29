@@ -30,8 +30,14 @@ const EnvSchema = z.object({
   SARVAM_DAILY_CHAR_BUDGET: z.coerce.number().int().positive().default(200_000),
   /** Max STT requests per day for this server instance. */
   SARVAM_DAILY_STT_BUDGET: z.coerce.number().int().positive().default(3_000),
-  /** Machine translation of the app into extra languages (Hindi, Tamil, …). "off" hides those languages. */
+  /** Preview languages (Hindi, Tamil, …). "off" hides them and blocks any translation. */
   SARVAM_TRANSLATE: z.enum(["on", "off"]).default("on"),
+  /**
+   * Password for the one-time translation run (scripts/freeze-translations.mjs sends it).
+   * Without it nobody can make the server call Sarvam's translator: visitors only ever get
+   * frozen (already paid for) translations. At least 16 characters. Never logged or returned.
+   */
+  SAMJHO_ADMIN_TOKEN: z.string().min(16).optional().catch(undefined),
   /** Max characters sent to Sarvam's translator per day for this server instance. */
   SARVAM_DAILY_TRANSLATE_BUDGET: z.coerce.number().int().positive().default(400_000),
   /** Requests per minute per IP on /api/stt and /api/tts. */
@@ -58,7 +64,10 @@ export type ServerConfig = {
   sarvam: SarvamSettings | null;
   limits: { dailyChars: number; dailyStt: number; perMinute: number; dailyTranslateChars: number };
   /** Live machine translation for extra languages (needs a key). */
+  /** Preview languages may be shown (live voice + not switched off). */
   translate: boolean;
+  /** Set only when SAMJHO_ADMIN_TOKEN is: allows the paid one-time translation run. */
+  adminToken: string | null;
   /** Human-readable setup problems (never contain secret values). */
   problems: string[];
 };
@@ -121,6 +130,7 @@ export function parseServerConfig(env: Record<string, string | undefined>): Serv
       dailyTranslateChars: data.SARVAM_DAILY_TRANSLATE_BUDGET,
     },
     translate: voiceMode === "live" && data.SARVAM_TRANSLATE === "on",
+    adminToken: voiceMode === "live" && data.SARVAM_TRANSLATE === "on" ? (data.SAMJHO_ADMIN_TOKEN ?? null) : null,
     problems,
   };
 }

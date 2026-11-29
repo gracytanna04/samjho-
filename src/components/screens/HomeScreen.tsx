@@ -36,7 +36,7 @@ function Greeting() {
       <h1 id="home-title" className="home-greeting__title" data-testid="greeting">
         {word}{name ? `, ${name}` : ""}
       </h1>
-      <p className="home-greeting__sub">{t.heroTitle}</p>
+      <p className="home-greeting__sub sr-only">{t.heroTitle}</p>
     </header>
   );
 }
@@ -71,7 +71,7 @@ function TodayCard() {
     <section className="today-card" aria-labelledby="today-title" data-testid="today-card" data-kind={item.kind}>
       <ChaiPassbookScene alt="" className="today-card__scene" />
       <div className="today-card__body">
-        <p className="today-card__eyebrow">{c.todayEyebrow} · {kind}</p>
+        <p className="today-card__eyebrow"><span className="sr-only">{c.todayEyebrow} · </span>{kind}</p>
         <h2 id="today-title" className="today-card__title">{title}</h2>
         {doneToday && <p className="today-card__text">{c.todayDoneToday}</p>}
       </div>
@@ -131,7 +131,7 @@ function ReturningHome() {
         <Link href="/talk" className="home-mic" aria-describedby="home-mic-hint" data-testid="home-mic">
           <span className="home-mic__button"><Mic size={52} aria-hidden="true" /></span>
           <span className="home-mic__label">{t.talkCta}</span>
-          <span id="home-mic-hint" className="home-mic__hint">{t.talkHint}</span>
+          <span id="home-mic-hint" className="home-mic__hint sr-only">{t.talkHint}</span>
         </Link>
       </section>
 

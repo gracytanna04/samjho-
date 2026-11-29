@@ -77,3 +77,15 @@ describe("request validation", () => {
     expect(() => validateText("a".repeat(2501))).toThrow();
   });
 });
+
+import { voiceLanguageFor } from "./validate";
+describe("voiceLanguageFor (unlocked safety lines in preview languages)", () => {
+  it("keeps the language when the text is in its script", () => {
+    expect(voiceLanguageFor("த உங்கள் OTP", "ta")).toBe("ta");
+    expect(voiceLanguageFor("Hello", "gu")).toBe("gu");
+  });
+  it("reads an English + Hindi fallback with the Hindi voice, plain English with the English voice", () => {
+    expect(voiceLanguageFor("Call 1930 / 1930 पर कॉल करें", "ta")).toBe("hi");
+    expect(voiceLanguageFor("Call 1930", "ml")).toBe("en");
+  });
+});

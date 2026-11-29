@@ -12,6 +12,7 @@ import "server-only";
 import { SpeechError } from "@/lib/speechErrors";
 import { errorFromStatus, withRetry } from "@/server/speech/sarvam";
 import type { SarvamSettings } from "@/server/config";
+import { GLOSSARY, lostGlossary } from "@/i18n/extra/safetyCore";
 
 export const TRANSLATE_MODEL = "mayura:v1";
 export const MAX_INPUT = 1000;
@@ -90,3 +91,34 @@ export async function pool<T, R>(items: T[], n: number, fn: (x: T) => Promise<R>
   );
   return out;
 }
+
+/**
+ * Translates and keeps every glossary term (OTP, UPI, PIN, CVV, KYC, ATM, 1930,
+ * cybercrime.gov.in, RUKO, Samjho). First a plain translation; if a term was lost or
+ * changed, once more with the terms masked as {G0}, {G1}… and put back afterwards.
+ * Returns null if the terms still don't survive (the line then stays in English).
+ * `spend(n)` is called before each request with its character count; false stops it.
+ */
+export async function translateKeepingGlossary(
+  text: string,
+  from: string,
+  to: string,
+  config: Pick<SarvamSettings, "apiKey" | "apiBase" | "timeoutMs">,
+  spend: (chars: number) => boolean,
+  fetchImpl: typeof fetch = fetch,
+): Promise<string | null> {
+  if (!spend(text.length)) throw new SpeechError("budget_exhausted");
+  const plain = await translateText(text, from, to, config, fetchImpl);
+  if (lostGlossary(text, plain).length === 0) return plain;
+  const terms: string[] = [];
+  const masked = text.replace(GLOSSARY_RE, (m) => `{G${terms.push(m) - 1}}`);
+  if (!spend(masked.length)) throw new SpeechError("budget_exhausted");
+  const back = await translateText(masked, from, to, config, fetchImpl);
+  const restored = back.replace(/\{\s*G\s*(\d+)\s*\}/g, (_, i) => terms[Number(i)] ?? "");
+  return lostGlossary(text, restored).length === 0 ? restored : null;
+}
+
+const GLOSSARY_RE = new RegExp(
+  `(?<![A-Za-z0-9])(${[...GLOSSARY].sort((a, b) => b.length - a.length).map((g) => g.replace(/\./g, "\\.")).join("|")})(?![A-Za-z0-9])`,
+  "g",
+);

@@ -2,10 +2,8 @@
 import type { ConceptPack } from "../schema";
 import { RECEIVE_NEEDS_NOTHING_EN, RECEIVE_NEEDS_NOTHING_GU } from "./keywords";
 
-export const UPI_COLLECT_VOICE = {
-  gu: "UPI કલેક્ટ રિક્વેસ્ટ એટલે કોઈ તમારી પાસે પૈસા માંગે છે. તમે મંજૂર કરો અને PIN નાખો, તો પૈસા તમારા ખાતામાંથી જાય છે. પૈસા મેળવવા માટે ક્યારેય મંજૂરી કે PIN ની જરૂર નથી. અજાણી રિક્વેસ્ટ નકારી દો.",
-  en: "A UPI collect request means someone is asking you to pay. If you approve it and enter your PIN, money leaves your account. You never need to approve anything or enter a PIN to receive money. Decline requests you don't recognise.",
-};
+import { UPI_COLLECT_VOICE } from "../scamVoice";
+export { UPI_COLLECT_VOICE };
 
 export const upiCollectPack: Record<"gu" | "en", ConceptPack> = {
   gu: {

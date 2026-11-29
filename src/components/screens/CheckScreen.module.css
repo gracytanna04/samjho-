@@ -160,6 +160,11 @@
   font-weight: 800;
 }
 
+.badge svg { width: 40px; height: 40px; flex: none; }
+.verdictText { display: flex; flex-direction: column; gap: 0.15rem; }
+.verdictWord { font-size: 2rem; line-height: 1.1; letter-spacing: 0.04em; font-weight: 900; }
+.verdictLine { font-size: 1rem; font-weight: 700; }
+
 .high {
   background: #c94b4b;
   color: #fff;
@@ -402,3 +407,7 @@
 }
 .readbackText { font-size: 1.1rem; font-weight: 600; white-space: pre-wrap; }
 .readback .ghostBtn { color: var(--teal-text); border-color: var(--card-border); }
+
+.cardHead { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.shortStep { display: flex; align-items: center; gap: 0.75rem; font-size: 1.15rem; font-weight: 700; }
+.stepIcon { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--teal-soft, #e3f1ef); color: var(--teal, #1b7f79); }

@@ -24,6 +24,8 @@ A RUKO (stop) button on every screen stops everything and shows calm next steps,
 - Real-user testing: **not started yet.** A ready-to-run kit for 5–8 elders is in `docs/USER_TEST_KIT.md`; results will be reported with sample size ("n = 6, not statistically significant").
 - Live Sarvam language quality: a probe script is ready (`docs/LANGUAGE_REPORT.md`) and has not yet been run on a real key.
 
+**Languages.** Gujarati first (native-speaker review in progress); 9 more languages in preview, machine translated, with the safety lines held back until a person checks them. Never "supports 11 languages" without that qualifier.
+
 **Honest limits.** Gujarati text is a draft until native speakers and banking experts review it; the production site shows only reviewed Gujarati.
 Samjho can't listen to calls, can't block fraud, and doesn't connect to any bank. Voice needs internet. Small sample sizes will come first.
 

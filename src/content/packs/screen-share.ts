@@ -1,10 +1,8 @@
 // Screen-sharing / remote-access app pack. Draft: needs native Gujarati and banking review.
 import type { ConceptPack } from "../schema";
 
-export const SCREEN_SHARE_VOICE = {
-  gu: "સ્ક્રીન શેર કે રિમોટ ઍપથી સામેવાળો તમારો આખો ફોન જોઈ શકે છે, તમારા OTP અને મેસેજ પણ. કોઈ ફોન પર કહે કે મદદ માટે આ ઍપ ઇન્સ્ટોલ કરો, તો ક્યારેય ઇન્સ્ટોલ ન કરો. ફોન મૂકીને બેંકને પોતે ફોન કરો.",
-  en: "A screen-sharing or remote app lets the other person see your whole phone, including your OTPs and messages. If a caller asks you to install such an app for help, never install it. Hang up and call your bank yourself.",
-};
+import { SCREEN_SHARE_VOICE } from "../scamVoice";
+export { SCREEN_SHARE_VOICE };
 
 export const screenSharePack: Record<"gu" | "en", ConceptPack> = {
   gu: {

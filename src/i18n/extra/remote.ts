@@ -8,17 +8,16 @@ import { mapPackText } from "@/content/packText";
 import { STORIES_DRAFT } from "@/content/stories";
 import type { ConceptId } from "@/content/concepts";
 import { CORE_PARTS, englishConcepts, englishLeaves, englishMisc } from "./sources";
-import { applyLeaves, type Leaves } from "./leaves";
+import { applyLeaves, hashText, type Leaves } from "./leaves";
 import type { ExtraLang, LangBundle } from "./registry";
 
 const STORE = "samjho.i18n.v1";
 
 /** A short fingerprint of the English source, so stored translations are dropped when the English changes. */
+// NEXT_PUBLIC_I18N_REV is a hash of frozen.json + locked.json made at build time (next.config.ts):
+// a deploy with new frozen or person-checked lines gets a new URL and replaces what the phone kept.
 function fingerprint(leaves: Leaves): string {
-  const s = JSON.stringify(leaves);
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return (h >>> 0).toString(36);
+  return hashText(JSON.stringify(leaves) + (process.env.NEXT_PUBLIC_I18N_REV ?? ""));
 }
 
 function readStored(lang: string, part: string, fp: string): Leaves | null {

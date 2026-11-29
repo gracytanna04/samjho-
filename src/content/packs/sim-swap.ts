@@ -1,10 +1,8 @@
 // SIM swap pack. Draft: needs native Gujarati and banking review.
 import type { ConceptPack } from "../schema";
 
-export const SIM_SWAP_VOICE = {
-  gu: "SIM સ્વેપ એટલે કોઈ છેતરીને તમારા નંબરનું નવું સિમ લઈ લે. પછી તમારા OTP તેને મળે. ફોનમાં અચાનક નેટવર્ક જતું રહે અને લાંબો સમય પાછું ન આવે, તો તરત મોબાઇલ કંપની અને બેંકને ફોન કરો. સિમ કે eSIM નો કોડ ક્યારેય કોઈને ન આપો.",
-  en: "A SIM swap is when someone tricks the phone company into giving them a new SIM for your number. Then your OTPs go to them. If your phone suddenly loses network and it doesn't come back, call your mobile operator and your bank right away. Never share a SIM or eSIM code with anyone.",
-};
+import { SIM_SWAP_VOICE } from "../scamVoice";
+export { SIM_SWAP_VOICE };
 
 export const simSwapPack: Record<"gu" | "en", ConceptPack> = {
   gu: {

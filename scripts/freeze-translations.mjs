@@ -1,43 +1,122 @@
 #!/usr/bin/env node
-// Freeze the machine translations from a running Samjho into src/i18n/extra/frozen.json,
-// so the next deploy serves them from the code and pays Sarvam nothing for them again.
+// THE ONE-TIME PAID TRANSLATION RUN. Asks the deployed Samjho to translate the app into preview
+// languages with Sarvam, checks every lesson and safety line by translating it back to English,
+// and saves the result into the code so later deploys pay ₹0 for translation.
 //
-//   node scripts/freeze-translations.mjs https://your-site.vercel.app [hi,ta,...]
+//   SAMJHO_ADMIN_TOKEN=... node scripts/freeze-translations.mjs <url> [hi,mr,ta] [--budget 1500]
 //
-// Each line is stored with the English it came from; if that English changes later,
-// the frozen line is ignored and the line is translated again. Only COMPLETE parts are
-// frozen. Fetching a language that isn't translated yet spends Sarvam credit on the site
-// (about 72,000 characters per language), so run it after you have opened each language once.
-import { readFileSync, writeFileSync } from "node:fs";
+// - Stops BEFORE a part that could take spending past the ₹ budget (default ₹1,500), and prints
+//   what it spent. Run it again to resume: finished parts are skipped (they cost nothing again).
+// - Writes: src/i18n/extra/frozen.json (non-safety lines that passed QA; shown to visitors)
+//           src/i18n/extra/safety-candidates.json (safety lines that passed QA; NOT shown
+//             until a person checks them: scripts/lock-safety.mjs)
+//           docs/TRANSLATION_QA.md (every failed line and why) and docs/safety-lock/<lang>.md
+// - The admin token is read from the environment, sent only to <url>, never printed.
+// Cost model: Sarvam translation ₹20 per 10,000 characters + 18% GST (docs.sarvam.ai/api/pricing).
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 
-const [base, only] = process.argv.slice(2);
-if (!base) {
-  console.error("Usage: node scripts/freeze-translations.mjs <url> [hi,ta,...]");
+const args = process.argv.slice(2);
+const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args.splice(i, 2)[1] : d; };
+const BUDGET = Number(flag("--budget", "1500"));
+const [base, only] = args;
+const TOKEN = process.env.SAMJHO_ADMIN_TOKEN ?? "";
+if (!base || !TOKEN) {
+  console.error("Usage: SAMJHO_ADMIN_TOKEN=... node scripts/freeze-translations.mjs <url> [hi,mr,ta] [--budget 1500]");
   process.exit(2);
 }
-const LANGS = (only ?? "hi,mr,bn,ta,te,kn,pa,ml,od").split(",");
-const FILE = new URL("../src/i18n/extra/frozen.json", import.meta.url);
-const get = async (path) => {
-  const r = await fetch(new URL(path, base));
-  if (!r.ok) throw new Error(`${r.status} ${path}`);
-  return r.json();
-};
+const RUPEES_PER_CHAR = (20 / 10_000) * 1.18;
+const LANGS = (only ?? "hi,mr,ta").split(",");
+const root = new URL("..", import.meta.url);
+const file = (p) => new URL(p, root);
+const readJson = (p, d) => (existsSync(file(p)) ? JSON.parse(readFileSync(file(p), "utf8")) : d);
+const writeJson = (p, v) => writeFileSync(file(p), JSON.stringify(v) + "\n");
+const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
+const cell = (s) => String(s ?? "").replace(/\|/g, "/").replace(/\n/g, " ");
 
-const frozen = JSON.parse(readFileSync(FILE, "utf8"));
+async function get(path, admin = false) {
+  const r = await fetch(new URL(path, base), { headers: admin ? { "x-samjho-admin": TOKEN } : {} });
+  if (!r.ok) throw new Error(`${r.status} on ${path.split("?")[0]}`);
+  return r.json();
+}
+
+const frozen = readJson("src/i18n/extra/frozen.json", {});
+const candidates = readJson("src/i18n/extra/safety-candidates.json", {});
+const qaLog = readJson("docs/translation-qa.json", {}); // raw QA results, kept for resume + report
 const { parts } = await get("/api/i18n/en?part=list");
-let lines = 0, skipped = 0;
-for (const lang of LANGS) {
+let spentChars = 0;
+let stopped = null;
+
+const rupees = () => spentChars * RUPEES_PER_CHAR;
+// Worst case for one part: forward + glossary retry + back-translation ≈ 3.3 × its English length.
+const worstCase = (en) => Object.values(en).join("").length * 3.3 * RUPEES_PER_CHAR;
+
+outer: for (const lang of LANGS) {
   for (const part of parts) {
     const en = (await get(`/api/i18n/en?part=${encodeURIComponent(part)}`)).leaves;
-    const t = await get(`/api/i18n/${lang}?part=${encodeURIComponent(part)}`).catch((e) => ({ error: e.message }));
-    if (!t.complete) { skipped++; console.log(`skip ${lang} ${part}: ${t.error ?? "not complete yet"}`); continue; }
-    const out = {};
-    for (const [path, text] of Object.entries(t.leaves)) if (en[path] !== undefined) out[path] = { en: en[path], t: text };
-    ((frozen[lang] ??= {})[part] = out);
-    lines += Object.keys(out).length;
+    const done = qaLog[lang]?.[part];
+    if (done && done.complete && done.enHash === hash(JSON.stringify(en))) continue; // resume: already finished
+    if (rupees() + worstCase(en) > BUDGET) { stopped = `${lang} ${part}`; break outer; }
+    const r = await get(`/api/i18n/${lang}?part=${encodeURIComponent(part)}`, true).catch((e) => ({ error: e.message }));
+    if (r.error) { console.log(`  ${lang} ${part}: ${r.error}`); continue; }
+    if (r.qa === undefined) { console.error("The site did not accept the admin token (check SAMJHO_ADMIN_TOKEN on Vercel)."); process.exit(1); }
+    spentChars += r.chars ?? 0;
+    // frozen: every non-safety line the site has a translation for (frozen earlier, or just passed QA)
+    const fz = ((frozen[lang] ??= {})[part] = {});
+    for (const [path, text] of Object.entries(r.leaves)) {
+      if (en[path] === undefined || r.safetyPaths.includes(path)) continue; // safety lines are never frozen
+      // just translated and passed QA, or served from the site's frozen/memory copy (passed earlier)
+      if (r.qa[path] ? r.qa[path].ok : true) fz[path] = { h: hash(en[path]), t: text };
+    }
+    const cd = ((candidates[lang] ??= {})[part] ??= {});
+    for (const [path, t] of Object.entries(r.candidates ?? {})) cd[path] = { h: hash(en[path]), t, back: r.qa[path]?.back ?? "" };
+    const prevRows = qaLog[lang]?.[part]?.rows ?? {};
+    (qaLog[lang] ??= {})[part] = { complete: !!r.complete, enHash: hash(JSON.stringify(en)), rows: { ...prevRows, ...r.qa } };
+    console.log(`  ${lang} ${part}: ${Object.keys(r.qa).length} lines · about ₹${rupees().toFixed(0)} so far`);
+    if (r.budget === "exhausted") { stopped = `${lang} ${part} (the site's daily character budget ran out)`; break outer; }
   }
   console.log(`${lang}: done`);
 }
-writeFileSync(FILE, JSON.stringify(frozen) + "\n");
-console.log(`\nFroze ${lines} lines (${skipped} parts skipped). Commit src/i18n/extra/frozen.json and redeploy.`);
-console.log("These are still MACHINE translations: they need a native speaker's review before you call them tested.");
+
+writeJson("src/i18n/extra/frozen.json", frozen);
+writeJson("src/i18n/extra/safety-candidates.json", candidates);
+writeJson("docs/translation-qa.json", qaLog);
+writeReports();
+console.log(`\nSpent about ₹${rupees().toFixed(0)} this run (${spentChars.toLocaleString("en-IN")} characters). An estimate: check the Sarvam dashboard.`);
+if (stopped) console.log(`Stopped before ${stopped} to stay under ₹${BUDGET}. Run again (optionally with a higher --budget) to resume.`);
+console.log("Next: read docs/TRANSLATION_QA.md, have a native reader check docs/safety-lock/<lang>.md, then commit and redeploy (ask first).");
+
+function writeReports() {
+  const lines = ["# Translation QA", "", "Generated by `scripts/freeze-translations.mjs`. Every machine-translated lesson and safety line",
+    "was translated back to English. A line fails if a negation was lost or added, a number or a glossary term",
+    "(OTP, UPI, PIN, CVV, KYC, ATM, 1930, cybercrime.gov.in, RUKO, Samjho) changed, an instruction was added,",
+    "or the length changed a lot. Failed lines are NOT shown: the app keeps the English (safety lines: English +",
+    "locked Hindi). These are automatic checks, not a native speaker's review.", "",
+    "| Language | Lines translated | Passed | Failed | Safety lines waiting for a person |", "| --- | --- | --- | --- | --- |"];
+  const fails = [];
+  for (const [lang, ps] of Object.entries(qaLog)) {
+    let n = 0, ok = 0, safety = 0;
+    for (const [part, { rows }] of Object.entries(ps)) for (const [path, row] of Object.entries(rows ?? {})) {
+      n++;
+      if (row.ok) { ok++; if (row.safety) safety++; }
+      else fails.push(`| ${lang} | ${part} · ${path} | ${cell(row.en).slice(0, 90)} | ${cell(row.back).slice(0, 90)} | ${cell(row.reasons.join("; "))} |`);
+    }
+    lines.push(`| ${lang} | ${n} | ${ok} | ${n - ok} | ${safety} |`);
+  }
+  lines.push("", "## Failed lines (shown in English instead)", "", "| Lang | Where | English | Back-translation | Why |", "| --- | --- | --- | --- | --- |", ...(fails.length ? fails : ["| none | | | | |"]));
+  writeFileSync(file("docs/TRANSLATION_QA.md"), lines.join("\n") + "\n");
+
+  mkdirSync(file("docs/safety-lock/"), { recursive: true });
+  for (const [lang, ps] of Object.entries(candidates)) {
+    const rows = [`# Safety lines to check: ${lang}`, "",
+      "These lines protect people: Samjho's promise, RUKO, the check verdicts and steps, 1930, cybercrime.gov.in",
+      "and the 3 golden rules. They appear in this language ONLY after a person who reads it well checks them.",
+      "Until then the app shows them in English (plus checked Hindi).", "",
+      "For each line: does it mean exactly what the English says? Is nothing added or missing? Would an elder understand it?",
+      `Then lock the good ones: \`node scripts/lock-safety.mjs ${lang} --checked-by "Name" [--except id1,id2]\``, "",
+      "| OK? | id | English | Translation | Back to English (machine) |", "| --- | --- | --- | --- | --- |"];
+    for (const [part, ls] of Object.entries(ps)) for (const [path, c] of Object.entries(ls)) {
+      rows.push(`| [ ] | ${part}#${path} | ${cell(qaLog[lang]?.[part]?.rows?.[path]?.en)} | ${cell(c.t)} | ${cell(c.back)} |`);
+    }
+    writeFileSync(file(`docs/safety-lock/${lang}.md`), rows.join("\n") + "\n");
+  }
+}

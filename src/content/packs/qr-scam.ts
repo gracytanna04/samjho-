@@ -2,10 +2,8 @@
 import type { ConceptPack } from "../schema";
 import { RECEIVE_NEEDS_NOTHING_EN, RECEIVE_NEEDS_NOTHING_GU } from "./keywords";
 
-export const QR_SCAM_VOICE = {
-  gu: "QR કોડ સ્કેન કરવો એ પૈસા ચૂકવવા માટે હોય છે. કોઈ કહે કે 'આ QR સ્કેન કરો તો તમને પૈસા મળશે', તો તે છેતરપિંડી છે. પૈસા મેળવવા QR સ્કેન કે PIN ની ક્યારેય જરૂર નથી.",
-  en: "Scanning a QR code is for paying money. If someone says 'scan this QR and you'll receive money', it is a scam. You never need to scan a QR or enter a PIN to receive money.",
-};
+import { QR_SCAM_VOICE } from "../scamVoice";
+export { QR_SCAM_VOICE };
 
 export const qrScamPack: Record<"gu" | "en", ConceptPack> = {
   gu: {

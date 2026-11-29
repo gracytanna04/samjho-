@@ -8,16 +8,18 @@
 import { redactSecrets } from "@/lib/redact";
 import { toEngineText } from "@/lib/engineText";
 import { trackLearning } from "@/lib/learningEvents";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { ListenButton } from "../ListenButton";
 import {
   AlertTriangle, ArrowLeft, Ban, CheckCircle2, Globe, HelpCircle, Info, Loader2, Mic, Pause, Phone,
   PhoneOff, Play, RotateCcw, ShieldAlert, ShieldCheck, Square, Hand, ChevronDown, MessageSquareText,
+  Link2Off, CreditCard, Building2, Smartphone,
 } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
 import styles from "./CheckScreen.module.css";
 import { analyseSituation, type SafetyAssessment } from "@/engine/safety";
-import { SAFETY_EXAMPLES, SAFETY_STRINGS, type SafetyLang } from "@/i18n/safety";
+import { SAFETY_EXAMPLES, SAFETY_STRINGS, type SafetyLang, type StepId } from "@/i18n/safety";
 import { useRecorder } from "@/hooks/useRecorder";
 import { HttpSpeechInput } from "@/providers/browser/httpSpeech";
 import { pauseAudio, resumeAudio, stopAudio } from "@/lib/audioPlayer";
@@ -177,7 +179,7 @@ export function CheckScreen() {
   const resultBlock = result && (
     <div ref={resultRef} tabIndex={-1} aria-live="polite" className={styles.result} aria-labelledby="check-result-title">
       <h2 id="check-result-title" className="sr-only">{s.resultTitle}</h2>
-            <div className={`${styles.badge} ${styles[badgeClass(result)]}`}>
+            <div className={`${styles.badge} ${styles[badgeClass(result)]}`} data-testid="check-verdict">
               {result.level === "high_risk" ? (
                 <AlertTriangle size={26} aria-hidden="true" />
               ) : result.level === "likely_safe" ? (
@@ -187,7 +189,10 @@ export function CheckScreen() {
               ) : (
                 <ShieldAlert size={26} aria-hidden="true" />
               )}
-              {levelLabel(result, s)}
+              <span className={styles.verdictText}>
+                <span className={styles.verdictWord} data-testid="verdict-word">{verdictWord(result, s)}</span>
+                <span className={styles.verdictLine}>{levelLabel(result, s)}</span>
+              </span>
             </div>
 
             {live && (
@@ -222,9 +227,19 @@ export function CheckScreen() {
             {result.redacted && <p className="label-safe">{s.redactedNote}</p>}
 
             <section className="card" data-testid="check-steps">
-              <h2 className={styles.sectionTitle}>{s.stepsTitle}</h2>
+              <div className={styles.cardHead}>
+                <h2 className={styles.sectionTitle}>{s.stepsTitle}</h2>
+                <ListenButton text={result.safeSteps.join(" ")} iconOnly label={s.listen} />
+              </div>
+              {/* Each step: icon + ≤ 6 words; the full sentence is spoken and read by screen readers. */}
               <ol className={styles.steps}>
-                {result.safeSteps.map((step) => <li key={step}>{step}</li>)}
+                {result.stepIds.map((id, i) => (
+                  <li key={id} className={styles.shortStep}>
+                    <span className={styles.stepIcon} aria-hidden="true">{STEP_ICON[id] ?? <ShieldCheck size={22} />}</span>
+                    <span aria-hidden="true">{s.stepsShort[id]}</span>
+                    <span className="sr-only">{result.safeSteps[i]}</span>
+                  </li>
+                ))}
               </ol>
             </section>
 
@@ -360,8 +375,9 @@ export function CheckScreen() {
           </span>
           <div>
             <h1 id="check-title">{s.title}</h1>
-            <p className={styles.panelSub}>{s.subtitle}</p>
+            <p className={`${styles.panelSub} sr-only`}>{s.subtitle}</p>
           </div>
+          <ListenButton text={`${s.title}. ${s.subtitle}`} iconOnly />
         </div>
 
         <div className={styles.micArea}>
@@ -406,7 +422,7 @@ export function CheckScreen() {
         />
 
         <div className={styles.actions}>
-          <button type="button" className={styles.checkBtn} onClick={() => runCheck(text)} disabled={!text.trim()}>
+          <button type="button" className={styles.checkBtn} onClick={() => runCheck(text)} disabled={!text.trim()} data-testid="check-submit">
             <ShieldCheck size={20} aria-hidden="true" />
             {s.check}
           </button>
@@ -470,6 +486,29 @@ export function spokenSummary(r: SafetyAssessment, s: (typeof SAFETY_STRINGS)["e
   parts.push(`${s.goldenTitle}: ${r.goldenRules.join(" ")}`);
   parts.push(s.spokenReporting);
   return parts.join(" ");
+}
+
+const STEP_ICON: Partial<Record<StepId, ReactNode>> = {
+  no_secrets: <Ban size={22} />,
+  no_approve: <Hand size={22} />,
+  hang_up: <PhoneOff size={22} />,
+  no_links_apps: <Link2Off size={22} />,
+  call_bank: <Phone size={22} />,
+  report: <Phone size={22} />,
+  lost_1930: <Phone size={22} />,
+  lost_portal: <Globe size={22} />,
+  lost_block: <CreditCard size={22} />,
+  verify_official: <Building2 size={22} />,
+  receive_no_pin: <Hand size={22} />,
+  call_operator: <Smartphone size={22} />,
+  no_agency_money: <ShieldAlert size={22} />,
+  official_number: <CreditCard size={22} />,
+  loan_registered: <Building2 size={22} />,
+};
+
+function verdictWord(r: SafetyAssessment, s: (typeof SAFETY_STRINGS)["en"]): string {
+  const w = s.verdictWord;
+  return r.level === "high_risk" ? w.high : r.level === "suspicious" ? w.suspicious : r.level === "unclear" ? w.unclear : w.safe;
 }
 
 function levelLabel(r: SafetyAssessment, s: (typeof SAFETY_STRINGS)["en"]): string {

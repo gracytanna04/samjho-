@@ -11,7 +11,8 @@ import { toEngineText } from "@/lib/engineText";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Home, Loader2, Mic, Pause, Play, RotateCcw, Square, ThumbsDown, ThumbsUp, Volume2 } from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowLeft, BookOpenText, ChevronDown, Home, Loader2, Mic, Pause, Play, RotateCcw, Square, ThumbsDown, ThumbsUp, Volume2 } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
 import { useCompanion } from "../CompanionProvider";
 import { useLearning } from "../LearningProvider";
@@ -76,17 +77,17 @@ function PlayBar({ text, autoPlay }: { text: string; autoPlay: boolean }) {
     <div className="playbar" role="group" aria-label={c.listen} data-testid="today-playbar">
       {playback.state === "buffering" && <Loader2 size={20} className="spin" aria-hidden="true" />}
       {playback.state === "playing" && (
-        <button type="button" className="btn btn--secondary" onClick={pauseAudio}><Pause size={18} aria-hidden="true" /> {c.pause}</button>
+        <button type="button" className="btn btn--secondary" onClick={pauseAudio} data-speak><Pause size={18} aria-hidden="true" /> {c.pause}</button>
       )}
       {playback.state === "paused" && (
-        <button type="button" className="btn btn--secondary" onClick={resumeAudio}><Play size={18} aria-hidden="true" /> {c.resume}</button>
+        <button type="button" className="btn btn--secondary" onClick={resumeAudio} data-speak><Play size={18} aria-hidden="true" /> {c.resume}</button>
       )}
       {playback.state === "idle" ? (
-        <button type="button" className="btn btn--secondary" onClick={play}>
+        <button type="button" className="btn btn--secondary" onClick={play} data-speak>
           {error ? <RotateCcw size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />} {error ? c.replay : c.listen}
         </button>
       ) : (
-        <button type="button" className="btn btn--ghost" onClick={() => { ctrl.current?.abort(); stopAudio(); }}>
+        <button type="button" className="btn btn--ghost" onClick={() => { ctrl.current?.abort(); stopAudio(); }} data-speak>
           <Square size={16} fill="currentColor" aria-hidden="true" /> {t.stop}
         </button>
       )}
@@ -95,6 +96,20 @@ function PlayBar({ text, autoPlay }: { text: string; autoPlay: boolean }) {
       )}
       {error && <p className="error-text small" role="alert">{speechErrorMessage(error, t)}</p>}
     </div>
+  );
+}
+
+/** The written words, folded away when voice is available (opened automatically when it isn't). */
+function WordsReveal({ open, label, children }: { open: boolean; label: string; children: ReactNode }) {
+  if (open) return <>{children}</>;
+  return (
+    <details className="disclosure words-reveal">
+      <summary>
+        <span><BookOpenText size={20} aria-hidden="true" /> {label}</span>
+        <ChevronDown size={20} aria-hidden="true" />
+      </summary>
+      {children}
+    </details>
   );
 }
 
@@ -189,8 +204,10 @@ function StoryTalk({ story }: { story: Story }) {
       <p className="today-card__eyebrow">{c.storyOfWeek}{story.reviewStatus === "draft" && lang === "gu" ? ` · ${c.draft}` : ""}</p>
       <h1>{s.title}</h1>
       <ChaiPassbookScene alt="" className="talk-item__scene" />
-      <p className="talk-item__story" lang={lang}>{s.story}</p>
       <PlayBar text={`${s.title}. ${s.story} ${s.question}`} autoPlay />
+      <WordsReveal open={voiceMode === "demo"} label={c.readWords}>
+        <p className="talk-item__story" lang={lang}>{s.story}</p>
+      </WordsReveal>
 
       <section className="talk-item__question" aria-labelledby="q-title">
         <h2 id="q-title" className="talk-item__qlabel">{c.questionLabel}</h2>
@@ -294,13 +311,16 @@ function EngineTalk({ mode, conceptId }: { mode: "learn" | "revise"; conceptId: 
 
   return (
     <article className="talk-item" data-testid={mode === "learn" ? "today-lesson" : "today-revise"}>
-      <p className="today-card__eyebrow">{c.todayEyebrow} · {mode === "learn" ? c.todayLesson : c.todayRevise}</p>
+      <p className="today-card__eyebrow"><span className="sr-only">{c.todayEyebrow} · </span>{mode === "learn" ? c.todayLesson : c.todayRevise}</p>
       <h1>{concept.text[lang].title}</h1>
       <ChaiPassbookScene alt="" className="talk-item__scene" />
-      {explanation.map((t, i) => (
-        <p key={`${i}-${t.text.slice(0, 12)}`} className={`talk-item__story${t.kind === "feedback" ? " talk-item__feedbackline" : ""}`} lang={lang} data-kind={t.kind}>{t.text}</p>
-      ))}
+      {/* Voice first ("read nothing", Part A2): Listen comes first; the words are one tap away. */}
       {!finished && <PlayBar text={spoken} autoPlay={tries === 0} />}
+      <WordsReveal open={voiceMode === "demo" || finished} label={c.readWords}>
+        {explanation.map((t, i) => (
+          <p key={`${i}-${t.text.slice(0, 12)}`} className={`talk-item__story${t.kind === "feedback" ? " talk-item__feedbackline" : ""}`} lang={lang} data-kind={t.kind}>{t.text}</p>
+        ))}
+      </WordsReveal>
 
       {!finished && question && (
         <section className="talk-item__question" aria-labelledby="q-title">

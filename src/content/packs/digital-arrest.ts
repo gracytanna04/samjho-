@@ -1,10 +1,8 @@
 // "Digital arrest" scam pack. Draft: needs native Gujarati and banking review.
 import type { ConceptPack } from "../schema";
 
-export const DIGITAL_ARREST_VOICE = {
-  gu: "કોઈ પોલીસ, CBI કે કસ્ટમ્સ તરીકે ફોન કે વીડિયો કૉલ કરીને કહે કે તમારા નામે પાર્સલમાં ડ્રગ્સ છે, તમે 'ડિજિટલ અરેસ્ટ' છો, અને પૈસા મોકલો, તો તે છેતરપિંડી છે. સાચી પોલીસ કે એજન્સી ફોન પર ધરપકડ નથી કરતી અને પૈસા નથી માંગતી. ફોન કાપો અને 1930 પર ફોન કરો.",
-  en: "If someone calls or video-calls claiming to be police, CBI or customs, says a parcel in your name has drugs, says you are under 'digital arrest', and asks you to send money, it is a scam. Real police or agencies don't arrest people over a call or ask for money. Hang up and call 1930.",
-};
+import { DIGITAL_ARREST_VOICE } from "../scamVoice";
+export { DIGITAL_ARREST_VOICE };
 
 export const digitalArrestPack: Record<"gu" | "en", ConceptPack> = {
   gu: {

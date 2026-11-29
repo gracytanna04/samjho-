@@ -1,10 +1,8 @@
 // Fake KYC link pack. Draft: needs native Gujarati and banking review.
 import type { ConceptPack } from "../schema";
 
-export const FAKE_KYC_LINK_VOICE = {
-  gu: "SMS કે WhatsApp પર 'તમારું KYC પૂરું થયું છે, લિંક પર ક્લિક કરો નહીં તો ખાતું બંધ થશે' એવો મેસેજ આવે, તો લિંક ન ખોલો. સાચું KYC બેંકની શાખામાં કે બેંકની સત્તાવાર ઍપમાં જ થાય છે. શંકા હોય તો બેંકને પોતે ફોન કરો.",
-  en: "If an SMS or WhatsApp message says 'your KYC has expired, click this link or your account will be blocked', don't open the link. Real KYC is done only at your bank branch or in the bank's official app. If in doubt, call your bank yourself.",
-};
+import { FAKE_KYC_LINK_VOICE } from "../scamVoice";
+export { FAKE_KYC_LINK_VOICE };
 
 export const fakeKycLinkPack: Record<"gu" | "en", ConceptPack> = {
   gu: {
