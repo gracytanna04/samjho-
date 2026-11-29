@@ -2,8 +2,10 @@
 // Short sentences, because every line is read aloud.
 // Gujarati is a draft and needs native-speaker review.
 
-export type ConvLang = "gu" | "en";
+export type ConvLang = LanguageCode;
 import { localise } from "@/content/localise";
+import type { LanguageCode } from "./languages";
+import { langTable } from "./extra/registry";
 
 export type ConversationStrings = {
   greeting: string;
@@ -150,4 +152,4 @@ const en: ConversationStrings = {
 
 /** Raw Gujarati draft, for the reviewer sheet. */
 export const CONVERSATION_GU_DRAFT = gu;
-export const CONVERSATION_STRINGS: Record<ConvLang, ConversationStrings> = { gu: localise("conversation", gu, en), en };
+export const CONVERSATION_STRINGS: Record<ConvLang, ConversationStrings> = langTable("conversation", localise("conversation", gu, en), en);

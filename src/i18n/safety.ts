@@ -1,8 +1,10 @@
 // All text for the scam-safety feature, per language.
 // NOTE: Gujarati text is a first draft and needs native-speaker review.
 
-export type SafetyLang = "gu" | "en";
+export type SafetyLang = LanguageCode;
 import { localise } from "@/content/localise";
+import type { LanguageCode } from "./languages";
+import { langTable } from "./extra/registry";
 
 export type SignalId =
   | "share_otp"
@@ -397,9 +399,9 @@ const en: SafetyStrings = {
 
 /** Raw Gujarati draft, for the reviewer sheet. */
 export const SAFETY_GU_DRAFT = gu;
-export const SAFETY_STRINGS: Record<SafetyLang, SafetyStrings> = { gu: localise("safety", gu, en), en };
+export const SAFETY_STRINGS: Record<SafetyLang, SafetyStrings> = langTable("safety", localise("safety", gu, en), en);
 
-const SAFETY_EXAMPLES_DRAFT: Record<SafetyLang, string[]> = {
+const SAFETY_EXAMPLES_DRAFT: Record<"gu" | "en", string[]> = {
   gu: [
     "કોઈએ ફોન કરીને બેંકમાંથી બોલું છું કહી OTP માંગ્યો.",
     "SMS આવ્યો કે આજે KYC અપડેટ નહીં કરો તો ખાતું બ્લૉક થશે, સાથે લિંક છે.",
@@ -418,9 +420,10 @@ const SAFETY_EXAMPLES_DRAFT: Record<SafetyLang, string[]> = {
   ],
 };
 /** Example situations. Strict build: Gujarati only once every example is approved. */
-export const SAFETY_EXAMPLES: Record<SafetyLang, string[]> = {
-  gu: localise("safety.examples", SAFETY_EXAMPLES_DRAFT.gu, SAFETY_EXAMPLES_DRAFT.en),
-  en: SAFETY_EXAMPLES_DRAFT.en,
-};
+export const SAFETY_EXAMPLES: Record<SafetyLang, string[]> = langTable(
+  "safety.examples",
+  localise("safety.examples", SAFETY_EXAMPLES_DRAFT.gu, SAFETY_EXAMPLES_DRAFT.en),
+  SAFETY_EXAMPLES_DRAFT.en,
+);
 export const SAFETY_EXAMPLES_GU_DRAFT = SAFETY_EXAMPLES_DRAFT.gu;
 

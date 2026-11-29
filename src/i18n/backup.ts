@@ -1,4 +1,5 @@
 import { localise } from "@/content/localise";
+import { pickStrings } from "./extra/registry";
 // Strings for progress backup and the family summary link. Gujarati is a draft.
 
 export type BackupStrings = {
@@ -127,4 +128,4 @@ const en: BackupStrings = {
 /** Raw Gujarati draft, for the reviewer sheet. */
 export const BACKUP_GU_DRAFT = gu;
 const guReviewed = localise("backup", gu, en);
-export const getBackupStrings = (lang: string): BackupStrings => (lang === "en" ? en : guReviewed);
+export const getBackupStrings = (lang: string): BackupStrings => pickStrings("backup", lang, guReviewed, en);

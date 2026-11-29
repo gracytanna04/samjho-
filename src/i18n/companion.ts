@@ -6,6 +6,7 @@
 // NOTE: Gujarati is a DRAFT until a fluent native speaker reviews it.
 
 import type { LanguageCode } from "./languages";
+import { langTable } from "./extra/registry";
 import { localise } from "@/content/localise";
 
 export type CompanionStrings = {
@@ -422,10 +423,10 @@ const en: CompanionStrings = {
 
 /** Raw Gujarati draft, for the reviewer sheet. */
 export const COMPANION_GU_DRAFT = gu;
-export const COMPANION_STRINGS: Record<"gu" | "en", CompanionStrings> = { gu: localise("companion", gu, en), en };
+export const COMPANION_STRINGS: Record<LanguageCode, CompanionStrings> = langTable("companion", localise("companion", gu, en), en);
 
 export function getCompanionStrings(lang: LanguageCode): CompanionStrings {
-  return lang === "en" ? en : COMPANION_STRINGS.gu;
+  return COMPANION_STRINGS[lang] ?? en;
 }
 
 /** The promise must always mention these four secrets (tested). */

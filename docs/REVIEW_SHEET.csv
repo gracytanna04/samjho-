@@ -1200,6 +1200,8 @@ demo.teachBack,Explained it correctly in their own words,પોતાના શ�
 demo.recall3,Remembered it 3 days later,3 દિવસ પછી યાદ રહ્યું,Judge demo page,,draft,,c949ab9a
 demo.small,"n = {1}, not statistically significant","n = {1}, આંકડાકીય રીતે નિર્ણાયક નથી",Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,294eae40
 demo.honest,These numbers come only from consented study sessions.,આ સંખ્યાઓ ફક્ત સંમતિ આપેલા સત્રોમાંથી છે.,Judge demo page,,draft,,2aa65742
+elder.close,Close,બંધ કરો,"Comfort controls, menu, Where am I? (core path)",,draft,,74d2f69e
+elder.familyWord,family,પરિવાર,"Comfort controls, menu, Where am I? (core path)",,draft,,85d54b8f
 elder.menu,Menu,મેનુ,"Comfort controls, menu, Where am I? (core path)",,draft,,01c37385
 elder.menuClose,Close menu,મેનુ બંધ કરો,"Comfort controls, menu, Where am I? (core path)",,draft,,d52824f8
 elder.home,Home,હોમ,"Comfort controls, menu, Where am I? (core path)",,draft,,3aab674f

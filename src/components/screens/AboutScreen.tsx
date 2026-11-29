@@ -42,7 +42,7 @@ export function AboutScreen() {
       </section>
       <section className="card">
         <h2 className="card__title">{c.aboutWhy}</h2>
-        <p>{(settings.language === "en" ? MAKER.why.en : MAKER.why.gu) || c.aboutWhyBody}</p>
+        <p>{(settings.language === "gu" ? MAKER.why.gu : MAKER.why.en) || c.aboutWhyBody}</p>
       </section>
       <section className="card">
         <h2 className="card__title">{c.aboutCan}</h2>

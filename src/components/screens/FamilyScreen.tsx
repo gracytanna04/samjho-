@@ -58,6 +58,8 @@ export function FamilyScreen() {
   const cs = getCompanionStrings(settings.language);
   const { setFamilyNotePlayed } = useCompanion();
   const lang = contentLanguage(settings.language);
+  // The family report and link are written in Gujarati or English (family members may read either).
+  const reportLang = lang === "gu" ? "gu" : "en";
   const bk = getBackupStrings(settings.language);
   const recorder = useRecorder({ maxMs: 61_000 });
   const playback = useAudioPlayback();
@@ -183,7 +185,7 @@ export function FamilyScreen() {
           if (!e || e.status !== "learned" || !e.learnedAt || !e.nextReviewAt) return [];
           return [{ id: c.id, title: c.text[lang].title, learnedAt: e.learnedAt, nextReviewAt: e.nextReviewAt }];
         });
-        return buildFamilyReport({ learned, dueCount: s.due }, lang, now());
+        return buildFamilyReport({ learned, dueCount: s.due }, reportLang, now());
       })()
     : "";
 
@@ -198,7 +200,7 @@ export function FamilyScreen() {
 
   const [link, setLink] = useState("");
   async function makeLink() {
-    const url = buildSummaryLink(window.location.origin, summary, lang, now());
+    const url = buildSummaryLink(window.location.origin, summary, reportLang, now());
     setLink(url);
     try {
       await navigator.clipboard.writeText(url);

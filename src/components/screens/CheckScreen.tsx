@@ -36,7 +36,7 @@ type VoiceUi = "idle" | "recording" | "transcribing";
 
 export function CheckScreen() {
   const { t, settings, voiceMode } = useSettings();
-  const lang: SafetyLang = settings.language === "en" ? "en" : "gu";
+  const lang: SafetyLang = settings.language;
   const s = SAFETY_STRINGS[lang];
   const c = getCompanionStrings(settings.language);
   const ts = getTalkStrings(lang);

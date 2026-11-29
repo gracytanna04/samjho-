@@ -2,6 +2,7 @@
 import type { ConceptId } from "../concepts";
 import type { ConceptPack } from "../schema";
 import { mapPackText } from "../packText";
+import { bundleFor } from "@/i18n/extra/registry";
 import { LEDGER, reviewedText } from "../reviewOverrides";
 import { otpPack } from "./otp";
 import { upiPinPack } from "./upi-pin";
@@ -37,7 +38,9 @@ export const PACKS: Record<ConceptId, Record<"gu" | "en", ConceptPack>> = {
 // Gujarati with reviewer-approved text applied.
 const reviewedGu = new Map<ConceptId, ConceptPack>();
 
-export function getPack(id: ConceptId, lang: "gu" | "en"): ConceptPack {
+/** Lesson pack for any app language. Extra languages use their own pack when written, else English. */
+export function getPack(id: ConceptId, lang: string): ConceptPack {
+  if (lang !== "gu" && lang !== "en") return bundleFor(lang)?.packs?.[id] ?? PACKS[id].en;
   if (lang !== "gu" || Object.keys(LEDGER).length === 0) return PACKS[id][lang];
   let p = reviewedGu.get(id);
   if (!p) {

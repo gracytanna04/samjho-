@@ -20,7 +20,7 @@ import { stepSources } from "@/content/sources";
 
 export function RukoScreen() {
   const { t, settings, voiceMode } = useSettings();
-  const lang: SafetyLang = settings.language === "en" ? "en" : "gu";
+  const lang: SafetyLang = settings.language;
   const s = SAFETY_STRINGS[lang];
   const playback = useAudioPlayback();
   const [error, setError] = useState<SpeechErrorCode | null>(null);

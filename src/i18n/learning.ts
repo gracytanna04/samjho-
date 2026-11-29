@@ -2,6 +2,7 @@
 // NOTE: Gujarati is a first draft and needs native-speaker review.
 
 import type { LanguageCode } from "./languages";
+import { langTable } from "./extra/registry";
 import { localise } from "@/content/localise";
 
 export type LearningStrings = {
@@ -190,7 +191,7 @@ const en: LearningStrings = {
 
 /** Raw Gujarati draft, for the reviewer sheet. */
 export const LEARNING_GU_DRAFT = gu;
-const STRINGS: Partial<Record<LanguageCode, LearningStrings>> = { gu: localise("learning", gu, en), en };
+const STRINGS = langTable("learning", localise("learning", gu, en), en);
 
 export function getLearningStrings(code: LanguageCode): LearningStrings {
   return STRINGS[code] ?? gu;

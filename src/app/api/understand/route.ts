@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   if (!config) return NextResponse.json({ enabled: false });
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const raw = typeof body?.text === "string" ? body.text : "";
-  const language = body?.language === "en" ? "en" : "gu";
+  const language = body?.language === "gu" ? "gu" : "en";
   const mode = typeof body?.mode === "string" ? body.mode.slice(0, 20) : "idle";
   const question = typeof body?.question === "string" ? redactSecrets(body.question.slice(0, 300)).text : undefined;
   const { text } = redactSecrets(raw.slice(0, 500));

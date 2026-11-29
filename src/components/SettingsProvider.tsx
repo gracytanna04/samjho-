@@ -5,7 +5,8 @@
 //  - the voice mode: "live" if the server has a speech API key, else "demo"
 
 import { clearAudioCache } from "@/voice/audioCache";
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { bundlesVersion, loadLanguage, subscribeBundles } from "@/i18n/extra/registry";
 import { getUiStrings, type UiStrings } from "@/i18n/ui";
 import type { LanguageCode } from "@/i18n/languages";
 import { DEFAULT_SETTINGS, SPEECH_RATE_VALUE, deleteAllData, loadSettings, saveSettings, type Settings } from "@/lib/settings";
@@ -18,6 +19,8 @@ type SettingsContextValue = {
   t: UiStrings;
   voiceMode: VoiceMode;
   setLanguage: (language: LanguageCode) => void;
+  /** Changes whenever a language bundle finishes loading (screens re-render with its text). */
+  stringsVersion: number;
   /** Change comfort settings (speed, text size, bright mode, sounds, family number). */
   updateSettings: (patch: Partial<Omit<Settings, "language">>) => void;
   /** Put back a full settings object (Undo after "Delete all"). */
@@ -54,7 +57,15 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = settings.language;
   }, [settings.language]);
 
-  const setLanguage = useCallback((language: LanguageCode) => {
+  // Extra languages (Hindi, Tamil, …) load their text on demand.
+  const stringsVersion = useSyncExternalStore(subscribeBundles, bundlesVersion, () => 0);
+  useEffect(() => {
+    void loadLanguage(settings.language).catch(() => {});
+  }, [settings.language]);
+
+  const setLanguage = useCallback(async (language: LanguageCode) => {
+    // Fetch the language's text first so the screen switches in one step, not English-then-Tamil.
+    await loadLanguage(language).catch(() => {});
     setSettings((prev) => {
       const next = { ...prev, language };
       saveSettings(window.localStorage, next);
@@ -93,7 +104,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   return (
     <SettingsContext.Provider
-      value={{ settings, t: getUiStrings(settings.language), voiceMode, setLanguage, updateSettings, replaceSettings, resetAll }}
+      value={{ settings, t: getUiStrings(settings.language), voiceMode, setLanguage, stringsVersion, updateSettings, replaceSettings, resetAll }}
     >
       {children}
     </SettingsContext.Provider>

@@ -12,11 +12,13 @@
 //
 // Pure and deterministic: no network, no randomness.
 
+import type { LanguageCode } from "@/i18n/languages";
+import { bundleFor } from "@/i18n/extra/registry";
 import type { ConceptId } from "@/content/concepts";
 import type { Misconception, RubricPoint } from "@/content/schema";
 import { evaluateAnswer, matchesRule, normaliseText, type Evaluation } from "./evaluate";
 
-export type GradeLang = "gu" | "en" | "hi";
+export type GradeLang = LanguageCode;
 
 /** What an (optional) language model said about one rubric idea. */
 export type LlmPointGrade = { pointId: string; covered: boolean; contradicted: boolean; evidence?: string };
@@ -328,14 +330,15 @@ export const SAFETY_POINT: Record<ConceptId, string> = {
   "digital-arrest": "not-real",
 };
 
-const UNSAFE_CORRECTION: Record<GradeLang, string> = {
+const UNSAFE_CORRECTION: Partial<Record<GradeLang, string>> = {
   en: "One part of that could put your money at risk, so let's fix it gently: this must never be done, not even for someone who says they are from the bank, the police or family.",
   gu: "એક વાત તમારા પૈસા માટે જોખમી છે, તો ચાલો તેને પ્રેમથી સુધારીએ: આ ક્યારેય ન કરવું, ભલે કોઈ બેંક, પોલીસ કે સગાં હોવાનું કહે.",
   hi: "इसमें एक बात आपके पैसों के लिए खतरनाक है, तो चलिए उसे ठीक करें: यह कभी न करें, चाहे कोई बैंक, पुलिस या परिवार से होने की बात कहे।",
 };
 
 export function unsafeMisconception(lang: GradeLang = "en"): Misconception {
-  return { id: "unsafe-statement", patterns: [], correction: UNSAFE_CORRECTION[lang] };
+  const extra = bundleFor(lang)?.misc?.unsafeCorrection;
+  return { id: "unsafe-statement", patterns: [], correction: UNSAFE_CORRECTION[lang] ?? (typeof extra === "string" ? extra : UNSAFE_CORRECTION.en!) };
 }
 
 // ---------------------------------------------------------------------------

@@ -5,6 +5,8 @@
 // NOTE: Gujarati is a DRAFT and must be reviewed by a fluent native speaker.
 // The stories are illustrative examples, not real people or real cases.
 
+import type { LanguageCode } from "@/i18n/languages";
+import { itemTextTable } from "@/i18n/extra/registry";
 import { withReviewed } from "./reviewOverrides";
 import { GU_CLEARANCE, gateMode } from "./contentGate";
 import type { ReviewStatus } from "./schema";
@@ -34,11 +36,12 @@ export type Story = {
   answer: "yes" | "no";
   sources: SourceId[];
   reviewStatus: ReviewStatus;
-  text: Record<StoryLang, StoryText>;
+  text: Record<LanguageCode, StoryText>;
 };
+type StorySource = Omit<Story, "text"> & { text: Record<StoryLang, StoryText> };
 
 /** Raw drafts (the reviewer sheet reads these). Use STORIES, which applies approved text. */
-export const STORIES_DRAFT: Story[] = [
+export const STORIES_DRAFT: StorySource[] = [
   {
     id: "diwali-offer",
     months: [10, 11],
@@ -179,7 +182,10 @@ export const STORIES_DRAFT: Story[] = [
 // Strict build: a story shows in Gujarati only once every story line is approved; otherwise English.
 export const STORIES: Story[] = STORIES_DRAFT.map((st) => ({
   ...st,
-  text: { ...st.text, gu: gateMode() === "strict" && GU_CLEARANCE.files?.stories !== true ? st.text.en : withReviewed(`stories.${st.id}`, st.text.gu) },
+  text: itemTextTable(
+    { en: st.text.en, gu: gateMode() === "strict" && GU_CLEARANCE.files?.stories !== true ? st.text.en : withReviewed(`stories.${st.id}`, st.text.gu) },
+    (b) => b.stories?.[st.id],
+  ),
 }));
 
 /** ISO-like week number, used to rotate the story once a week. */

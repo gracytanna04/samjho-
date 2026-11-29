@@ -110,6 +110,7 @@ export function LanguageSwitcher() {
                   <span lang={lang.code}>{lang.nativeName}</span>
                   <span className="lang__english">{lang.englishName}</span>
                 </span>
+                {!lang.nativeReviewed && lang.code !== "en" && <span className="draft-pill" title={t.draftNote}>{t.draftPill}</span>}
                 {selected && <Check size={20} aria-hidden="true" />}
               </li>
             );

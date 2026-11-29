@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const conceptId = body?.conceptId as ConceptId;
   if (!CONCEPT_IDS.includes(conceptId)) return NextResponse.json({ enabled: true, points: null });
-  const language = body?.language === "en" ? "en" : "gu";
+  const language = body?.language === "gu" ? "gu" : "en";
   const { text } = redactSecrets(typeof body?.text === "string" ? body.text.slice(0, 600) : "");
   if (text.trim().length < 2) return NextResponse.json({ enabled: true, points: null });
   const pack = getPack(conceptId, language);

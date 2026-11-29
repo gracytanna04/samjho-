@@ -1398,3 +1398,7 @@ html[data-contrast="bright"] a:not(.btn) { text-decoration: underline; text-deco
 /* ---------- First open vs returning Home, decided before the app wakes up ---------- */
 html:not([data-first-open]) .home-first,
 html[data-first-open] .home-returning { display: none; }
+
+/* ---------- Language menu with many languages: scrolls, never runs off a small phone ---------- */
+.lang__menu { max-height: min(70vh, 460px); overflow-y: auto; overscroll-behavior: contain; }
+.lang__option .draft-pill { margin-left: auto; margin-right: 6px; }

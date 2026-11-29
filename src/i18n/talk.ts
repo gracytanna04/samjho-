@@ -1,4 +1,5 @@
 import { localise } from "@/content/localise";
+import { langTable, pickStrings } from "./extra/registry";
 // Labels for the "Talk to Samjho" conversation screen (not spoken).
 // Gujarati is a draft and needs native-speaker review.
 
@@ -151,5 +152,5 @@ const en: TalkStrings = {
 
 /** Raw Gujarati draft, for the reviewer sheet. */
 export const TALK_GU_DRAFT = gu;
-export const TALK_STRINGS = { gu: localise("talk", gu, en), en } as const;
-export const getTalkStrings = (lang: string): TalkStrings => (lang === "en" ? en : TALK_STRINGS.gu);
+export const TALK_STRINGS = langTable("talk", localise("talk", gu, en), en);
+export const getTalkStrings = (lang: string): TalkStrings => pickStrings("talk", lang, TALK_STRINGS.gu, en);

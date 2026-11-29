@@ -4,6 +4,7 @@
 // Never "You missed 5 days". No counts of missed days anywhere.
 
 import { X } from "lucide-react";
+import { getElderStrings } from "@/i18n/elder";
 import { useSettings } from "../SettingsProvider";
 import { useCompanion } from "../CompanionProvider";
 import { getCompanionStrings } from "@/i18n/companion";
@@ -16,7 +17,7 @@ export function WelcomeBack() {
   return (
     <div className="welcome-back" role="status" data-testid="welcome-back">
       <p>{c.welcomeBack}</p>
-      <button type="button" className="icon-button" onClick={dismissWelcomeBack} aria-label={settings.language === "en" ? "Close" : "બંધ કરો"}>
+      <button type="button" className="icon-button" onClick={dismissWelcomeBack} aria-label={getElderStrings(settings.language).close}>
         <X size={20} aria-hidden="true" />
       </button>
     </div>

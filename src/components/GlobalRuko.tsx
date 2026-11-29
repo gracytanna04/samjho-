@@ -24,7 +24,7 @@ export function GlobalRuko() {
   const pathname = usePathname();
   const router = useRouter();
   const { settings } = useSettings();
-  const s = SAFETY_STRINGS[settings.language === "en" ? "en" : "gu"];
+  const s = SAFETY_STRINGS[settings.language];
 
   if (pathname === "/ruko") {
     return (

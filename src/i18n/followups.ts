@@ -1,4 +1,6 @@
+import type { LanguageCode } from "./languages";
 import { localise } from "@/content/localise";
+import { langTable } from "./extra/registry";
 import type { ConceptId } from "@/content/concepts";
 // One short yes/no follow-up per lesson, asked when Samjho is unsure of an answer.
 // Every question is phrased so that "no" is the safe answer.
@@ -56,4 +58,4 @@ const gu: FollowUpStrings = {
 };
 
 export const FOLLOWUP_GU_DRAFT = gu;
-export const FOLLOWUP_STRINGS: Record<"gu" | "en", FollowUpStrings> = { gu: localise("safety.followup", gu, en), en };
+export const FOLLOWUP_STRINGS: Record<LanguageCode, FollowUpStrings> = langTable("safety.followup", localise("safety.followup", gu, en), en);

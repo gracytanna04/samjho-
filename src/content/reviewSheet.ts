@@ -51,7 +51,7 @@ function render(v: unknown): string | null {
 }
 
 /** Flattens an object into id → value, including function templates. */
-function flatten(obj: unknown, prefix: string): Map<string, unknown> {
+export function flatten(obj: unknown, prefix: string): Map<string, unknown> {
   const out = new Map<string, unknown>();
   const walk = (v: unknown, id: string) => {
     if (typeof v === "string" || typeof v === "function") out.set(id, v);
@@ -62,7 +62,7 @@ function flatten(obj: unknown, prefix: string): Map<string, unknown> {
   return out;
 }
 
-const STRING_FILES: { prefix: string; label: string; gu: unknown; en: unknown }[] = [
+export const STRING_FILES: { prefix: string; label: string; gu: unknown; en: unknown }[] = [
   { prefix: "ui", label: "App text", gu: UI_GU_DRAFT, en: getUiStrings("en") },
   { prefix: "companion", label: "Daily companion", gu: COMPANION_GU_DRAFT, en: COMPANION_STRINGS.en },
   { prefix: "learning", label: "Lessons (app text)", gu: LEARNING_GU_DRAFT, en: getLearningStrings("en") },

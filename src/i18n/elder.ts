@@ -1,8 +1,12 @@
+import type { LanguageCode } from "./languages";
 import { localise } from "@/content/localise";
+import { langTable, pickStrings } from "./extra/registry";
 // Elder-friendly controls: header menu, "Where am I?", comfort settings, first hello,
 // undo, call family. Gujarati is a DRAFT and needs native-speaker review.
 
 export type ElderStrings = {
+  close: string;
+  familyWord: string;
   menu: string;
   menuClose: string;
   home: string;
@@ -69,6 +73,8 @@ export type ElderStrings = {
 };
 
 const gu: ElderStrings = {
+  close: "બંધ કરો",
+  familyWord: "પરિવાર",
   menu: "મેનુ",
   menuClose: "મેનુ બંધ કરો",
   home: "હોમ",
@@ -146,6 +152,8 @@ const gu: ElderStrings = {
 };
 
 const en: ElderStrings = {
+  close: "Close",
+  familyWord: "family",
   menu: "Menu",
   menuClose: "Close menu",
   home: "Home",
@@ -223,5 +231,5 @@ const en: ElderStrings = {
 };
 
 export const ELDER_GU_DRAFT = gu;
-export const ELDER_STRINGS: Record<"gu" | "en", ElderStrings> = { gu: localise("elder", gu, en), en };
-export const getElderStrings = (lang: string): ElderStrings => (lang === "en" ? en : ELDER_STRINGS.gu);
+export const ELDER_STRINGS: Record<LanguageCode, ElderStrings> = langTable("elder", localise("elder", gu, en), en);
+export const getElderStrings = (lang: string): ElderStrings => pickStrings("elder", lang, ELDER_STRINGS.gu, en);

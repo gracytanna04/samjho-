@@ -93,7 +93,7 @@ export function LostButton() {
             )}
             {settings.familyPhone ? (
               <a href={`tel:${settings.familyPhone}`} className="btn btn--secondary btn--lg" data-testid="lost-call">
-                <Phone size={22} aria-hidden="true" /> {e.lostCallFamily(settings.familyName || (settings.language === "en" ? "family" : "પરિવાર"))}
+                <Phone size={22} aria-hidden="true" /> {e.lostCallFamily(settings.familyName || e.familyWord)}
               </a>
             ) : (
               <Link href="/settings#comfort" className="btn btn--ghost btn--lg">

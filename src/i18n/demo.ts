@@ -1,4 +1,5 @@
 import { localise } from "@/content/localise";
+import { langTable, pickStrings } from "./extra/registry";
 // Judge demo landing page (/demo). Gujarati is a draft and needs native-speaker review.
 
 export type DemoStrings = {
@@ -74,5 +75,5 @@ const en: DemoStrings = {
 
 /** Raw Gujarati draft, for the reviewer sheet. */
 export const DEMO_GU_DRAFT = gu;
-export const DEMO_STRINGS = { gu: localise("demo", gu, en), en };
-export const getDemoStrings = (lang: string): DemoStrings => (lang === "en" ? en : DEMO_STRINGS.gu);
+export const DEMO_STRINGS = langTable("demo", localise("demo", gu, en), en);
+export const getDemoStrings = (lang: string): DemoStrings => pickStrings("demo", lang, DEMO_STRINGS.gu, en);

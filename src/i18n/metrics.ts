@@ -1,4 +1,5 @@
 import { localise } from "@/content/localise";
+import { langTable, pickStrings } from "./extra/registry";
 // "My learning" page strings. Gujarati is a draft and needs native-speaker review.
 
 export type MetricsStrings = {
@@ -54,5 +55,5 @@ const en: MetricsStrings = {
 
 /** Raw Gujarati draft, for the reviewer sheet. */
 export const METRICS_GU_DRAFT = gu;
-export const METRICS_STRINGS = { gu: localise("metrics", gu, en), en };
-export const getMetricsStrings = (lang: string): MetricsStrings => (lang === "en" ? en : METRICS_STRINGS.gu);
+export const METRICS_STRINGS = langTable("metrics", localise("metrics", gu, en), en);
+export const getMetricsStrings = (lang: string): MetricsStrings => pickStrings("metrics", lang, METRICS_STRINGS.gu, en);

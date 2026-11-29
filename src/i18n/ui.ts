@@ -6,6 +6,7 @@
 // reviewed by a fluent native speaker. It must be reviewed before launch.
 
 import type { LanguageCode } from "./languages";
+import { langTable } from "./extra/registry";
 import { localise } from "@/content/localise";
 
 export type UiStrings = {
@@ -506,7 +507,7 @@ const en: UiStrings = {
 // Only languages with `available: true` need an entry here.
 /** Raw Gujarati draft, for the reviewer sheet. */
 export const UI_GU_DRAFT = gu;
-const UI: Partial<Record<LanguageCode, UiStrings>> = { gu: localise("ui", gu, en), en };
+const UI = langTable("ui", localise("ui", gu, en), en);
 
 export function getUiStrings(code: LanguageCode): UiStrings {
   const strings = UI[code];

@@ -6,6 +6,8 @@
 // NOTE: Gujarati text is a first draft. It must be reviewed by a fluent native
 // speaker and, ideally, a banking subject-matter reviewer before launch.
 
+import type { LanguageCode } from "@/i18n/languages";
+import { itemTextTable } from "@/i18n/extra/registry";
 import { UPI_COLLECT_VOICE } from "./packs/upi-collect";
 import { QR_SCAM_VOICE } from "./packs/qr-scam";
 import { SCREEN_SHARE_VOICE } from "./packs/screen-share";
@@ -30,7 +32,7 @@ export type ConceptId =
   | "digital-arrest"
   | "fake-kyc-link";
 
-type ConceptText = {
+export type ConceptText = {
   title: string;
   summary: string;
   voiceAnswer: string;
@@ -38,10 +40,13 @@ type ConceptText = {
 
 export type Concept = {
   id: ConceptId;
-  text: { gu: ConceptText; en: ConceptText };
+  /** text.gu / text.en are written here; text.ta (etc.) comes from that language's bundle, else English. */
+  text: Record<LanguageCode, ConceptText>;
 };
 
-export const CONCEPTS: Concept[] = [
+type ConceptSource = { id: ConceptId; text: { gu: ConceptText; en: ConceptText } };
+
+const CONCEPT_SOURCES: ConceptSource[] = [
   {
     id: "otp",
     text: {
@@ -135,7 +140,7 @@ const scam = (
   voice: { gu: string; en: string },
   gu: [string, string],
   en: [string, string],
-): Concept => ({
+): ConceptSource => ({
   id,
   text: {
     gu: { title: gu[0], summary: gu[1], voiceAnswer: voice.gu },
@@ -144,7 +149,7 @@ const scam = (
 });
 
 /** Common scams, added after the five core concepts. */
-const SCAM_CONCEPTS: Concept[] = [
+const SCAM_CONCEPTS: ConceptSource[] = [
   scam("upi-collect", UPI_COLLECT_VOICE, ["UPI કલેક્ટ રિક્વેસ્ટ", "મંજૂર કરો એટલે પૈસા જાય, આવે નહીં."], ["UPI collect request", "Approving sends money out, never in."]),
   scam("qr-scam", QR_SCAM_VOICE, ["QR કોડની છેતરપિંડી", "QR સ્કેન કરવો એ ચૂકવણી છે, પૈસા મેળવવાનું નહીં."], ["QR code scams", "Scanning a QR is paying, never receiving."]),
   scam("screen-share", SCREEN_SHARE_VOICE, ["સ્ક્રીન શેર ઍપ", "કોઈના કહેવાથી રિમોટ ઍપ ક્યારેય ન નાખો."], ["Screen-sharing apps", "Never install a remote app because someone asks."]),
@@ -155,7 +160,9 @@ const SCAM_CONCEPTS: Concept[] = [
   scam("fake-kyc-link", FAKE_KYC_LINK_VOICE, ["ખોટી KYC લિંક", "KYC ની લિંક ન ખોલો, શાખા કે સત્તાવાર ઍપ વાપરો."], ["Fake KYC links", "Don't open KYC links; use the branch or official app."]),
 ];
 
-CONCEPTS.push(...SCAM_CONCEPTS);
+CONCEPT_SOURCES.push(...SCAM_CONCEPTS);
+
+export const CONCEPTS: Concept[] = CONCEPT_SOURCES.map((c) => ({ id: c.id, text: itemTextTable(c.text, (b) => b.concepts?.[c.id]) }));
 
 export const UNKNOWN_ANSWER = {
   gu: "માફ કરશો, મને બેંકિંગનો વિષય સમજાયો નહીં. તમે મને OTP, UPI PIN, KYC, CVV, બ્લૉક થયેલું ખાતું, QR કોડ, લોન ઍપ કે શંકાસ્પદ ફોન વિશે પૂછી શકો છો.",
@@ -172,8 +179,8 @@ export function getConcept(id: string): Concept | undefined {
   return CONCEPTS.find((c) => c.id === id);
 }
 
-/** Content exists only for Gujarati and English right now. */
-export type ContentLanguage = "gu" | "en";
+/** Any app language. Extra languages fall back to English for anything not yet written. */
+export type ContentLanguage = LanguageCode;
 export function contentLanguage(code: string): ContentLanguage {
-  return code === "en" ? "en" : "gu";
+  return code as LanguageCode;
 }
