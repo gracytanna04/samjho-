@@ -19,6 +19,7 @@ import { LearningProvider } from "@/components/LearningProvider";
 import { TestModeBanner } from "@/components/TestModeBanner";
 import { DemoBanner } from "@/components/DemoBanner";
 import { AppHeader } from "@/components/AppHeader";
+import { GlobalRuko } from "@/components/GlobalRuko";
 
 export const metadata: Metadata = {
   title: "Samjho · સમજો",
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <DemoBanner />
             <TestModeBanner />
             <div id="main">{children}</div>
+            <GlobalRuko />
           </LearningProvider>
         </SettingsProvider>
       </body>

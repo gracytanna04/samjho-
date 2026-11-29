@@ -1,5 +1,5 @@
-import { VoiceScreen } from "@/components/screens/VoiceScreen";
+import { TalkScreen } from "@/components/screens/TalkScreen";
 
 export default function Page() {
-  return <VoiceScreen />;
+  return <TalkScreen />;
 }

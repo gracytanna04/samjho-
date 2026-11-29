@@ -65,6 +65,24 @@ export type SafetyStrings = {
   rukoBody: string;
   redactedNote: string;
   clear: string;
+  rukoSub: string;
+  rukoScreenTitle: string;
+  rukoScreenIntro: string;
+  rukoStepsTitle: string;
+  rukoReportBody: string;
+  rukoLimits: string;
+  readAloud: string;
+  stopReading: string;
+  checkSituation: string;
+  backHome: string;
+  tapToSpeak: string;
+  orType: string;
+  pause: string;
+  resume: string;
+  replay: string;
+  preparingAudio: string;
+  answerByVoice: string;
+  spokenReporting: string;
   signals: Record<SignalId, string>;
   steps: Record<StepId, string>;
   why: { high: string; suspicious: string; unclear: string; safe: string };
@@ -104,6 +122,24 @@ const gu: SafetyStrings = {
   rukoBody: "કોઈ OTP, PIN, CVV કે પાસવર્ડ ન આપો. ફોન મૂકી દો. પછી પાસબુક કે કાર્ડ પરના નંબર પર બેંકને જાતે ફોન કરો.",
   redactedNote: "કોડ કે કાર્ડ નંબર જેવા લાગતા અંકો છુપાવી દીધા છે. આવા નંબર ક્યાંય ન લખો.",
   clear: "સાફ કરો",
+  rukoSub: "રુકો",
+  rukoScreenTitle: "રુકો. ઉતાવળ ન કરો.",
+  rukoScreenIntro: "તમે સલામત છો. ઊંડો શ્વાસ લો. આ પગલાં એક પછી એક કરો.",
+  rukoStepsTitle: "હમણાં શું કરવું",
+  rukoReportBody: "પૈસા ગયા હોય કે છેતરપિંડીની શંકા હોય તો આ ફરિયાદના વિકલ્પો છે. સમજો તમારા વતી ફરિયાદ કરતું નથી અને પૈસા પાછા લાવી શકતું નથી.",
+  rukoLimits: "સમજો ફોન કૉલ સાંભળી શકતું નથી, કૉલ કરનારને ચકાસી શકતું નથી અને બેંક સાથે જોડાયેલું નથી. શંકા હોય તો બેંકને જાતે ફોન કરો.",
+  readAloud: "મોટેથી વાંચો",
+  stopReading: "વાંચવાનું બંધ કરો",
+  checkSituation: "સ્થિતિ તપાસો",
+  backHome: "હોમ પર પાછા જાઓ",
+  tapToSpeak: "ટૅપ કરો અને શું થયું તે બોલો",
+  orType: "અથવા લખીને કહો",
+  pause: "થોભો",
+  resume: "ચાલુ કરો",
+  replay: "ફરી સાંભળો",
+  preparingAudio: "ઑડિયો તૈયાર થાય છે...",
+  answerByVoice: "બોલીને જવાબ આપો",
+  spokenReporting: "ફરિયાદ માટે 1930 પર ફોન કરો અથવા cybercrime.gov.in પર જાઓ.",
   signals: {
     share_otp: "કોઈ તમારો OTP માંગે છે. બેંક ક્યારેય OTP માંગતી નથી.",
     share_pin: "કોઈ તમારો PIN માંગે છે. PIN ફક્ત તમારે જ જાણવો જોઈએ.",
@@ -179,6 +215,24 @@ const en: SafetyStrings = {
   rukoBody: "Don't share any OTP, PIN, CVV or password. Hang up. Then call your bank yourself using the number on your passbook or card.",
   redactedNote: "Numbers that looked like a code or card number were hidden. Never type such numbers anywhere.",
   clear: "Clear",
+  rukoSub: "Stop",
+  rukoScreenTitle: "Stop. Take a breath.",
+  rukoScreenIntro: "You are safe right now. Take a slow breath and follow these steps one by one.",
+  rukoStepsTitle: "What to do right now",
+  rukoReportBody: "If money was taken or you suspect fraud, these are your reporting options. Samjho does not report for you and cannot reverse transactions.",
+  rukoLimits: "Samjho can't listen to calls, can't verify callers and is not connected to any bank. If in doubt, call your bank yourself.",
+  readAloud: "Read aloud",
+  stopReading: "Stop reading",
+  checkSituation: "Check a situation",
+  backHome: "Back home",
+  tapToSpeak: "Tap and say what happened",
+  orType: "or type it",
+  pause: "Pause",
+  resume: "Resume",
+  replay: "Replay",
+  preparingAudio: "Preparing audio...",
+  answerByVoice: "Answer by voice",
+  spokenReporting: "To report, call 1930 or visit cybercrime.gov.in.",
   signals: {
     share_otp: "Someone is asking for your OTP. Banks never ask for your OTP.",
     share_pin: "Someone is asking for your PIN. Only you should ever know your PIN.",

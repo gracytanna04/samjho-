@@ -4,7 +4,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BookOpenCheck, CheckCircle2, ChevronDown, CircleAlert, Lightbulb, RefreshCw, ScrollText, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { Mic, ArrowLeft, ArrowRight, BookOpenCheck, CheckCircle2, ChevronDown, CircleAlert, Lightbulb, RefreshCw, ScrollText, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
 import { useLearning } from "../LearningProvider";
 import { ScreenHeader } from "../ui/ScreenHeader";
@@ -19,7 +19,9 @@ import { recordLevelSeen, recordTeachBack, type ExplanationStyle } from "@/lib/p
 import { getLearningStrings } from "@/i18n/learning";
 import { formatDate } from "@/lib/format";
 
-type Question = { text: string; pointIds?: string[] };
+// Which question is being asked: -1 = the teach-back question, n = recall[n].
+// Stored as an index (not text) so it follows a language change.
+type QuestionRef = number;
 
 export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
   const { settings } = useSettings();
@@ -32,7 +34,11 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
   const [step, setStep] = useState(0); // 0 simple, 1 analogy, 2 story, 3 teach-back, 4 done
   const [altIndex, setAltIndex] = useState<number | null>(null);
   const [lastStyle, setLastStyle] = useState<ExplanationStyle>("simple");
-  const [question, setQuestion] = useState<Question>({ text: pack.teachBack.question });
+  const [questionRef, setQuestionRef] = useState<QuestionRef>(-1);
+  const question =
+    questionRef < 0
+      ? { text: pack.teachBack.question, pointIds: undefined as string[] | undefined }
+      : { text: pack.recall[questionRef].question, pointIds: pack.recall[questionRef].rubricPointIds };
   const [attempt, setAttempt] = useState(0);
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [inputKey, setInputKey] = useState(0);
@@ -90,8 +96,7 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
 
   /** After a miss: a different explanation and a different question. */
   function tryNextQuestion() {
-    const next = pack.recall[attempt % pack.recall.length];
-    setQuestion({ text: next.question, pointIds: next.rubricPointIds });
+    setQuestionRef(attempt % pack.recall.length);
     setAttempt((a) => a + 1);
     setEvaluation(null);
     setInputKey((k) => k + 1);
@@ -103,6 +108,13 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
   return (
     <main className="page page--narrow lesson">
       <ScreenHeader title={pack.title} subtitle={pack.tagline} icon={CONCEPT_ICONS[conceptId]} backHref="/learn" />
+      <Link href={`/talk?learn=${conceptId}`} className="voice-lesson-cta">
+        <span className="voice-lesson-cta__mic"><Mic size={28} aria-hidden="true" /></span>
+        <span>
+          <strong>{l.learnByVoice}</strong>
+          <span className="voice-lesson-cta__hint">{l.learnByVoiceHint}</span>
+        </span>
+      </Link>
 
       <div className="lesson__meta">
         <span className={`status-pill status-pill--${entry?.status ?? "new"}`}>

@@ -1,92 +1,151 @@
 "use client";
 
-// One shared audio player for the whole app, so the Ruko/Stop button can
+// AudioPlaybackController: one shared player for the whole app, so RUKO can
 // always interrupt whatever is speaking.
+//
+// Supports a queue of audio chunks (generated one by one), buffering the next
+// chunk while the current one plays, pause/resume, and immediate stop.
 
-type Listener = (state: { playing: boolean; analyser: AnalyserNode | null }) => void;
+export type PlaybackState = "idle" | "buffering" | "playing" | "paused";
+type Snapshot = { state: PlaybackState; playing: boolean; analyser: AnalyserNode | null };
+type Listener = (s: Snapshot) => void;
 
+const listeners = new Set<Listener>();
+let state: PlaybackState = "idle";
 let audio: HTMLAudioElement | null = null;
 let url: string | null = null;
 let context: AudioContext | null = null;
 let analyser: AnalyserNode | null = null;
-const listeners = new Set<Listener>();
-let playing = false;
-let pendingResolve: (() => void) | null = null;
+/** Increases on every stop, so stale async work knows it was cancelled. */
+let generation = 0;
+let finishCurrent: (() => void) | null = null;
 
-function emit() {
-  for (const l of listeners) l({ playing, analyser: playing ? analyser : null });
+function snapshot(): Snapshot {
+  return { state, playing: state === "playing", analyser: state === "playing" ? analyser : null };
+}
+function setState(next: PlaybackState) {
+  state = next;
+  const s = snapshot();
+  for (const l of listeners) l(s);
 }
 
-function release() {
-  const resolve = pendingResolve;
-  pendingResolve = null;
-  resolve?.();
+function releaseElement() {
   if (audio) {
     audio.onended = null;
     audio.onerror = null;
+    audio.onplaying = null;
     audio.pause();
   }
   if (url) URL.revokeObjectURL(url);
-  context?.close().catch(() => {});
   audio = null;
   url = null;
-  context = null;
-  analyser = null;
 }
 
-/** Plays audio. Resolves when playback finishes or is stopped. */
-export function playAudio(blob: Blob): Promise<void> {
-  stopAudio();
+function ensureContext() {
+  if (!context) {
+    try {
+      context = new AudioContext();
+      analyser = context.createAnalyser();
+      analyser.fftSize = 64;
+      analyser.connect(context.destination);
+    } catch {
+      context = null;
+      analyser = null;
+    }
+  }
+  void context?.resume();
+}
+
+/** Plays one blob. Resolves when it ends or is stopped; rejects on playback error. */
+function playOne(blob: Blob, gen: number): Promise<void> {
+  releaseElement();
   url = URL.createObjectURL(blob);
   const el = new Audio(url);
   audio = el;
-
-  // Connect to an analyser so the sound-wave follows the real audio.
+  ensureContext();
   try {
-    context = new AudioContext();
-    void context.resume();
-    analyser = context.createAnalyser();
-    analyser.fftSize = 64;
-    const source = context.createMediaElementSource(el);
-    source.connect(analyser);
-    analyser.connect(context.destination);
+    if (context && analyser) context.createMediaElementSource(el).connect(analyser);
   } catch {
-    analyser = null;
+    // The level meter is optional.
   }
-
   return new Promise((resolve, reject) => {
-    pendingResolve = resolve;
+    finishCurrent = resolve;
+    el.onplaying = () => gen === generation && setState("playing");
     el.onended = () => {
-      playing = false;
-      release();
-      emit();
+      finishCurrent = null;
       resolve();
     };
     el.onerror = () => {
-      playing = false;
-      release();
-      emit();
+      finishCurrent = null;
       reject(new Error("playback_failed"));
     };
-    el.onplaying = () => {
-      playing = true;
-      emit();
-    };
     el.play().catch((err) => {
-      playing = false;
-      release();
-      emit();
+      finishCurrent = null;
       reject(err);
     });
   });
 }
 
-/** Immediately stops any audio that is playing. */
+/**
+ * Plays chunks in order. Each producer creates one chunk's audio; the next
+ * one is fetched while the current one plays. Resolves when everything has
+ * played or playback was stopped.
+ */
+export async function playQueue(producers: (() => Promise<Blob>)[]): Promise<void> {
+  stopAudio();
+  const gen = generation;
+  if (producers.length === 0) return;
+  setState("buffering");
+  let next: Promise<Blob> | null = producers[0]();
+  try {
+    for (let i = 0; i < producers.length; i++) {
+      const blob = await next!;
+      if (gen !== generation) return;
+      next = i + 1 < producers.length ? producers[i + 1]() : null;
+      next?.catch(() => {}); // handled when awaited
+      await playOne(blob, gen);
+      if (gen !== generation) return;
+      if (next) setState("buffering");
+    }
+  } finally {
+    if (gen === generation) {
+      releaseElement();
+      setState("idle");
+    }
+  }
+}
+
+/** Plays a single audio blob. */
+export function playAudio(blob: Blob): Promise<void> {
+  return playQueue([() => Promise.resolve(blob)]);
+}
+
+/** Immediately stops (interrupts) anything playing or buffering. */
 export function stopAudio() {
-  const wasPlaying = playing || audio !== null;
-  playing = false;
-  release();
-  if (wasPlaying) emit();
+  generation++;
+  const done = finishCurrent;
+  finishCurrent = null;
+  releaseElement();
+  done?.();
+  if (state !== "idle") setState("idle");
+}
+
+export function pauseAudio() {
+  if (audio && state === "playing") {
+    audio.pause();
+    setState("paused");
+  }
+}
+
+export function resumeAudio() {
+  if (audio && state === "paused") {
+    void audio.play();
+    setState("playing");
+  }
+}
+
+export function getPlaybackState(): PlaybackState {
+  return state;
 }
 
 export function subscribeAudio(listener: Listener): () => void {

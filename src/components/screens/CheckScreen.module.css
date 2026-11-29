@@ -250,14 +250,144 @@
   gap: 0.5rem;
 }
 
-.rukoDock {
-  position: sticky;
-  bottom: 0.75rem;
-  z-index: 15;
+.clarifyRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-@media (min-width: 900px) {
-  .rukoDock {
-    position: static;
+.clarifyMic {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid #167d78;
+  background: #fff;
+  color: #167d78;
+  cursor: pointer;
+}
+
+.clarifyMic:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.micArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 0 0.25rem;
+  text-align: center;
+}
+
+.micBtn {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: none;
+  background: #167d78;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 0 0 8px rgba(188, 232, 217, 0.16), 0 12px 28px rgba(0, 0, 0, 0.3);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.micBtn:hover:not(:disabled) {
+  background: #126864;
+}
+
+.micBtn:focus-visible,
+.checkBtn:focus-visible,
+.ghostBtn:focus-visible,
+.playBtn:focus-visible,
+.clarifyMic:focus-visible,
+.exampleChip:focus-visible {
+  outline: 3px solid #e6a23c;
+  outline-offset: 3px;
+}
+
+.micBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.micRecording {
+  background: #c94b4b;
+  box-shadow: 0 0 0 8px rgba(201, 75, 75, 0.25), 0 12px 28px rgba(0, 0, 0, 0.3);
+}
+
+.micRecording:hover:not(:disabled) {
+  background: #b23d3d;
+}
+
+.micLabel {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #fff;
+}
+
+.wave {
+  width: min(280px, 100%);
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #8fa2b8;
+  font-size: 0.9rem;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.playbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.playStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #657487;
+  font-weight: 600;
+}
+
+.playBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 48px;
+  padding: 0 1.1rem;
+  border-radius: 14px;
+  border: 1.5px solid #167d78;
+  background: #fff;
+  color: #167d78;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.playStop {
+  border-color: #c94b4b;
+  color: #c94b4b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .micBtn {
+    transition: none;
   }
 }

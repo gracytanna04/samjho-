@@ -1,0 +1,138 @@
+// Spoken lines for the voice conversation engine (src/engine/conversation.ts).
+// Short sentences, because every line is read aloud.
+// Gujarati is a draft and needs native-speaker review.
+
+export type ConvLang = "gu" | "en";
+
+export type ConversationStrings = {
+  greeting: string;
+  greetingRevision: (title: string) => string;
+  help: string;
+  lowConfidence: string;
+  askAgainPrompt: string;
+  analogyIntro: string;
+  storyIntro: string;
+  exampleIntro: string;
+  simplerIntro: string;
+  teachBackIntro: string;
+  questionAgain: string;
+  praise: string[];
+  coveredIntro: string;
+  lessonDone: (title: string) => string;
+  partialOpeners: string[];
+  notYetOpeners: string[];
+  rightPart: string;
+  differentQuestion: string;
+  giveUpForNow: (title: string) => string;
+  nothingDue: string;
+  revisionIntro: (count: number) => string;
+  revisionQuestion: (title: string, question: string) => string;
+  recallPassed: string[];
+  recallFailed: string;
+  practiceQuestion: string;
+  practiceFeedbackGood: string;
+  practiceFeedbackKeepGoing: string;
+  revisionDone: string;
+  safetyIntro: string;
+  safetyClarifyIntro: string;
+  safetyWarningsIntro: string;
+  safetyStepsIntro: string;
+  ordinals: string[];
+  reporting: string;
+  uncertaintyShort: string;
+  anythingElse: string;
+  noAnswer: string;
+  okay: string;
+  stopping: string;
+  redactedNote: string;
+};
+
+const gu: ConversationStrings = {
+  greeting: "નમસ્તે! હું સમજો છું. બેંકિંગ વિશે કંઈ પણ પૂછો.",
+  greetingRevision: (title) => `નમસ્તે! આજે આપણે ${title} વિશે ફરી એક નાનો પ્રશ્ન કરીએ?`,
+  help:
+    "તમે કહી શકો: 'OTP સમજાવો', 'મને વાર્તા કહો', 'મને પ્રશ્ન પૂછો', 'ફરી કહો', કે કોઈ શંકાસ્પદ ફોન વિશે જણાવો.",
+  lowConfidence: "માફ કરજો, મને બરાબર સંભળાયું નહીં. ફરી એક વાર ધીમેથી કહેશો?",
+  askAgainPrompt: "તમે તૈયાર હો ત્યારે જવાબ આપો.",
+  analogyIntro: "એક ઉદાહરણથી સમજીએ.",
+  storyIntro: "એક નાની વાર્તા સાંભળો.",
+  exampleIntro: "બીજી રીતે સમજીએ.",
+  simplerIntro: "કોઈ વાંધો નહીં, વધુ સરળ રીતે કહું.",
+  teachBackIntro: "હવે તમારો વારો.",
+  questionAgain: "પ્રશ્ન ફરીથી:",
+  praise: ["સરસ!", "ખૂબ સરસ, તમે બરાબર સમજ્યા.", "વાહ, એકદમ સાચું!"],
+  coveredIntro: "તમે આ કહ્યું:",
+  lessonDone: (title) => `${title}નો પાઠ પૂરો થયો. કાલે હું તમને એક નાનો પ્રશ્ન યાદ કરાવીશ.`,
+  partialOpeners: ["સારી શરૂઆત છે.", "તમે સાચી દિશામાં છો.", "લગભગ બરાબર છે."],
+  notYetOpeners: ["કોઈ વાંધો નહીં, ચાલો ફરી સમજીએ.", "ચિંતા ન કરો, સાથે સમજીએ.", "આ થોડું અઘરું છે, ફરી જોઈએ."],
+  rightPart: "આ ભાગ સાચો છે:",
+  differentQuestion: "હવે એક બીજો પ્રશ્ન:",
+  giveUpForNow: (title) => `આજે ${title} પર ઘણી મહેનત કરી. થોડી વાર પછી ફરી પ્રયત્ન કરીશું.`,
+  nothingDue: "હમણાં યાદ કરવા માટે કંઈ બાકી નથી. કોઈ નવો વિષય શીખીએ? જેમ કે 'OTP સમજાવો'.",
+  revisionIntro: (count) => (count === 1 ? "ચાલો, એક નાનો પ્રશ્ન કરીએ." : `ચાલો, ${count} નાના પ્રશ્નો કરીએ.`),
+  revisionQuestion: (title, question) => `${title}: ${question}`,
+  recallPassed: ["સાચું! તમને બરાબર યાદ છે.", "ખૂબ સરસ, એકદમ સાચું.", "બરાબર!"],
+  recallFailed: "કોઈ વાંધો નહીં. ફરી એક વાર ટૂંકમાં સમજીએ.",
+  practiceQuestion: "હવે આ પ્રશ્નનો જવાબ આપો:",
+  practiceFeedbackGood: "સરસ, હવે તમને યાદ છે.",
+  practiceFeedbackKeepGoing: "કોઈ વાંધો નહીં. આ વિષય આપણે જલદી ફરી જોઈશું.",
+  revisionDone: "આજનું રિવિઝન પૂરું થયું. શાબાશ!",
+  safetyIntro: "તમારી વાત સાંભળી.",
+  safetyClarifyIntro: "થોડું વધુ સમજવા માટે એક પ્રશ્ન:",
+  safetyWarningsIntro: "ચેતવણીના સંકેતો:",
+  safetyStepsIntro: "હવે શું કરવું:",
+  ordinals: ["પહેલું", "બીજું", "ત્રીજું", "ચોથું", "પાંચમું", "છઠ્ઠું", "સાતમું"],
+  reporting: "પૈસા ગયા હોય કે છેતરપિંડી લાગે, તો 1930 પર ફોન કરો અથવા cybercrime.gov.in પર ફરિયાદ કરો.",
+  uncertaintyShort: "યાદ રાખો, સમજો ફોન કૉલ સાંભળી કે ચકાસી શકતું નથી. શંકા હોય તો બેંકને જાતે ફોન કરો.",
+  anythingElse: "બીજું કંઈ પૂછવું છે?",
+  noAnswer: "સમજાયું. તમારે જે પૂછવું હોય તે પૂછો.",
+  okay: "બરાબર.",
+  stopping: "અટકી ગયા. હવે સલામતીનાં પગલાં જુઓ.",
+  redactedNote: "તમારી વાતમાંના નંબર મેં છુપાવી દીધા છે. OTP, PIN કે CVV ક્યારેય કોઈને ન કહો, મને પણ નહીં.",
+};
+
+const en: ConversationStrings = {
+  greeting: "Hello! I'm Samjho. Ask me anything about banking.",
+  greetingRevision: (title) => `Hello! Shall we do one small question about ${title} again today?`,
+  help:
+    "You can say: 'Explain OTP', 'Tell me a story', 'Ask me a question', 'Say that again', or tell me about a suspicious call.",
+  lowConfidence: "Sorry, I didn't catch that clearly. Could you say it once more, slowly?",
+  askAgainPrompt: "Answer whenever you're ready.",
+  analogyIntro: "Let's understand it with an example.",
+  storyIntro: "Here's a short story.",
+  exampleIntro: "Let me put it another way.",
+  simplerIntro: "No problem, let me say it more simply.",
+  teachBackIntro: "Now it's your turn.",
+  questionAgain: "Here's the question again:",
+  praise: ["Great!", "Very good, you've got it.", "Exactly right!"],
+  coveredIntro: "You said:",
+  lessonDone: (title) => `The ${title} lesson is done. Tomorrow I'll remind you with one small question.`,
+  partialOpeners: ["That's a good start.", "You're on the right track.", "Almost there."],
+  notYetOpeners: ["No problem, let's go over it again.", "Don't worry, let's work it out together.", "This one is tricky. Let's look again."],
+  rightPart: "This part is right:",
+  differentQuestion: "Here's a different question:",
+  giveUpForNow: (title) => `You've worked hard on ${title} today. Let's try again a bit later.`,
+  nothingDue: "Nothing is due for revision right now. Shall we learn something new? Try 'Explain OTP'.",
+  revisionIntro: (count) => (count === 1 ? "Let's do one small question." : `Let's do ${count} small questions.`),
+  revisionQuestion: (title, question) => `${title}: ${question}`,
+  recallPassed: ["Correct! You remember it well.", "Very good, exactly right.", "Right!"],
+  recallFailed: "No problem. Let's go over it once more, briefly.",
+  practiceQuestion: "Now try this question:",
+  practiceFeedbackGood: "Good, now you remember it.",
+  practiceFeedbackKeepGoing: "No problem. We'll come back to this topic soon.",
+  revisionDone: "Today's revision is done. Well done!",
+  safetyIntro: "I've heard what happened.",
+  safetyClarifyIntro: "One question to understand better:",
+  safetyWarningsIntro: "Warning signs:",
+  safetyStepsIntro: "What to do now:",
+  ordinals: ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh"],
+  reporting: "If you lost money or think it's fraud, call 1930 or file a complaint at cybercrime.gov.in.",
+  uncertaintyShort: "Remember, Samjho cannot listen to or verify phone calls. If in doubt, call your bank yourself.",
+  anythingElse: "Anything else you'd like to ask?",
+  noAnswer: "Okay. Ask me whatever you like.",
+  okay: "Okay.",
+  stopping: "Stopped. Please look at the safety steps now.",
+  redactedNote: "I've hidden the numbers you said. Never tell anyone your OTP, PIN or CVV, not even me.",
+};
+
+export const CONVERSATION_STRINGS: Record<ConvLang, ConversationStrings> = { gu, en };

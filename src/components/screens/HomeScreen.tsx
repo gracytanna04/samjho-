@@ -7,6 +7,7 @@ import { useLearning } from "../LearningProvider";
 import { HeroArt, SafetyArt, FamilyArt, ConceptArt } from "../illustrations";
 import { CONCEPTS } from "@/content/concepts";
 import { summariseProgress } from "@/lib/progress";
+import { getTalkStrings } from "@/i18n/talk";
 
 function ProgressTile() {
   const { t } = useSettings();
@@ -52,6 +53,29 @@ function ProgressTile() {
   );
 }
 
+/** One-tap ways into a spoken conversation. */
+function VoiceStarters() {
+  const { settings } = useSettings();
+  const s = getTalkStrings(settings.language);
+  const { progress, loaded, now } = useLearning();
+  const due = loaded ? summariseProgress(progress, now()).due : 0;
+  return (
+    <nav className="voice-starters" aria-label={s.startTitle}>
+      {due > 0 && (
+        <Link href="/talk?mode=revise" className="voice-starter voice-starter--accent">
+          <RotateCcw size={18} aria-hidden="true" /> {s.reviseNow} ({due})
+        </Link>
+      )}
+      <Link href="/talk?learn=otp" className="voice-starter">
+        <BookOpen size={18} aria-hidden="true" /> {s.learnTopic}: OTP
+      </Link>
+      <Link href="/talk?mode=safety" className="voice-starter">
+        <ShieldAlert size={18} aria-hidden="true" /> {s.checkSituation}
+      </Link>
+    </nav>
+  );
+}
+
 export function HomeScreen() {
   const { t } = useSettings();
   return (
@@ -69,6 +93,7 @@ export function HomeScreen() {
                 <span className="talk-cta__hint">{t.talkHint}</span>
               </span>
             </Link>
+            <VoiceStarters />
           </div>
           <HeroArt className="tile-hero__art" />
         </section>

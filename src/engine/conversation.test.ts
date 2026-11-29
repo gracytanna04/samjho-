@@ -1,0 +1,321 @@
+import { describe, expect, it } from "vitest";
+import { getPack } from "@/content/packs";
+import { CONVERSATION_STRINGS } from "@/i18n/conversation";
+import {
+  detectCommand,
+  greet,
+  initialContext,
+  respond,
+  startLesson,
+  startRevision,
+  startSafety,
+  type ConvContext,
+} from "./conversation";
+
+const noDue = { dueIds: [] as never[] };
+const gu = () => initialContext("gu");
+const en = () => initialContext("en");
+
+describe("detectCommand", () => {
+  it.each([
+    ["ફરી કહો", "repeat"],
+    ["fari samjavo", "repeat"],
+    ["say that again", "repeat"],
+    ["એક ઉદાહરણ આપો", "example"],
+    ["give me an example", "example"],
+    ["મને વાર્તા કહો", "story"],
+    ["tell me a story", "story"],
+    ["મને પ્રશ્ન પૂછો", "ask_question"],
+    ["ask me a question", "ask_question"],
+    ["સમજાયું નહીં", "dont_understand"],
+    ["samjayu nahi", "dont_understand"],
+    ["I don't understand", "dont_understand"],
+    ["રુકો", "stop"],
+    ["revision karvu che", "revise"],
+    ["હા", "yes"],
+    ["haan", "yes"],
+    ["ના", "no"],
+    ["no thanks", "no"],
+    ["help", "help"],
+  ])("%s → %s", (text, expected) => {
+    expect(detectCommand(text)).toBe(expected);
+  });
+
+  it("does not match short words inside longer words", () => {
+    expect(detectCommand("નાનો પ્રશ્ન")).toBeNull();
+    expect(detectCommand("I know the answer")).toBeNull();
+    expect(detectCommand("have a nice day")).toBeNull();
+  });
+
+  it("prefers 'don't understand' over 'no'", () => {
+    expect(detectCommand("ના, સમજાયું નહીં")).toBe("dont_understand");
+  });
+});
+
+describe("Gujarati OTP lesson", () => {
+  const pack = getPack("otp", "gu");
+
+  it("starts with simple, analogy and a teach-back question", () => {
+    const r = respond(gu(), { text: "મને OTP સમજાવો" }, noDue);
+    expect(r.turns).toHaveLength(3);
+    expect(r.turns[0].text).toBe(pack.simple);
+    expect(r.turns[1].text).toContain(pack.analogy);
+    expect(r.turns[2].kind).toBe("question");
+    expect(r.turns[2].text).toContain(pack.teachBack.question);
+    expect(r.effects).toEqual([
+      { type: "levelSeen", conceptId: "otp", style: "simple" },
+      { type: "levelSeen", conceptId: "otp", style: "analogy" },
+    ]);
+    expect(r.ctx.mode).toBe("learning");
+    expect(r.ctx.step).toBe("teachback");
+  });
+
+  it("romanised and question forms also start a lesson", () => {
+    expect(respond(gu(), { text: "Mane OTP samjavo" }, noDue).ctx.conceptId).toBe("otp");
+    expect(respond(gu(), { text: "OTP એટલે શું?" }, noDue).ctx.mode).toBe("learning");
+  });
+
+  it("wrong answer → correction and a different question, then a good answer completes", () => {
+    let r = respond(gu(), { text: "મને OTP સમજાવો" }, noDue);
+    r = respond(r.ctx, { text: pack.teachBack.examples.wrong[0] }, noDue);
+    const fb = r.turns[0];
+    expect(fb.kind).toBe("feedback");
+    expect(fb.text).toContain(pack.teachBack.misconceptions[0].correction);
+    expect(r.turns[1].text).toContain(pack.recall[0].question);
+    expect(r.turns[1].text).not.toContain(pack.teachBack.question);
+    expect(r.effects[0]).toMatchObject({ type: "teachBack", conceptId: "otp", misconceptionIds: ["share-with-bank"] });
+    expect(r.ctx.attempt).toBe(1);
+
+    r = respond(r.ctx, { text: pack.recall[0].modelAnswer }, noDue);
+    expect(r.effects).toEqual([
+      expect.objectContaining({ type: "teachBack", conceptId: "otp", verdict: "understood", lastStyle: "analogy" }),
+    ]);
+    expect(r.turns[0].text).toContain(CONVERSATION_STRINGS.gu.lessonDone(pack.title));
+    expect(r.ctx.mode).toBe("idle");
+  });
+
+  it("a good first answer is understood immediately", () => {
+    let r = startLesson(gu(), "otp");
+    r = respond(r.ctx, { text: pack.teachBack.examples.good[0] }, noDue);
+    expect(r.effects[0]).toMatchObject({ verdict: "understood" });
+  });
+
+  it("partial answer names what was right and explains the missing point", () => {
+    let r = startLesson(gu(), "otp");
+    r = respond(r.ctx, { text: pack.teachBack.examples.partial[0] }, noDue);
+    expect(r.effects[0]).toMatchObject({ verdict: "partial" });
+    expect(r.turns[0].text).toContain(CONVERSATION_STRINGS.gu.rightPart);
+    expect(r.turns[0].text).toContain(pack.teachBack.rubric[0].explainIfMissing);
+  });
+
+  it("feedback openers vary between attempts", () => {
+    let r = startLesson(gu(), "otp");
+    r = respond(r.ctx, { text: "કંઈક બીજું જ" }, noDue);
+    const first = r.turns[0].text;
+    r = respond(r.ctx, { text: "ખબર નથી કંઈ" }, noDue);
+    expect(r.turns[0].text).not.toBe(first);
+  });
+
+  it("story command tells the story and re-asks", () => {
+    let r = startLesson(gu(), "otp");
+    r = respond(r.ctx, { text: "મને વાર્તા કહો" }, noDue);
+    expect(r.turns[0].text).toContain(pack.story);
+    expect(r.turns[1].kind).toBe("question");
+    expect(r.effects).toEqual([{ type: "levelSeen", conceptId: "otp", style: "story" }]);
+    expect(r.ctx.lastStyle).toBe("story");
+  });
+
+  it("example command cycles alternatives", () => {
+    let r = startLesson(gu(), "otp");
+    r = respond(r.ctx, { text: "ઉદાહરણ આપો" }, noDue);
+    expect(r.turns[0].text).toContain(pack.alternatives[0]);
+    r = respond(r.ctx, { text: "બીજું ઉદાહરણ" }, noDue);
+    expect(r.turns[0].text).toContain(pack.alternatives[1]);
+  });
+
+  it("repeat says the last thing again", () => {
+    const start = startLesson(gu(), "otp");
+    const r = respond(start.ctx, { text: "ફરી કહો" }, noDue);
+    expect(r.turns[0].text).toBe(start.ctx.lastSpoken);
+  });
+
+  it("don't understand gives a simpler explanation and re-asks", () => {
+    let r = startLesson(gu(), "otp");
+    r = respond(r.ctx, { text: "samjayu nahi" }, noDue);
+    expect(r.turns[0].text).toContain(CONVERSATION_STRINGS.gu.simplerIntro);
+    expect(r.turns.at(-1)?.kind).toBe("question");
+    expect(r.effects).toEqual([{ type: "levelSeen", conceptId: "otp", style: "alternative" }]);
+  });
+
+  it("ask me a question repeats the current question", () => {
+    let r = startLesson(gu(), "otp");
+    r = respond(r.ctx, { text: "મને પ્રશ્ન પૂછો" }, noDue);
+    expect(r.turns[0].text).toContain(pack.teachBack.question);
+    expect(r.effects).toEqual([]);
+  });
+
+  it("an answer containing 'ના' is still treated as an answer", () => {
+    let r = startLesson(gu(), "otp");
+    r = respond(r.ctx, { text: "ના, OTP ક્યારેય કોઈને ન આપવો, તે પેમેન્ટની ખાતરી માટે છે" }, noDue);
+    expect(r.effects[0]).toMatchObject({ type: "teachBack", verdict: "understood" });
+  });
+
+  it("stop during a lesson shows RUKO", () => {
+    let r = startLesson(gu(), "otp");
+    r = respond(r.ctx, { text: "રુકો" }, noDue);
+    expect(r.effects).toEqual([{ type: "showRuko" }]);
+  });
+
+  it("switches topic mid-lesson", () => {
+    let r = startLesson(gu(), "otp");
+    r = respond(r.ctx, { text: "hve KYC samjavo" }, noDue);
+    expect(r.ctx.conceptId).toBe("kyc");
+    expect(r.turns[0].text).toBe(getPack("kyc", "gu").simple);
+  });
+
+  it("gives up gracefully after several failed attempts", () => {
+    let r = startLesson(gu(), "otp");
+    for (let i = 0; i < 4; i++) r = respond(r.ctx, { text: "ખબર નથી કંઈ" }, noDue);
+    expect(r.ctx.mode).toBe("idle");
+    expect(r.effects[0]).toMatchObject({ type: "teachBack", verdict: "not_yet" });
+  });
+});
+
+describe("English lesson", () => {
+  it("runs in English", () => {
+    const pack = getPack("upi-pin", "en");
+    let r = respond(en(), { text: "Explain UPI PIN" }, noDue);
+    expect(r.turns[0].text).toBe(pack.simple);
+    r = respond(r.ctx, { text: pack.teachBack.examples.good[0] }, noDue);
+    expect(r.effects[0]).toMatchObject({ verdict: "understood", conceptId: "upi-pin" });
+  });
+});
+
+describe("revision", () => {
+  it("passing records a recall and moves on", () => {
+    const otp = getPack("otp", "gu");
+    const upi = getPack("upi-pin", "gu");
+    let r = startRevision(gu(), ["otp", "upi-pin"]);
+    expect(r.turns.at(-1)?.text).toContain(otp.recall[0].question);
+    r = respond(r.ctx, { text: otp.recall[0].modelAnswer }, noDue);
+    expect(r.effects).toEqual([{ type: "recall", conceptId: "otp", passed: true }]);
+    expect(r.turns.at(-1)?.text).toContain(upi.recall[0].question);
+    r = respond(r.ctx, { text: upi.recall[0].modelAnswer }, noDue);
+    expect(r.effects).toEqual([{ type: "recall", conceptId: "upi-pin", passed: true }]);
+    expect(r.turns.at(-1)?.text).toBe(CONVERSATION_STRINGS.gu.revisionDone);
+    expect(r.ctx.mode).toBe("idle");
+  });
+
+  it("failing records once, re-explains, asks a practice question without a second record", () => {
+    const otp = getPack("otp", "gu");
+    let r = startRevision(gu(), ["otp"]);
+    r = respond(r.ctx, { text: "બેંકનો માણસ માંગે તો કહી શકાય" }, noDue);
+    expect(r.effects).toEqual([{ type: "recall", conceptId: "otp", passed: false }]);
+    expect(r.turns[0].text).toContain(otp.simple);
+    expect(r.turns[1].text).toContain(otp.recall[1].question);
+    expect(r.ctx.revisionFailedOnce).toBe(true);
+    r = respond(r.ctx, { text: otp.recall[1].modelAnswer }, noDue);
+    expect(r.effects).toEqual([]);
+    expect(r.turns[0].text).toBe(CONVERSATION_STRINGS.gu.practiceFeedbackGood);
+    expect(r.ctx.mode).toBe("idle");
+  });
+
+  it("nothing due", () => {
+    const r = respond(gu(), { text: "revision" }, noDue);
+    expect(r.turns[0].text).toBe(CONVERSATION_STRINGS.gu.nothingDue);
+    expect(r.ctx.mode).toBe("idle");
+  });
+
+  it("greeting offers a due revision and 'હા' starts it", () => {
+    const g = greet(gu(), { dueIds: ["upi-pin"] });
+    expect(g.turns[0].text).toBe("નમસ્તે! આજે આપણે UPI PIN વિશે ફરી એક નાનો પ્રશ્ન કરીએ?");
+    expect(g.ctx.pendingConfirm).toBe("revision");
+    const r = respond(g.ctx, { text: "હા" }, { dueIds: ["upi-pin"] });
+    expect(r.ctx.mode).toBe("revision");
+    expect(r.ctx.conceptId).toBe("upi-pin");
+  });
+
+  it("greeting without due items shows help; 'no' declines revision", () => {
+    expect(greet(gu(), { dueIds: [] }).turns.at(-1)?.kind).toBe("help");
+    const g = greet(en(), { dueIds: ["otp"] });
+    const r = respond(g.ctx, { text: "no" }, { dueIds: ["otp"] });
+    expect(r.ctx.mode).toBe("idle");
+    expect(r.ctx.pendingConfirm).toBeUndefined();
+  });
+});
+
+describe("safety by voice", () => {
+  it("high-risk Gujarati situation gives spoken steps with reporting", () => {
+    const r = respond(gu(), { text: "કોઈએ ફોન કરીને બેંકમાંથી બોલું છું કહી OTP માંગ્યો." }, noDue);
+    const t = r.turns[0];
+    expect(t.kind).toBe("safety");
+    expect(t.safety?.level).toBe("high_risk");
+    expect(t.text).toContain("પહેલું");
+    expect(t.text).toContain("બીજું");
+    expect(t.text).toContain("1930");
+    expect(t.text).toContain("cybercrime.gov.in");
+    expect(r.effects).toEqual([]);
+    expect(r.ctx.mode).toBe("idle");
+  });
+
+  it("high-risk English situation", () => {
+    const r = respond(en(), { text: "Customer care asked me to install the AnyDesk app." }, noDue);
+    expect(r.turns[0].safety?.level).toBe("high_risk");
+    expect(r.turns[0].text).toContain("First,");
+    expect(r.turns[0].text).toContain("1930");
+  });
+
+  it("unclear → clarifying question → more detail → guidance", () => {
+    let r = respond(gu(), { text: "મને એક ફોન આવ્યો" }, noDue);
+    expect(r.ctx.mode).toBe("safety");
+    expect(r.turns.at(-1)?.kind).toBe("question");
+    expect(r.ctx.safetyClarifyCount).toBe(1);
+    r = respond(r.ctx, { text: "તેમણે મારો OTP માંગ્યો" }, noDue);
+    expect(r.turns[0].safety?.level).toBe("high_risk");
+    expect(r.ctx.mode).toBe("idle");
+  });
+
+  it("asks at most two clarifying questions", () => {
+    let r = startSafety(en());
+    r = respond(r.ctx, { text: "someone called me" }, noDue);
+    r = respond(r.ctx, { text: "I am not sure" }, noDue);
+    r = respond(r.ctx, { text: "nothing more" }, noDue);
+    expect(r.turns[0].kind).toBe("safety");
+    expect(r.ctx.mode).toBe("idle");
+  });
+
+  it("redacts secrets and never echoes them", () => {
+    const r = respond(en(), { text: "The caller asked for my OTP 482913, I said it" }, noDue);
+    const all = r.turns.map((t) => t.text).join(" ") + JSON.stringify(r.ctx);
+    expect(all).not.toContain("482913");
+    expect(r.turns[0].text).toContain(CONVERSATION_STRINGS.en.redactedNote);
+    expect(r.turns[0].safety?.redactedText).not.toContain("482913");
+  });
+
+  it("stop in safety mode shows RUKO", () => {
+    const s = startSafety(gu());
+    const r = respond(s.ctx, { text: "stop" }, noDue);
+    expect(r.effects).toEqual([{ type: "showRuko" }]);
+  });
+});
+
+describe("robustness", () => {
+  it("low confidence asks to repeat and keeps the context unchanged", () => {
+    const start = startLesson(gu(), "otp");
+    const r = respond(start.ctx, { text: "OTP ક્યારેય ન આપવો", lowConfidence: true }, noDue);
+    expect(r.ctx).toBe(start.ctx);
+    expect(r.turns[0].text).toBe(CONVERSATION_STRINGS.gu.lowConfidence);
+    expect(r.effects).toEqual([]);
+  });
+
+  it("near-empty input asks to repeat", () => {
+    const ctx: ConvContext = gu();
+    const r = respond(ctx, { text: " ક " }, noDue);
+    expect(r.ctx).toBe(ctx);
+  });
+
+  it("unknown input in idle gives help", () => {
+    const r = respond(gu(), { text: "આજે હવામાન કેવું છે" }, noDue);
+    expect(r.turns[0].kind).toBe("help");
+  });
+});

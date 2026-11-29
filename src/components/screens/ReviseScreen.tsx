@@ -5,7 +5,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CalendarClock, CheckCircle2, Clock, Lightbulb, PlayCircle, RotateCcw } from "lucide-react";
+import { Mic, CalendarClock, CheckCircle2, Clock, Lightbulb, PlayCircle, RotateCcw } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
 import { useLearning } from "../LearningProvider";
 import { ScreenHeader } from "../ui/ScreenHeader";
@@ -128,6 +128,16 @@ export function ReviseScreen() {
           <li key={d} className="schedule__dot">{d}</li>
         ))}
       </ol>
+
+      {loaded && summary.due > 0 && !active && (
+        <Link href="/talk?mode=revise" className="voice-lesson-cta">
+          <span className="voice-lesson-cta__mic"><Mic size={28} aria-hidden="true" /></span>
+          <span>
+            <strong>{l.reviseByVoice}</strong>
+            <span className="voice-lesson-cta__hint">{l.learnByVoiceHint}</span>
+          </span>
+        </Link>
+      )}
 
       {active && <RecallSession conceptId={active} onClose={() => setActive(null)} />}
 

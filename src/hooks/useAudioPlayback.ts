@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { subscribeAudio } from "@/lib/audioPlayer";
+import { getPlaybackState, subscribeAudio, type PlaybackState } from "@/lib/audioPlayer";
 
-/** Tracks whether the shared audio player is really playing right now. */
+/** Tracks what the shared audio player is REALLY doing right now. */
 export function useAudioPlayback() {
-  const [state, setState] = useState<{ playing: boolean; analyser: AnalyserNode | null }>({
+  const [snap, setSnap] = useState<{ state: PlaybackState; playing: boolean; analyser: AnalyserNode | null }>(() => ({
+    state: typeof window === "undefined" ? "idle" : getPlaybackState(),
     playing: false,
     analyser: null,
-  });
-  useEffect(() => subscribeAudio(setState), []);
-  return state;
+  }));
+  useEffect(() => subscribeAudio(setSnap), []);
+  return snap;
 }

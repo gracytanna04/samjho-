@@ -5,6 +5,9 @@ import type { LanguageCode } from "./languages";
 
 export type LearningStrings = {
   level1: string;
+  learnByVoice: string;
+  learnByVoiceHint: string;
+  reviseByVoice: string;
   level2: string;
   level3: string;
   levelHint: string;
@@ -63,6 +66,9 @@ export type LearningStrings = {
 };
 
 const gu: LearningStrings = {
+  learnByVoice: "આ પાઠ બોલીને શીખો",
+  learnByVoiceHint: "સમજો બોલીને સમજાવશે અને તમે બોલીને જવાબ આપો",
+  reviseByVoice: "બોલીને રિવિઝન કરો",
   level1: "સરળ અર્થ",
   level2: "રોજિંદું ઉદાહરણ",
   level3: "નાની વાર્તા",
@@ -121,6 +127,9 @@ const gu: LearningStrings = {
 };
 
 const en: LearningStrings = {
+  learnByVoice: "Learn this lesson by voice",
+  learnByVoiceHint: "Samjho explains out loud and you answer by speaking",
+  reviseByVoice: "Revise by voice",
   level1: "Simple meaning",
   level2: "Everyday example",
   level3: "Short story",

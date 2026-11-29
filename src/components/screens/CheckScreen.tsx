@@ -1,77 +1,139 @@
 "use client";
 
-// Scam-safety assistant: describe a situation (typing or voice) and get
-// deterministic warning signs and safe next steps. RUKO is always available.
+// Scam-safety assistant, voice first: tap the mic and say what happened.
+// In live mode the check runs as soon as the words are transcribed and the
+// result is read aloud (Stop / Pause / Replay available). Typing remains a
+// fallback, and demo mode works fully by text. RUKO is global (GlobalRuko).
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  AlertTriangle, ArrowLeft, Ban, CheckCircle2, Globe, HelpCircle, Info, Loader2, Mic, Phone,
-  PhoneOff, Play, ShieldAlert, ShieldCheck, Square, Hand,
+  AlertTriangle, ArrowLeft, Ban, CheckCircle2, Globe, HelpCircle, Info, Loader2, Mic, Pause, Phone,
+  PhoneOff, Play, RotateCcw, ShieldAlert, ShieldCheck, Square, Hand,
 } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
-import { RukoButton } from "../RukoButton";
 import styles from "./CheckScreen.module.css";
 import { analyseSituation, type SafetyAssessment } from "@/engine/safety";
 import { SAFETY_EXAMPLES, SAFETY_STRINGS, type SafetyLang } from "@/i18n/safety";
 import { useRecorder } from "@/hooks/useRecorder";
-import { HttpSpeechInput, HttpSpeechOutput } from "@/providers/browser/httpSpeech";
-import { playAudio, stopAudio } from "@/lib/audioPlayer";
+import { HttpSpeechInput } from "@/providers/browser/httpSpeech";
+import { pauseAudio, resumeAudio, stopAudio } from "@/lib/audioPlayer";
 import { useAudioPlayback } from "@/hooks/useAudioPlayback";
+import { speakText } from "@/voice/speak";
+import { Waveform } from "../ui/Waveform";
 import { SpeechError, speechErrorMessage, type SpeechErrorCode } from "@/lib/speechErrors";
 
 const stt = new HttpSpeechInput();
-const tts = new HttpSpeechOutput();
+const MIN_AUDIO_BYTES = 1024;
+
+type VoiceUi = "idle" | "recording" | "transcribing";
 
 export function CheckScreen() {
   const { t, settings, voiceMode } = useSettings();
   const lang: SafetyLang = settings.language === "en" ? "en" : "gu";
   const s = SAFETY_STRINGS[lang];
-  const recorder = useRecorder();
   const playback = useAudioPlayback();
 
   const [text, setText] = useState("");
   const [result, setResult] = useState<SafetyAssessment | null>(null);
-  const [voiceState, setVoiceState] = useState<"idle" | "recording" | "transcribing">("idle");
+  const [voiceState, setVoiceState] = useState<VoiceUi>("idle");
   const [voiceError, setVoiceError] = useState<SpeechErrorCode | null>(null);
-  const [loadingAudio, setLoadingAudio] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef(text);
+  useEffect(() => {
+    textRef.current = text;
+  }, [text]);
 
   const live = voiceMode === "live";
 
-  function runCheck(description: string) {
+  const speakResult = useCallback(
+    async (r: SafetyAssessment) => {
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      try {
+        await speakText(spokenSummary(r, s), settings.language, controller.signal);
+      } catch (err) {
+        if (!isAbort(err)) setVoiceError(err instanceof SpeechError ? err.code : "provider_error");
+      }
+    },
+    [s, settings.language],
+  );
+
+  function runCheck(description: string, opts: { speak?: boolean } = {}) {
     const r = analyseSituation(description, lang);
     setResult(r);
     if (r.redacted) setText(r.redactedText);
     requestAnimationFrame(() => resultRef.current?.focus());
+    if (opts.speak && live) void speakResult(r);
   }
 
-  async function onVoice() {
-    setVoiceError(null);
-    if (voiceState === "recording") {
-      setVoiceState("transcribing");
-      const blob = await recorder.stop();
-      if (blob.size < 1024) {
+  const handleAudio = useCallback(
+    async (blob: Blob) => {
+      if (blob.size < MIN_AUDIO_BYTES) {
         setVoiceError("empty_audio");
         setVoiceState("idle");
         return;
       }
+      setVoiceState("transcribing");
       const controller = new AbortController();
       abortRef.current = controller;
       try {
         const res = await stt.transcribe(blob, settings.language, controller.signal);
-        const next = text ? `${text} ${res.text}` : res.text;
-        setText(next);
-        runCheck(next);
-      } catch (err) {
-        if (!(err instanceof DOMException && err.name === "AbortError")) {
-          setVoiceError(err instanceof SpeechError ? err.code : "provider_error");
+        if (controller.signal.aborted) return;
+        if (!res.text.trim()) {
+          setVoiceError("no_speech");
+        } else {
+          const prev = textRef.current.trim();
+          const next = prev ? `${prev}\n${res.text}` : res.text;
+          setText(next);
+          // Check right away and read the result aloud (live mode only).
+          const r = analyseSituation(next, lang);
+          setResult(r);
+          if (r.redacted) setText(r.redactedText);
+          requestAnimationFrame(() => resultRef.current?.focus());
+          void speakResult(r);
         }
+      } catch (err) {
+        if (!isAbort(err)) setVoiceError(err instanceof SpeechError ? err.code : "provider_error");
       }
       setVoiceState("idle");
+    },
+    [lang, settings.language, speakResult],
+  );
+
+  const recorder = useRecorder({ onAutoStop: (blob) => void handleAudio(blob) });
+
+  const stopEverything = useCallback(() => {
+    abortRef.current?.abort();
+    recorder.cancel();
+    stopAudio();
+    setVoiceState("idle");
+  }, [recorder]);
+
+  // Global RUKO: cancel recording, requests and speech.
+  useEffect(() => {
+    const onRuko = () => stopEverything();
+    window.addEventListener("samjho:ruko", onRuko);
+    return () => window.removeEventListener("samjho:ruko", onRuko);
+  }, [stopEverything]);
+
+  useEffect(() => () => {
+    abortRef.current?.abort();
+    stopAudio();
+  }, []);
+
+  async function onMic() {
+    setVoiceError(null);
+    if (voiceState === "recording") {
+      const blob = await recorder.stop();
+      await handleAudio(blob);
       return;
     }
+    if (voiceState === "transcribing") return;
+    // Barge-in: speaking stops as soon as the person wants to talk.
+    abortRef.current?.abort();
     stopAudio();
     try {
       await recorder.start();
@@ -81,43 +143,15 @@ export function CheckScreen() {
     }
   }
 
-  function stopEverything() {
-    abortRef.current?.abort();
-    recorder.cancel();
-    setVoiceState("idle");
-    setLoadingAudio(false);
-  }
-
-  async function listen() {
-    if (!result) return;
-    const spoken = [
-      levelLabel(result, s),
-      ...result.warningSigns,
-      s.stepsTitle,
-      ...result.safeSteps,
-    ].join(" ");
-    setLoadingAudio(true);
-    const controller = new AbortController();
-    abortRef.current = controller;
-    try {
-      // The provider limit is 1000 characters; cut at a sentence boundary.
-      const audio = await tts.speak(trimForSpeech(spoken), settings.language, controller.signal);
-      setLoadingAudio(false);
-      await playAudio(audio);
-    } catch (err) {
-      setLoadingAudio(false);
-      if (!(err instanceof DOMException && err.name === "AbortError")) {
-        setVoiceError(err instanceof SpeechError ? err.code : "provider_error");
-      }
-    }
-  }
-
   const baseline = [
     { icon: <Ban size={22} />, text: s.steps.no_secrets },
     { icon: <Hand size={22} />, text: s.steps.no_approve },
     { icon: <PhoneOff size={22} />, text: s.steps.hang_up },
     { icon: <ShieldCheck size={22} />, text: s.steps.call_bank },
   ];
+
+  const micLabel =
+    voiceState === "recording" ? s.stopRecording : voiceState === "transcribing" ? s.transcribing : s.tapToSpeak;
 
   return (
     <main className="page page--narrow">
@@ -137,6 +171,35 @@ export function CheckScreen() {
           </div>
         </div>
 
+        <div className={styles.micArea}>
+          <button
+            type="button"
+            className={`${styles.micBtn} ${voiceState === "recording" ? styles.micRecording : ""}`}
+            onClick={onMic}
+            disabled={!live || voiceState === "transcribing"}
+            aria-pressed={voiceState === "recording"}
+            aria-label={micLabel}
+          >
+            {voiceState === "transcribing" ? (
+              <Loader2 size={40} className="spin" aria-hidden="true" />
+            ) : voiceState === "recording" ? (
+              <Square size={34} fill="currentColor" aria-hidden="true" />
+            ) : (
+              <Mic size={40} aria-hidden="true" />
+            )}
+          </button>
+          <p className={styles.micLabel} aria-live="polite">
+            {voiceState === "recording" ? s.listening : micLabel}
+          </p>
+          {voiceState === "recording" && <Waveform analyser={recorder.analyser} tone="dark" className={styles.wave} />}
+          {!live && voiceMode !== "checking" && <p className={styles.voiceNote}>{s.voiceNeedsLive}</p>}
+          {voiceError && (
+            <p className={styles.voiceNote} role="alert">{speechErrorMessage(voiceError, t)}</p>
+          )}
+        </div>
+
+        <div className={styles.divider}><span>{s.orType}</span></div>
+
         <label htmlFor="situation" className={styles.label}>{s.inputLabel}</label>
         <textarea
           id="situation"
@@ -153,33 +216,12 @@ export function CheckScreen() {
             <ShieldCheck size={20} aria-hidden="true" />
             {s.check}
           </button>
-          <button
-            type="button"
-            className={`${styles.ghostBtn} ${voiceState === "recording" ? styles.recording : ""}`}
-            onClick={onVoice}
-            disabled={!live || voiceState === "transcribing"}
-            aria-pressed={voiceState === "recording"}
-          >
-            {voiceState === "transcribing" ? (
-              <Loader2 size={20} className="spin" aria-hidden="true" />
-            ) : voiceState === "recording" ? (
-              <Square size={18} fill="currentColor" aria-hidden="true" />
-            ) : (
-              <Mic size={20} aria-hidden="true" />
-            )}
-            {voiceState === "recording" ? s.stopRecording : voiceState === "transcribing" ? s.transcribing : s.speak}
-          </button>
           {(text || result) && (
-            <button type="button" className={styles.ghostBtn} onClick={() => { setText(""); setResult(null); }}>
+            <button type="button" className={styles.ghostBtn} onClick={() => { stopEverything(); setText(""); setResult(null); }}>
               {s.clear}
             </button>
           )}
         </div>
-        {voiceState === "recording" && <p className={styles.voiceNote} aria-live="polite">{s.listening}</p>}
-        {!live && voiceMode !== "checking" && <p className={styles.voiceNote}>{s.voiceNeedsLive}</p>}
-        {voiceError && (
-          <p className={styles.voiceNote} role="alert">{speechErrorMessage(voiceError, t)}</p>
-        )}
 
         <p className={styles.label}>{s.examplesTitle}</p>
         <div className={styles.examples}>
@@ -207,6 +249,35 @@ export function CheckScreen() {
               {levelLabel(result, s)}
             </div>
 
+            {live && (
+              <div className={styles.playbar} role="group" aria-label={s.listen}>
+                {playback.state === "buffering" ? (
+                  <span className={styles.playStatus}>
+                    <Loader2 size={18} className="spin" aria-hidden="true" /> {s.preparingAudio}
+                  </span>
+                ) : null}
+                {playback.state === "playing" && (
+                  <button type="button" className={styles.playBtn} onClick={pauseAudio}>
+                    <Pause size={18} aria-hidden="true" /> {s.pause}
+                  </button>
+                )}
+                {playback.state === "paused" && (
+                  <button type="button" className={styles.playBtn} onClick={resumeAudio}>
+                    <Play size={18} aria-hidden="true" /> {s.resume}
+                  </button>
+                )}
+                {playback.state !== "idle" ? (
+                  <button type="button" className={`${styles.playBtn} ${styles.playStop}`} onClick={() => { abortRef.current?.abort(); stopAudio(); }}>
+                    <Square size={16} fill="currentColor" aria-hidden="true" /> {s.stopReading}
+                  </button>
+                ) : (
+                  <button type="button" className={styles.playBtn} onClick={() => void speakResult(result)}>
+                    <RotateCcw size={18} aria-hidden="true" /> {s.replay}
+                  </button>
+                )}
+              </div>
+            )}
+
             {result.redacted && <p className="label-safe">{s.redactedNote}</p>}
 
             {result.warningSigns.length > 0 && (
@@ -230,40 +301,42 @@ export function CheckScreen() {
               <ol className={styles.steps}>
                 {result.safeSteps.map((step) => <li key={step}>{step}</li>)}
               </ol>
-              {live && (
-                <div className="row">
-                  {playback.playing ? (
-                    <button type="button" className="btn btn--danger" onClick={stopAudio}>
-                      <Square size={16} fill="currentColor" aria-hidden="true" /> {t.stop}
-                    </button>
-                  ) : (
-                    <button type="button" className="btn btn--secondary" onClick={listen} disabled={loadingAudio}>
-                      {loadingAudio ? <Loader2 size={18} className="spin" aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
-                      {s.listen}
-                    </button>
-                  )}
-                </div>
-              )}
             </section>
 
             {result.clarifyingQuestions.length > 0 && (
               <section className="card">
                 <h2 className={styles.sectionTitle}>{s.clarifyTitle}</h2>
-                <p className="muted small">{s.clarifyHint}</p>
+                <p className="muted small">{live ? `${s.clarifyHint} ${s.answerByVoice}.` : s.clarifyHint}</p>
                 <div className={styles.clarify}>
                   {result.clarifyingQuestions.map((q) => (
-                    <button
-                      key={q}
-                      type="button"
-                      className="chip"
-                      onClick={() => {
-                        setText((prev) => (prev ? `${prev}\n${q} ` : `${q} `));
-                        document.getElementById("situation")?.focus();
-                      }}
-                    >
-                      <HelpCircle size={18} aria-hidden="true" />
-                      {q}
-                    </button>
+                    <div key={q} className={styles.clarifyRow}>
+                      <button
+                        type="button"
+                        className="chip"
+                        onClick={() => {
+                          setText((prev) => (prev ? `${prev}\n${q} ` : `${q} `));
+                          document.getElementById("situation")?.focus();
+                        }}
+                      >
+                        <HelpCircle size={18} aria-hidden="true" />
+                        {q}
+                      </button>
+                      {live && (
+                        <button
+                          type="button"
+                          className={styles.clarifyMic}
+                          onClick={onMic}
+                          disabled={voiceState === "transcribing"}
+                          aria-label={`${s.answerByVoice}: ${q}`}
+                        >
+                          {voiceState === "recording" ? (
+                            <Square size={16} fill="currentColor" aria-hidden="true" />
+                          ) : (
+                            <Mic size={18} aria-hidden="true" />
+                          )}
+                        </button>
+                      )}
+                    </div>
                   ))}
                 </div>
               </section>
@@ -306,10 +379,23 @@ export function CheckScreen() {
           </section>
         )}
       </div>
-
-      <RukoButton lang={lang} onStop={stopEverything} className={styles.rukoDock} />
     </main>
   );
+}
+
+function isAbort(err: unknown): boolean {
+  return err instanceof DOMException && err.name === "AbortError";
+}
+
+/** What is read aloud: level, top two warning signs, numbered steps, reporting. */
+export function spokenSummary(r: SafetyAssessment, s: (typeof SAFETY_STRINGS)["en"]): string {
+  const parts = [levelLabel(r, s) + "."];
+  const signs = r.warningSigns.slice(0, 2);
+  if (signs.length) parts.push(`${s.warningSignsTitle}: ${signs.join(" ")}`);
+  parts.push(`${s.stepsTitle}:`);
+  r.safeSteps.forEach((step, i) => parts.push(`${i + 1}. ${step}`));
+  if (r.showReporting) parts.push(s.spokenReporting);
+  return parts.join(" ");
 }
 
 function levelLabel(r: SafetyAssessment, s: (typeof SAFETY_STRINGS)["en"]): string {
@@ -323,11 +409,4 @@ function levelLabel(r: SafetyAssessment, s: (typeof SAFETY_STRINGS)["en"]): stri
 
 function badgeClass(r: SafetyAssessment): "high" | "suspicious" | "unclear" | "safe" {
   return r.level === "high_risk" ? "high" : r.level === "suspicious" ? "suspicious" : r.level === "unclear" ? "unclear" : "safe";
-}
-
-function trimForSpeech(text: string, max = 950): string {
-  if (text.length <= max) return text;
-  const cut = text.slice(0, max);
-  const end = Math.max(cut.lastIndexOf("."), cut.lastIndexOf("।"));
-  return end > 200 ? cut.slice(0, end + 1) : cut;
 }

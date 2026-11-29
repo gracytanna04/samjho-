@@ -161,8 +161,8 @@ const gu: UiStrings = {
   languageLabel: "ભાષા",
   settings: "સેટિંગ્સ",
 
-  heroTitle: "બેંકિંગ સમજવું હવે વધુ સરળ.",
-  heroBody: "કંઈ પણ પૂછો. તમારી ઝડપે શીખો. દરેક નિર્ણયમાં વધુ સલામત રહો.",
+  heroTitle: "બોલો. સમજો. સુરક્ષિત રહો.",
+  heroBody: "તમારી ભાષામાં બોલીને પૂછો. સમજો તમને સમજાવશે, પ્રશ્ન પૂછશે અને યાદ રાખવામાં મદદ કરશે.",
   talkCta: "સમજો સાથે વાત કરો",
   talkHint: "ટાઇપ કરવાની જરૂર નથી, બસ બોલો",
   learn: "બેંકિંગ શીખો",
@@ -294,8 +294,8 @@ const en: UiStrings = {
   languageLabel: "Language",
   settings: "Settings",
 
-  heroTitle: "Understand banking. Stay one step safer.",
-  heroBody: "Ask anything. Learn at your own pace. Stay safer with every decision.",
+  heroTitle: "Speak freely. Understand banking. Stay safer.",
+  heroBody: "Ask out loud in your language. Samjho explains, checks your understanding and helps you remember.",
   talkCta: "Talk to Samjho",
   talkHint: "No typing needed, just speak",
   learn: "Learn Banking",
