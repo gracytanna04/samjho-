@@ -4,6 +4,7 @@
 //  - the user's language (saved on this device)
 //  - the voice mode: "live" if the server has a speech API key, else "demo"
 
+import { clearAudioCache } from "@/voice/audioCache";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { getUiStrings, type UiStrings } from "@/i18n/ui";
 import type { LanguageCode } from "@/i18n/languages";
@@ -58,6 +59,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   const resetAll = useCallback(() => {
     deleteAllData(window.localStorage);
+    void clearAudioCache(); // cached lesson audio (fixed lines only) goes too
     setSettings(DEFAULT_SETTINGS);
   }, []);
 

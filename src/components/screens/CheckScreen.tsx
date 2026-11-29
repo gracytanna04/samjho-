@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle, ArrowLeft, Ban, CheckCircle2, Globe, HelpCircle, Info, Loader2, Mic, Pause, Phone,
-  PhoneOff, Play, RotateCcw, ShieldAlert, ShieldCheck, Square, Hand,
+  PhoneOff, Play, RotateCcw, ShieldAlert, ShieldCheck, Square, Hand, ChevronDown, MessageSquareText,
 } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
 import styles from "./CheckScreen.module.css";
@@ -65,7 +65,7 @@ export function CheckScreen() {
     const r = analyseSituation(description, lang);
     setResult(r);
     if (r.redacted) setText(r.redactedText);
-    requestAnimationFrame(() => resultRef.current?.focus());
+    requestAnimationFrame(() => { resultRef.current?.focus({ preventScroll: true }); resultRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }); });
     if (opts.speak && live) void speakResult(r);
   }
 
@@ -92,7 +92,7 @@ export function CheckScreen() {
           const r = analyseSituation(next, lang);
           setResult(r);
           if (r.redacted) setText(r.redactedText);
-          requestAnimationFrame(() => resultRef.current?.focus());
+          requestAnimationFrame(() => { resultRef.current?.focus({ preventScroll: true }); resultRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }); });
           void speakResult(r);
         }
       } catch (err) {
@@ -151,91 +151,11 @@ export function CheckScreen() {
   ];
 
   const micLabel =
-    voiceState === "recording" ? s.stopRecording : voiceState === "transcribing" ? s.transcribing : s.tapToSpeak;
+    voiceState === "recording" ? s.stopRecording : voiceState === "transcribing" ? s.transcribing : s.tellWhatHappened;
 
-  return (
-    <main className="page page--narrow">
-      <Link href="/" className="back-link">
-        <ArrowLeft size={20} aria-hidden="true" />
-        {t.back}
-      </Link>
-
-      <section className={styles.panel} aria-labelledby="check-title">
-        <div className={styles.panelHead}>
-          <span className={styles.panelIcon}>
-            <ShieldAlert size={30} aria-hidden="true" />
-          </span>
-          <div>
-            <h1 id="check-title">{s.title}</h1>
-            <p className={styles.panelSub}>{s.subtitle}</p>
-          </div>
-        </div>
-
-        <div className={styles.micArea}>
-          <button
-            type="button"
-            className={`${styles.micBtn} ${voiceState === "recording" ? styles.micRecording : ""}`}
-            onClick={onMic}
-            disabled={!live || voiceState === "transcribing"}
-            aria-pressed={voiceState === "recording"}
-            aria-label={micLabel}
-          >
-            {voiceState === "transcribing" ? (
-              <Loader2 size={40} className="spin" aria-hidden="true" />
-            ) : voiceState === "recording" ? (
-              <Square size={34} fill="currentColor" aria-hidden="true" />
-            ) : (
-              <Mic size={40} aria-hidden="true" />
-            )}
-          </button>
-          <p className={styles.micLabel} aria-live="polite">
-            {voiceState === "recording" ? s.listening : micLabel}
-          </p>
-          {voiceState === "recording" && <Waveform analyser={recorder.analyser} tone="dark" className={styles.wave} />}
-          {!live && voiceMode !== "checking" && <p className={styles.voiceNote}>{s.voiceNeedsLive}</p>}
-          {voiceError && (
-            <p className={styles.voiceNote} role="alert">{speechErrorMessage(voiceError, t)}</p>
-          )}
-        </div>
-
-        <div className={styles.divider}><span>{s.orType}</span></div>
-
-        <label htmlFor="situation" className={styles.label}>{s.inputLabel}</label>
-        <textarea
-          id="situation"
-          className={styles.textarea}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={s.placeholder}
-          maxLength={800}
-          lang={lang}
-        />
-
-        <div className={styles.actions}>
-          <button type="button" className={styles.checkBtn} onClick={() => runCheck(text)} disabled={!text.trim()}>
-            <ShieldCheck size={20} aria-hidden="true" />
-            {s.check}
-          </button>
-          {(text || result) && (
-            <button type="button" className={styles.ghostBtn} onClick={() => { stopEverything(); setText(""); setResult(null); }}>
-              {s.clear}
-            </button>
-          )}
-        </div>
-
-        <p className={styles.label}>{s.examplesTitle}</p>
-        <div className={styles.examples}>
-          {SAFETY_EXAMPLES[lang].map((ex) => (
-            <button key={ex} type="button" className={styles.exampleChip} onClick={() => { setText(ex); runCheck(ex); }}>
-              {ex}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <div ref={resultRef} tabIndex={-1} aria-live="polite" className={styles.result}>
-        {result ? (
-          <>
+  const resultBlock = result && (
+    <div ref={resultRef} tabIndex={-1} aria-live="polite" className={styles.result} aria-labelledby="check-result-title">
+      <h2 id="check-result-title" className="sr-only">{s.resultTitle}</h2>
             <div className={`${styles.badge} ${styles[badgeClass(result)]}`}>
               {result.level === "high_risk" ? (
                 <AlertTriangle size={26} aria-hidden="true" />
@@ -360,8 +280,99 @@ export function CheckScreen() {
               <Info size={18} aria-hidden="true" />
               <span>{result.uncertaintyNote}</span>
             </p>
-          </>
-        ) : (
+    </div>
+  );
+
+  return (
+    <main className="page page--narrow">
+      <Link href="/" className="back-link">
+        <ArrowLeft size={20} aria-hidden="true" />
+        {t.back}
+      </Link>
+
+      {resultBlock}
+
+      <section className={styles.panel} aria-labelledby="check-title">
+        <div className={styles.panelHead}>
+          <span className={styles.panelIcon}>
+            <ShieldAlert size={30} aria-hidden="true" />
+          </span>
+          <div>
+            <h1 id="check-title">{s.title}</h1>
+            <p className={styles.panelSub}>{s.subtitle}</p>
+          </div>
+        </div>
+
+        <div className={styles.micArea}>
+          <button
+            type="button"
+            className={`${styles.micBtn} ${voiceState === "recording" ? styles.micRecording : ""}`}
+            onClick={onMic}
+            disabled={!live || voiceState === "transcribing"}
+            aria-pressed={voiceState === "recording"}
+            aria-label={micLabel}
+          >
+            {voiceState === "transcribing" ? (
+              <Loader2 size={40} className="spin" aria-hidden="true" />
+            ) : voiceState === "recording" ? (
+              <Square size={34} fill="currentColor" aria-hidden="true" />
+            ) : (
+              <Mic size={40} aria-hidden="true" />
+            )}
+          </button>
+          <p className={styles.micLabel} aria-live="polite">
+            {voiceState === "recording" ? s.listening : micLabel}
+          </p>
+          {voiceState === "recording" && <Waveform analyser={recorder.analyser} tone="dark" className={styles.wave} />}
+          {!live && voiceMode !== "checking" && <p className={styles.voiceNote}>{s.voiceNeedsLive}</p>}
+          {voiceError && (
+            <p className={styles.voiceNote} role="alert">{speechErrorMessage(voiceError, t)}</p>
+          )}
+        </div>
+
+        <div className={styles.divider}><span>{s.orType}</span></div>
+
+        <label htmlFor="situation" className={styles.label}>{s.inputLabel}</label>
+        <textarea
+          id="situation"
+          className={styles.textarea}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={s.placeholder}
+          maxLength={800}
+          lang={lang}
+        />
+
+        <div className={styles.actions}>
+          <button type="button" className={styles.checkBtn} onClick={() => runCheck(text)} disabled={!text.trim()}>
+            <ShieldCheck size={20} aria-hidden="true" />
+            {s.check}
+          </button>
+          {(text || result) && (
+            <button type="button" className={styles.ghostBtn} onClick={() => { stopEverything(); setText(""); setResult(null); }}>
+              {s.clear}
+            </button>
+          )}
+        </div>
+
+      </section>
+
+
+      <details className={`disclosure ${styles.examplesBox}`}>
+        <summary>
+          <span><MessageSquareText size={20} aria-hidden="true" /> {s.examplesTitle}</span>
+          <ChevronDown size={20} aria-hidden="true" />
+        </summary>
+        <div className={styles.examples}>
+          {SAFETY_EXAMPLES[lang].map((ex) => (
+            <button key={ex} type="button" className={styles.exampleChip} onClick={() => { setText(ex); runCheck(ex); }}>
+              {ex}
+            </button>
+          ))}
+        </div>
+      </details>
+
+      {!result && (
           <section className="card">
             <h2 className={styles.sectionTitle}>{s.beforeTitle}</h2>
             <ol className="safety-steps">
@@ -377,8 +388,7 @@ export function CheckScreen() {
               <span>{s.uncertainty}</span>
             </p>
           </section>
-        )}
-      </div>
+      )}
     </main>
   );
 }

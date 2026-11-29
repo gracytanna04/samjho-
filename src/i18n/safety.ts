@@ -66,6 +66,8 @@ export type SafetyStrings = {
   redactedNote: string;
   clear: string;
   rukoSub: string;
+  resultTitle: string;
+  tellWhatHappened: string;
   rukoScreenTitle: string;
   rukoScreenIntro: string;
   rukoStepsTitle: string;
@@ -123,6 +125,8 @@ const gu: SafetyStrings = {
   redactedNote: "કોડ કે કાર્ડ નંબર જેવા લાગતા અંકો છુપાવી દીધા છે. આવા નંબર ક્યાંય ન લખો.",
   clear: "સાફ કરો",
   rukoSub: "રુકો",
+  resultTitle: "તપાસનું પરિણામ",
+  tellWhatHappened: "શું થયું તે કહો",
   rukoScreenTitle: "રુકો. ઉતાવળ ન કરો.",
   rukoScreenIntro: "તમે સલામત છો. ઊંડો શ્વાસ લો. આ પગલાં એક પછી એક કરો.",
   rukoStepsTitle: "હમણાં શું કરવું",
@@ -216,6 +220,8 @@ const en: SafetyStrings = {
   redactedNote: "Numbers that looked like a code or card number were hidden. Never type such numbers anywhere.",
   clear: "Clear",
   rukoSub: "Stop",
+  resultTitle: "Check result",
+  tellWhatHappened: "Tell me what happened",
   rukoScreenTitle: "Stop. Take a breath.",
   rukoScreenIntro: "You are safe right now. Take a slow breath and follow these steps one by one.",
   rukoStepsTitle: "What to do right now",

@@ -362,7 +362,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  color: #657487;
+  color: var(--muted);
   font-weight: 600;
 }
 
@@ -391,3 +391,6 @@
     transition: none;
   }
 }
+.examplesBox { margin-top: 0; }
+.examplesBox .examples { padding-bottom: 0.5rem; }
+.result { scroll-margin-top: 88px; }

@@ -28,6 +28,7 @@ export function GlobalRuko() {
   if (pathname === "/ruko") return null;
 
   return (
+    <div className={styles.bar}>
     <button
       type="button"
       className={styles.ruko}
@@ -43,5 +44,6 @@ export function GlobalRuko() {
         <span className={styles.sub}>{s.rukoSub}</span>
       </span>
     </button>
+    </div>
   );
 }

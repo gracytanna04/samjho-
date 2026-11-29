@@ -6,6 +6,7 @@ import { useSettings } from "../SettingsProvider";
 import { ScreenHeader } from "../ui/ScreenHeader";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 import { ModeChip } from "../ui/ModeChip";
+import { useDevMode } from "../ui/useDevMode";
 import { useLearning } from "../LearningProvider";
 import { plannedLanguages, availableLanguages } from "@/i18n/languages";
 import { deleteAllFamilyData } from "@/lib/familyStore";
@@ -15,6 +16,7 @@ export function SettingsScreen() {
   const learning = useLearning();
   const [confirming, setConfirming] = useState(false);
   const [done, setDone] = useState(false);
+  const dev = useDevMode();
 
   return (
     <main className="page page--narrow">
@@ -32,16 +34,32 @@ export function SettingsScreen() {
           <h2 className="card__title">{t.languagesTitle}</h2>
         </div>
         <p className="muted small">{t.languagesBody}</p>
+        <h3 className="settings-sub">{t.langStatusReady}</h3>
         <ul className="lang-status">
-          {[...availableLanguages(), ...plannedLanguages()].map((lang) => (
+          {availableLanguages().map((lang) => (
             <li key={lang.code}>
               <span className="lang-status__name">
                 <span lang={lang.code}>{lang.nativeName}</span>
                 <span className="muted small">{lang.englishName}</span>
               </span>
-              <span className={`status-pill status-pill--${lang.available ? "learned" : "new"}`}>
-                {lang.available ? t.langStatusReady : `${t.langStatusPlanned} · ${lang.phase}`}
+              {lang.nativeReviewed || lang.code === "en" ? (
+                <span className="status-pill status-pill--learned">{t.langStatusReady}</span>
+              ) : (
+                <span className="draft-pill" title={t.draftNote}>{t.draftPill}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+        {availableLanguages().some((l) => !l.nativeReviewed && l.code !== "en") && <p className="muted small">{t.draftNote}</p>}
+        <h3 className="settings-sub">{t.langStatusPlanned}</h3>
+        <ul className="lang-status lang-status--planned">
+          {plannedLanguages().map((lang) => (
+            <li key={lang.code}>
+              <span className="lang-status__name">
+                <span lang={lang.code}>{lang.nativeName}</span>
+                <span className="muted small">{lang.englishName}</span>
               </span>
+              <span className="status-pill status-pill--new">{lang.phase}</span>
             </li>
           ))}
         </ul>
@@ -100,6 +118,7 @@ export function SettingsScreen() {
           </button>
         )}
       </section>
+      {(dev || learning.dayOffset > 0) && (
       <section className="card card--dev">
         <div className="settings-row">
           <span className="settings-row__icon"><CalendarClock size={24} aria-hidden="true" /></span>
@@ -116,7 +135,9 @@ export function SettingsScreen() {
             </button>
           )}
         </div>
+        <p className="muted small">{t.devOnly}</p>
       </section>
+      )}
     </main>
   );
 }

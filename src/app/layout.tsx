@@ -20,6 +20,7 @@ import { TestModeBanner } from "@/components/TestModeBanner";
 import { DemoBanner } from "@/components/DemoBanner";
 import { AppHeader } from "@/components/AppHeader";
 import { GlobalRuko } from "@/components/GlobalRuko";
+import { DevPanel } from "@/components/DevPanel";
 
 export const metadata: Metadata = {
   title: "Samjho · સમજો",
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#142B45",
+  themeColor: "#10243A",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <TestModeBanner />
             <div id="main">{children}</div>
             <GlobalRuko />
+            <DevPanel />
           </LearningProvider>
         </SettingsProvider>
       </body>

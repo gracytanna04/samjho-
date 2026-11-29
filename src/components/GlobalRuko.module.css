@@ -1,6 +1,6 @@
-/* Floating RUKO button. It needs about 88px (+ safe-area inset) at the
-   bottom of each page so it never covers the last content; the page
-   container should reserve this (see --ruko-space note in the report). */
+/* Floating RUKO pill (>= 56px). Bottom-centre on phones, bottom-right on
+   desktop. Every .page reserves --ruko-safe-zone (96px + safe-area) at the
+   bottom in globals.css so this never covers the last content. */
 
 .ruko {
   position: fixed;
@@ -49,20 +49,37 @@
 }
 
 .sub {
-  font-size: 0.8rem;
+  font-size: var(--fs-small);
   font-weight: 600;
   opacity: 0.92;
 }
 
+/* Desktop: the wrapper is invisible and lets clicks through. */
+.bar { pointer-events: none; }
+.bar .ruko { pointer-events: auto; }
+
+/* Phones: a solid bottom bar, like an app tab bar. Content scrolls up out
+   from behind it instead of sitting half-hidden under a floating pill, so a
+   tap meant for a page button can never land on RUKO by accident. */
 @media (max-width: 640px) {
-  .ruko {
-    right: 50%;
-    transform: translateX(50%);
-    bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px));
+  .bar {
+    pointer-events: auto;
+    position: fixed;
+    z-index: 60;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: center;
+    padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    background: #f7f5ef;
+    border-top: 1px solid rgba(16, 36, 58, 0.12);
+    box-shadow: 0 -6px 18px rgba(16, 36, 58, 0.08);
   }
 
-  .ruko:active {
-    transform: translateX(50%) scale(0.97);
+  .ruko {
+    position: static;
+    box-shadow: 0 6px 16px rgba(16, 36, 58, 0.22);
   }
 }
 
@@ -73,6 +90,7 @@
 }
 
 @media print {
+  .bar,
   .ruko {
     display: none;
   }

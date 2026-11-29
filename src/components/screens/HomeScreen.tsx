@@ -1,78 +1,65 @@
 "use client";
 
+// Home: speak first. One giant mic, one "Today" card, three entry points.
+// Nothing else above the fold on a 360px phone.
+
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, HeartHandshake, Mic, RotateCcw, ShieldAlert, ShieldCheck } from "lucide-react";
+import { BookOpen, CheckCircle2, ChevronRight, HeartHandshake, Mic, RotateCcw, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
 import { useLearning } from "../LearningProvider";
-import { HeroArt, SafetyArt, FamilyArt, ConceptArt } from "../illustrations";
-import { CONCEPTS } from "@/content/concepts";
+import { ConceptArt } from "../illustrations";
+import { CONCEPTS, contentLanguage } from "@/content/concepts";
 import { summariseProgress } from "@/lib/progress";
-import { getTalkStrings } from "@/i18n/talk";
 
-function ProgressTile() {
-  const { t } = useSettings();
+function TodayCard() {
+  const { t, settings } = useSettings();
+  const lang = contentLanguage(settings.language);
   const { progress, loaded, now } = useLearning();
+  if (!loaded) return <div className="today-card today-card--loading" aria-hidden="true" />;
+
   const s = summariseProgress(progress, now());
-  const pct = Math.round((s.learned / s.total) * 100);
-  const circumference = 2 * Math.PI * 34;
+  if (s.due > 0) {
+    const first = CONCEPTS.find((c) => c.id === s.dueIds[0])!;
+    return (
+      <Link href="/talk?mode=revise" className="today-card today-card--due">
+        <span className="today-card__icon"><RotateCcw size={26} aria-hidden="true" /></span>
+        <span className="today-card__body">
+          <span className="today-card__eyebrow">{t.todayTitle}</span>
+          <span className="today-card__title">{t.todayReviseTitle}</span>
+          <span className="today-card__text">
+            {first.text[lang].title}
+            {s.due > 1 ? ` +${s.due - 1}` : ""} · {t.todayReviseBody}
+          </span>
+        </span>
+        <ChevronRight size={24} aria-hidden="true" className="today-card__chevron" />
+      </Link>
+    );
+  }
+
+  const next = CONCEPTS.find((c) => progress.concepts[c.id]?.status !== "learned");
+  if (next) {
+    return (
+      <Link href={`/talk?learn=${next.id}`} className="today-card">
+        <span className="today-card__art"><ConceptArt conceptId={next.id} /></span>
+        <span className="today-card__body">
+          <span className="today-card__eyebrow">{t.todayTitle} · {t.todayNextTitle}</span>
+          <span className="today-card__title">{next.text[lang].title}</span>
+          <span className="today-card__text">{t.todayNextBody}</span>
+        </span>
+        <ChevronRight size={24} aria-hidden="true" className="today-card__chevron" />
+      </Link>
+    );
+  }
 
   return (
-    <section className="bento__tile tile-progress" aria-labelledby="progress-title">
-      <div className="tile-progress__head">
-        <h2 id="progress-title" className="tile__title">{t.progressTitle}</h2>
-        <RotateCcw size={22} aria-hidden="true" />
-      </div>
-      {loaded && s.learned === 0 && s.inProgress === 0 ? (
-        <p className="tile__text">{t.progressEmpty}</p>
-      ) : (
-        <div className="tile-progress__body">
-          <svg className="ring" viewBox="0 0 80 80" role="img" aria-label={`${t.progressOverall}: ${pct}%`}>
-            <circle cx="40" cy="40" r="34" className="ring__track" />
-            <circle
-              cx="40"
-              cy="40"
-              r="34"
-              className="ring__fill"
-              strokeDasharray={circumference}
-              strokeDashoffset={circumference * (1 - pct / 100)}
-            />
-            <text x="40" y="45" textAnchor="middle" className="ring__text">{pct}%</text>
-          </svg>
-          <dl className="stats">
-            <div><dt>{t.progressLearned}</dt><dd>{s.learned}/{s.total}</dd></div>
-            <div><dt>{t.progressDue}</dt><dd>{s.due}</dd></div>
-            <div><dt>{t.inProgressLabel}</dt><dd>{s.inProgress}</dd></div>
-          </dl>
-        </div>
-      )}
-      <Link href="/revise" className={`btn ${s.due > 0 ? "btn--primary" : "btn--secondary"} btn--sm`}>
-        {s.due > 0 ? t.startRevision : t.revise}
-      </Link>
-      {loaded && s.learned > 0 && s.due === 0 && <p className="tile__text small">{t.allCaughtUp}</p>}
-    </section>
-  );
-}
-
-/** One-tap ways into a spoken conversation. */
-function VoiceStarters() {
-  const { settings } = useSettings();
-  const s = getTalkStrings(settings.language);
-  const { progress, loaded, now } = useLearning();
-  const due = loaded ? summariseProgress(progress, now()).due : 0;
-  return (
-    <nav className="voice-starters" aria-label={s.startTitle}>
-      {due > 0 && (
-        <Link href="/talk?mode=revise" className="voice-starter voice-starter--accent">
-          <RotateCcw size={18} aria-hidden="true" /> {s.reviseNow} ({due})
-        </Link>
-      )}
-      <Link href="/talk?learn=otp" className="voice-starter">
-        <BookOpen size={18} aria-hidden="true" /> {s.learnTopic}: OTP
-      </Link>
-      <Link href="/talk?mode=safety" className="voice-starter">
-        <ShieldAlert size={18} aria-hidden="true" /> {s.checkSituation}
-      </Link>
-    </nav>
+    <div className="today-card today-card--done">
+      <span className="today-card__icon"><CheckCircle2 size={26} aria-hidden="true" /></span>
+      <span className="today-card__body">
+        <span className="today-card__eyebrow">{t.todayTitle}</span>
+        <span className="today-card__title">{t.todayDoneTitle}</span>
+        <span className="today-card__text">{t.todayDoneBody}</span>
+      </span>
+    </div>
   );
 }
 
@@ -80,65 +67,39 @@ export function HomeScreen() {
   const { t } = useSettings();
   return (
     <main className="page page--home">
-      <div className="bento">
-        <section className="bento__tile tile-hero">
-          <div className="tile-hero__copy">
-            <p className="eyebrow">{t.greeting} · {t.tagline}</p>
-            <h1 className="tile-hero__title">{t.heroTitle}</h1>
-            <p className="tile-hero__body">{t.heroBody}</p>
-            <Link href="/talk" className="talk-cta">
-              <span className="talk-cta__mic"><Mic size={36} aria-hidden="true" /></span>
-              <span className="talk-cta__text">
-                <span className="talk-cta__title">{t.talkCta}</span>
-                <span className="talk-cta__hint">{t.talkHint}</span>
-              </span>
-            </Link>
-            <VoiceStarters />
-          </div>
-          <HeroArt className="tile-hero__art" />
-        </section>
-
-        <Link href="/learn" className="bento__tile tile-learn">
-          <div className="tile__row">
-            <span className="tile__icon"><BookOpen size={26} aria-hidden="true" /></span>
-            <ArrowUpRight size={24} aria-hidden="true" className="tile__arrow" />
-          </div>
-          <h2 className="tile__title tile__title--lg">{t.learn}</h2>
-          <p className="tile__text">{t.learnHint}</p>
-          <div className="topic-strip" aria-hidden="true">
-            {CONCEPTS.map((c) => <ConceptArt key={c.id} conceptId={c.id} className="topic-strip__art" />)}
-          </div>
+      <section className="home-hero" aria-labelledby="home-title">
+        <h1 id="home-title" className="home-hero__title">{t.heroTitle}</h1>
+        <Link href="/talk" className="home-mic" aria-describedby="home-mic-hint">
+          <span className="home-mic__button"><Mic size={52} aria-hidden="true" /></span>
+          <span className="home-mic__label">{t.talkCta}</span>
+          <span id="home-mic-hint" className="home-mic__hint">{t.talkHint}</span>
         </Link>
+      </section>
 
-        <Link href="/check" className="bento__tile tile-check">
-          <div className="tile__row">
-            <span className="tile__icon tile__icon--dark"><ShieldAlert size={26} aria-hidden="true" /></span>
-            <ArrowUpRight size={24} aria-hidden="true" className="tile__arrow" />
-          </div>
-          <h2 className="tile__title tile__title--lg">{t.check}</h2>
-          <p className="tile__text">{t.checkHint}</p>
-          <p className="ruko-hint">RUKO · {t.rukoHint}</p>
-          <SafetyArt className="tile-check__art" />
+      <TodayCard />
+
+      <nav className="entry-row" aria-label={t.appName}>
+        <Link href="/learn" className="entry">
+          <span className="entry__icon"><BookOpen size={26} aria-hidden="true" /></span>
+          <span className="entry__label">{t.learn}</span>
+          <span className="entry__hint">{t.learnShortHint}</span>
         </Link>
-
-        <ProgressTile />
-
-        <Link href="/family" className="bento__tile tile-family">
-          <div className="tile__row">
-            <span className="tile__icon tile__icon--warm"><HeartHandshake size={24} aria-hidden="true" /></span>
-            <span className="pill">{t.optional}</span>
-          </div>
-          <h2 className="tile__title">{t.family}</h2>
-          <p className="tile__text">{t.familyHint}</p>
-          <FamilyArt className="tile-family__art" />
+        <Link href="/check" className="entry entry--safety">
+          <span className="entry__icon"><ShieldAlert size={26} aria-hidden="true" /></span>
+          <span className="entry__label">{t.checkShort}</span>
+          <span className="entry__hint">{t.checkShortHint}</span>
         </Link>
+        <Link href="/family" className="entry">
+          <span className="entry__icon"><HeartHandshake size={26} aria-hidden="true" /></span>
+          <span className="entry__label">{t.family}</span>
+          <span className="entry__hint">{t.familyShortHint}</span>
+        </Link>
+      </nav>
 
-        <section className="bento__tile tile-trust">
-          <span className="tile-trust__icon"><ShieldCheck size={30} aria-hidden="true" /></span>
-          <h2 className="tile__title">{t.trustTitle}</h2>
-          <p className="tile__text">{t.trustBody}</p>
-        </section>
-      </div>
+      <p className="home-privacy">
+        <ShieldCheck size={20} aria-hidden="true" />
+        {t.homePrivacy}
+      </p>
     </main>
   );
 }

@@ -48,6 +48,37 @@ to the browser, and `.env.local` is ignored by Git.
 The microphone only works on `http://localhost` or an `https://` address. Opening the
 `http://10.x.x.x:3000` network address on your phone will show "no microphone found".
 
+## Deploy (get a link you can open on a phone)
+
+Nothing is deployed yet. These steps need your accounts, so you run them
+(or tell me to, once the repo exists). No `vercel.json` is needed: Vercel
+detects Next.js automatically.
+
+1. Create an empty GitHub repo named `samjho` and push this folder to it.
+2. Go to vercel.com → **Add New → Project** → import the `samjho` repo. Keep the defaults.
+3. Before the first deploy, open **Settings → Environment Variables** and add the
+   checklist below for *Production* and *Preview*.
+4. Press **Deploy**. You get an `https://…vercel.app` link. HTTPS matters: phone
+   browsers only allow the microphone on HTTPS pages.
+5. Open `/settings` on the link: the voice status must say **Live voice**.
+
+### Environment variable checklist
+
+| Variable | Required | Value | Notes |
+| --- | --- | --- | --- |
+| `SARVAM_API_KEY` | yes, for voice | your key | Server only. Without it the app runs in clearly labelled demo mode. |
+| `SARVAM_STT_MODEL` | no | `saaras:v4` | Default shown. |
+| `SARVAM_TTS_MODEL` | no | `bulbul:v4-flash` | Default shown. |
+| `SARVAM_TTS_SPEAKER_GU` | no | `pooja_gu_conversational` | Changing it invalidates cached audio automatically. |
+| `SARVAM_TTS_SPEAKER_EN` | no | `sanchita_en_companion` | |
+| `LLM_PROVIDER` | no | unset | Optional language understanding (see ARCHITECTURE.md). Off by default. |
+
+Never put a key in a variable that starts with `NEXT_PUBLIC_`: those are sent to every browser.
+
+### After deploying
+- Run the steps in [docs/LIVE_VOICE_TEST.md](docs/LIVE_VOICE_TEST.md) on the phone.
+- Optional: run `npm run audio:pregenerate` locally, commit `public/audio/`, redeploy.
+
 ## How the code is organised
 
 | Folder | What lives there |

@@ -147,6 +147,28 @@ export type UiStrings = {
   deleteYes: string;
   deleteDone: string;
   cancel: string;
+  todayTitle: string;
+  todayReviseTitle: string;
+  todayReviseBody: string;
+  todayNextTitle: string;
+  todayNextBody: string;
+  todayDoneTitle: string;
+  todayDoneBody: string;
+  checkShort: string;
+  checkShortHint: string;
+  familyShortHint: string;
+  learnShortHint: string;
+  homePrivacy: string;
+  draftPill: string;
+  draftNote: string;
+  timelineLabel: string;
+  timelineNow: string;
+  reviseTodayTitle: string;
+  reviseTodayBody: string;
+  answerByVoice: string;
+  orTypeAnswer: string;
+  devOnly: string;
+  tellWhatHappened: string;
 };
 
 const gu: UiStrings = {
@@ -155,7 +177,7 @@ const gu: UiStrings = {
   back: "પાછા જાઓ",
   optional: "વૈકલ્પિક",
   demoLabel: "ડેમો",
-  liveLabel: "લાઇવ",
+  liveLabel: "લાઇવ અવાજ",
   demoBanner: "ડેમો મોડ: સાચી અવાજ ઓળખ કે ઑડિયો ચાલુ નથી. નમૂનાના પ્રશ્નો વાપરવામાં આવે છે.",
   reviewPending: "ગુજરાતી લખાણની સમીક્ષા હજી બાકી છે.",
   languageLabel: "ભાષા",
@@ -280,6 +302,28 @@ const gu: UiStrings = {
   deleteYes: "હા, કાઢી નાખો",
   deleteDone: "તમારી માહિતી કાઢી નાખવામાં આવી.",
   cancel: "રદ કરો",
+  todayTitle: "આજે",
+  todayReviseTitle: "આજનો 1 મિનિટનો પ્રશ્ન",
+  todayReviseBody: "યાદ તાજું કરવાનો સમય. બોલીને જવાબ આપો.",
+  todayNextTitle: "આગળનો પાઠ",
+  todayNextBody: "થોડી મિનિટમાં બોલીને શીખો.",
+  todayDoneTitle: "આજે બધું પૂરું",
+  todayDoneBody: "શાબાશ! આગળનો પ્રશ્ન સમયસર આવશે.",
+  checkShort: "ફોન / મેસેજ તપાસો",
+  checkShortHint: "શંકા હોય તો કહો",
+  familyShortHint: "પ્રિયજનનો અવાજ સાંભળો",
+  learnShortHint: "બેંકિંગના શબ્દો",
+  homePrivacy: "સમજો ક્યારેય OTP, PIN કે પાસવર્ડ નહીં માંગે. તમારી માહિતી આ ફોનમાં જ રહે છે.",
+  draftPill: "ડ્રાફ્ટ અનુવાદ",
+  draftNote: "ગુજરાતી લખાણ હજી ડ્રાફ્ટ છે. મૂળ ગુજરાતી ભાષી અને બેંકિંગ નિષ્ણાત તપાસશે.",
+  timelineLabel: "યાદ કરવાનો ક્રમ (દિવસ)",
+  timelineNow: "હવે",
+  reviseTodayTitle: "આજનો 1 મિનિટનો પ્રશ્ન",
+  reviseTodayBody: "એક નાનો પ્રશ્ન. બોલીને જવાબ આપો.",
+  answerByVoice: "બોલીને જવાબ આપો",
+  orTypeAnswer: "અથવા અહીં લખીને જવાબ આપો",
+  devOnly: "ડેવલપર માટે",
+  tellWhatHappened: "શું થયું તે કહો",
 };
 
 const en: UiStrings = {
@@ -288,7 +332,7 @@ const en: UiStrings = {
   back: "Back",
   optional: "Optional",
   demoLabel: "Demo",
-  liveLabel: "Live",
+  liveLabel: "Live voice",
   demoBanner: "Demo mode: real speech recognition and audio are off. Sample questions are used instead.",
   reviewPending: "Gujarati text is still awaiting native-speaker review.",
   languageLabel: "Language",
@@ -413,6 +457,28 @@ const en: UiStrings = {
   deleteYes: "Yes, delete",
   deleteDone: "Your data was deleted.",
   cancel: "Cancel",
+  todayTitle: "Today",
+  todayReviseTitle: "Today's 1-minute question",
+  todayReviseBody: "Time to refresh your memory. Answer by speaking.",
+  todayNextTitle: "Next lesson",
+  todayNextBody: "Learn it by voice in a few minutes.",
+  todayDoneTitle: "All done for today",
+  todayDoneBody: "Well done! Your next question will come on time.",
+  checkShort: "Check a call or message",
+  checkShortHint: "Tell me if something feels wrong",
+  familyShortHint: "A loved one's voice",
+  learnShortHint: "Banking words",
+  homePrivacy: "Samjho never asks for your OTP, PIN or password. Your data stays on this phone.",
+  draftPill: "Draft translation",
+  draftNote: "Gujarati text is still a draft. A native speaker and a banking expert will review it.",
+  timelineLabel: "Review schedule (days)",
+  timelineNow: "Now",
+  reviseTodayTitle: "Today's 1-minute question",
+  reviseTodayBody: "One small question. Answer by speaking.",
+  answerByVoice: "Answer by voice",
+  orTypeAnswer: "Or type your answer here",
+  devOnly: "For developers",
+  tellWhatHappened: "Tell me what happened",
 };
 
 // Only languages with `available: true` need an entry here.

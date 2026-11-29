@@ -1,0 +1,67 @@
+// The FIXED lines Samjho speaks: lesson content and standard phrases.
+// Only these may be cached as audio. Anything built from what the user said
+// (for example a safety read-back) is never cached.
+// Isomorphic: used by the browser cache and by the pre-generation route.
+
+import { CONCEPTS, type ConceptId } from "@/content/concepts";
+import { getPack } from "@/content/packs";
+import { CONVERSATION_STRINGS, type ConvLang } from "@/i18n/conversation";
+import { splitIntoChunks } from "./chunk";
+
+/** FNV-1a 32-bit hash as 8 hex chars: short, stable cache keys. */
+export function hashKey(input: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, "0");
+}
+
+export function audioKey(voice: string, lang: string, chunk: string): string {
+  return hashKey(`${voice}|${lang}|${chunk}`);
+}
+
+function packLines(id: ConceptId, lang: ConvLang): string[] {
+  const p = getPack(id, lang);
+  return [p.simple, p.analogy, p.story, ...p.alternatives, p.teachBack.question, ...p.recall.map((r) => r.question), p.voiceAnswer];
+}
+
+function staticPhrases(lang: ConvLang): string[] {
+  const out: string[] = [];
+  for (const v of Object.values(CONVERSATION_STRINGS[lang])) {
+    if (typeof v === "string") out.push(v);
+    else if (Array.isArray(v)) out.push(...v.filter((x): x is string => typeof x === "string"));
+  }
+  return out;
+}
+
+/** Lines worth generating ahead of time (lesson content + standard phrases). */
+export function pregenerateChunks(lang: ConvLang): string[] {
+  const lines = [...CONCEPTS.flatMap((c) => packLines(c.id, lang)), ...staticPhrases(lang)];
+  return Array.from(new Set(lines.flatMap((l) => splitIntoChunks(l))));
+}
+
+const fixedCache = new Map<ConvLang, Set<string>>();
+
+/** Every chunk that may be cached: the above plus "intro + lesson line" combinations. */
+export function fixedChunks(lang: ConvLang): Set<string> {
+  const hit = fixedCache.get(lang);
+  if (hit) return hit;
+  const s = CONVERSATION_STRINGS[lang];
+  const intros = [s.analogyIntro, s.storyIntro, s.exampleIntro, s.simplerIntro, s.teachBackIntro, s.questionAgain].filter(
+    (x): x is string => typeof x === "string",
+  );
+  const set = new Set(pregenerateChunks(lang));
+  for (const c of CONCEPTS) {
+    for (const line of packLines(c.id, lang)) {
+      for (const intro of intros) splitIntoChunks(`${intro} ${line}`).forEach((x) => set.add(x));
+    }
+  }
+  fixedCache.set(lang, set);
+  return set;
+}
+
+export function isFixedChunk(lang: string, chunk: string): boolean {
+  return (lang === "gu" || lang === "en") && fixedChunks(lang).has(chunk);
+}

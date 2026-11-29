@@ -27,6 +27,7 @@ import { pauseAudio, resumeAudio, stopAudio } from "@/lib/audioPlayer";
 import { SpeechError, speechErrorMessage, type SpeechErrorCode } from "@/lib/speechErrors";
 import { HttpSpeechInput } from "@/providers/browser/httpSpeech";
 import { speakText } from "@/voice/speak";
+import { markDone, markMicStop, markText } from "@/voice/timing";
 import { nextVoiceState, type VoiceState } from "@/voice/conversationState";
 import {
   greet, initialContext, respond, startLesson, startRevision, startSafety,
@@ -90,9 +91,11 @@ export function TalkScreen() {
 
   /** Speaks Samjho's words (live mode only). Resolves when finished or stopped. */
   const speak = useCallback(
-    async (text: string) => {
+    async (parts: string[]) => {
+      const text = parts.join("\n");
       lastSpokenRef.current = text;
       if (!live || !text) {
+        markDone();
         dispatch({ type: "AUDIO_DONE" });
         return;
       }
@@ -100,9 +103,11 @@ export function TalkScreen() {
       const controller = new AbortController();
       abortRef.current = controller;
       try {
-        await speakText(text, language, controller.signal);
+        await speakText(parts, language, controller.signal);
+        markDone();
         if (!controller.signal.aborted) dispatch({ type: "AUDIO_DONE" });
       } catch (err) {
+        markDone();
         fail(err);
       }
     },
@@ -133,19 +138,20 @@ export function TalkScreen() {
       setMessages((m) => [...m, ...r.turns.map((turn) => ({ id: nextId++, role: "samjho" as const, turn }))]);
       applyEffects(r.effects);
       if (r.effects.some((e) => e.type === "showRuko")) return;
-      const text = r.turns.map((x) => x.text).join("\n");
-      if (speakIt) void speak(text);
-      else lastSpokenRef.current = text;
+      const parts = r.turns.map((x) => x.text);
+      if (speakIt) void speak(parts);
+      else lastSpokenRef.current = parts.join("\n");
     },
     [applyEffects, speak],
   );
 
   /** One user utterance (spoken or typed) → Samjho's reply. */
   const handleUtterance = useCallback(
-    (raw: string, opts: { lowConfidence?: boolean; redacted?: boolean } = {}) => {
+    (raw: string, opts: { lowConfidence?: boolean; redacted?: boolean; fromVoice?: boolean } = {}) => {
       const { text, redacted } = redactSecrets(raw.trim());
       setErrorCode(null);
       if (text) setMessages((m) => [...m, { id: nextId++, role: "you", text, redacted: redacted || !!opts.redacted }]);
+      markText(opts.fromVoice ? "voice" : "typed");
       dispatch({ type: "TRANSCRIBED" });
       apply(respond(ctxRef.current, { text, lowConfidence: opts.lowConfidence }, { dueIds: dueIds() }));
     },
@@ -204,6 +210,7 @@ export function TalkScreen() {
   }, [messages.length]);
 
   async function sendRecording(blob: Blob) {
+    markMicStop();
     dispatch({ type: "STOP_LISTENING" });
     if (blob.size < 1024) {
       fail(new SpeechError("empty_audio"));
@@ -216,7 +223,7 @@ export function TalkScreen() {
       // Saaras gives no confidence score in transcribe mode, so very short or
       // empty transcripts count as "not sure": Samjho asks again, never guesses.
       const text = result.text.trim();
-      handleUtterance(text, { lowConfidence: text.replace(/\s/g, "").length < 2, redacted: result.redacted });
+      handleUtterance(text, { lowConfidence: text.replace(/\s/g, "").length < 2, redacted: result.redacted, fromVoice: true });
     } catch (err) {
       fail(err);
     }
@@ -256,7 +263,7 @@ export function TalkScreen() {
     stopAudio();
     dispatch({ type: "RESET" });
     dispatch({ type: "TRANSCRIBED" });
-    void speak(text);
+    void speak([text]);
   }
 
   function onTyped() {

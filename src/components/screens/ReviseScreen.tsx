@@ -9,13 +9,14 @@ import { Mic, CalendarClock, CheckCircle2, Clock, Lightbulb, PlayCircle, RotateC
 import { useSettings } from "../SettingsProvider";
 import { useLearning } from "../LearningProvider";
 import { ScreenHeader } from "../ui/ScreenHeader";
+import { RevisionTimeline } from "../ui/RevisionTimeline";
 import { AnswerInput } from "../AnswerInput";
 import { ListenButton } from "../ListenButton";
 import { CONCEPT_ICONS } from "./LearnScreen";
 import { contentLanguage, type ConceptId } from "@/content/concepts";
 import { getPack } from "@/content/packs";
 import { evaluateAnswer, type Evaluation } from "@/engine/evaluate";
-import { recordRecall, summariseProgress, REVIEW_INTERVAL_DAYS } from "@/lib/progress";
+import { recordRecall, summariseProgress } from "@/lib/progress";
 import { getLearningStrings } from "@/i18n/learning";
 import { daysBetween, formatDate } from "@/lib/format";
 
@@ -113,6 +114,8 @@ export function ReviseScreen() {
   const [active, setActive] = useState<ConceptId | null>(null);
   const summary = summariseProgress(progress, now());
   const title = (id: ConceptId) => getPack(id, lang).title;
+  const focusId = summary.dueIds[0] ?? summary.upcomingIds[0];
+  const currentInterval = focusId ? (progress.concepts[focusId]?.intervalIndex ?? 0) : null;
   const nextDate = (id: ConceptId) => {
     const iso = progress.concepts[id]?.nextReviewAt;
     return iso ? formatDate(iso, settings.language) : "";
@@ -123,20 +126,24 @@ export function ReviseScreen() {
       <ScreenHeader title={t.reviseTitle} subtitle={t.reviseSubtitle} icon={<RotateCcw size={28} />} />
       {dayOffset > 0 && <p className="test-mode-banner" role="status">{l.testModeBanner(dayOffset)}</p>}
 
-      <ol className="schedule" aria-label={t.reviseSubtitle}>
-        {REVIEW_INTERVAL_DAYS.map((d) => (
-          <li key={d} className="schedule__dot">{d}</li>
-        ))}
-      </ol>
-
       {loaded && summary.due > 0 && !active && (
-        <Link href="/talk?mode=revise" className="voice-lesson-cta">
-          <span className="voice-lesson-cta__mic"><Mic size={28} aria-hidden="true" /></span>
-          <span>
-            <strong>{l.reviseByVoice}</strong>
-            <span className="voice-lesson-cta__hint">{l.learnByVoiceHint}</span>
-          </span>
-        </Link>
+        <section className="card revise-today" aria-labelledby="revise-today-title">
+          <h2 id="revise-today-title" className="card__title">
+            <Clock size={22} aria-hidden="true" /> {t.reviseTodayTitle}
+          </h2>
+          <p className="muted">{title(summary.dueIds[0])}{summary.due > 1 ? ` +${summary.due - 1}` : ""} · {t.reviseTodayBody}</p>
+          <Link href="/talk?mode=revise" className="voice-lesson-cta">
+            <span className="voice-lesson-cta__mic"><Mic size={28} aria-hidden="true" /></span>
+            <span>
+              <strong>{t.answerByVoice}</strong>
+              <span className="voice-lesson-cta__hint">{l.learnByVoiceHint}</span>
+            </span>
+          </Link>
+        </section>
+      )}
+
+      {loaded && summary.learned > 0 && (
+        <RevisionTimeline currentIndex={currentInterval} label={t.timelineLabel} nowLabel={t.timelineNow} />
       )}
 
       {active && <RecallSession conceptId={active} onClose={() => setActive(null)} />}
@@ -152,12 +159,13 @@ export function ReviseScreen() {
       {summary.due > 0 && (
         <section className="card">
           <h2 className="card__title"><Clock size={20} aria-hidden="true" /> {t.reviseDue}</h2>
+          <p className="muted small">{t.orTypeAnswer}</p>
           <ul className="topic-list">
             {summary.dueIds.map((id) => (
               <li key={id}>
                 <span className="topic-list__icon">{CONCEPT_ICONS[id]}</span>
                 <span className="topic-list__name">{title(id)}</span>
-                <button type="button" className="btn btn--primary btn--sm" onClick={() => setActive(id)} disabled={active === id}>
+                <button type="button" className="btn btn--secondary btn--sm" onClick={() => setActive(id)} disabled={active === id}>
                   <PlayCircle size={18} aria-hidden="true" /> {l.reviseStart}
                 </button>
               </li>

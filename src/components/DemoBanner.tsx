@@ -1,21 +1,23 @@
 "use client";
 
-import { Info } from "lucide-react";
 import { getLanguage } from "@/i18n/languages";
 import { useSettings } from "./SettingsProvider";
+import { useDevMode } from "./ui/useDevMode";
 
-/** Visible notice so nobody mistakes demo features for real ones. */
+/**
+ * Demo vs live is shown once, by the mode chip in the header (and explained in
+ * Settings). This slim line only appears in developer mode (?dev=1), to flag
+ * draft translations while testing.
+ */
 export function DemoBanner() {
-  const { settings, t, voiceMode } = useSettings();
+  const { settings, t } = useSettings();
+  const dev = useDevMode();
   const reviewed = getLanguage(settings.language).nativeReviewed;
-  if (voiceMode !== "demo" && reviewed) return null;
+  if (!dev || reviewed || settings.language === "en") return null;
   return (
-    <div className="notice-bar" role="status">
-      <Info size={18} aria-hidden="true" />
+    <div className="notice-bar notice-bar--slim" role="status">
       <p>
-        {voiceMode === "demo" && <strong>{t.demoBanner}</strong>}
-        {voiceMode === "demo" && !reviewed && " "}
-        {!reviewed && <span>{t.reviewPending}</span>}
+        <span className="draft-pill">{t.draftPill}</span> {t.draftNote}
       </p>
     </div>
   );
