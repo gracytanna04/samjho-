@@ -17,6 +17,7 @@ import {
   AlertCircle, Check, Keyboard, Pencil, Loader2, Mic, Pause, Phone, Play, RotateCcw, Send, ShieldAlert, Square, Volume2,
 } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
+import { getElderStrings } from "@/i18n/elder";
 import { useLearning } from "../LearningProvider";
 import { Waveform } from "../ui/Waveform";
 import { MicStatus } from "../companion/MicStatus";
@@ -29,7 +30,7 @@ import { pauseAudio, resumeAudio, stopAudio } from "@/lib/audioPlayer";
 import { SpeechError, speechErrorMessage, type SpeechErrorCode } from "@/lib/speechErrors";
 import { HttpSpeechInput } from "@/providers/browser/httpSpeech";
 import { speakText } from "@/voice/speak";
-import { getUnderstandingHint } from "@/providers/browser/llmUnderstanding";
+import { getLlmGrade, getUnderstandingHint } from "@/providers/browser/llmUnderstanding";
 import { markDone, markMicStop, markText } from "@/voice/timing";
 import { nextVoiceState, type VoiceState } from "@/voice/conversationState";
 import {
@@ -53,6 +54,7 @@ let nextId = 1;
 
 export function TalkScreen() {
   const { t, settings, voiceMode } = useSettings();
+  const elder = getElderStrings(settings.language);
   const learning = useLearning();
   const language = settings.language;
   const lang = contentLanguage(language);
@@ -81,7 +83,7 @@ export function TalkScreen() {
   const segmentRef = useRef<(blob: Blob) => void>(() => {});
   const recorder = useRecorder({
     maxMs: 60_000, // up to a minute, sent as ≤25 s pieces
-    endOfSpeech: true, // stops ~1.2 s after the user goes quiet; tapping still works
+    endOfSpeech: true, // stops ~2.5 s after the user goes quiet; tapping still works
     segmentMs: 25_000,
     onSegment: (blob) => segmentRef.current(blob),
     onAutoStop: (blob) => sendRef.current(blob),
@@ -160,7 +162,12 @@ export function TalkScreen() {
         // Optional model hint (off unless configured on the server); never blocks > 3 s.
         const hint = opts.lowConfidence ? null : await getUnderstandingHint(text, lang, { mode: ctx.mode, question: ctx.question?.text });
         if (ctxRef.current !== ctx) return; // the conversation moved on (RUKO, restart)
-        apply(respond(ctx, { text, lowConfidence: opts.lowConfidence, hint }, { dueIds: dueIds() }));
+        // Optional model opinion on a lesson answer (off unless LLM_GRADER=on); can only trigger a follow-up.
+        const llmGrade =
+          !opts.lowConfidence && (ctx.mode === "learning" || ctx.mode === "revision") && ctx.conceptId && !ctx.followUp
+            ? await getLlmGrade(text, lang, ctx.conceptId, ctx.question?.pointIds)
+            : null;
+        apply(respond(ctx, { text, lowConfidence: opts.lowConfidence, hint, llmGrade }, { dueIds: dueIds() }));
       })();
     },
     [apply, lang],
@@ -358,7 +365,21 @@ export function TalkScreen() {
                   </span>
                 )}
               </span>
-              <p lang={lang} className={styles.turnText}>{m.turn.text}</p>
+              {live ? (
+                // Tap the bubble: stop while Samjho is speaking, hear it again when quiet.
+                <button
+                  type="button"
+                  className="bubble-tap"
+                  onClick={() => (playback.state === "playing" ? onStop() : onReplay(m.turn.text))}
+                  aria-label={`${m.turn.text}. ${playback.state === "playing" ? elder.bubbleTapStop : elder.bubbleTapReplay}`}
+                  data-testid="bubble-tap"
+                >
+                  <span lang={lang} className={`${styles.turnText} bubble-tap__text`}>{m.turn.text}</span>
+                  <span className="bubble-tap__hint" aria-hidden="true">{playback.state === "playing" ? elder.bubbleTapStop : elder.bubbleTapReplay}</span>
+                </button>
+              ) : (
+                <p lang={lang} className={styles.turnText}>{m.turn.text}</p>
+              )}
               {m.turn.safety?.showReporting && (
                 <div className={styles.report}>
                   <a href="tel:1930" className="btn btn--danger-outline btn--sm"><Phone size={16} aria-hidden="true" /> 1930</a>

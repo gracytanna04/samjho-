@@ -16,7 +16,9 @@
     "check:launch": "node scripts/launch-check.mjs",
     "review:export": "node scripts/export-review-sheet.mjs",
     "review:import": "node scripts/import-review-sheet.mjs",
-    "study:summary": "node scripts/summarise-study.mjs"
+    "study:summary": "node scripts/summarise-study.mjs",
+    "evidence:sync": "node scripts/sync-evidence.mjs",
+    "prebuild": "node scripts/sync-evidence.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

@@ -1,4 +1,4 @@
-import { withReviewed } from "@/content/reviewOverrides";
+import { localise } from "@/content/localise";
 // Labels for the "Talk to Samjho" conversation screen (not spoken).
 // Gujarati is a draft and needs native-speaker review.
 
@@ -151,5 +151,5 @@ const en: TalkStrings = {
 
 /** Raw Gujarati draft, for the reviewer sheet. */
 export const TALK_GU_DRAFT = gu;
-export const TALK_STRINGS = { gu: withReviewed("talk", gu), en } as const;
+export const TALK_STRINGS = { gu: localise("talk", gu, en), en } as const;
 export const getTalkStrings = (lang: string): TalkStrings => (lang === "en" ? en : TALK_STRINGS.gu);

@@ -7,7 +7,8 @@ import { PACKS } from "./packs";
 import { packTextFields } from "./packText";
 import { reviewHash } from "./reviewHash";
 import { isApproved, reviewedText, withReviewed, type Ledger } from "./reviewOverrides";
-import { fullyNativeReviewed, guLanguageAllowed, packAllowed, gateMode, type Clearance } from "./contentGate";
+import { CORE_FILES, coreCleared, fullyNativeReviewed, guLanguageAllowed, packAllowed, gateMode, type Clearance } from "./contentGate";
+import { localise } from "./localise";
 import clearanceFile from "./review-clearance.json";
 
 const rows = buildReviewRows({});
@@ -94,7 +95,8 @@ describe("reviewed-only rule", () => {
 
   it("strict mode hides unreviewed Gujarati; preview shows drafts", () => {
     const none: Clearance = { uiCleared: false, packs: { otp: false }, reviewedRows: 0, totalRows: 10 };
-    const some: Clearance = { uiCleared: true, packs: { otp: true, kyc: false }, reviewedRows: 5, totalRows: 10 };
+    const coreFiles = Object.fromEntries(CORE_FILES.map((f) => [f, true]));
+    const some: Clearance = { uiCleared: true, packs: { otp: true, kyc: false }, files: coreFiles, reviewedRows: 5, totalRows: 10 };
     expect(guLanguageAllowed("strict", none)).toBe(false);
     expect(guLanguageAllowed("preview", none)).toBe(true);
     expect(guLanguageAllowed("strict", some)).toBe(true);
@@ -103,6 +105,23 @@ describe("reviewed-only rule", () => {
     expect(packAllowed("kyc", "en", "strict", none)).toBe(true);
     expect(fullyNativeReviewed(some)).toBe(false);
     expect(fullyNativeReviewed({ ...some, reviewedRows: 10 })).toBe(true);
+  });
+
+  it("core path first: Gujarati ships when home, OTP lesson, safety check and RUKO strings are approved", () => {
+    const coreFiles = Object.fromEntries(CORE_FILES.map((f) => [f, true]));
+    const core: Clearance = { uiCleared: false, packs: { otp: true, kyc: false }, files: { ...coreFiles, family: false }, reviewedRows: 600, totalRows: 1000 };
+    expect(coreCleared(core)).toBe(true);
+    expect(guLanguageAllowed("strict", core)).toBe(true);
+    // The reviewed core path stays Gujarati (no English fallback)…
+    expect(localise("safety", { a: "ગુજરાતી" }, { a: "English" }, "strict", core).a).toBe("ગુજરાતી");
+    expect(localise("ui", { a: "ગુજરાતી" }, { a: "English" }, "strict", core).a).toBe("ગુજરાતી");
+    // …a screen whose text is not yet approved shows English, never a silent draft.
+    expect(localise("family", { a: "ગુજરાતી" }, { a: "English" }, "strict", core).a).toBe("English");
+    // Missing just one core file (e.g. safety): no Gujarati at all in strict.
+    expect(guLanguageAllowed("strict", { ...core, files: { ...coreFiles, safety: false } })).toBe(false);
+    expect(guLanguageAllowed("strict", { ...core, packs: { otp: false } })).toBe(false);
+    // Preview build: drafts shown (with DRAFT labels in the UI).
+    expect(localise("family", { a: "ગુજરાતી" }, { a: "English" }, "preview", core).a).toBe("ગુજરાતી");
   });
 
   it("production defaults to strict; tests/dev to preview; env can override", () => {

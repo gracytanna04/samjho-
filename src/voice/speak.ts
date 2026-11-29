@@ -41,3 +41,20 @@ export function speakText(text: string | string[], language: LanguageCode, signa
   const chunks = parts.flatMap((p) => splitIntoChunks(p));
   return playQueue(chunks.map((chunk) => () => produce(chunk, language, signal)));
 }
+
+/**
+ * Fetch a line's audio into the on-device cache without playing it, so the
+ * first tap plays instantly (used for the first-open welcome line).
+ */
+export async function prefetchSpeech(text: string, language: LanguageCode): Promise<void> {
+  if (isVoiceResting()) return;
+  for (const chunk of splitIntoChunks(text)) {
+    if (await getCachedAudio(language, chunk)) continue;
+    try {
+      const audio = await tts.speak(chunk, language);
+      void putCachedAudio(language, chunk, audio);
+    } catch {
+      return; // the tap will simply fetch it then
+    }
+  }
+}

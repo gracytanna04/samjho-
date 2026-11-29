@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Summarises CONSENTED study CSVs (exported from researcher mode, ?study=1) into
-// src/content/evidence.json (shown on /demo) and a markdown table for
-// docs/USER_TEST_RESULTS.md. Only include CSVs of participants who consented.
+// the ```json samjho-evidence block of docs/USER_TEST_RESULTS.md (the only source
+// /demo reads, via scripts/sync-evidence.mjs) and prints a markdown table.
+// Only include CSVs of participants who consented.
 //
 //   node scripts/summarise-study.mjs study/*.csv            # print the summary
-//   node scripts/summarise-study.mjs study/*.csv --write    # also update evidence.json
+//   node scripts/summarise-study.mjs study/*.csv --write    # also update the block + evidence.json
 import { readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 
 const args = process.argv.slice(2);
 const write = args.includes("--write");
@@ -52,6 +54,23 @@ console.log("| --- | --- | --- | --- | --- | --- | --- |");
 for (const r of tasks) console.log(`| ${r.participant} | ${r.task} | ${r.outcome === "completed" ? "yes" : "no"} | ${r.seconds} | ${r.retries} | ${r.dont_understand} | ${r.teachback_score} |`);
 console.log(`\nTeach-back pass rate: ${summary.teachBackPassRate ?? "—"}% · Day-3 recall: ${summary.recallDay3PassRate ?? "—"}% (n = ${day3.length})`);
 if (write) {
-  writeFileSync(new URL("../src/content/evidence.json", import.meta.url), JSON.stringify(summary, null, 2) + "\n");
-  console.log("\nWrote src/content/evidence.json (rebuild to show it on /demo).");
+  const mdUrl = new URL("../docs/USER_TEST_RESULTS.md", import.meta.url);
+  const md = readFileSync(mdUrl, "utf8");
+  const m = md.match(/```json samjho-evidence\n([\s\S]*?)\n```/);
+  if (!m) { console.error("No samjho-evidence block in docs/USER_TEST_RESULTS.md"); process.exit(1); }
+  const old = JSON.parse(m[1]);
+  const core = ["lesson", "teachback", "safety"].map((t) => byTask[t]);
+  const coreN = core.reduce((n, t) => n + t.n, 0);
+  const block = {
+    ...old, // susMean, susN, quotes and resultsBy come from the paper notes and stay as typed
+    participants: participants.length,
+    taskSuccessPct: pct(core.reduce((n, t) => n + t.completed, 0), coreN),
+    taskSuccessN: coreN,
+    recallDay3Pct: summary.recallDay3PassRate,
+    recallDay3N: day3.length,
+    updatedAt: summary.updatedAt,
+  };
+  writeFileSync(mdUrl, md.replace(m[0], "```json samjho-evidence\n" + JSON.stringify(block, null, 2) + "\n```"));
+  execFileSync(process.execPath, [new URL("./sync-evidence.mjs", import.meta.url).pathname], { stdio: "inherit" });
+  console.log("\nUpdated docs/USER_TEST_RESULTS.md and src/content/evidence.json (rebuild to show it on /demo).");
 }

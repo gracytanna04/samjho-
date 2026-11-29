@@ -1,9 +1,13 @@
 {
-  "note": "Written by scripts/summarise-study.mjs from CONSENTED study CSVs only. Never edit by hand. Zero sessions = nothing to claim yet.",
-  "updatedAt": null,
+  "note": "Generated from docs/USER_TEST_RESULTS.md by scripts/sync-evidence.mjs. Do not edit.",
   "participants": 0,
-  "tasks": {},
-  "teachBackPassRate": null,
-  "recallDay3PassRate": null,
-  "recallDay3N": 0
+  "taskSuccessPct": null,
+  "taskSuccessN": 0,
+  "recallDay3Pct": null,
+  "recallDay3N": 0,
+  "susMean": null,
+  "susN": 0,
+  "quotes": [],
+  "resultsBy": null,
+  "updatedAt": null
 }

@@ -8,7 +8,8 @@ import { clearAudioCache } from "@/voice/audioCache";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { getUiStrings, type UiStrings } from "@/i18n/ui";
 import type { LanguageCode } from "@/i18n/languages";
-import { DEFAULT_SETTINGS, deleteAllData, loadSettings, saveSettings, type Settings } from "@/lib/settings";
+import { DEFAULT_SETTINGS, SPEECH_RATE_VALUE, deleteAllData, loadSettings, saveSettings, type Settings } from "@/lib/settings";
+import { setPlaybackRate } from "@/lib/audioPlayer";
 
 export type VoiceMode = "checking" | "demo" | "live";
 
@@ -17,6 +18,10 @@ type SettingsContextValue = {
   t: UiStrings;
   voiceMode: VoiceMode;
   setLanguage: (language: LanguageCode) => void;
+  /** Change comfort settings (speed, text size, bright mode, sounds, family number). */
+  updateSettings: (patch: Partial<Omit<Settings, "language">>) => void;
+  /** Put back a full settings object (Undo after "Delete all"). */
+  replaceSettings: (next: Settings) => void;
   resetAll: () => void;
 };
 
@@ -57,6 +62,29 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  // Comfort settings apply app-wide. The same attributes are set before first paint
+  // by the inline script in layout.tsx, so there is no flash or layout shift.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.textSize = settings.textSize;
+    if (settings.bright) root.dataset.contrast = "bright";
+    else delete root.dataset.contrast;
+    setPlaybackRate(SPEECH_RATE_VALUE[settings.speechRate]);
+  }, [settings.textSize, settings.bright, settings.speechRate]);
+
+  const updateSettings = useCallback((patch: Partial<Omit<Settings, "language">>) => {
+    setSettings((prev) => {
+      const next = { ...prev, ...patch };
+      saveSettings(window.localStorage, next);
+      return next;
+    });
+  }, []);
+
+  const replaceSettings = useCallback((next: Settings) => {
+    saveSettings(window.localStorage, next);
+    setSettings(next);
+  }, []);
+
   const resetAll = useCallback(() => {
     deleteAllData(window.localStorage);
     void clearAudioCache(); // cached lesson audio (fixed lines only) goes too
@@ -65,7 +93,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   return (
     <SettingsContext.Provider
-      value={{ settings, t: getUiStrings(settings.language), voiceMode, setLanguage, resetAll }}
+      value={{ settings, t: getUiStrings(settings.language), voiceMode, setLanguage, updateSettings, replaceSettings, resetAll }}
     >
       {children}
     </SettingsContext.Provider>

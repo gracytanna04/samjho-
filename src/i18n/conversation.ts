@@ -3,7 +3,7 @@
 // Gujarati is a draft and needs native-speaker review.
 
 export type ConvLang = "gu" | "en";
-import { withReviewed } from "@/content/reviewOverrides";
+import { localise } from "@/content/localise";
 
 export type ConversationStrings = {
   greeting: string;
@@ -150,4 +150,4 @@ const en: ConversationStrings = {
 
 /** Raw Gujarati draft, for the reviewer sheet. */
 export const CONVERSATION_GU_DRAFT = gu;
-export const CONVERSATION_STRINGS: Record<ConvLang, ConversationStrings> = { gu: withReviewed("conversation", gu), en };
+export const CONVERSATION_STRINGS: Record<ConvLang, ConversationStrings> = { gu: localise("conversation", gu, en), en };

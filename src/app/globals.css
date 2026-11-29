@@ -1270,3 +1270,131 @@ main { overflow-wrap: anywhere; }
   .demo__main .demo__qr { order: 0; flex-direction: column; text-align: center; }
   .demo__main .demo__qr .demo__qrcode { width: 220px; height: 220px; }
 }
+
+/* Safety: golden rules after every check, and the calm "what if it misses" answer */
+.golden-rules__list { margin: 0; padding-left: 1.4rem; display: grid; gap: 0.5rem; font-size: 1.05rem; line-height: 1.5; }
+.miss-answer { margin-top: 0.75rem; border: 1px solid var(--line, #d9d4c7); border-radius: 14px; padding: 0.75rem 1rem; background: var(--card, #fff); }
+.miss-answer summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.miss-answer p { margin: 0.5rem 0 0; line-height: 1.55; }
+
+/* ==========================================================================
+   Elder UX (10/10 prompt, 30 Nov 2026)
+   ========================================================================== */
+
+/* ---------- Text size: Large (default) / Extra large / Huge, app-wide ---------- */
+html[data-text-size="xl"] { font-size: 21px; }
+html[data-text-size="xl"]:lang(gu) { font-size: 22px; }
+html[data-text-size="huge"] { font-size: 24px; }
+html[data-text-size="huge"]:lang(gu) { font-size: 25px; }
+
+/* ---------- Bright-light mode: extra-high contrast for outdoors ---------- */
+html[data-contrast="bright"] {
+  --surface-home: #ffffff;
+  --surface-card: #ffffff;
+  --sandal: #ffffff;
+  --card-border: #000000;
+  --border: #000000;
+  --ink-warm: #000000;
+  --muted: #1a1a1a;
+  --teal: #00534f;
+  --teal-text: #00413e;
+  --teal-soft: #ffffff;
+}
+html[data-contrast="bright"] body { background: #fff; color: #000; }
+html[data-contrast="bright"] .card,
+html[data-contrast="bright"] .entry,
+html[data-contrast="bright"] .today-card,
+html[data-contrast="bright"] .btn--secondary { border-width: 2px; border-color: #000; box-shadow: none; }
+html[data-contrast="bright"] a:not(.btn) { text-decoration: underline; text-decoration-thickness: 2px; }
+
+/* ---------- One-row header: logo · language · menu (≤ 56 px) ---------- */
+.app-header__inner { flex-wrap: nowrap; padding: 0 12px; height: 55px; min-height: 0; box-sizing: border-box; position: relative; }
+.app-header .brand__text { line-height: 1.15; }
+.app-header__actions { flex-wrap: nowrap; gap: 8px; }
+.app-header .icon-button { width: 48px; height: 48px; }
+.app-header .lang__button { min-height: 48px; height: 48px; padding-top: 0; padding-bottom: 0; }
+@media (max-width: 600px) {
+  .brand__text { display: none; }
+}
+/* At the largest text sizes, still one row: the language name shrinks to its icon + short name. */
+@media (max-width: 420px) {
+  html[data-text-size="huge"] .lang__button > span { max-width: 4.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+.header-menu {
+  position: absolute; top: calc(100% + 4px); right: 12px; z-index: 40;
+  width: min(340px, calc(100vw - 24px)); max-height: calc(100vh - 140px); overflow: auto;
+  background: var(--surface-card); border: 1px solid var(--card-border); border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(16, 36, 58, 0.22); padding: 12px;
+}
+.header-menu__status { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--card-border); margin-bottom: 6px; }
+.header-menu__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.header-menu__link { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 10px; border-radius: 12px; color: var(--ink-warm); font-weight: 700; text-decoration: none; }
+.header-menu__link:hover, .header-menu__link[aria-current="page"] { background: var(--teal-soft); color: var(--teal-text); }
+.home-trust { display: flex; justify-content: center; margin: var(--sp-2, 16px) 0; }
+
+/* ---------- "Where am I?" (next to RUKO) ---------- */
+.lost-button {
+  pointer-events: auto;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 56px; padding: 0 14px;
+  border-radius: 999px; border: 2px solid var(--teal); background: var(--surface-card); color: var(--teal-text);
+  font: inherit; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.lost-button:focus-visible { outline: 3px solid var(--marigold); outline-offset: 3px; }
+@media (min-width: 641px) {
+  .lost-button { position: fixed; z-index: 60; left: calc(1.25rem + env(safe-area-inset-left, 0px)); bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); box-shadow: 0 8px 20px rgba(16, 36, 58, 0.18); }
+}
+.lost-panel {
+  pointer-events: auto;
+  position: fixed; z-index: 70; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  max-width: 460px; margin: 0 auto; background: var(--surface-card); border: 2px solid var(--teal);
+  border-radius: 20px; padding: 16px; box-shadow: 0 18px 44px rgba(16, 36, 58, 0.28);
+}
+.lost-panel__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lost-panel__top h2 { margin: 0; font-size: 1.15rem; }
+.lost-panel__actions { display: grid; gap: 10px; margin-top: 12px; }
+.lost-panel__actions .btn { justify-content: flex-start; width: 100%; }
+
+/* ---------- Undo bar: no timer, stays until pressed ---------- */
+.undo-bar {
+  position: fixed; z-index: 65; left: 12px; right: 12px; bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  max-width: 520px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  background: var(--deep-navy); color: #fff; border-radius: 16px; padding: 12px 14px; box-shadow: 0 14px 34px rgba(16, 36, 58, 0.3);
+}
+.undo-bar > span { flex: 1 1 8em; font-weight: 700; }
+.undo-bar .btn--ghost { color: #fff; }
+
+/* ---------- First open: hear Samjho, then one giant mic ---------- */
+.hello-card {
+  display: grid; justify-items: center; gap: 12px; text-align: center;
+  padding: 16px 16px 20px; border-radius: 24px; background: var(--surface-card);
+  border: 1px solid var(--card-border); box-shadow: var(--shadow);
+}
+.hello-card h1 { margin: 0; font-size: 1.45rem; }
+.hello-listen {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 72px;
+  border-radius: 20px; border: none; background: var(--teal); color: #fff; font: inherit; font-size: 1.35rem; font-weight: 800; cursor: pointer;
+}
+.hello-listen:focus-visible { outline: 3px solid var(--marigold); outline-offset: 4px; }
+.hello-line { margin: 0; line-height: 1.55; }
+.hello-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+/* ---------- Talk bubbles: tap to stop / replay ---------- */
+.bubble-tap { all: unset; display: block; width: 100%; cursor: pointer; border-radius: inherit; }
+.bubble-tap:focus-visible { outline: 3px solid var(--marigold); outline-offset: 3px; }
+.bubble-tap__hint { display: block; margin-top: 6px; font-size: var(--fs-small); color: var(--muted); font-weight: 600; }
+.card__subtitle { margin: var(--sp-3, 24px) 0 4px; font-size: 1.1rem; }
+.phrase-box { display: grid; gap: 8px; padding: 12px; border: 2px dashed var(--teal); border-radius: 14px; margin: 8px 0; }
+.phrase-words { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr)); gap: 6px 16px; margin: 0; padding-left: 1.6rem; font-size: 1.25rem; font-weight: 800; }
+.phrase-cipher { font-family: ui-monospace, monospace; font-size: 0.8rem; word-break: break-all; }
+.comfort__label { display: flex; align-items: center; gap: 8px; margin: var(--sp-2, 16px) 0 8px; font-size: 1.05rem; }
+.choice { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice__option { min-height: 52px; min-width: 6em; padding: 0 16px; border-radius: 14px; border: 2px solid var(--border); background: var(--surface-card); color: var(--ink-warm); font: inherit; font-weight: 700; cursor: pointer; }
+.choice__option--on { border-color: var(--teal); background: var(--teal); color: #fff; }
+.choice__option:focus-visible { outline: 3px solid var(--marigold); outline-offset: 3px; }
+.comfort__toggle { display: flex; align-items: flex-start; gap: 12px; min-height: 52px; margin: 12px 0; cursor: pointer; }
+.comfort__toggle input { width: 28px; height: 28px; margin-top: 2px; flex-shrink: 0; accent-color: var(--teal); }
+.maker__photo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+
+/* ---------- First open vs returning Home, decided before the app wakes up ---------- */
+html:not([data-first-open]) .home-first,
+html[data-first-open] .home-returning { display: none; }

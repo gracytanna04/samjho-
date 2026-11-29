@@ -6,6 +6,7 @@
 // The stories are illustrative examples, not real people or real cases.
 
 import { withReviewed } from "./reviewOverrides";
+import { GU_CLEARANCE, gateMode } from "./contentGate";
 import type { ReviewStatus } from "./schema";
 import type { SourceId } from "./sources";
 
@@ -175,7 +176,11 @@ export const STORIES_DRAFT: Story[] = [
   },
 ];
 
-export const STORIES: Story[] = STORIES_DRAFT.map((st) => ({ ...st, text: { ...st.text, gu: withReviewed(`stories.${st.id}`, st.text.gu) } }));
+// Strict build: a story shows in Gujarati only once every story line is approved; otherwise English.
+export const STORIES: Story[] = STORIES_DRAFT.map((st) => ({
+  ...st,
+  text: { ...st.text, gu: gateMode() === "strict" && GU_CLEARANCE.files?.stories !== true ? st.text.en : withReviewed(`stories.${st.id}`, st.text.gu) },
+}));
 
 /** ISO-like week number, used to rotate the story once a week. */
 export function weekNumber(d: Date): number {

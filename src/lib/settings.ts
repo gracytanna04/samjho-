@@ -6,9 +6,31 @@
 
 import { DEFAULT_LANGUAGE, isAvailableLanguage, type LanguageCode } from "@/i18n/languages";
 
+export type SpeechRate = "slow" | "normal";
+export type TextSize = "large" | "xl" | "huge";
+
 export type Settings = {
   language: LanguageCode;
+  /** Slow (0.85×) is the default for everyone: no age question needed. */
+  speechRate: SpeechRate;
+  textSize: TextSize;
+  /** Extra-high contrast for reading outdoors. */
+  bright: boolean;
+  /** Soft sound + haptic tick when the mic starts and stops. */
+  sounds: boolean;
+  /** Optional family number for the "Call family" shortcut (dials via tel:, never automatically). */
+  familyPhone?: string;
+  familyName?: string;
 };
+
+export const SPEECH_RATE_VALUE: Record<SpeechRate, number> = { slow: 0.85, normal: 1 };
+export const TEXT_SIZES: TextSize[] = ["large", "xl", "huge"];
+
+/** Indian mobile numbers: 10 digits starting 6–9, optional +91 / 0 prefix. Returns digits or null. */
+export function cleanPhone(raw: string): string | null {
+  const digits = raw.replace(/[^0-9+]/g, "").replace(/^\+?91(?=\d{10}$)/, "").replace(/^0(?=\d{10}$)/, "");
+  return /^[6-9]\d{9}$/.test(digits) ? digits : null;
+}
 
 export const SETTINGS_KEY = "samjho.settings.v1";
 
@@ -26,6 +48,10 @@ export const ALL_STORAGE_KEYS = [
 
 export const DEFAULT_SETTINGS: Settings = {
   language: DEFAULT_LANGUAGE,
+  speechRate: "slow",
+  textSize: "large",
+  bright: false,
+  sounds: true,
 };
 
 /** Minimal storage interface so tests can pass a fake instead of localStorage. */
@@ -41,9 +67,19 @@ export function parseSettings(raw: string | null): Settings {
     const data: unknown = JSON.parse(raw);
     if (typeof data !== "object" || data === null) return { ...DEFAULT_SETTINGS };
     const obj = data as Record<string, unknown>;
-    return {
+    const out: Settings = {
       language: isAvailableLanguage(obj.language) ? obj.language : DEFAULT_SETTINGS.language,
+      speechRate: obj.speechRate === "normal" ? "normal" : "slow",
+      textSize: TEXT_SIZES.includes(obj.textSize as TextSize) ? (obj.textSize as TextSize) : "large",
+      bright: obj.bright === true,
+      sounds: obj.sounds !== false,
     };
+    const phone = typeof obj.familyPhone === "string" ? cleanPhone(obj.familyPhone) : null;
+    if (phone) {
+      out.familyPhone = phone;
+      if (typeof obj.familyName === "string") out.familyName = obj.familyName.replace(/[0-9૦-૯]/g, "").slice(0, 30).trim() || undefined;
+    }
+    return out;
   } catch {
     return { ...DEFAULT_SETTINGS };
   }

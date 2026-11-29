@@ -6,7 +6,7 @@
 // reviewed by a fluent native speaker. It must be reviewed before launch.
 
 import type { LanguageCode } from "./languages";
-import { withReviewed } from "@/content/reviewOverrides";
+import { localise } from "@/content/localise";
 
 export type UiStrings = {
   // Common
@@ -506,7 +506,7 @@ const en: UiStrings = {
 // Only languages with `available: true` need an entry here.
 /** Raw Gujarati draft, for the reviewer sheet. */
 export const UI_GU_DRAFT = gu;
-const UI: Partial<Record<LanguageCode, UiStrings>> = { gu: withReviewed("ui", gu), en };
+const UI: Partial<Record<LanguageCode, UiStrings>> = { gu: localise("ui", gu, en), en };
 
 export function getUiStrings(code: LanguageCode): UiStrings {
   const strings = UI[code];

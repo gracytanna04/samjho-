@@ -54,8 +54,17 @@ const store = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("samjho.co
 {
   const p = await newPage({ onboarded: false });
   await p.goto(base + "/", { waitUntil: "networkidle0" });
+  await p.waitForSelector("[data-testid=first-hello]", { timeout: 8000 });
+  const hello = await p.evaluate(() => {
+    const vh = window.innerHeight;
+    const r = (s) => document.querySelector(s)?.getBoundingClientRect();
+    return { listen: r("[data-testid=hello-listen]")?.bottom <= vh, mic: r("[data-testid=hello-mic]")?.bottom <= vh, path: location.pathname };
+  });
+  ok("C1 first visit stays on Home: a big Listen button and the giant mic, both above the fold", hello.listen && hello.mic && hello.path === "/", JSON.stringify(hello));
+  ok("C1 first screen is Gujarati (Listen = સાંભળો)", (await text(p, "[data-testid=hello-listen]")).includes("સાંભળો"));
+  await click(p, "[data-testid=hello-setup]");
   await p.waitForFunction(() => location.pathname === "/welcome", { timeout: 8000 });
-  ok("C1 first visit opens the welcome (onboarding)", true);
+  ok("C1 optional setup opens the welcome (onboarding)", true);
   ok("C1 step 1 of 3: choose language", (await p.$eval("[data-testid=welcome]", (e) => e.dataset.step)) === "1");
   await click(p, "[data-testid=welcome-lang-gu]");
   await p.waitForSelector("[data-testid=welcome-name]");
@@ -137,7 +146,7 @@ const store = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("samjho.co
   ok("C3 result first, then numbered steps", order === "steps-first");
   ok("C3 'Where this comes from' sources shown", (await p.$$eval("[data-testid=sources] a", (l) => l.length)) > 0);
   ok("C3 1930 and cybercrime.gov.in buttons", !!(await p.$("a[href='tel:1930']")) && !!(await p.$("a[href^='https://cybercrime.gov.in']")));
-  await click(p, 'button[aria-label^="રુકો:"]');
+  await click(p, 'button[aria-label^="RUKO"]');
   await p.waitForFunction(() => location.pathname === "/ruko", { timeout: 6000 });
   ok("C3 RUKO: 'You are not in trouble'", (await text(p, "#ruko-title")).includes("મુશ્કેલીમાં નથી"));
   ok("C3 RUKO steps have sources", (await p.$$eval("[data-testid=sources] a", (l) => l.length)) > 0);

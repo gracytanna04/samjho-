@@ -63,6 +63,9 @@ function playOne(blob: Blob, gen: number): Promise<void> {
   releaseElement();
   url = URL.createObjectURL(blob);
   const el = new Audio(url);
+  el.playbackRate = playbackRate;
+  // Keep the voice natural (no chipmunk / slow-motion pitch) when slowed down.
+  (el as HTMLAudioElement & { preservesPitch?: boolean }).preservesPitch = true;
   audio = el;
   ensureContext();
   try {
@@ -154,4 +157,15 @@ export function getPlaybackState(): PlaybackState {
 export function subscribeAudio(listener: Listener): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
+}
+
+// ---------- Speech speed (elder comfort setting) ----------
+let playbackRate = 0.85;
+/** Speech speed for everything Samjho says. Slow (0.85) is the default. */
+export function setPlaybackRate(rate: number) {
+  playbackRate = Math.min(1.25, Math.max(0.6, rate));
+  if (audio) audio.playbackRate = playbackRate;
+}
+export function getPlaybackRate(): number {
+  return playbackRate;
 }

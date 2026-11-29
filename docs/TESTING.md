@@ -74,3 +74,17 @@ Last results: journeys 29/29, voice 34/34, family 6/6, M4 20/20, companion 43/43
 | 360/1280 × gu/en × states (slow 4G, 200% text, mic denied, offline, provider down, a11y names) | `scripts/e2e/qa.mjs` | headless Chrome |
 | Review import diff/apply | `npm run review:import -- docs/REVIEW_SHEET.csv [--apply]` | real (tested apply-then-revert) |
 | Monitoring keeps no text | `src/server/monitor.test.ts` | real |
+
+## Elder UX, grader and safety hardening (29 Nov 2026, night)
+
+| What | How | Result | Real or simulated |
+| --- | --- | --- | --- |
+| Unit tests | `npx vitest run` | 688 passed, 3 skipped | real code, no network |
+| Layered grader | `WRITE_REPORTS=1 npx vitest run src/engine/grader.test.ts` → [GRADER_REPORT.md](GRADER_REPORT.md) | 780 answers, 0 unsafe passes, recall 93.5% | **synthetic answers we wrote** |
+| Safety check | `WRITE_REPORTS=1 npx vitest run src/engine/safetySet.test.ts` → [SAFETY_REPORT.md](SAFETY_REPORT.md) | 80 scripts, 0 scams rated safe or low, 0 false alarms | **synthetic scripts we wrote** |
+| Elder UX at 360×640 | `node scripts/e2e/elder.mjs` (preview build, port 3101) | 34/34: header ≤ 56 px on 7 pages at Large and Huge, first open Listen + mic above the fold, comfort settings, Where am I?, Undo after 12 s, golden rules, /demo honesty | headless Chrome, Sarvam simulated |
+| Journeys, voice, family, m4, companion, live-keys, launch, qa, live-smoke | `scripts/e2e/*.mjs` | 29/29, 34/34, 6/6, 20/20, 44/45, 25/25, 31/31, 69 combos 0 issues, 9/9 | headless Chrome, Sarvam simulated |
+| Speed | Lighthouse + applied Slow 4G → [PERFORMANCE.md](PERFORMANCE.md) | first paint 0.73 s; interactive 3.1 s (target 1.8 s not met) | lab, same machine |
+| Real phones | [DEVICE_TEST.md](DEVICE_TEST.md) | not run yet | — |
+
+The one failing browser check is C8 (Home interactive < 2.5 s: 2.56–2.71 s).

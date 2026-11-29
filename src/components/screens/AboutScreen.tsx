@@ -9,10 +9,13 @@ import { useSettings } from "../SettingsProvider";
 import { ScreenHeader } from "../ui/ScreenHeader";
 import { GrandmaGrandchildScene } from "../scenes";
 import { getCompanionStrings } from "@/i18n/companion";
-import { fullyNativeReviewed } from "@/content/contentGate";
+import { fullyNativeReviewed, GU_CLEARANCE } from "@/content/contentGate";
+import { SourcesList } from "../companion/SourcesList";
+import { SOURCES } from "@/content/sources";
+import maker from "@/content/maker.json";
 
-/** The maker's initials. Replace with a real photo/name when the maker provides one. */
-const MAKER_INITIALS = "S";
+type Maker = { name: string; photo: string; email: string; why: { en: string; gu: string } };
+const MAKER = maker as Maker;
 
 export function AboutScreen() {
   const { settings } = useSettings();
@@ -23,17 +26,23 @@ export function AboutScreen() {
       <GrandmaGrandchildScene alt="" className="page-scene" />
       <section className="card">
         <h2 className="card__title">{c.aboutWho}</h2>
-        <div className="maker">
-          <span className="maker__initials" aria-hidden="true">{MAKER_INITIALS}</span>
+        <div className="maker" data-testid="maker">
+          {MAKER.photo ? (
+            // eslint-disable-next-line @next/next/no-img-element -- a small local photo; no optimisation service needed
+            <img src={MAKER.photo} alt={MAKER.name} className="maker__photo" width={72} height={72} loading="lazy" decoding="async" />
+          ) : (
+            <span className="maker__initials" aria-hidden="true">{(MAKER.name || "S").charAt(0)}</span>
+          )}
           <div>
+            {MAKER.name ? <p><strong data-testid="maker-name">{MAKER.name}</strong></p> : null}
             <p>{c.aboutWhoBody}</p>
-            <p className="muted small">{c.aboutMakerPlaceholder}</p>
+            {!MAKER.name && <p className="muted small">{c.aboutMakerPlaceholder}</p>}
           </div>
         </div>
       </section>
       <section className="card">
         <h2 className="card__title">{c.aboutWhy}</h2>
-        <p>{c.aboutWhyBody}</p>
+        <p>{(settings.language === "en" ? MAKER.why.en : MAKER.why.gu) || c.aboutWhyBody}</p>
       </section>
       <section className="card">
         <h2 className="card__title">{c.aboutCan}</h2>
@@ -47,10 +56,18 @@ export function AboutScreen() {
         <h2 className="card__title">{c.aboutDraft}</h2>
         {/* Shown ONLY when every Gujarati string and lesson is approved in review-clearance.json. */}
         {fullyNativeReviewed() ? <p data-testid="reviewed-line"><strong>{c.aboutReviewed}</strong></p> : <p>{c.aboutDraftBody}</p>}
+        <p className="muted small" data-testid="review-count">{GU_CLEARANCE.reviewedRows} / {GU_CLEARANCE.totalRows}</p>
       </section>
       <section className="card">
         <h2 className="card__title">{c.aboutContact}</h2>
-        <p className="muted">{c.aboutContactBody}</p>
+        {MAKER.email ? (
+          <p><a href={`mailto:${MAKER.email}`} data-testid="maker-email">{MAKER.email}</a></p>
+        ) : (
+          <p className="muted">{c.aboutContactBody}</p>
+        )}
+      </section>
+      <section className="card">
+        <SourcesList sources={Object.values(SOURCES)} />
       </section>
       <p className="note"><Info size={18} aria-hidden="true" /><span>{c.aboutEndorse}</span></p>
     </main>

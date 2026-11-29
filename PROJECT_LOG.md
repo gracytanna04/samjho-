@@ -1,5 +1,20 @@
 # Samjho project log
 
+## 2026-11-29 (night): 10/10 elder UX + grading and safety hardening
+
+- One-row header (logo · language · menu, 56 px at 360 px); trust strip and mode chip moved into the menu and the Home footer.
+- First open: big "Listen" button + giant mic on Home (no forced onboarding; setup is optional). Welcome audio prefetched.
+- Comfort settings on one card, also by voice ("ધીમે બોલો", "धीरे बोलो", "મોટા અક્ષર" …): speech speed (Slow is the default), text size
+  Large/XL/Huge, bright-light mode, sounds; tap the reply bubble to stop/replay; "Where am I?" next to RUKO (Home / Repeat / Call family via tel:);
+  Undo that stays until pressed; mic start/stop sound (+ vibration where supported); 2.5 s pause before recording stops.
+- Layered teach-back grader (`src/engine/grader.ts`): negation, contradiction, unsafe-answer veto, one yes/no follow-up when unsure,
+  optional server LLM (off) that can only trigger a follow-up. 780 synthetic answers: 0 unsafe passes (old grader: 146).
+- Safety check: unknown is never "safe", universal red flags ⇒ at least Caution, golden rules + 1930 + cybercrime.gov.in always,
+  LLM can only raise the level, on-screen "What if it misses a scam?". 80 synthetic scripts: 0 scams rated safe.
+- Phrase backup (6 words, AES-GCM, on device) + restore; About page reads `src/content/maker.json`; DEVICE_TEST.md.
+- /demo evidence reads only the `samjho-evidence` block in docs/USER_TEST_RESULTS.md (unit test keeps them in sync); empty = "Testing in progress".
+- Speed: CSS inlined, no layout jump (CLS 0.001), Accessibility 100. Interactive on Slow 4G still 3.1 s (target 1.8 s not met).
+
 ## 2026-11-29 (evening): Full product build
 
 See `PROJECT_STATUS.md` for the feature-by-feature status table.

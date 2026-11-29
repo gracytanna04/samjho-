@@ -37,3 +37,17 @@ No. It cites RBI, NPCI and cybercrime.gov.in only as sources of public guidance,
 
 **Who made it?**
 See the About page in the app.
+
+**What if the safety check misses a scam?**
+It can, and the app says so on the screen ("What if Samjho misses a scam?"). That is why it never says "safe" when it isn't sure:
+an unknown situation is shown as "not sure, treat it as risky until you check", any red flag (a code, PIN, screen-share, secrecy,
+"act now", money offer, video "officer") means at least Caution, and every answer shows the same three golden rules, the 1930
+helpline and cybercrime.gov.in. On a synthetic test set of 80 scripts (40 known scam styles, 20 unseen styles, 20 normal calls),
+0 scams were rated safe and 3 unseen ones were rated "not sure" instead of risky ([SAFETY_REPORT.md](SAFETY_REPORT.md)). These are
+scripts we wrote, not real calls.
+
+**How does it grade an explanation without saying "correct" to a dangerous answer?**
+A layered grader ([GRADER_REPORT.md](GRADER_REPORT.md)): it normalises the text, checks for "not / never / don't", spots answers that
+contradict themselves, and always fails an answer that says it's fine to share a code or PIN. When unsure it asks one short yes/no
+follow-up instead of guessing. On 780 synthetic answers (60 per concept), 0 unsafe answers passed. An optional AI check (off by
+default) can only trigger a follow-up, never a pass.

@@ -12,7 +12,7 @@ import { reviewHash } from "./reviewHash";
 import type { Clearance } from "./contentGate";
 import { UI_GU_DRAFT, getUiStrings } from "@/i18n/ui";
 import { LEARNING_GU_DRAFT, getLearningStrings } from "@/i18n/learning";
-import { SAFETY_GU_DRAFT, SAFETY_STRINGS, SAFETY_EXAMPLES } from "@/i18n/safety";
+import { SAFETY_GU_DRAFT, SAFETY_STRINGS, SAFETY_EXAMPLES, SAFETY_EXAMPLES_GU_DRAFT } from "@/i18n/safety";
 import { FAMILY_GU_DRAFT, getFamilyStrings } from "@/i18n/family";
 import { CONVERSATION_GU_DRAFT, CONVERSATION_STRINGS } from "@/i18n/conversation";
 import { TALK_GU_DRAFT, TALK_STRINGS } from "@/i18n/talk";
@@ -20,6 +20,8 @@ import { COMPANION_GU_DRAFT, COMPANION_STRINGS } from "@/i18n/companion";
 import { BACKUP_GU_DRAFT, getBackupStrings } from "@/i18n/backup";
 import { METRICS_GU_DRAFT, METRICS_STRINGS } from "@/i18n/metrics";
 import { DEMO_GU_DRAFT, DEMO_STRINGS } from "@/i18n/demo";
+import { FOLLOWUP_GU_DRAFT, FOLLOWUP_STRINGS } from "@/i18n/followups";
+import { ELDER_GU_DRAFT, ELDER_STRINGS } from "@/i18n/elder";
 
 export type ReviewRow = {
   id: string;
@@ -67,11 +69,13 @@ const STRING_FILES: { prefix: string; label: string; gu: unknown; en: unknown }[
   { prefix: "conversation", label: "Voice conversation (spoken)", gu: CONVERSATION_GU_DRAFT, en: CONVERSATION_STRINGS.en },
   { prefix: "talk", label: "Talk screen", gu: TALK_GU_DRAFT, en: TALK_STRINGS.en },
   { prefix: "safety", label: "SAFETY check and RUKO (needs banking review)", gu: SAFETY_GU_DRAFT, en: SAFETY_STRINGS.en },
-  { prefix: "safety.examples", label: "SAFETY example situations (needs banking review)", gu: SAFETY_EXAMPLES.gu, en: SAFETY_EXAMPLES.en },
+  { prefix: "safety.followup", label: "Teach-back follow-up questions (needs banking review)", gu: FOLLOWUP_GU_DRAFT, en: FOLLOWUP_STRINGS.en },
+  { prefix: "safety.examples", label: "SAFETY example situations (needs banking review)", gu: SAFETY_EXAMPLES_GU_DRAFT, en: SAFETY_EXAMPLES.en },
   { prefix: "family", label: "Family voice", gu: FAMILY_GU_DRAFT, en: getFamilyStrings("en") },
   { prefix: "backup", label: "Backup and family summary", gu: BACKUP_GU_DRAFT, en: getBackupStrings("en") },
   { prefix: "metrics", label: "My learning page", gu: METRICS_GU_DRAFT, en: METRICS_STRINGS.en },
   { prefix: "demo", label: "Judge demo page", gu: DEMO_GU_DRAFT, en: DEMO_STRINGS.en },
+  { prefix: "elder", label: "Comfort controls, menu, Where am I? (core path)", gu: ELDER_GU_DRAFT, en: ELDER_STRINGS.en },
 ];
 
 const PACK_FIELD_LABEL: [RegExp, string][] = [
@@ -116,7 +120,7 @@ export function buildReviewRows(ledger: Ledger = LEDGER): ReviewRow[] {
   for (const f of STRING_FILES) {
     const en = flatten(f.en, f.prefix);
     for (const [id, v] of flatten(f.gu, f.prefix)) {
-      if (f.prefix === "safety" && id.startsWith("safety.examples")) continue;
+      if (f.prefix === "safety" && (id.startsWith("safety.examples") || id.startsWith("safety.followup"))) continue;
       const text = render(v);
       if (text === null || !text.trim()) continue;
       const template = typeof v === "function" ? " · template: {1} {2} are filled in by the app; wording edits need a code change" : "";
@@ -143,7 +147,15 @@ export function computeClearance(ledger: Ledger = LEDGER): Clearance {
   const packs: Record<string, boolean> = {};
   for (const c of CONCEPTS) packs[c.id] = rows.filter((r) => r.id.startsWith(`pack.${c.id}.`)).every(ok);
   const other = rows.filter((r) => !r.id.startsWith("pack."));
-  return { uiCleared: other.every(ok), packs, reviewedRows: rows.filter(ok).length, totalRows: rows.length };
+  // Each row belongs to the most specific registered prefix ("safety.followup" before "safety").
+  const prefixes = [...STRING_FILES.map((f) => f.prefix), "stories"].sort((a, b) => b.length - a.length);
+  const owner = (id: string) => prefixes.find((p) => id.startsWith(`${p}.`));
+  const files: Record<string, boolean> = {};
+  for (const p of prefixes) {
+    const mine = other.filter((r) => owner(r.id) === p);
+    files[p] = mine.length > 0 && mine.every(ok);
+  }
+  return { uiCleared: other.every(ok), packs, files, reviewedRows: rows.filter(ok).length, totalRows: rows.length };
 }
 
 /** RFC 4180 escaping: quote fields with commas, quotes or line breaks. */

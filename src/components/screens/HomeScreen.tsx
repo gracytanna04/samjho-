@@ -6,7 +6,6 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { BookOpen, ChevronRight, HeartHandshake, Mic, ShieldAlert } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
 import { useLearning } from "../LearningProvider";
@@ -16,6 +15,8 @@ import { PromiseCard } from "../companion/PromiseCard";
 import { TulsiProgress } from "../companion/TulsiProgress";
 import { WelcomeBack } from "../companion/WelcomeBack";
 import { FamilyNoteCard } from "../companion/FamilyNoteCard";
+import { FirstHello } from "../companion/FirstHello";
+import { TrustStrip } from "../companion/TrustStrip";
 import { CONCEPTS, contentLanguage } from "@/content/concepts";
 import { getStory } from "@/content/stories";
 import { getCompanionStrings } from "@/i18n/companion";
@@ -85,18 +86,42 @@ function TodayCard() {
 }
 
 export function HomeScreen() {
+  const { companion, loaded } = useCompanion();
+  const returning = <ReturningHome />;
+
+  // First visit: hear Samjho in one tap, then one giant mic. No forced onboarding.
+  // Before local data is read (server HTML and first paint) both views are in the
+  // page and a tiny script in <head> (data-first-open) shows the right one, so the
+  // first screen paints at once with no jump when the app wakes up.
+  useEffect(() => {
+    if (!loaded) return;
+    if (companion.onboarded) delete document.documentElement.dataset.firstOpen;
+    else document.documentElement.dataset.firstOpen = "1";
+  }, [loaded, companion.onboarded]);
+
+  const first = (
+    <>
+      <FirstHello />
+      <div className="home-trust"><TrustStrip /></div>
+    </>
+  );
+  if (loaded && !companion.onboarded) return <main className="page page--home">{first}</main>;
+  if (!loaded) {
+    return (
+      <main className="page page--home">
+        <div className="home-first">{first}</div>
+        <div className="home-returning">{returning}</div>
+      </main>
+    );
+  }
+  return <main className="page page--home">{returning}</main>;
+}
+
+function ReturningHome() {
   const { t, settings } = useSettings();
   const c = getCompanionStrings(settings.language);
-  const { companion, loaded } = useCompanion();
-  const router = useRouter();
-
-  // First visit: a short, skippable welcome (3 screens).
-  useEffect(() => {
-    if (loaded && !companion.onboarded) router.replace("/welcome");
-  }, [loaded, companion.onboarded, router]);
-
   return (
-    <main className="page page--home">
+    <>
       <Greeting />
       <WelcomeBack />
       <FamilyNoteCard />
@@ -132,11 +157,12 @@ export function HomeScreen() {
 
       <JhulaScene alt="" className="home-scene" />
       <PromiseCard compact />
+      <div className="home-trust"><TrustStrip /></div>
       <p className="home-links">
         <Link href="/privacy">{c.privacyTitle}</Link>
         <span aria-hidden="true"> · </span>
         <Link href="/about">{c.aboutTitle}</Link>
       </p>
-    </main>
+    </>
   );
 }

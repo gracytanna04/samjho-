@@ -13,8 +13,12 @@ import { SAFETY_STRINGS } from "@/i18n/safety";
 import { detectConcept } from "@/lib/intent";
 import type { ExplanationStyle, Verdict } from "@/lib/progress";
 import { redactSecrets } from "@/lib/redact";
-import { evaluateAnswer, normaliseText, type Evaluation } from "./evaluate";
-import { analyseSituation, type SafetyAssessment } from "./safety";
+import { normaliseText, type Evaluation } from "./evaluate";
+import { gradeAnswer, gradeFollowUpReply, type LlmPointGrade } from "./grader";
+import { FOLLOWUP_STRINGS } from "@/i18n/followups";
+import { ELDER_STRINGS } from "@/i18n/elder";
+import { analyseSituation, raiseWithSignals, type SafetyAssessment } from "./safety";
+import type { SignalId } from "@/i18n/safety";
 import { COMMAND_PHRASE, type UnderstandingHint } from "./hint";
 
 export type ConvMode = "idle" | "learning" | "revision" | "safety";
@@ -45,6 +49,8 @@ export type ConvContext = {
   readbackCount?: number;
   /** The explanation style used most recently in this lesson. */
   lastStyle?: ExplanationStyle;
+  /** Samjho was unsure and asked one yes/no follow-up; this is what the first answer already covered. */
+  followUp?: { pointId: string; priorCovered: string[]; scope?: string[] };
 };
 
 export type Turn = {
@@ -71,7 +77,11 @@ export type Effect =
   | { type: "recall"; conceptId: ConceptId; passed: boolean }
   | { type: "showRuko" }
   /** Signals for on-device learning metrics / study mode (no text is recorded). */
-  | { type: "signal"; signal: "dont_understand" | "retry" };
+  | { type: "signal"; signal: "dont_understand" | "retry" }
+  /** A comfort setting changed by voice ("speak slowly", "bigger text"). */
+  | { type: "setting"; change: ComfortChange };
+
+export type ComfortChange = "slower" | "normal_speed" | "bigger" | "smaller" | "bright";
 
 export type Result = { ctx: ConvContext; turns: Turn[]; effects: Effect[] };
 export type ConvInput = {
@@ -79,6 +89,8 @@ export type ConvInput = {
   lowConfidence?: boolean;
   /** Optional language-model hint, used only when the keyword rules find nothing. */
   hint?: UnderstandingHint | null;
+  /** Optional language-model opinion on a teach-back answer. It can only make Samjho ask a follow-up. */
+  llmGrade?: LlmPointGrade[] | null;
 };
 export type ConvDeps = { dueIds: ConceptId[] };
 
@@ -178,6 +190,22 @@ function hasScamWords(text: string): boolean {
   return SCAM_WORDS.some((w) => t.includes(normaliseText(w)));
 }
 
+// ---------- Comfort settings by voice ----------
+
+const COMFORT: { id: ComfortChange; phrases: string[] }[] = [
+  { id: "slower", phrases: ["speak slowly", "speak slower", "slow down", "more slowly", "ધીમે બોલો", "ધીમેથી બોલો", "ધીરે બોલો", "dhime bolo", "dhimethi bolo", "bolo dhire", "dhire bolo", "dheere bolo", "bolo dheere", "धीरे बोलो", "आराम से बोलो"] },
+  { id: "normal_speed", phrases: ["speak faster", "speak normally", "normal speed", "faster please", "ઝડપથી બોલો", "જલદી બોલો", "સામાન્ય ઝડપ", "jhadap thi bolo", "fast bolo", "तेज़ बोलो", "तेज बोलो"] },
+  { id: "bigger", phrases: ["bigger text", "big text", "bigger letters", "big letters", "larger text", "મોટા અક્ષર", "અક્ષર મોટા", "mota akshar", "akshar mota", "bade akshar", "बड़े अक्षर", "अक्षर बड़े"] },
+  { id: "smaller", phrases: ["smaller text", "small text", "smaller letters", "નાના અક્ષર", "અક્ષર નાના", "nana akshar", "akshar nana", "छोटे अक्षर"] },
+  { id: "bright", phrases: ["bright mode", "bright light", "brighter screen", "તડકા મોડ", "તેજ પ્રકાશ", "tadka mode", "tej prakash"] },
+];
+
+export function detectComfortChange(text: string): ComfortChange | null {
+  const t = normaliseText(text);
+  for (const { id, phrases } of COMFORT) if (phrases.some((p) => t.includes(normaliseText(p)))) return id;
+  return null;
+}
+
 // ---------- Helpers ----------
 
 const STR = (ctx: ConvContext) => CONVERSATION_STRINGS[ctx.lang];
@@ -202,6 +230,59 @@ function idleCtx(ctx: ConvContext): ConvContext {
 
 function helpTurn(ctx: ConvContext): Turn {
   return { role: "samjho", text: STR(ctx).help, kind: "help" };
+}
+
+// ---------- Grading ----------
+
+function grade(ctx: ConvContext, text: string, llm?: LlmPointGrade[] | null) {
+  const pack = getPack(ctx.conceptId!, ctx.lang);
+  return gradeAnswer(text, pack.teachBack.rubric, pack.teachBack.misconceptions, {
+    conceptId: ctx.conceptId,
+    lang: ctx.lang,
+    onlyPointIds: ctx.question?.pointIds,
+    llm,
+    isFollowUp: Boolean(ctx.followUp),
+  });
+}
+
+/** Ask the one yes/no follow-up (no progress is recorded yet). */
+function askFollowUp(ctx: ConvContext, evaluation: ReturnType<typeof gradeAnswer>): Result {
+  const f = FOLLOWUP_STRINGS[ctx.lang];
+  const question = f.questions[ctx.conceptId!];
+  const next: ConvContext = {
+    ...ctx,
+    followUp: { pointId: evaluation.followUpPointId!, priorCovered: evaluation.covered.map((p) => p.id), scope: ctx.question?.pointIds },
+    question: { text: question, pointIds: [evaluation.followUpPointId!] },
+  };
+  return finish(next, [{ role: "samjho", text: `${f.intro} ${question}`, kind: "question", level: "teachback" }]);
+}
+
+/**
+ * The reply to a follow-up. "No" (the safe answer) confirms the idea; "yes" or an
+ * unsafe statement fails it; anything unclear does not pass. Returns the merged
+ * evaluation of the original answer plus this reply, and a short spoken lead-in.
+ */
+function resolveFollowUp(ctx: ConvContext, text: string): { evaluation: Evaluation; lead: string; restored: ConvContext } {
+  const fu = ctx.followUp!;
+  const f = FOLLOWUP_STRINGS[ctx.lang];
+  const pack = getPack(ctx.conceptId!, ctx.lang);
+  const reply = gradeFollowUpReply(text, ctx.conceptId);
+  const scope = fu.scope ? pack.teachBack.rubric.filter((p) => fu.scope!.includes(p.id)) : pack.teachBack.rubric;
+  const coveredIds = new Set(fu.priorCovered.filter((id) => id !== fu.pointId));
+  if (reply === "safe") coveredIds.add(fu.pointId);
+  const covered = scope.filter((p) => coveredIds.has(p.id));
+  const missing = scope.filter((p) => !coveredIds.has(p.id));
+  const required = scope.filter((p) => p.required);
+  const allRequired = required.every((p) => coveredIds.has(p.id));
+  const misconceptions = reply === "unsafe" ? [{ id: "unsafe-statement", patterns: [], correction: pack.teachBack.rubric.find((p) => p.id === fu.pointId)?.explainIfMissing ?? "" }] : [];
+  const verdict: Evaluation["verdict"] = reply === "unsafe" ? "not_yet" : allRequired && covered.length ? "understood" : covered.length ? "partial" : "not_yet";
+  const coverage = required.length ? required.filter((p) => coveredIds.has(p.id)).length / required.length : 1;
+  const restored: ConvContext = { ...ctx, followUp: undefined, question: { text: pack.teachBack.question, pointIds: fu.scope } };
+  return {
+    evaluation: { verdict, covered, missing, misconceptions, coverage },
+    lead: reply === "safe" ? f.safeReply : reply === "unsure" ? f.unsureReply : "",
+    restored,
+  };
 }
 
 // ---------- Learning ----------
@@ -309,7 +390,10 @@ function feedbackText(ctx: ConvContext, evaluation: Evaluation, attempt: number)
 
 const MAX_LESSON_ATTEMPTS = 4;
 
-function answerLesson(ctx: ConvContext, answer: string, evaluation: Evaluation): Result {
+function answerLesson(ctx: ConvContext, answer: string, evaluation: Evaluation, lead = ""): Result {
+  if ("needsFollowUp" in evaluation && (evaluation as ReturnType<typeof gradeAnswer>).needsFollowUp && !ctx.followUp) {
+    return askFollowUp(ctx, evaluation as ReturnType<typeof gradeAnswer>);
+  }
   const s = STR(ctx);
   const conceptId = ctx.conceptId!;
   const pack = getPack(conceptId, ctx.lang);
@@ -325,11 +409,11 @@ function answerLesson(ctx: ConvContext, answer: string, evaluation: Evaluation):
 
   if (evaluation.verdict === "understood") {
     const covered = evaluation.covered.map((p) => p.label).join(", ");
-    const text = `${pick(s.praise, attempt)} ${s.coveredIntro} ${covered}. ${s.lessonDone(pack.title)}`;
+    const text = `${lead ? `${lead} ` : ""}${pick(s.praise, attempt)} ${s.coveredIntro} ${covered}. ${s.lessonDone(pack.title)}`;
     return finish({ ...idleCtx(ctx), step: undefined }, [{ role: "samjho", text, kind: "feedback", evaluation }], [effect]);
   }
 
-  const feedback: Turn = { role: "samjho", text: feedbackText(ctx, evaluation, attempt), kind: "feedback", evaluation };
+  const feedback: Turn = { role: "samjho", text: `${lead ? `${lead} ` : ""}${feedbackText(ctx, evaluation, attempt)}`, kind: "feedback", evaluation };
   if (attempt + 1 >= MAX_LESSON_ATTEMPTS || pack.recall.length === 0) {
     return finish(
       idleCtx(ctx),
@@ -351,9 +435,11 @@ export function answerTeachBack(ctx: ConvContext, answer: string, lastStyle?: Ex
   if (ctx.mode !== "learning" || !ctx.conceptId) return { ctx, turns: [], effects: [] };
   const { text } = redactSecrets(answer);
   const withStyle: ConvContext = { ...ctx, lastStyle: lastStyle ?? ctx.lastStyle };
-  const pack = getPack(ctx.conceptId, ctx.lang);
-  const evaluation = evaluateAnswer(text, pack.teachBack.rubric, pack.teachBack.misconceptions, ctx.question?.pointIds);
-  return answerLesson(withStyle, text, evaluation);
+  if (withStyle.followUp) {
+    const r = resolveFollowUp(withStyle, text);
+    return answerLesson(r.restored, text, r.evaluation, r.lead);
+  }
+  return answerLesson(withStyle, text, grade(withStyle, text));
 }
 
 /** A lesson context waiting for the teach-back answer (no turns, no effects). */
@@ -366,13 +452,22 @@ function looksLikeAnswer(evaluation: Evaluation): boolean {
   return evaluation.covered.length > 0 || evaluation.misconceptions.length > 0;
 }
 
-function respondLearning(ctx: ConvContext, text: string, deps: ConvDeps): Result {
+function respondLearning(ctx: ConvContext, text: string, deps: ConvDeps, llm?: LlmPointGrade[] | null): Result {
   const conceptId = ctx.conceptId!;
   const detected = detectConcept(text).conceptId;
   if (detected && detected !== conceptId && hasLearnVerb(text)) return startLesson(ctx, detected);
 
-  const pack = getPack(conceptId, ctx.lang);
-  const evaluation = evaluateAnswer(text, pack.teachBack.rubric, pack.teachBack.misconceptions, ctx.question?.pointIds);
+  if (ctx.followUp) {
+    // "No" here is the answer, not a command. Only stop / repeat / don't understand are commands.
+    const command = detectCommand(text);
+    if (command === "stop" || command === "repeat" || command === "dont_understand") {
+      const r = learningCommand({ ...ctx }, command === "dont_understand" ? "repeat" : command);
+      if (r) return r;
+    }
+    const r = resolveFollowUp(ctx, text);
+    return answerLesson(r.restored, text, r.evaluation, r.lead);
+  }
+  const evaluation = grade(ctx, text, llm);
   if (!looksLikeAnswer(evaluation)) {
     const command = detectCommand(text);
     if (command === "revise") return startRevision(ctx, deps.dueIds);
@@ -421,13 +516,27 @@ function advanceRevision(ctx: ConvContext, turns: Turn[], effects: Effect[]): Re
   return { ...r, turns: [...turns, ...r.turns], effects, ctx: { ...r.ctx, lastSpoken: [...turns, ...r.turns].map((t) => t.text).join(" ") } };
 }
 
-function respondRevision(ctx: ConvContext, text: string): Result {
+function respondRevision(ctx: ConvContext, text: string, llm?: LlmPointGrade[] | null): Result {
   const s = STR(ctx);
   const conceptId = ctx.conceptId!;
   const pack = getPack(conceptId, ctx.lang);
-  const evaluation = evaluateAnswer(text, pack.teachBack.rubric, pack.teachBack.misconceptions, ctx.question?.pointIds);
+  let lead = "";
+  let evaluation: Evaluation;
+  if (ctx.followUp) {
+    const command = detectCommand(text);
+    if (command === "stop") return finish(ctx, [{ role: "samjho", text: s.stopping, kind: "help" }], [{ type: "showRuko" }]);
+    if (command === "repeat") return finish(ctx, [{ role: "samjho", text: ctx.question?.text ?? "", kind: "question" }]);
+    const r = resolveFollowUp(ctx, text);
+    lead = r.lead;
+    evaluation = r.evaluation;
+    ctx = { ...r.restored, question: { text: pack.recall[0].question, pointIds: r.restored.question?.pointIds } };
+  } else {
+    const g = grade(ctx, text, llm);
+    if (g.needsFollowUp) return askFollowUp(ctx, g);
+    evaluation = g;
+  }
 
-  if (!looksLikeAnswer(evaluation)) {
+  if (!lead && !looksLikeAnswer(evaluation)) {
     const command = detectCommand(text);
     if (command === "stop") return finish(ctx, [{ role: "samjho", text: s.stopping, kind: "help" }], [{ type: "showRuko" }]);
     if (command === "repeat" || command === "ask_question") {
@@ -450,12 +559,12 @@ function respondRevision(ctx: ConvContext, text: string): Result {
 
   if (ctx.revisionFailedOnce) {
     // Practice question after a failed recall: feedback only, no second recall record.
-    const fb = passed ? s.practiceFeedbackGood : `${feedbackText(ctx, evaluation, 1)} ${s.practiceFeedbackKeepGoing}`;
+    const fb = `${lead ? `${lead} ` : ""}${passed ? s.practiceFeedbackGood : `${feedbackText(ctx, evaluation, 1)} ${s.practiceFeedbackKeepGoing}`}`;
     return advanceRevision(ctx, [{ role: "samjho", text: fb, kind: "feedback", evaluation }], []);
   }
 
   if (passed) {
-    const turn: Turn = { role: "samjho", text: pick(s.recallPassed, ctx.revisionQueue.length), kind: "feedback", evaluation };
+    const turn: Turn = { role: "samjho", text: `${lead ? `${lead} ` : ""}${pick(s.recallPassed, ctx.revisionQueue.length)}`, kind: "feedback", evaluation };
     return advanceRevision(ctx, [turn], [{ type: "recall", conceptId, passed: true }]);
   }
 
@@ -470,7 +579,7 @@ function respondRevision(ctx: ConvContext, text: string): Result {
   return finish(
     next,
     [
-      { role: "samjho", text: [s.recallFailed, corrections, pack.simple, missingText].filter(Boolean).join(" "), kind: "feedback", evaluation },
+      { role: "samjho", text: [lead, s.recallFailed, corrections, pack.simple, missingText].filter(Boolean).join(" "), kind: "feedback", evaluation },
       { role: "samjho", text: `${s.practiceQuestion} ${practice.question}`, kind: "question" },
     ],
     [{ type: "recall", conceptId, passed: false }],
@@ -508,7 +617,9 @@ function safetyGuidance(ctx: ConvContext, a: SafetyAssessment, redacted: boolean
     const steps = a.safeSteps.map((step, i) => `${pick(s.ordinals, i)}, ${step}`);
     parts.push(`${s.safetyStepsIntro} ${steps.join(" ")}`);
   }
-  if (a.showReporting) parts.push(s.reporting);
+  const ss = SAFETY_STRINGS[ctx.lang];
+  parts.push(`${ss.goldenTitle}: ${a.goldenRules.join(" ")}`);
+  parts.push(a.showReporting ? s.reporting : ss.spokenReporting);
   parts.push(s.uncertaintyShort);
   return finish(idleCtx(ctx), [
     { role: "samjho", text: parts.join(" "), kind: "safety", safety: a },
@@ -548,14 +659,14 @@ export function correctSafety(ctx: ConvContext, text: string): Result {
   return respondSafety(base, clean, redacted);
 }
 
-function respondSafety(ctx: ConvContext, text: string, redacted: boolean): Result {
+function respondSafety(ctx: ConvContext, text: string, redacted: boolean, hinted: SignalId[] = []): Result {
   const s = STR(ctx);
   const command = detectCommand(text);
   if (command === "stop") return finish(ctx, [{ role: "samjho", text: s.stopping, kind: "help" }], [{ type: "showRuko" }]);
 
   if (ctx.pendingConfirm === "safety") {
     if (command === "yes") {
-      const confirmed = analyseSituation(ctx.safetyText ?? "", ctx.lang);
+      const confirmed = raiseWithSignals(analyseSituation(ctx.safetyText ?? "", ctx.lang), hinted, ctx.lang);
       return safetyGuidance({ ...ctx, pendingConfirm: undefined }, confirmed, false);
     }
     if (command === "no") {
@@ -568,7 +679,8 @@ function respondSafety(ctx: ConvContext, text: string, redacted: boolean): Resul
   }
 
   const accumulated = [ctx.safetyText, text].filter(Boolean).join(" ");
-  const a = analyseSituation(accumulated, ctx.lang);
+  // An optional model hint can only raise the level, never lower it.
+  const a = raiseWithSignals(analyseSituation(accumulated, ctx.lang), hinted, ctx.lang);
   if (a.level === "unclear" && ctx.safetyClarifyCount < 2) {
     const q = a.clarifyingQuestions[ctx.safetyClarifyCount] ?? a.clarifyingQuestions[0] ?? "";
     const next: ConvContext = {
@@ -654,15 +766,24 @@ export function respond(ctx: ConvContext, input: ConvInput, deps: ConvDeps): Res
     // Never guess: ask again and keep the context exactly as it was.
     return { ctx, turns: [{ role: "samjho", text: STR(ctx).lowConfidence, kind: "help" }], effects: [{ type: "signal", signal: "retry" }] };
   }
+  const comfort = detectComfortChange(text);
+  if (comfort) {
+    const e = ELDER_STRINGS[ctx.lang];
+    const said = { slower: e.saidSlower, normal_speed: e.saidNormal, bigger: e.saidBigger, smaller: e.saidSmaller, bright: e.saidBright }[comfort];
+    const turns: Turn[] = [{ role: "samjho", text: said, kind: "help" }];
+    // Nothing else changes: if a question was waiting, ask it again.
+    if (ctx.question && ctx.mode !== "idle") turns.push({ role: "samjho", text: ctx.question.text, kind: "question" });
+    return finish(ctx, turns, [{ type: "setting", change: comfort }]);
+  }
   const hinted = applyHint(ctx, text, input.hint, deps);
   if (hinted) return hinted;
   switch (ctx.mode) {
     case "learning":
-      return respondLearning(ctx, text, deps);
+      return respondLearning(ctx, text, deps, input.llmGrade);
     case "revision":
-      return respondRevision(ctx, text);
+      return respondRevision(ctx, text, input.llmGrade);
     case "safety":
-      return respondSafety(ctx, text, redacted);
+      return respondSafety(ctx, text, redacted, input.hint?.safetySignals ?? []);
     default:
       return respondIdle(ctx, text, redacted, deps);
   }

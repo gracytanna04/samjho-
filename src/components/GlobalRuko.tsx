@@ -11,6 +11,7 @@ import { useSettings } from "./SettingsProvider";
 import { stopAudio } from "@/lib/audioPlayer";
 import { SAFETY_STRINGS } from "@/i18n/safety";
 import styles from "./GlobalRuko.module.css";
+import { LostButton } from "./LostButton";
 
 export const RUKO_EVENT = "samjho:ruko";
 
@@ -25,10 +26,17 @@ export function GlobalRuko() {
   const { settings } = useSettings();
   const s = SAFETY_STRINGS[settings.language === "en" ? "en" : "gu"];
 
-  if (pathname === "/ruko") return null;
+  if (pathname === "/ruko") {
+    return (
+      <div className={styles.bar}>
+        <LostButton />
+      </div>
+    );
+  }
 
   return (
     <div className={styles.bar}>
+    <LostButton />
     <button
       type="button"
       className={styles.ruko}

@@ -91,6 +91,7 @@ await step("J1", async () => {
   await p.reload({ waitUntil: "networkidle0" });
   ok("J1 progress persists after reload", (await p.$eval(".status-pill", (e) => e.textContent)) === "શીખી લીધું");
   await p.goto(base + "/", { waitUntil: "networkidle0" });
+  await p.waitForSelector("[data-testid=today-listen]", { timeout: 8000 }).catch(() => {});
   const next = await p.$$eval('a[href^="/today?learn="]', (a) => a.map((x) => x.getAttribute("href")));
   ok("J1 home 'Today' card suggests the next unlearned lesson", next.length > 0 && !next.includes("/today?learn=otp"), next.join(","));
 });
@@ -163,7 +164,7 @@ await step("J3", async () => {
   await sleep(900); // let the smooth scroll to the result finish
   const j3detail = await p3.evaluate(() => document.querySelector("#situation").value + " | " + (document.querySelector("[class*=badge]") || { textContent: "no badge" }).textContent);
   ok("J3 unclear → clarifying questions", (await p3.$$("[class*=clarify] button")).length > 0, j3detail);
-  await p3.click('button[aria-label^="રુકો:"]');
+  await p3.click('button[aria-label^="RUKO"]');
   await p3.waitForFunction(() => location.pathname === "/ruko", { timeout: 5000 });
   await sleep(300);
   ok("J3 global RUKO opens the safety screen", (await p3.$$eval("main ol li", (l) => l.length)) >= 5);
@@ -174,6 +175,7 @@ await step("J3", async () => {
 await step("J6", async () => {
   const p6 = await newPage();
   await p6.goto(base + "/", { waitUntil: "networkidle0" });
+  await p6.waitForSelector(".home-greeting__sub", { timeout: 8000 });
   await p6.click(".lang__button");
   await p6.keyboard.press("ArrowDown");
   await p6.keyboard.press("Enter");

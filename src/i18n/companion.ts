@@ -6,7 +6,7 @@
 // NOTE: Gujarati is a DRAFT until a fluent native speaker reviews it.
 
 import type { LanguageCode } from "./languages";
-import { withReviewed } from "@/content/reviewOverrides";
+import { localise } from "@/content/localise";
 
 export type CompanionStrings = {
   // ---- Samjho's promise (fixed, tested string) ----
@@ -422,7 +422,7 @@ const en: CompanionStrings = {
 
 /** Raw Gujarati draft, for the reviewer sheet. */
 export const COMPANION_GU_DRAFT = gu;
-export const COMPANION_STRINGS: Record<"gu" | "en", CompanionStrings> = { gu: withReviewed("companion", gu), en };
+export const COMPANION_STRINGS: Record<"gu" | "en", CompanionStrings> = { gu: localise("companion", gu, en), en };
 
 export function getCompanionStrings(lang: LanguageCode): CompanionStrings {
   return lang === "en" ? en : COMPANION_STRINGS.gu;

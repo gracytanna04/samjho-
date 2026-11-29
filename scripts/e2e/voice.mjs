@@ -147,7 +147,7 @@ async function say(p, st, transcript) {
   check("B1 after 'Yes', safety guidance spoken", !!s && state.synth.length > 0, s?.text.slice(0, 60));
   check("B2 reporting 1930 shown", !!(await page.$('a[href="tel:1930"]')));
   const before = state.synth.length;
-  const ruko = await page.$('button[aria-label^="રુકો"]');
+  const ruko = await page.$('button[aria-label^="RUKO"]');
   await ruko.click();
   await page.waitForFunction(() => location.pathname === "/ruko", { timeout: 5000 });
   await sleep(800);
@@ -156,7 +156,7 @@ async function say(p, st, transcript) {
   check("B4 RUKO screen does not auto-speak", state.synth.length <= before + 1, `synth before ${before}, after ${state.synth.length}`);
   const hasRead = await page.evaluate(() => [...document.querySelectorAll("button")].some((b) => /મોટેથી|Read aloud|સાંભળો/.test(b.textContent)));
   check("B5 RUKO offers optional read-aloud", hasRead);
-  const rukoVisibleOnRuko = await page.$('button[aria-label^="રુકો:"]');
+  const rukoVisibleOnRuko = await page.$('button[aria-label^="RUKO"]');
   check("B6 floating RUKO hidden on /ruko", !rukoVisibleOnRuko);
   await ctx.close();
 }

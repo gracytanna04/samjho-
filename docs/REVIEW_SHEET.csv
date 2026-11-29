@@ -935,7 +935,7 @@ safety.transcribing,Writing down what you said...,તમારી વાત લ�
 safety.voiceNeedsLive,Describing by voice needs live mode. Please type for now.,બોલીને કહેવા માટે લાઇવ મોડ જરૂરી છે. હમણાં લખીને કહો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,775f9f47
 safety.levelHigh,High risk: stop now,ખૂબ જોખમી: હમણાં જ અટકો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,81920b86
 safety.levelSuspicious,Looks suspicious,શંકાસ્પદ લાગે છે,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,dc2b934f
-safety.levelUnclear,Need more details,થોડી વધુ માહિતી જોઈએ,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,599025d9
+safety.levelUnclear,I'm not sure. Treat it as risky until you check,મને ખાતરી નથી. તપાસ ન કરો ત્યાં સુધી તેને જોખમી ગણો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,b38fad41
 safety.levelSafe,Looks like a normal banking step,સામાન્ય બેંકિંગ પગલું લાગે છે,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,bc73db1d
 safety.warningSignsTitle,Warning signs,ચેતવણીના સંકેતો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,1a25ca4b
 safety.whyTitle,Why it matters,આ કેમ મહત્વનું છે,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,416d5b69
@@ -949,7 +949,7 @@ safety.uncertainty,"Samjho can't listen to calls, can't verify who is calling, a
 safety.listen,Listen,સાંભળો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,89c0ea4c
 safety.beforeTitle,"In any situation, remember this first",કોઈ પણ સ્થિતિમાં પહેલાં આ યાદ રાખો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,9ed8d4c0
 safety.ruko,RUKO,રુકો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,ecaf9f12
-safety.rukoAria,Ruko: stop audio and see immediate safety guidance,રુકો: ઑડિયો બંધ કરો અને તરત સલામતી માર્ગદર્શન જુઓ,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,c2713fd1
+safety.rukoAria,RUKO Stop: stop audio and see immediate safety guidance,RUKO રુકો: ઑડિયો બંધ કરો અને તરત સલામતી માર્ગદર્શન જુઓ,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,89e73580
 safety.rukoTitle,Stop. Don't rush.,અટકો. ઉતાવળ ન કરો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,c7538c94
 safety.rukoBody,"Don't share any OTP, PIN, CVV or password. Hang up. Then call your bank yourself using the number on your passbook or card.","કોઈ OTP, PIN, CVV કે પાસવર્ડ ન આપો. ફોન મૂકી દો. પછી પાસબુક કે કાર્ડ પરના નંબર પર બેંકને જાતે ફોન કરો.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,720d18f4
 safety.redactedNote,Numbers that looked like a code or card number were hidden. Never type such numbers anywhere.,કોડ કે કાર્ડ નંબર જેવા લાગતા અંકો છુપાવી દીધા છે. આવા નંબર ક્યાંય ન લખો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,c26b3b95
@@ -994,6 +994,8 @@ safety.signals.sim_swap,There is a SIM or network problem. Sudden loss of networ
 safety.signals.searched_number,The number came from Google or social media. Customer care numbers found there can be fake.,નંબર ગૂગલ કે સોશિયલ મીડિયા પરથી લીધો છે. આવા કસ્ટમર કેર નંબર ખોટા હોઈ શકે.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,b7aea642
 safety.signals.digital_arrest,"They threaten arrest in the name of police, CBI, customs or a parcel. There is no such thing as a 'digital arrest'.","પોલીસ, CBI, કસ્ટમ્સ કે પાર્સલના નામે ધરપકડની ધમકી છે. 'ડિજિટલ અરેસ્ટ' જેવું કંઈ નથી.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,bbcdadec
 safety.signals.kyc_link,"A link was sent in the name of KYC. Real KYC is done at the branch or in the official app, not through a link.","KYC ના નામે લિંક આવી છે. સાચું KYC લિંકથી નહીં, શાખા કે સત્તાવાર ઍપથી થાય છે.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,99318f60
+safety.signals.secrecy,They ask you to keep it secret. Scammers want to keep you away from your family and your bank.,કોઈને ન કહેવાનું કહે છે. છેતરનારા તમને ઘરના અને બેંકથી દૂર રાખવા માંગે છે.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,a836433d
+safety.signals.money_offer,"Someone offers you money, or asks you to send back money 'sent by mistake'. This is a common trick.",અજાણ્યા પૈસા આપવાની કે 'ભૂલથી મોકલેલા' પૈસા પાછા માંગવાની વાત છે. આ સામાન્ય યુક્તિ છે.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,13082fe6
 safety.signalReadback.share_otp,someone asked you for an OTP,કોઈએ તમારો OTP માંગ્યો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,5341cf12
 safety.signalReadback.share_pin,someone asked you for your PIN,કોઈએ તમારો PIN માંગ્યો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,58960b2c
 safety.signalReadback.share_cvv_card,someone asked for your card details or CVV,કોઈએ તમારા કાર્ડની વિગત કે CVV માંગ્યા,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,9474f730
@@ -1014,6 +1016,8 @@ safety.signalReadback.sim_swap,"your SIM or network stopped working, or someone 
 safety.signalReadback.searched_number,you got the number from Google or social media,તમે નંબર ગૂગલ કે સોશિયલ મીડિયા પરથી લીધો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,6cd2fbfd
 safety.signalReadback.digital_arrest,someone posing as police or CBI threatened to arrest you,કોઈએ પોલીસ કે CBI બનીને ધરપકડની ધમકી આપી,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,ffec274f
 safety.signalReadback.kyc_link,a link came in the name of KYC,KYC ના નામે લિંક આવી,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,fe21b19c
+safety.signalReadback.secrecy,they told you not to tell anyone,તમને આ વાત કોઈને ન કહેવા કહ્યું,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,0b679629
+safety.signalReadback.money_offer,someone offered you money or asked you to send money back,કોઈએ પૈસા આપવાની કે પાછા મોકલવાની વાત કરી,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,d0dce93d
 safety.steps.no_secrets,"Don't share OTPs, UPI PINs, CVVs or passwords with anyone.","OTP, UPI PIN, CVV કે પાસવર્ડ કોઈને ન આપો.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,2a131771
 safety.steps.no_approve,Don't approve unexpected payment requests. You never need a PIN to receive money.,અણધારી પેમેન્ટ વિનંતી મંજૂર ન કરો. પૈસા મેળવવા PIN ક્યારેય જરૂરી નથી.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,c3ca906f
 safety.steps.hang_up,Stop the conversation. Hang up or don't reply to the message.,વાત બંધ કરો. ફોન મૂકી દો કે મેસેજનો જવાબ ન આપો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,09a38070
@@ -1031,11 +1035,33 @@ safety.steps.official_number,"Take your bank's number only from your card, passb
 safety.steps.loan_registered,Borrow only from a bank or an RBI-registered lender. Never pay a fee before the loan.,લોન ફક્ત બેંક કે RBI માં નોંધાયેલી સંસ્થા પાસેથી લો. લોન પહેલાં કોઈ ફી ન ભરો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,18d4343d
 safety.why.high,"With this information or approval, someone can take money from your account. Once money is gone it is hard to get back.",આ માહિતી કે મંજૂરીથી કોઈ તમારા ખાતામાંથી પૈસા કાઢી શકે છે. એક વખત પૈસા ગયા પછી પાછા મેળવવા મુશ્કેલ છે.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,6a3c8941
 safety.why.suspicious,This situation has common signs of fraud. Check with your bank yourself before doing anything.,આ સ્થિતિમાં છેતરપિંડીના સામાન્ય સંકેતો છે. આગળ વધતા પહેલાં બેંક સાથે જાતે ખાતરી કરો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,de87a799
-safety.why.unclear,We need a little more information before giving advice.,સલાહ આપતા પહેલાં થોડું વધુ જાણવું જરૂરી છે.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,18188f7c
+safety.why.unclear,"I didn't find a known warning sign, but that does not mean it is safe. New tricks appear every day, so check with your bank yourself.","મને કોઈ જાણીતો સંકેત ન મળ્યો, પણ એનો અર્થ 'સલામત' નથી. નવી યુક્તિઓ રોજ આવે છે, એટલે બેંકને જાતે ફોન કરીને ખાતરી કરો.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,9c4a6e18
 safety.why.safe,"This looks like a normal banking step, but stop immediately if anyone asks for an OTP or PIN.","આ સામાન્ય બેંકિંગ પગલું લાગે છે, પણ કોઈ OTP કે PIN માંગે તો તરત અટકો.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,7ba71e29
 safety.clarify.who,"Who contacted you: a call, SMS, WhatsApp or in person?","કોણે સંપર્ક કર્યો: ફોન, SMS, WhatsApp કે રૂબરૂ?",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,78e57195
 safety.clarify.what,"What are they asking you to do: share a code, click a link, pay, or install an app?","તેઓ શું કરવાનું કહે છે: કોડ આપવો, લિંક ખોલવી, પૈસા ભરવા કે ઍપ ઇન્સ્ટૉલ કરવી?",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,98157d1e
 safety.clarify.money,Has any money already been taken from your account?,શું તમારા ખાતામાંથી પૈસા કપાઈ ગયા છે?,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,8bd21b71
+safety.goldenTitle,Always remember,હંમેશા યાદ રાખો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,7ae1def7
+safety.golden.0,"Never share an OTP, PIN, CVV or password with anyone.","OTP, PIN, CVV કે પાસવર્ડ ક્યારેય કોઈને ન આપો.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,22f4838c
+safety.golden.1,"You never have to pay, scan or approve anything to receive money.","પૈસા મેળવવા માટે ક્યારેય કંઈ ભરવું, સ્કેન કરવું કે મંજૂર કરવું પડતું નથી.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,765f6b50
+safety.golden.2,Hang up and call your bank yourself on the number on your card or passbook.,ફોન મૂકી દો અને કાર્ડ કે પાસબુક પરના નંબર પર બેંકને જાતે ફોન કરો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,f2f4feee
+safety.missQuestion,What if Samjho misses a scam?,સમજો છેતરપિંડી ચૂકી જાય તો?,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,7bbadd9c
+safety.missAnswer,"It can happen, because new tricks appear every day. That is why Samjho never says 'don't worry': if it finds no known warning sign it says 'I'm not sure, treat it as risky', and it always shows the 3 golden rules and 1930. Those rules protect you against any new trick too.","એવું થઈ શકે, કારણ કે નવી યુક્તિઓ રોજ આવે છે. એટલે સમજો ક્યારેય 'ચિંતા નહીં' એમ નથી કહેતું: કોઈ જાણીતો સંકેત ન મળે તો પણ તે 'મને ખાતરી નથી, જોખમી ગણો' કહે છે, અને દરેક વખતે ત્રણ સોનેરી નિયમો અને 1930 બતાવે છે. આ નિયમો કોઈ પણ નવી યુક્તિ સામે કામ કરે છે.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,04644c28
+safety.followup.intro,"One quick check, so I'm sure:","ખાતરી કરવા, એક નાનો સવાલ:",Teach-back follow-up questions (needs banking review) · needs banking_reviewed,,draft,,512243f7
+safety.followup.safeReply,Exactly right. Saying no keeps your money safe.,બિલકુલ બરાબર. ના પાડવાથી તમારા પૈસા સલામત રહે છે.,Teach-back follow-up questions (needs banking review) · needs banking_reviewed,,draft,,b32dfdcd
+safety.followup.unsureReply,That's okay. Let's go over the most important part once more.,કંઈ વાંધો નહીં. સૌથી મહત્વની વાત ફરી એક વાર જોઈએ.,Teach-back follow-up questions (needs banking review) · needs banking_reviewed,,draft,,77a64ae1
+safety.followup.questions.otp,"If someone from the bank calls and asks for your OTP, would you tell them?","બેંકમાંથી કોઈ ફોન કરીને તમારો OTP માંગે, તો તમે કહેશો?",Teach-back follow-up questions (needs banking review) · needs banking_reviewed,,draft,,7dbe45dd
+safety.followup.questions.upi-pin,"If someone says you must enter your UPI PIN to receive money, would you enter it?","કોઈ કહે કે પૈસા મેળવવા UPI PIN નાખવો પડશે, તો તમે નાખશો?",Teach-back follow-up questions (needs banking review) · needs banking_reviewed,,draft,,88afad5d
+safety.followup.questions.cvv,"If a caller asks for the 3 numbers on the back of your card, would you tell them?","ફોન કરનાર કાર્ડની પાછળના ત્રણ આંકડા માંગે, તો તમે કહેશો?",Teach-back follow-up questions (needs banking review) · needs banking_reviewed,,draft,,b6b532ec
+safety.followup.questions.kyc,"If a message says 'update your KYC with this link', would you click the link?","મેસેજમાં લખ્યું હોય 'આ લિંકથી KYC અપડેટ કરો', તો તમે લિંક પર ક્લિક કરશો?",Teach-back follow-up questions (needs banking review) · needs banking_reviewed,,draft,,634e2e36
+safety.followup.questions.upi-collect,"If a request pops up saying 'approve to receive money', would you approve it?","ફોનમાં રિક્વેસ્ટ આવે 'પૈસા મેળવવા મંજૂર કરો', તો તમે મંજૂર કરશો?",Teach-back follow-up questions (needs banking review) · needs banking_reviewed,,draft,,39dcf3d1
+safety.followup.questions.qr-scam,"If someone sends you a QR code to scan so you can receive money, would you scan it?","કોઈ પૈસા મેળવવા માટે QR કોડ સ્કેન કરવા મોકલે, તો તમે સ્કેન કરશો?",Teach-back follow-up questions (needs banking review) · needs banking_reviewed,,draft,,0e72c003
+safety.followup.questions.screen-share,"If a caller asks you to install an app so they can help you, would you install it?","ફોન કરનાર મદદ કરવા એક એપ ઇન્સ્ટોલ કરવાનું કહે, તો તમે કરશો?",Teach-back follow-up questions (needs banking review) · needs banking_reviewed,,draft,,b4ede539
+safety.followup.questions.sim-swap,"If a caller asks you to read out a code from your SIM message, would you tell them?","ફોન કરનાર સિમના મેસેજમાં આવેલો કોડ માંગે, તો તમે કહેશો?",Teach-back follow-up questions (needs banking review) · needs banking_reviewed,,draft,,0b96f928
+safety.followup.questions.fake-kyc-link,"If an SMS says your account will close unless you click a link, would you click it?","SMS કહે કે લિંક પર ક્લિક નહીં કરો તો ખાતું બંધ થશે, તો તમે ક્લિક કરશો?",Teach-back follow-up questions (needs banking review) · needs banking_reviewed,,draft,,d8313a98
+safety.followup.questions.fake-customer-care,"If a helpline number from Google asked for your PIN, would you give it?","ગૂગલ પરથી મળેલો હેલ્પલાઇન નંબર તમારો PIN માંગે, તો તમે આપશો?",Teach-back follow-up questions (needs banking review) · needs banking_reviewed,,draft,,4870a1bd
+safety.followup.questions.fake-loan-app,"If a loan app asks for a fee before giving the loan, would you pay it?","લોન એપ લોન આપતા પહેલાં ફી માંગે, તો તમે ભરશો?",Teach-back follow-up questions (needs banking review) · needs banking_reviewed,,draft,,e94add16
+safety.followup.questions.account-blocked,"If a message says your account is blocked and asks for your OTP to unblock it, would you share it?","મેસેજ કહે કે ખાતું બ્લોક છે અને ચાલુ કરવા OTP માંગે, તો તમે આપશો?",Teach-back follow-up questions (needs banking review) · needs banking_reviewed,,draft,,511e275e
+safety.followup.questions.digital-arrest,"If 'police' on a video call tell you to transfer money to clear your name, would you pay?","વીડિયો કૉલ પર 'પોલીસ' નામ સાફ કરવા પૈસા ટ્રાન્સફર કરવાનું કહે, તો તમે ભરશો?",Teach-back follow-up questions (needs banking review) · needs banking_reviewed,,draft,,0cf047ed
 safety.examples.0,Someone called saying they're from my bank and asked for my OTP.,કોઈએ ફોન કરીને બેંકમાંથી બોલું છું કહી OTP માંગ્યો.,SAFETY example situations (needs banking review) · needs banking_reviewed,,draft,,8cffbb50
 safety.examples.1,I got an SMS saying my account will be blocked today unless I update KYC through a link.,"SMS આવ્યો કે આજે KYC અપડેટ નહીં કરો તો ખાતું બ્લૉક થશે, સાથે લિંક છે.",SAFETY example situations (needs banking review) · needs banking_reviewed,,draft,,224b45c6
 safety.examples.2,They asked me to enter my UPI PIN to receive money.,પૈસા મેળવવા માટે UPI PIN નાખવાનું કહે છે.,SAFETY example situations (needs banking review) · needs banking_reviewed,,draft,,1e9a8051
@@ -1112,6 +1138,22 @@ backup.summaryInvalid,This link is not valid. Ask the sender for a new one.,આ 
 backup.summaryExpired,This link has expired. Ask the sender for a new one.,આ લિંકની મુદત પૂરી થઈ ગઈ છે. મોકલનારને નવી લિંક માંગો.,Backup and family summary,,draft,,9f8d02fc
 backup.summaryAbout,"This summary was shared by choice. It has no conversations, answers or recordings.","આ સારાંશ મરજીથી શેર કરવામાં આવ્યો છે. તેમાં કોઈ વાતચીત, જવાબ કે રેકોર્ડિંગ નથી.",Backup and family summary,,draft,,200f9dcc
 backup.openSamjho,Open Samjho,સમજો ખોલો,Backup and family summary,,draft,,52db983c
+backup.phraseTitle,Save progress with 6 words,6 શબ્દોથી પ્રગતિ સાચવો,Backup and family summary,,draft,,7a6c60a3
+backup.phraseIntro,Samjho makes a piece of text that nobody can read without your 6 words. Send the text to family on WhatsApp and write the 6 words on paper.,"પ્રગતિનું એક લખાણ બને છે, જે 6 શબ્દો વગર કોઈ વાંચી ન શકે. લખાણ WhatsApp પર પરિવારને મોકલો અને 6 શબ્દો કાગળ પર લખી રાખો.",Backup and family summary,,draft,,f350256e
+backup.phraseSpoken,There are no secrets inside: only which lessons you learned.,આમાં કોઈ ગુપ્ત માહિતી નથી: ફક્ત તમે કયા પાઠ શીખ્યા તે.,Backup and family summary,,draft,,9387c744
+backup.phraseMake,Make my 6 words,6 શબ્દો બનાવો,Backup and family summary,,draft,,d28e2d43
+backup.phraseWordsTitle,Your 6 words (write them on paper),તમારા 6 શબ્દો (કાગળ પર લખી લો),Backup and family summary,,draft,,fc488e3a
+backup.phraseWriteDown,Samjho does not keep these words anywhere. Without them the text cannot be opened.,આ શબ્દો સમજો ક્યાંય સાચવતું નથી. ખોવાય તો લખાણ ખુલશે નહીં.,Backup and family summary,,draft,,96bd7fc7
+backup.phraseCopy,Copy the text,લખાણ કૉપી કરો,Backup and family summary,,draft,,8806b47e
+backup.phraseCopied,Text copied. Now send it on WhatsApp.,લખાણ કૉપી થયું. હવે WhatsApp પર મોકલો.,Backup and family summary,,draft,,45757287
+backup.phraseShare,Send on WhatsApp,WhatsApp પર મોકલો,Backup and family summary,,draft,,5bf27ce6
+backup.phraseRestoreTitle,Restore on a new phone,નવા ફોન પર પાછી લાવો,Backup and family summary,,draft,,c5112b6b
+backup.phrasePaste,Paste the text from WhatsApp here,WhatsApp પરનું લખાણ અહીં પેસ્ટ કરો,Backup and family summary,,draft,,6d2c4b04
+backup.phraseEnter,Type the 6 words,6 શબ્દો લખો,Backup and family summary,,draft,,58105940
+backup.phraseRestore,Restore,પાછી લાવો,Backup and family summary,,draft,,6785ac28
+backup.phraseBad,The words don't match. Please type them again slowly.,શબ્દો મેળ ખાતા નથી. ફરી ધીમેથી લખો.,Backup and family summary,,draft,,567b022d
+backup.phraseBadText,This doesn't look like Samjho text. Paste the whole text.,આ સમજોનું લખાણ નથી લાગતું. આખું લખાણ પેસ્ટ કરો.,Backup and family summary,,draft,,cb224660
+backup.phraseWorking,A few seconds…,થોડી સેકન્ડ…,Backup and family summary,,draft,,5cf45d82
 metrics.title,My learning,મારું શીખવું,My learning page,,draft,,aecaff0e
 metrics.intro,A look at what you have learned and what you remembered.,"તમે શું શીખ્યા અને શું યાદ રહ્યું, એની ઝલક.",My learning page,,draft,,0655cc00
 metrics.lessons,Lessons completed,પૂરા થયેલા પાઠ,My learning page,,draft,,a633684c
@@ -1149,9 +1191,83 @@ demo.hearGujaratiLine,"નમસ્તે. હું સમજો છું. ત
 demo.hearDemo,Demo mode: voice is off.,ડેમો મોડ: અવાજ બંધ છે.,Judge demo page,,draft,,d1fc9675
 demo.langTitle,Language,ભાષા,Judge demo page,,draft,,92cacf4f
 demo.evidenceTitle,Testing with elders,વડીલો સાથેની ચકાસણી,Judge demo page,,draft,,c797283c
-demo.evidenceNone,"Testing with real users has not started yet. Results will appear here, with the sample size, once sessions are done.","સાચા વપરાશકારો સાથેની ચકાસણી હજી શરૂ થઈ નથી. પરિણામો આવશે ત્યારે અહીં, સંખ્યા સાથે, દેખાશે.",Judge demo page,,draft,,f86027db
+demo.evidencePending,Testing in progress — results by {1}.,ચકાસણી ચાલુ છે. પરિણામો {1} સુધીમાં.,Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,1db31e70
 demo.evidenceSome,Tested with {1} elders (with consent),{1} વડીલો સાથે ચકાસણી (સંમતિ સાથે),Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,648e54eb
+demo.taskSuccess,Finished tasks without help,મદદ વગર કામ પૂરું કર્યું,Judge demo page,,draft,,25b32805
+demo.sus,"Ease of use (SUS, out of 100)","વાપરવામાં સરળતા (SUS, 100 માંથી)",Judge demo page,,draft,,524441ba
+demo.smallSample,small sample,નાનો નમૂનો,Judge demo page,,draft,,ffc3d459
 demo.teachBack,Explained it correctly in their own words,પોતાના શબ્દોમાં સાચું સમજાવ્યું,Judge demo page,,draft,,e69a4ab5
 demo.recall3,Remembered it 3 days later,3 દિવસ પછી યાદ રહ્યું,Judge demo page,,draft,,c949ab9a
 demo.small,"n = {1}, not statistically significant","n = {1}, આંકડાકીય રીતે નિર્ણાયક નથી",Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,294eae40
 demo.honest,These numbers come only from consented study sessions.,આ સંખ્યાઓ ફક્ત સંમતિ આપેલા સત્રોમાંથી છે.,Judge demo page,,draft,,2aa65742
+elder.menu,Menu,મેનુ,"Comfort controls, menu, Where am I? (core path)",,draft,,01c37385
+elder.menuClose,Close menu,મેનુ બંધ કરો,"Comfort controls, menu, Where am I? (core path)",,draft,,d52824f8
+elder.home,Home,હોમ,"Comfort controls, menu, Where am I? (core path)",,draft,,3aab674f
+elder.myLearning,My learning,મારું શીખવું,"Comfort controls, menu, Where am I? (core path)",,draft,,aecaff0e
+elder.about,About Samjho,સમજો વિશે,"Comfort controls, menu, Where am I? (core path)",,draft,,4d7c99cb
+elder.privacy,Your data,તમારી માહિતી,"Comfort controls, menu, Where am I? (core path)",,draft,,594fdbd7
+elder.family,Family voice,પરિવારનો અવાજ,"Comfort controls, menu, Where am I? (core path)",,draft,,a09d70de
+elder.settings,Settings,સેટિંગ્સ,"Comfort controls, menu, Where am I? (core path)",,draft,,7cfd9356
+elder.helloTitle,"Namaste, I'm Samjho","નમસ્તે, હું સમજો છું","Comfort controls, menu, Where am I? (core path)",,draft,,071ef754
+elder.helloLine,"Namaste! I'm Samjho. I explain banking and how to stay safe from scams, slowly and in your language. Press the big mic below and talk to me.","નમસ્તે! હું સમજો છું. બેંકિંગ અને છેતરપિંડીથી બચવાની વાત હું ગુજરાતીમાં, ધીમેથી સમજાવું છું. નીચેનું મોટું માઇક દબાવો અને મારી સાથે વાત કરો.","Comfort controls, menu, Where am I? (core path)",,draft,,90882f61
+elder.helloListen,Listen,સાંભળો,"Comfort controls, menu, Where am I? (core path)",,draft,,89c0ea4c
+elder.helloPlaying,Samjho is speaking…,સમજો બોલે છે…,"Comfort controls, menu, Where am I? (core path)",,draft,,0f67c268
+elder.helloMicCta,Press the mic and talk,માઇક દબાવીને વાત કરો,"Comfort controls, menu, Where am I? (core path)",,draft,,ccc9da56
+elder.helloSetup,Choose name and language,નામ અને ભાષા પસંદ કરો,"Comfort controls, menu, Where am I? (core path)",,draft,,7e4da35f
+elder.helloLater,Not now,હમણાં નહીં,"Comfort controls, menu, Where am I? (core path)",,draft,,525d4bea
+elder.helloDemoNote,Demo mode: voice is off. Please read the text.,ડેમો મોડ: અવાજ બંધ છે. લખાણ વાંચો.,"Comfort controls, menu, Where am I? (core path)",,draft,,37cd2262
+elder.lost,Where am I?,ક્યાં છું?,"Comfort controls, menu, Where am I? (core path)",,draft,,306d5323
+elder.lostAria,Where am I? Hear which page this is and choose what to do next,ક્યાં છું? આ પાનું ક્યાં છે તે સાંભળો અને આગળ શું કરવું તે પસંદ કરો,"Comfort controls, menu, Where am I? (core path)",,draft,,d035a4c6
+elder.lostYouAreOn,You are on: {1},તમે અહીં છો: {1},"Comfort controls, menu, Where am I? (core path) · template: {1} {2} are filled in by the app; wording edits need a code change",,draft,,81f90325
+elder.lostSpoken,"You are on {1}. Press a button below to go home, hear this page again, or call your family.","તમે {1} પર છો. હોમ પર જવા, આ પાનું ફરી સાંભળવા કે પરિવારને ફોન કરવા નીચેનું બટન દબાવો.","Comfort controls, menu, Where am I? (core path) · template: {1} {2} are filled in by the app; wording edits need a code change",,draft,,28982e01
+elder.lostHome,Go home,હોમ પર જાઓ,"Comfort controls, menu, Where am I? (core path)",,draft,,3fe3b582
+elder.lostRepeat,Hear this page again,આ પાનું ફરી સાંભળો,"Comfort controls, menu, Where am I? (core path)",,draft,,75030b10
+elder.lostCallFamily,Call {1},{1}ને ફોન કરો,"Comfort controls, menu, Where am I? (core path) · template: {1} {2} are filled in by the app; wording edits need a code change",,draft,,8ebb1b0d
+elder.lostAddFamily,Add a family number,પરિવારનો નંબર ઉમેરો,"Comfort controls, menu, Where am I? (core path)",,draft,,475c4363
+elder.lostClose,Close,બંધ કરો,"Comfort controls, menu, Where am I? (core path)",,draft,,74d2f69e
+elder.pages./,the home page,હોમ પાનું,"Comfort controls, menu, Where am I? (core path)",,draft,,c4adca50
+elder.pages./talk,Talk to Samjho,સમજો સાથે વાત,"Comfort controls, menu, Where am I? (core path)",,draft,,70541b45
+elder.pages./learn,the list of lessons,પાઠની યાદી,"Comfort controls, menu, Where am I? (core path)",,draft,,9a5c1bfe
+elder.pages./check,Check a suspicious situation,શંકાસ્પદ સ્થિતિ તપાસો,"Comfort controls, menu, Where am I? (core path)",,draft,,ed996592
+elder.pages./ruko,"RUKO, the safety page",રુકો: સલામતી પાનું,"Comfort controls, menu, Where am I? (core path)",,draft,,9c342c7b
+elder.pages./revise,Revision,યાદ કરો,"Comfort controls, menu, Where am I? (core path)",,draft,,050025b4
+elder.pages./today,Today's lesson,આજનો પાઠ,"Comfort controls, menu, Where am I? (core path)",,draft,,ad3476da
+elder.pages./family,Family voice,પરિવારનો અવાજ,"Comfort controls, menu, Where am I? (core path)",,draft,,a09d70de
+elder.pages./settings,Settings,સેટિંગ્સ,"Comfort controls, menu, Where am I? (core path)",,draft,,7cfd9356
+elder.pages./privacy,Your data,તમારી માહિતી,"Comfort controls, menu, Where am I? (core path)",,draft,,594fdbd7
+elder.pages./about,About Samjho,સમજો વિશે,"Comfort controls, menu, Where am I? (core path)",,draft,,4d7c99cb
+elder.pages./my-learning,My learning,મારું શીખવું,"Comfort controls, menu, Where am I? (core path)",,draft,,aecaff0e
+elder.pages./welcome,Getting started,શરૂઆત,"Comfort controls, menu, Where am I? (core path)",,draft,,72442129
+elder.pages./demo,the demo page,ડેમો પાનું,"Comfort controls, menu, Where am I? (core path)",,draft,,7ffc2b2b
+elder.pages.lesson,a lesson,પાઠ,"Comfort controls, menu, Where am I? (core path)",,draft,,c60e081b
+elder.comfortTitle,Comfort,આરામથી વાપરવા માટે,"Comfort controls, menu, Where am I? (core path)",,draft,,06dd94ac
+elder.comfortVoiceHint,"You can also say: 'speak slowly', 'bigger text'.","તમે બોલીને પણ બદલી શકો: 'ધીમે બોલો', 'મોટા અક્ષર'.","Comfort controls, menu, Where am I? (core path)",,draft,,dd715495
+elder.speechSpeed,Speech speed,બોલવાની ઝડપ,"Comfort controls, menu, Where am I? (core path)",,draft,,607ea96b
+elder.speedSlow,Slow,ધીમી,"Comfort controls, menu, Where am I? (core path)",,draft,,f894846c
+elder.speedNormal,Normal,સામાન્ય,"Comfort controls, menu, Where am I? (core path)",,draft,,d3d54c3f
+elder.textSize,Text size,અક્ષરનું કદ,"Comfort controls, menu, Where am I? (core path)",,draft,,86691cbf
+elder.sizeLarge,Large,મોટા,"Comfort controls, menu, Where am I? (core path)",,draft,,d2b6e86d
+elder.sizeXl,Extra large,વધુ મોટા,"Comfort controls, menu, Where am I? (core path)",,draft,,f676abd4
+elder.sizeHuge,Huge,સૌથી મોટા,"Comfort controls, menu, Where am I? (core path)",,draft,,a84bcf44
+elder.bright,Bright-light mode,તડકામાં વાંચવાનો મોડ,"Comfort controls, menu, Where am I? (core path)",,draft,,52b4a888
+elder.brightHint,Extra-strong contrast for reading outdoors.,બહાર તેજ પ્રકાશમાં વાંચવા માટે વધુ ઘેરા રંગ.,"Comfort controls, menu, Where am I? (core path)",,draft,,446cb0b6
+elder.sounds,Soft mic sound,માઇકનો હળવો અવાજ,"Comfort controls, menu, Where am I? (core path)",,draft,,925130f6
+elder.soundsHint,A soft sound and a small buzz when the mic starts and stops.,માઇક ચાલુ અને બંધ થાય ત્યારે હળવો અવાજ અને ધ્રુજારી.,"Comfort controls, menu, Where am I? (core path)",,draft,,e3f959a7
+elder.familyPhone,Family phone number,પરિવારનો ફોન નંબર,"Comfort controls, menu, Where am I? (core path)",,draft,,74eb7e00
+elder.familyPhoneHint,"Saved only on this phone. Samjho never calls by itself, only when you press the button.","ફક્ત આ ફોનમાં સચવાય. સમજો જાતે ક્યારેય ફોન નથી કરતું, તમે બટન દબાવો ત્યારે જ.","Comfort controls, menu, Where am I? (core path)",,draft,,49468225
+elder.familyPhoneSave,Save,સાચવો,"Comfort controls, menu, Where am I? (core path)",,draft,,1255fdc9
+elder.familyPhoneSaved,Number saved.,નંબર સચવાઈ ગયો.,"Comfort controls, menu, Where am I? (core path)",,draft,,aa17ba03
+elder.familyPhoneRemove,Remove number,નંબર કાઢો,"Comfort controls, menu, Where am I? (core path)",,draft,,1aa32dbf
+elder.familyPhoneInvalid,Please type a 10-digit mobile number.,કૃપા કરીને 10 આંકડાનો મોબાઇલ નંબર લખો.,"Comfort controls, menu, Where am I? (core path)",,draft,,2433d900
+elder.familyNameLabel,"Who to call (for example, son)",કોને ફોન કરવો (જેમ કે દીકરો),"Comfort controls, menu, Where am I? (core path)",,draft,,f45e1ea5
+elder.saidSlower,"Okay, I'll speak more slowly now.","બરાબર, હવે હું ધીમે બોલીશ.","Comfort controls, menu, Where am I? (core path)",,draft,,5a638ca3
+elder.saidNormal,"Okay, I'll speak at normal speed now.","બરાબર, હવે હું સામાન્ય ઝડપે બોલીશ.","Comfort controls, menu, Where am I? (core path)",,draft,,5cb3b68e
+elder.saidBigger,"Okay, I made the text bigger.","બરાબર, અક્ષર મોટા કર્યા.","Comfort controls, menu, Where am I? (core path)",,draft,,25854b38
+elder.saidSmaller,"Okay, I made the text a little smaller.","બરાબર, અક્ષર થોડા નાના કર્યા.","Comfort controls, menu, Where am I? (core path)",,draft,,d1a81ff1
+elder.saidBright,"Okay, bright-light mode is on.","બરાબર, તડકામાં વાંચવાનો મોડ ચાલુ કર્યો.","Comfort controls, menu, Where am I? (core path)",,draft,,c72f0a2f
+elder.undoDeleted,Deleted.,કાઢી નાખ્યું.,"Comfort controls, menu, Where am I? (core path)",,draft,,e3590863
+elder.undo,Undo,પાછું લાવો,"Comfort controls, menu, Where am I? (core path)",,draft,,f6eff713
+elder.undoDone,It's back.,પાછું આવી ગયું.,"Comfort controls, menu, Where am I? (core path)",,draft,,b026cdd7
+elder.dismiss,OK,બરાબર,"Comfort controls, menu, Where am I? (core path)",,draft,,7c442821
+elder.bubbleTapStop,Tap to stop speaking,બોલવાનું બંધ કરવા ટૅપ કરો,"Comfort controls, menu, Where am I? (core path)",,draft,,0911a1d5
+elder.bubbleTapReplay,Tap to hear again,ફરી સાંભળવા ટૅપ કરો,"Comfort controls, menu, Where am I? (core path)",,draft,,3f9e7731

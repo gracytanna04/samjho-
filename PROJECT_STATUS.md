@@ -4,6 +4,20 @@ Last updated: 29 Nov 2026. Status words: **Not started · In progress · Impleme
 "Tested" means automated tests and/or scripted browser journeys were actually run. Anything needing
 a real Sarvam key is marked **Blocked (needs key)** until it is tried on a real machine with a key.
 
+## Elder UX + hardening (29 Nov 2026, night)
+
+| Area | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| UI | One-row header ≤ 56 px, menu with trust strip + mode chip | Tested | elder.mjs at Large and Huge text |
+| UI | First open: Listen + giant mic, skippable setup | Tested | elder.mjs, companion.mjs |
+| Comfort | Speed (Slow default), text size, bright mode, sounds, by tap or voice | Tested | unit + elder.mjs; real phones not yet |
+| Comfort | Where am I? (Home / Repeat / Call family via tel:), Undo without time limit | Tested | elder.mjs |
+| Learning | Layered grader + follow-up question | Tested | synthetic set only; real elder answers not yet |
+| Safety | Unknown ≠ safe, red-flag floor, golden rules, miss answer | Tested | synthetic set only |
+| Trust | Phrase backup/restore, About from maker.json | Tested / Implemented | maker.json is empty: owner to fill |
+| Evidence | /demo reads USER_TEST_RESULTS.md only | Tested | 0 sessions so far |
+| Speed | Inline CSS, CLS 0.001, A11y 100 | Tested | interactive 3.1 s on Slow 4G (target 1.8 s not met) |
+
 ## Features
 
 - Warm daily companion (see `docs/COMPANION.md`): onboarding, Today's Talk, Scam of the week, tulsi progress, promise, trust strip, sources, privacy/about, opt-in reminders, celebrations, welcome back, navy safety shift.

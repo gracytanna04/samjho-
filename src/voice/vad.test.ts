@@ -15,11 +15,14 @@ function run(segments: [number, number][], opts = {}) {
 }
 
 describe("end-of-speech detection", () => {
-  it("stops ~1.2 s after speech ends", () => {
-    const at = run([[0.005, 300], [0.2, 1500], [0.005, 3000]]);
+  it("stops ~2.5 s after speech ends (older speakers pause to think)", () => {
+    const at = run([[0.005, 300], [0.2, 1500], [0.005, 4000]]);
     expect(at).not.toBeNull();
-    expect(at!).toBeGreaterThanOrEqual(1800 + 1150);
-    expect(at!).toBeLessThanOrEqual(1800 + 1300);
+    expect(at!).toBeGreaterThanOrEqual(1800 + 2450);
+    expect(at!).toBeLessThanOrEqual(1800 + 2600);
+  });
+  it("a 2-second thinking pause does not stop the mic", () => {
+    expect(run([[0.005, 300], [0.2, 1000], [0.005, 2000], [0.2, 800]])).toBeNull();
   });
   it("does not stop on silence alone (user hasn't spoken yet)", () => {
     expect(run([[0.005, 5000]])).toBeNull();
@@ -32,7 +35,7 @@ describe("end-of-speech detection", () => {
   });
   it("adapts to background noise", () => {
     // noisy room: background 0.05, speech 0.3
-    const at = run([[0.05, 300], [0.3, 1000], [0.05, 2000]]);
+    const at = run([[0.05, 300], [0.3, 1000], [0.05, 3500]]);
     expect(at).not.toBeNull();
     // in the same room, background alone never counts as speech
     expect(run([[0.05, 300], [0.06, 4000]])).toBeNull();

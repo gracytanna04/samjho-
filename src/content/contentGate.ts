@@ -15,7 +15,18 @@
 import clearanceFile from "./review-clearance.json";
 
 export type GateMode = "strict" | "preview";
-export type Clearance = { uiCleared: boolean; packs: Record<string, boolean>; reviewedRows: number; totalRows: number };
+export type Clearance = {
+  uiCleared: boolean;
+  packs: Record<string, boolean>;
+  /** Per string file (prefix → every line approved). */
+  files?: Record<string, boolean>;
+  reviewedRows: number;
+  totalRows: number;
+};
+
+/** The core path: home, talk, the OTP lesson, the safety check and RUKO. Gujarati ships when these are approved. */
+export const CORE_FILES = ["ui", "companion", "learning", "conversation", "talk", "safety", "safety.followup", "elder"] as const;
+export const CORE_PACK = "otp";
 
 export const GU_CLEARANCE: Clearance = (clearanceFile as { gu: Clearance }).gu;
 
@@ -25,8 +36,16 @@ export function gateMode(env: Record<string, string | undefined> = { NEXT_PUBLIC
   return env.NODE_ENV === "production" ? "strict" : "preview";
 }
 
+export function coreCleared(c: Clearance = GU_CLEARANCE): boolean {
+  return CORE_FILES.every((f) => c.files?.[f] === true) && c.packs[CORE_PACK] === true;
+}
+
+/**
+ * Strict: Gujarati is offered once the core path is approved (other screens whose
+ * text is not yet approved show English until they are). Preview: always.
+ */
 export function guLanguageAllowed(mode: GateMode = gateMode(), c: Clearance = GU_CLEARANCE): boolean {
-  return mode === "preview" || (c.uiCleared && Object.values(c.packs).some(Boolean));
+  return mode === "preview" || coreCleared(c);
 }
 
 export function packAllowed(conceptId: string, lang: string, mode: GateMode = gateMode(), c: Clearance = GU_CLEARANCE): boolean {

@@ -282,6 +282,13 @@ export function CheckScreen() {
 
             <SourcesList sources={stepSources(result.stepIds)} tone="dark" />
 
+              <section className="card golden-rules" data-testid="golden-rules">
+                <h2 className={styles.sectionTitle}>{s.goldenTitle}</h2>
+                <ol className="golden-rules__list">
+                  {result.goldenRules.map((g) => <li key={g} lang={lang}>{g}</li>)}
+                </ol>
+              </section>
+
               <section className={`card${result.showReporting ? " card--urgent" : ""}`}>
                 <h2 className={styles.sectionTitle}>{s.reportTitle}</h2>
                 <a href="tel:1930" className="report-link" onClick={stopAudio}>
@@ -298,6 +305,10 @@ export function CheckScreen() {
               <Info size={18} aria-hidden="true" />
               <span>{result.uncertaintyNote}</span>
             </p>
+            <details className="miss-answer" data-testid="miss-answer">
+              <summary>{s.missQuestion}</summary>
+              <p lang={lang}>{s.missAnswer}</p>
+            </details>
     </div>
   );
 
@@ -452,7 +463,8 @@ export function spokenSummary(r: SafetyAssessment, s: (typeof SAFETY_STRINGS)["e
   if (signs.length) parts.push(`${s.warningSignsTitle}: ${signs.join(" ")}`);
   parts.push(`${s.stepsTitle}:`);
   r.safeSteps.forEach((step, i) => parts.push(`${i + 1}. ${step}`));
-  if (r.showReporting) parts.push(s.spokenReporting);
+  parts.push(`${s.goldenTitle}: ${r.goldenRules.join(" ")}`);
+  parts.push(s.spokenReporting);
   return parts.join(" ");
 }
 

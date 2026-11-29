@@ -20,6 +20,10 @@ import { getCompanionStrings } from "@/i18n/companion";
 import { speakText } from "@/voice/speak";
 import { getMetricsStrings } from "@/i18n/metrics";
 import { PREFS_CACHE } from "@/lib/reminders";
+import { ComfortSettings } from "../ComfortSettings";
+import { offerUndo } from "@/lib/undo";
+import { ALL_STORAGE_KEYS } from "@/lib/settings";
+import { getElderStrings } from "@/i18n/elder";
 
 export function SettingsScreen() {
   const { t, voiceMode, resetAll, settings } = useSettings();
@@ -33,6 +37,8 @@ export function SettingsScreen() {
   return (
     <main className="page page--narrow">
       <ScreenHeader title={t.settingsTitle} icon={<Settings size={28} />} />
+
+      <ComfortSettings />
 
       <PromiseCard />
 
@@ -119,14 +125,26 @@ export function SettingsScreen() {
                 onClick={() => {
                   // Spoken confirmation is in the language chosen before the reset.
                   const lang = settings.language;
+                  // Undo: keep a copy of this device's Samjho data until the person presses OK.
+                  const snapshot = ALL_STORAGE_KEYS.map((k) => [k, window.localStorage.getItem(k)] as const);
                   resetAll();
                   learning.reset();
                   companion.reset();
-                  void deleteAllFamilyData().catch(() => {});
-                  if (typeof caches !== "undefined") void caches.delete(PREFS_CACHE).catch(() => {});
                   setConfirming(false);
                   setDone(true);
                   if (voiceMode === "live") void speakText(c.deletedSpoken, lang).catch(() => {});
+                  offerUndo(
+                    getElderStrings(lang).undoDeleted,
+                    () => {
+                      for (const [k, v] of snapshot) if (v !== null) window.localStorage.setItem(k, v);
+                      window.location.reload();
+                    },
+                    // Family recordings and reminder data are removed only once the undo offer ends.
+                    () => {
+                      void deleteAllFamilyData().catch(() => {});
+                      if (typeof caches !== "undefined") void caches.delete(PREFS_CACHE).catch(() => {});
+                    },
+                  );
                 }}
               >
                 {t.deleteYes}
@@ -137,7 +155,16 @@ export function SettingsScreen() {
             </div>
           </div>
         ) : (
-          <button type="button" className="btn btn--danger-outline" onClick={() => setConfirming(true)} data-testid="delete-everything">
+          <button
+            type="button"
+            className="btn btn--danger-outline"
+            onClick={() => {
+              setConfirming(true);
+              // Spoken confirmation before anything is deleted.
+              if (voiceMode === "live") void speakText(t.deleteConfirm, settings.language).catch(() => {});
+            }}
+            data-testid="delete-everything"
+          >
             <Trash2 size={18} aria-hidden="true" />
             {t.deleteData}
           </button>

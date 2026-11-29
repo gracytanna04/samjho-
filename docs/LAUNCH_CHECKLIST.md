@@ -83,3 +83,10 @@ With `NEXT_PUBLIC_CONTENT_GATE=strict` and no reviews, **the live site opens in 
 ## 7. Deploy
 
 Prepared, **not run**. See [DEPLOY.md](DEPLOY.md) for the exact commands. I wait for your go-ahead.
+
+## Added 29 Nov 2026 (night)
+
+- [ ] Fill `src/content/maker.json` (name, why you built this, contact email) and add a photo at the path you give in `photo` (About page shows placeholders until then).
+- [ ] Set `resultsBy` in the `samjho-evidence` block of docs/USER_TEST_RESULTS.md, then `npm run evidence:sync` (/demo shows "results to follow" until then).
+- [ ] Gujarati reviewers: the core path (ui, companion, learning, conversation, talk, safety, safety.followup, elder + the OTP pack) must be approved for strict mode to show Gujarati.
+- [ ] Run [DEVICE_TEST.md](DEVICE_TEST.md) on at least 3 real phones.

@@ -6,6 +6,29 @@
 
 Dates: ___ · Places: ___ · Facilitator / note-taker: ___ · App version (commit): ___
 
+## Numbers shown on /demo (machine-readable)
+
+The /demo evidence box shows ONLY what is in this block. `npm run evidence:sync` copies it to
+`src/content/evidence.json` (also runs before every build), and a unit test fails if the two differ.
+`npm run study:summary -- study/*.csv --write` fills the counts from consented CSVs. Fill `sus`, `quotes`
+and `resultsBy` by hand from the paper notes. Add a quote only if that participant said yes to quotes
+(`"consent": true`); no names, codes only. Leave `participants` at 0 until real sessions have run.
+
+```json samjho-evidence
+{
+  "participants": 0,
+  "taskSuccessPct": null,
+  "taskSuccessN": 0,
+  "recallDay3Pct": null,
+  "recallDay3N": 0,
+  "susMean": null,
+  "susN": 0,
+  "quotes": [],
+  "resultsBy": null,
+  "updatedAt": null
+}
+```
+
 ## Participants
 
 | Code | Age band | City / town | Reads Gujarati | Uses UPI | Had a scam call before | Consent | Day-3 visit | Quotes OK |

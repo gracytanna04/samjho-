@@ -81,3 +81,63 @@ export async function interpretUtterance(
     return null; // network, timeout, rate limit, bad output → keyword rules
   }
 }
+
+// ---------------------------------------------------------------------------
+// Optional teach-back grader (OFF unless LLM_GRADER=on as well as LLM_PROVIDER).
+// Returns, per rubric idea, { covered, contradicted, evidence }. Samjho uses it
+// ONLY to decide whether to ask one follow-up question. It can never pass an
+// answer: the deterministic grader (src/engine/grader.ts) always decides.
+// ---------------------------------------------------------------------------
+
+export function llmGraderEnabled(): boolean {
+  return getLlmConfig() !== null && process.env.LLM_GRADER?.trim().toLowerCase() === "on";
+}
+
+const GradeSchema = z.object({
+  points: z.array(z.object({ pointId: z.string(), covered: z.boolean(), contradicted: z.boolean(), evidence: z.string() })),
+});
+
+const GRADE_SYSTEM = `You check one short spoken answer from an older adult learning banking safety in India.
+They may speak Gujarati, Hindi, English or a mix, informally, with speech-recognition errors.
+For EACH rubric idea, report:
+- covered: the answer clearly expresses the idea (meaning, not exact words).
+- contradicted: the answer says the opposite anywhere, including after "but", "actually", "except", "પણ", or as a condition ("if the bank asks, give it").
+- evidence: at most 12 words quoted from the answer, or "" if none.
+Be strict. If unsure, covered = false. Never invent words the person did not say.`;
+
+export type LlmPointGradeOut = { pointId: string; covered: boolean; contradicted: boolean; evidence: string };
+
+export async function gradeTeachBack(
+  text: string,
+  lang: string,
+  question: string,
+  points: { id: string; label: string }[],
+  config: LlmConfig,
+): Promise<LlmPointGradeOut[] | null> {
+  const client = new Anthropic({ apiKey: config.apiKey, timeout: config.timeoutMs, maxRetries: 0 });
+  try {
+    const response = await client.beta.messages.parse({
+      model: config.model,
+      max_tokens: 1024,
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      output_config: { effort: "low", format: betaZodOutputFormat(GradeSchema) },
+      system: GRADE_SYSTEM,
+      messages: [
+        {
+          role: "user",
+          content: `Language: ${lang}\nQuestion: "${question.slice(0, 300)}"\nRubric ideas:\n${points
+            .map((p) => `- ${p.id}: ${p.label.slice(0, 160)}`)
+            .join("\n")}\nAnswer: """${text.slice(0, 600)}"""`,
+        },
+      ],
+    });
+    if (response.stop_reason === "refusal" || !response.parsed_output) return null;
+    const ids = new Set(points.map((p) => p.id));
+    return response.parsed_output.points
+      .filter((p) => ids.has(p.pointId))
+      .map((p) => ({ ...p, evidence: p.evidence.slice(0, 120) }));
+  } catch {
+    return null;
+  }
+}

@@ -1,4 +1,4 @@
-import { withReviewed } from "@/content/reviewOverrides";
+import { localise } from "@/content/localise";
 // "My learning" page strings. Gujarati is a draft and needs native-speaker review.
 
 export type MetricsStrings = {
@@ -54,5 +54,5 @@ const en: MetricsStrings = {
 
 /** Raw Gujarati draft, for the reviewer sheet. */
 export const METRICS_GU_DRAFT = gu;
-export const METRICS_STRINGS = { gu: withReviewed("metrics", gu), en };
+export const METRICS_STRINGS = { gu: localise("metrics", gu, en), en };
 export const getMetricsStrings = (lang: string): MetricsStrings => (lang === "en" ? en : METRICS_STRINGS.gu);

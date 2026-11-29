@@ -1,4 +1,4 @@
-import { withReviewed } from "@/content/reviewOverrides";
+import { localise } from "@/content/localise";
 // Strings for progress backup and the family summary link. Gujarati is a draft.
 
 export type BackupStrings = {
@@ -24,6 +24,22 @@ export type BackupStrings = {
   summaryExpired: string;
   summaryAbout: string;
   openSamjho: string;
+  phraseTitle: string;
+  phraseIntro: string;
+  phraseSpoken: string;
+  phraseMake: string;
+  phraseWordsTitle: string;
+  phraseWriteDown: string;
+  phraseCopy: string;
+  phraseCopied: string;
+  phraseShare: string;
+  phraseRestoreTitle: string;
+  phrasePaste: string;
+  phraseEnter: string;
+  phraseRestore: string;
+  phraseBad: string;
+  phraseBadText: string;
+  phraseWorking: string;
 };
 
 const gu: BackupStrings = {
@@ -49,6 +65,22 @@ const gu: BackupStrings = {
   summaryExpired: "આ લિંકની મુદત પૂરી થઈ ગઈ છે. મોકલનારને નવી લિંક માંગો.",
   summaryAbout: "આ સારાંશ મરજીથી શેર કરવામાં આવ્યો છે. તેમાં કોઈ વાતચીત, જવાબ કે રેકોર્ડિંગ નથી.",
   openSamjho: "સમજો ખોલો",
+  phraseTitle: "6 શબ્દોથી પ્રગતિ સાચવો",
+  phraseIntro: "પ્રગતિનું એક લખાણ બને છે, જે 6 શબ્દો વગર કોઈ વાંચી ન શકે. લખાણ WhatsApp પર પરિવારને મોકલો અને 6 શબ્દો કાગળ પર લખી રાખો.",
+  phraseSpoken: "આમાં કોઈ ગુપ્ત માહિતી નથી: ફક્ત તમે કયા પાઠ શીખ્યા તે.",
+  phraseMake: "6 શબ્દો બનાવો",
+  phraseWordsTitle: "તમારા 6 શબ્દો (કાગળ પર લખી લો)",
+  phraseWriteDown: "આ શબ્દો સમજો ક્યાંય સાચવતું નથી. ખોવાય તો લખાણ ખુલશે નહીં.",
+  phraseCopy: "લખાણ કૉપી કરો",
+  phraseCopied: "લખાણ કૉપી થયું. હવે WhatsApp પર મોકલો.",
+  phraseShare: "WhatsApp પર મોકલો",
+  phraseRestoreTitle: "નવા ફોન પર પાછી લાવો",
+  phrasePaste: "WhatsApp પરનું લખાણ અહીં પેસ્ટ કરો",
+  phraseEnter: "6 શબ્દો લખો",
+  phraseRestore: "પાછી લાવો",
+  phraseBad: "શબ્દો મેળ ખાતા નથી. ફરી ધીમેથી લખો.",
+  phraseBadText: "આ સમજોનું લખાણ નથી લાગતું. આખું લખાણ પેસ્ટ કરો.",
+  phraseWorking: "થોડી સેકન્ડ…",
 };
 
 const en: BackupStrings = {
@@ -74,9 +106,25 @@ const en: BackupStrings = {
   summaryExpired: "This link has expired. Ask the sender for a new one.",
   summaryAbout: "This summary was shared by choice. It has no conversations, answers or recordings.",
   openSamjho: "Open Samjho",
+  phraseTitle: "Save progress with 6 words",
+  phraseIntro: "Samjho makes a piece of text that nobody can read without your 6 words. Send the text to family on WhatsApp and write the 6 words on paper.",
+  phraseSpoken: "There are no secrets inside: only which lessons you learned.",
+  phraseMake: "Make my 6 words",
+  phraseWordsTitle: "Your 6 words (write them on paper)",
+  phraseWriteDown: "Samjho does not keep these words anywhere. Without them the text cannot be opened.",
+  phraseCopy: "Copy the text",
+  phraseCopied: "Text copied. Now send it on WhatsApp.",
+  phraseShare: "Send on WhatsApp",
+  phraseRestoreTitle: "Restore on a new phone",
+  phrasePaste: "Paste the text from WhatsApp here",
+  phraseEnter: "Type the 6 words",
+  phraseRestore: "Restore",
+  phraseBad: "The words don't match. Please type them again slowly.",
+  phraseBadText: "This doesn't look like Samjho text. Paste the whole text.",
+  phraseWorking: "A few seconds…",
 };
 
 /** Raw Gujarati draft, for the reviewer sheet. */
 export const BACKUP_GU_DRAFT = gu;
-const guReviewed = withReviewed("backup", gu);
+const guReviewed = localise("backup", gu, en);
 export const getBackupStrings = (lang: string): BackupStrings => (lang === "en" ? en : guReviewed);

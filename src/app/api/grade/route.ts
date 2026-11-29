@@ -1,0 +1,29 @@
+// POST /api/grade  { text, language, conceptId, pointIds? }
+// → { enabled: false } unless LLM_PROVIDER, ANTHROPIC_API_KEY and LLM_GRADER=on are set (the default is off).
+// → { enabled: true, points: [{ pointId, covered, contradicted, evidence }] | null }
+// The answer is redacted on the server first. The result can only make Samjho
+// ask a follow-up question; it can never pass an answer.
+
+import { connection, NextResponse } from "next/server";
+import { getLlmConfig, gradeTeachBack, llmGraderEnabled } from "@/server/understanding/llm";
+import { redactSecrets } from "@/lib/redact";
+import { getPack } from "@/content/packs";
+import { CONCEPT_IDS } from "@/engine/hint";
+import type { ConceptId } from "@/content/concepts";
+
+export async function POST(request: Request) {
+  await connection();
+  const config = getLlmConfig();
+  if (!config || !llmGraderEnabled()) return NextResponse.json({ enabled: false });
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  const conceptId = body?.conceptId as ConceptId;
+  if (!CONCEPT_IDS.includes(conceptId)) return NextResponse.json({ enabled: true, points: null });
+  const language = body?.language === "en" ? "en" : "gu";
+  const { text } = redactSecrets(typeof body?.text === "string" ? body.text.slice(0, 600) : "");
+  if (text.trim().length < 2) return NextResponse.json({ enabled: true, points: null });
+  const pack = getPack(conceptId, language);
+  const wanted = Array.isArray(body?.pointIds) ? (body.pointIds as unknown[]).filter((x): x is string => typeof x === "string") : null;
+  const points = pack.teachBack.rubric.filter((p) => !wanted || wanted.includes(p.id)).map((p) => ({ id: p.id, label: p.label }));
+  const result = await gradeTeachBack(text, language, pack.teachBack.question, points, config);
+  return NextResponse.json({ enabled: true, points: result }, { headers: { "cache-control": "no-store" } });
+}

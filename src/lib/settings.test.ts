@@ -7,6 +7,8 @@ import {
   parseSettings,
   saveSettings,
   type KeyValueStorage,
+  SPEECH_RATE_VALUE,
+  cleanPhone,
 } from "./settings";
 
 /** A fake localStorage that lives in memory, just for tests. */
@@ -21,12 +23,12 @@ function memoryStorage(): KeyValueStorage & { data: Map<string, string> } {
 
 describe("settings", () => {
   it("starts in Gujarati demo mode when nothing is saved", () => {
-    expect(parseSettings(null)).toEqual({ language: "gu" });
+    expect(parseSettings(null)).toEqual({ language: "gu", speechRate: "slow", textSize: "large", bright: false, sounds: true });
   });
 
   it("remembers the chosen language after saving and loading again", () => {
     const storage = memoryStorage();
-    saveSettings(storage, { language: "en" });
+    saveSettings(storage, { ...DEFAULT_SETTINGS, language: "en" });
     expect(loadSettings(storage).language).toBe("en");
   });
 
@@ -40,7 +42,7 @@ describe("settings", () => {
   });
 
   it("ignores unknown stored fields such as an old 'mode' value", () => {
-    expect(parseSettings(JSON.stringify({ language: "gu", mode: "live" }))).toEqual({ language: "gu" });
+    expect(parseSettings(JSON.stringify({ language: "gu", mode: "live" }))).toEqual({ ...DEFAULT_SETTINGS, language: "gu" });
   });
 
   it("deleteAllData removes every Samjho key", () => {
@@ -60,5 +62,26 @@ describe("settings", () => {
 
   it("uses a versioned storage key", () => {
     expect(SETTINGS_KEY).toBe("samjho.settings.v1");
+  });
+});
+
+describe("elder comfort settings", () => {
+  it("defaults to SLOW speech for everyone (no age question)", () => {
+    expect(DEFAULT_SETTINGS.speechRate).toBe("slow");
+    expect(SPEECH_RATE_VALUE.slow).toBeLessThan(1);
+  });
+  it("keeps valid speed, text size and bright mode; rejects junk", () => {
+    const s = parseSettings(JSON.stringify({ language: "en", speechRate: "normal", textSize: "huge", bright: true, sounds: false }));
+    expect(s).toMatchObject({ speechRate: "normal", textSize: "huge", bright: true, sounds: false });
+    const j = parseSettings(JSON.stringify({ speechRate: "warp", textSize: 99, bright: "yes" }));
+    expect(j).toMatchObject({ speechRate: "slow", textSize: "large", bright: false, sounds: true });
+  });
+  it("accepts only real Indian mobile numbers for Call family", () => {
+    expect(cleanPhone("98765 43210")).toBe("9876543210");
+    expect(cleanPhone("+91 98765-43210")).toBe("9876543210");
+    expect(cleanPhone("12345")).toBeNull();
+    expect(cleanPhone("1234567890")).toBeNull();
+    expect(parseSettings(JSON.stringify({ familyPhone: "abc" })).familyPhone).toBeUndefined();
+    expect(parseSettings(JSON.stringify({ familyPhone: "9876543210", familyName: "Beta 123" })).familyName).toBe("Beta");
   });
 });

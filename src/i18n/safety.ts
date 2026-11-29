@@ -2,7 +2,7 @@
 // NOTE: Gujarati text is a first draft and needs native-speaker review.
 
 export type SafetyLang = "gu" | "en";
-import { withReviewed } from "@/content/reviewOverrides";
+import { localise } from "@/content/localise";
 
 export type SignalId =
   | "share_otp"
@@ -24,7 +24,9 @@ export type SignalId =
   | "sim_swap"
   | "searched_number"
   | "digital_arrest"
-  | "kyc_link";
+  | "kyc_link"
+  | "secrecy"
+  | "money_offer";
 
 export type StepId =
   | "no_secrets"
@@ -105,6 +107,12 @@ export type SafetyStrings = {
   steps: Record<StepId, string>;
   why: { high: string; suspicious: string; unclear: string; safe: string };
   clarify: { who: string; what: string; money: string };
+  /** The 3 golden rules, shown and spoken after EVERY check, whatever the level. */
+  goldenTitle: string;
+  golden: string[];
+  /** A calm answer to "What if Samjho misses a scam?" */
+  missQuestion: string;
+  missAnswer: string;
 };
 
 const gu: SafetyStrings = {
@@ -121,7 +129,7 @@ const gu: SafetyStrings = {
   voiceNeedsLive: "બોલીને કહેવા માટે લાઇવ મોડ જરૂરી છે. હમણાં લખીને કહો.",
   levelHigh: "ખૂબ જોખમી: હમણાં જ અટકો",
   levelSuspicious: "શંકાસ્પદ લાગે છે",
-  levelUnclear: "થોડી વધુ માહિતી જોઈએ",
+  levelUnclear: "મને ખાતરી નથી. તપાસ ન કરો ત્યાં સુધી તેને જોખમી ગણો",
   levelSafe: "સામાન્ય બેંકિંગ પગલું લાગે છે",
   warningSignsTitle: "ચેતવણીના સંકેતો",
   whyTitle: "આ કેમ મહત્વનું છે",
@@ -135,7 +143,7 @@ const gu: SafetyStrings = {
   listen: "સાંભળો",
   beforeTitle: "કોઈ પણ સ્થિતિમાં પહેલાં આ યાદ રાખો",
   ruko: "રુકો",
-  rukoAria: "રુકો: ઑડિયો બંધ કરો અને તરત સલામતી માર્ગદર્શન જુઓ",
+  rukoAria: "RUKO રુકો: ઑડિયો બંધ કરો અને તરત સલામતી માર્ગદર્શન જુઓ",
   rukoTitle: "અટકો. ઉતાવળ ન કરો.",
   rukoBody: "કોઈ OTP, PIN, CVV કે પાસવર્ડ ન આપો. ફોન મૂકી દો. પછી પાસબુક કે કાર્ડ પરના નંબર પર બેંકને જાતે ફોન કરો.",
   redactedNote: "કોડ કે કાર્ડ નંબર જેવા લાગતા અંકો છુપાવી દીધા છે. આવા નંબર ક્યાંય ન લખો.",
@@ -181,6 +189,8 @@ const gu: SafetyStrings = {
     searched_number: "નંબર ગૂગલ કે સોશિયલ મીડિયા પરથી લીધો છે. આવા કસ્ટમર કેર નંબર ખોટા હોઈ શકે.",
     digital_arrest: "પોલીસ, CBI, કસ્ટમ્સ કે પાર્સલના નામે ધરપકડની ધમકી છે. 'ડિજિટલ અરેસ્ટ' જેવું કંઈ નથી.",
     kyc_link: "KYC ના નામે લિંક આવી છે. સાચું KYC લિંકથી નહીં, શાખા કે સત્તાવાર ઍપથી થાય છે.",
+    secrecy: "કોઈને ન કહેવાનું કહે છે. છેતરનારા તમને ઘરના અને બેંકથી દૂર રાખવા માંગે છે.",
+    money_offer: "અજાણ્યા પૈસા આપવાની કે 'ભૂલથી મોકલેલા' પૈસા પાછા માંગવાની વાત છે. આ સામાન્ય યુક્તિ છે.",
   },
   signalReadback: {
     share_otp: "કોઈએ તમારો OTP માંગ્યો",
@@ -203,6 +213,8 @@ const gu: SafetyStrings = {
     searched_number: "તમે નંબર ગૂગલ કે સોશિયલ મીડિયા પરથી લીધો",
     digital_arrest: "કોઈએ પોલીસ કે CBI બનીને ધરપકડની ધમકી આપી",
     kyc_link: "KYC ના નામે લિંક આવી",
+    secrecy: "તમને આ વાત કોઈને ન કહેવા કહ્યું",
+    money_offer: "કોઈએ પૈસા આપવાની કે પાછા મોકલવાની વાત કરી",
   },
   steps: {
     no_secrets: "OTP, UPI PIN, CVV કે પાસવર્ડ કોઈને ન આપો.",
@@ -224,7 +236,7 @@ const gu: SafetyStrings = {
   why: {
     high: "આ માહિતી કે મંજૂરીથી કોઈ તમારા ખાતામાંથી પૈસા કાઢી શકે છે. એક વખત પૈસા ગયા પછી પાછા મેળવવા મુશ્કેલ છે.",
     suspicious: "આ સ્થિતિમાં છેતરપિંડીના સામાન્ય સંકેતો છે. આગળ વધતા પહેલાં બેંક સાથે જાતે ખાતરી કરો.",
-    unclear: "સલાહ આપતા પહેલાં થોડું વધુ જાણવું જરૂરી છે.",
+    unclear: "મને કોઈ જાણીતો સંકેત ન મળ્યો, પણ એનો અર્થ 'સલામત' નથી. નવી યુક્તિઓ રોજ આવે છે, એટલે બેંકને જાતે ફોન કરીને ખાતરી કરો.",
     safe: "આ સામાન્ય બેંકિંગ પગલું લાગે છે, પણ કોઈ OTP કે PIN માંગે તો તરત અટકો.",
   },
   clarify: {
@@ -232,6 +244,15 @@ const gu: SafetyStrings = {
     what: "તેઓ શું કરવાનું કહે છે: કોડ આપવો, લિંક ખોલવી, પૈસા ભરવા કે ઍપ ઇન્સ્ટૉલ કરવી?",
     money: "શું તમારા ખાતામાંથી પૈસા કપાઈ ગયા છે?",
   },
+  goldenTitle: "હંમેશા યાદ રાખો",
+  golden: [
+    "OTP, PIN, CVV કે પાસવર્ડ ક્યારેય કોઈને ન આપો.",
+    "પૈસા મેળવવા માટે ક્યારેય કંઈ ભરવું, સ્કેન કરવું કે મંજૂર કરવું પડતું નથી.",
+    "ફોન મૂકી દો અને કાર્ડ કે પાસબુક પરના નંબર પર બેંકને જાતે ફોન કરો.",
+  ],
+  missQuestion: "સમજો છેતરપિંડી ચૂકી જાય તો?",
+  missAnswer:
+    "એવું થઈ શકે, કારણ કે નવી યુક્તિઓ રોજ આવે છે. એટલે સમજો ક્યારેય 'ચિંતા નહીં' એમ નથી કહેતું: કોઈ જાણીતો સંકેત ન મળે તો પણ તે 'મને ખાતરી નથી, જોખમી ગણો' કહે છે, અને દરેક વખતે ત્રણ સોનેરી નિયમો અને 1930 બતાવે છે. આ નિયમો કોઈ પણ નવી યુક્તિ સામે કામ કરે છે.",
 };
 
 const en: SafetyStrings = {
@@ -248,7 +269,7 @@ const en: SafetyStrings = {
   voiceNeedsLive: "Describing by voice needs live mode. Please type for now.",
   levelHigh: "High risk: stop now",
   levelSuspicious: "Looks suspicious",
-  levelUnclear: "Need more details",
+  levelUnclear: "I'm not sure. Treat it as risky until you check",
   levelSafe: "Looks like a normal banking step",
   warningSignsTitle: "Warning signs",
   whyTitle: "Why it matters",
@@ -262,7 +283,7 @@ const en: SafetyStrings = {
   listen: "Listen",
   beforeTitle: "In any situation, remember this first",
   ruko: "RUKO",
-  rukoAria: "Ruko: stop audio and see immediate safety guidance",
+  rukoAria: "RUKO Stop: stop audio and see immediate safety guidance",
   rukoTitle: "Stop. Don't rush.",
   rukoBody: "Don't share any OTP, PIN, CVV or password. Hang up. Then call your bank yourself using the number on your passbook or card.",
   redactedNote: "Numbers that looked like a code or card number were hidden. Never type such numbers anywhere.",
@@ -308,6 +329,8 @@ const en: SafetyStrings = {
     searched_number: "The number came from Google or social media. Customer care numbers found there can be fake.",
     digital_arrest: "They threaten arrest in the name of police, CBI, customs or a parcel. There is no such thing as a 'digital arrest'.",
     kyc_link: "A link was sent in the name of KYC. Real KYC is done at the branch or in the official app, not through a link.",
+    secrecy: "They ask you to keep it secret. Scammers want to keep you away from your family and your bank.",
+    money_offer: "Someone offers you money, or asks you to send back money 'sent by mistake'. This is a common trick.",
   },
   signalReadback: {
     share_otp: "someone asked you for an OTP",
@@ -330,6 +353,8 @@ const en: SafetyStrings = {
     searched_number: "you got the number from Google or social media",
     digital_arrest: "someone posing as police or CBI threatened to arrest you",
     kyc_link: "a link came in the name of KYC",
+    secrecy: "they told you not to tell anyone",
+    money_offer: "someone offered you money or asked you to send money back",
   },
   steps: {
     no_secrets: "Don't share OTPs, UPI PINs, CVVs or passwords with anyone.",
@@ -351,7 +376,7 @@ const en: SafetyStrings = {
   why: {
     high: "With this information or approval, someone can take money from your account. Once money is gone it is hard to get back.",
     suspicious: "This situation has common signs of fraud. Check with your bank yourself before doing anything.",
-    unclear: "We need a little more information before giving advice.",
+    unclear: "I didn't find a known warning sign, but that does not mean it is safe. New tricks appear every day, so check with your bank yourself.",
     safe: "This looks like a normal banking step, but stop immediately if anyone asks for an OTP or PIN.",
   },
   clarify: {
@@ -359,13 +384,22 @@ const en: SafetyStrings = {
     what: "What are they asking you to do: share a code, click a link, pay, or install an app?",
     money: "Has any money already been taken from your account?",
   },
+  goldenTitle: "Always remember",
+  golden: [
+    "Never share an OTP, PIN, CVV or password with anyone.",
+    "You never have to pay, scan or approve anything to receive money.",
+    "Hang up and call your bank yourself on the number on your card or passbook.",
+  ],
+  missQuestion: "What if Samjho misses a scam?",
+  missAnswer:
+    "It can happen, because new tricks appear every day. That is why Samjho never says 'don't worry': if it finds no known warning sign it says 'I'm not sure, treat it as risky', and it always shows the 3 golden rules and 1930. Those rules protect you against any new trick too.",
 };
 
 /** Raw Gujarati draft, for the reviewer sheet. */
 export const SAFETY_GU_DRAFT = gu;
-export const SAFETY_STRINGS: Record<SafetyLang, SafetyStrings> = { gu: withReviewed("safety", gu), en };
+export const SAFETY_STRINGS: Record<SafetyLang, SafetyStrings> = { gu: localise("safety", gu, en), en };
 
-export const SAFETY_EXAMPLES: Record<SafetyLang, string[]> = {
+const SAFETY_EXAMPLES_DRAFT: Record<SafetyLang, string[]> = {
   gu: [
     "કોઈએ ફોન કરીને બેંકમાંથી બોલું છું કહી OTP માંગ્યો.",
     "SMS આવ્યો કે આજે KYC અપડેટ નહીં કરો તો ખાતું બ્લૉક થશે, સાથે લિંક છે.",
@@ -383,3 +417,10 @@ export const SAFETY_EXAMPLES: Record<SafetyLang, string[]> = {
     "My son sent me money via UPI. Do I need to enter my PIN?",
   ],
 };
+/** Example situations. Strict build: Gujarati only once every example is approved. */
+export const SAFETY_EXAMPLES: Record<SafetyLang, string[]> = {
+  gu: localise("safety.examples", SAFETY_EXAMPLES_DRAFT.gu, SAFETY_EXAMPLES_DRAFT.en),
+  en: SAFETY_EXAMPLES_DRAFT.en,
+};
+export const SAFETY_EXAMPLES_GU_DRAFT = SAFETY_EXAMPLES_DRAFT.gu;
+

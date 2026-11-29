@@ -13,6 +13,7 @@ import { getDemoStrings } from "@/i18n/demo";
 import { speakText } from "@/voice/speak";
 import { availableLanguages } from "@/i18n/languages";
 import evidence from "@/content/evidence.json";
+import { demoEvidence } from "@/lib/evidence";
 
 const ICON = { learn: BookOpen, check: ShieldQuestion, ruko: Hand } as const;
 
@@ -42,7 +43,7 @@ export function DemoScreen() {
     await speakText(d.hearGujaratiLine, "gu").catch(() => setVoiceNote(getDemoStrings(settings.language).hearDemo));
   }
 
-  const e = evidence as { participants: number; teachBackPassRate: number | null; recallDay3PassRate: number | null; recallDay3N: number };
+  const e = demoEvidence(evidence);
 
   return (
     <main className="page page--narrow demo" data-testid="demo">
@@ -95,14 +96,20 @@ export function DemoScreen() {
       <section className="card" id="evidence" data-testid="demo-evidence">
         <h2 className="card__title">{d.evidenceTitle}</h2>
         {e.participants === 0 ? (
-          <p>{d.evidenceNone}</p>
+          <p data-testid="evidence-pending">{d.evidencePending(e.resultsBy)}</p>
         ) : (
           <>
-            <p><strong>{d.evidenceSome(e.participants)}</strong> · <span className="muted">{d.small(e.participants)}</span></p>
-            <ul className="simple-list">
-              {e.teachBackPassRate !== null && <li>{d.teachBack}: {e.teachBackPassRate}%</li>}
-              {e.recallDay3PassRate !== null && <li>{d.recall3}: {e.recallDay3PassRate}% ({d.small(e.recallDay3N)})</li>}
+            <p><strong>{d.evidenceSome(e.participants)}</strong> · <span className="muted">{d.smallSample}</span></p>
+            <ul className="simple-list" data-testid="evidence-numbers">
+              {e.taskSuccessPct !== null && <li>{d.taskSuccess}: {e.taskSuccessPct}% ({d.small(e.taskSuccessN)})</li>}
+              {e.recallDay3Pct !== null && <li>{d.recall3}: {e.recallDay3Pct}% ({d.small(e.recallDay3N)})</li>}
+              {e.susMean !== null && <li>{d.sus}: {e.susMean} ({d.small(e.susN)})</li>}
             </ul>
+            {e.quotes.length > 0 && (
+              <ul className="simple-list" data-testid="evidence-quotes">
+                {e.quotes.map((q) => <li key={q.code}>“{q.text}” ({q.code})</li>)}
+              </ul>
+            )}
             <p className="muted small">{d.honest}</p>
           </>
         )}

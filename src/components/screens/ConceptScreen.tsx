@@ -87,6 +87,13 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
     const r = answerTeachBack(lesson, answer, lastStyle);
     const result = r.turns.find((t) => t.evaluation)?.evaluation ?? null;
     applyEffects(r.effects);
+    if (r.ctx.followUp && r.ctx.question) {
+      // Samjho was unsure: one short yes/no question instead of guessing.
+      setLesson({ ...r.ctx, question: { ...r.ctx.question, text: r.turns.at(-1)?.text ?? r.ctx.question.text } });
+      setEvaluation(null);
+      setInputKey((k) => k + 1);
+      return;
+    }
     setEvaluation(result);
     if (result?.verdict === "understood") {
       setStep(4);

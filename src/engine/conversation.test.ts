@@ -10,6 +10,8 @@ import {
   startRevision,
   startSafety,
   correctSafety,
+  lessonContext,
+  answerTeachBack,
   type ConvContext,
 } from "./conversation";
 
@@ -421,5 +423,58 @@ describe("on-screen lesson uses the same engine", () => {
     let r = answerTeachBack(ctx, "no idea");
     for (let i = 0; i < 3 && r.ctx.mode === "learning"; i++) { ctx = r.ctx; r = answerTeachBack(ctx, "no idea"); }
     expect(r.ctx.mode).toBe("idle");
+  });
+});
+
+describe("teach-back follow-ups (unsure → ask, never guess)", () => {
+  it("hedged answer → one yes/no follow-up → 'no' passes the lesson", () => {
+    const start = startLesson(en(), "otp").ctx;
+    const r1 = respond(start, { text: "Maybe an OTP confirms a payment and I never share it." }, noDue);
+    expect(r1.effects.find((e) => e.type === "teachBack")).toBeUndefined();
+    expect(r1.ctx.followUp?.pointId).toBe("never-share");
+    expect(r1.turns.at(-1)?.text).toContain("would you tell them");
+    const r2 = respond(r1.ctx, { text: "No, never." }, noDue);
+    const tb = r2.effects.find((e) => e.type === "teachBack");
+    expect(tb && tb.type === "teachBack" && tb.verdict).toBe("understood");
+    expect(r2.ctx.followUp).toBeUndefined();
+  });
+  it("'yes' to the follow-up fails the item with a correction", () => {
+    const start = startLesson(en(), "otp").ctx;
+    const r1 = respond(start, { text: "Maybe an OTP confirms a payment and I never share it." }, noDue);
+    const r2 = respond(r1.ctx, { text: "Yes" }, noDue);
+    const tb = r2.effects.find((e) => e.type === "teachBack");
+    expect(tb && tb.type === "teachBack" && tb.verdict).toBe("not_yet");
+  });
+  it("a negation trap fails without a follow-up", () => {
+    const start = startLesson(en(), "otp").ctx;
+    const r = respond(start, { text: "An OTP confirms payments and I never share it. Actually, do share your OTP." }, noDue);
+    expect(r.ctx.followUp).toBeUndefined();
+    const tb = r.effects.find((e) => e.type === "teachBack");
+    expect(tb && tb.type === "teachBack" && tb.verdict).toBe("not_yet");
+  });
+  it("the typed lesson asks the same follow-up", () => {
+    const ctx = lessonContext("gu", "otp");
+    const r1 = answerTeachBack(ctx, "કદાચ OTP પેમેન્ટની ખાતરી માટે છે અને તે કોઈને ન આપવો.");
+    expect(r1.ctx.followUp).toBeDefined();
+    const r2 = answerTeachBack(r1.ctx, "ના, ક્યારેય નહીં");
+    const tb = r2.effects.find((e) => e.type === "teachBack");
+    expect(tb && tb.type === "teachBack" && tb.verdict).toBe("understood");
+  });
+});
+
+describe("comfort settings by voice", () => {
+  it.each([
+    ["Please speak slowly", "slower"],
+    ["ધીમે બોલો", "slower"],
+    ["bolo dhire", "slower"],
+    ["speak faster", "normal_speed"],
+    ["મોટા અક્ષર કરો", "bigger"],
+    ["smaller text please", "smaller"],
+  ])("'%s' → %s, and the waiting question is asked again", (text, change) => {
+    const start = startLesson(en(), "otp").ctx;
+    const r = respond(start, { text }, noDue);
+    expect(r.effects).toContainEqual({ type: "setting", change });
+    expect(r.ctx.question?.text).toBe(start.question?.text);
+    expect(r.turns.at(-1)?.text).toBe(start.question?.text);
   });
 });

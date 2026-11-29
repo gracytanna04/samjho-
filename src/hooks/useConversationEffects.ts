@@ -15,6 +15,9 @@ import type { Effect } from "@/engine/conversation";
 import { daysSinceLearned, recordLevelSeen, recordRecall, recordTeachBack, REVIEW_INTERVAL_DAYS } from "@/lib/progress";
 import { trackLearning } from "@/lib/learningEvents";
 import { getPack } from "@/content/packs";
+import { useSettings } from "@/components/SettingsProvider";
+import { setPlaybackRate } from "@/lib/audioPlayer";
+import { SPEECH_RATE_VALUE, TEXT_SIZES } from "@/lib/settings";
 
 export function useConversationEffects(opts: { speakCelebration?: boolean } = {}) {
   const { update, progress, now } = useLearning();
@@ -27,6 +30,11 @@ export function useConversationEffects(opts: { speakCelebration?: boolean } = {}
     nowRef.current = now;
   }, [progress, now]);
   const { markLearningDay } = useCompanion();
+  const { settings, updateSettings } = useSettings();
+  const textSizeRef = useRef(settings.textSize);
+  useEffect(() => {
+    textSizeRef.current = settings.textSize;
+  }, [settings.textSize]);
   const router = useRouter();
   const speak = opts.speakCelebration === true;
   return useCallback(
@@ -48,12 +56,24 @@ export function useConversationEffects(opts: { speakCelebration?: boolean } = {}
           if (e.passed) celebrate({ speak });
         } else if (e.type === "signal") {
           trackLearning({ type: "signal", signal: e.signal });
+        } else if (e.type === "setting") {
+          if (e.change === "slower" || e.change === "normal_speed") {
+            const rate = e.change === "slower" ? "slow" : "normal";
+            setPlaybackRate(SPEECH_RATE_VALUE[rate]); // the confirmation is already spoken at the new speed
+            updateSettings({ speechRate: rate });
+          } else if (e.change === "bright") {
+            updateSettings({ bright: true });
+          } else {
+            const i = TEXT_SIZES.indexOf(textSizeRef.current);
+            const next = TEXT_SIZES[Math.max(0, Math.min(TEXT_SIZES.length - 1, i + (e.change === "bigger" ? 1 : -1)))];
+            updateSettings({ textSize: next });
+          }
         } else if (e.type === "showRuko") {
           triggerRuko();
           router.push("/ruko");
         }
       }
     },
-    [update, router, markLearningDay, speak],
+    [update, router, markLearningDay, speak, updateSettings],
   );
 }

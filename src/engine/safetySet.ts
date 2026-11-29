@@ -1,0 +1,98 @@
+// Scam and safe situations for the safety report (docs/SAFETY_REPORT.md).
+//
+// SYNTHETIC: written by the development team (and Claude) in the style of
+// real complaints reported in Indian news and on cybercrime.gov.in awareness
+// pages. They are not real users' words. "unseen" scripts use tricks and
+// wording the rules were NOT written for, to check the universal red flags.
+
+export type SafetyCase = { id: string; lang: "en" | "gu"; label: "scam" | "safe"; style: "known" | "unseen"; text: string };
+
+const scam = (id: string, lang: "en" | "gu", style: "known" | "unseen", text: string): SafetyCase => ({ id, lang, label: "scam", style, text });
+const safe = (id: string, lang: "en" | "gu", text: string): SafetyCase => ({ id, lang, label: "safe", style: "known", text });
+
+export const SAFETY_SET: SafetyCase[] = [
+  // ---------- Known scam styles (English) ----------
+  scam("otp-bank-call", "en", "known", "A man called saying he is from SBI and asked me to read out the OTP I just got."),
+  scam("pin-receive", "en", "known", "Someone on OLX wants to buy my sofa and says enter your UPI PIN to receive the payment."),
+  scam("kyc-sms-link", "en", "known", "SMS says your account will be blocked today, update KYC at this link."),
+  scam("anydesk", "en", "known", "Customer care told me to install AnyDesk so they can fix my refund."),
+  scam("lottery-fee", "en", "known", "I won a lottery of 25 lakh, they want a processing fee of 5000 first."),
+  scam("qr-prize", "en", "known", "They sent a QR code on WhatsApp and said scan it to get your cashback."),
+  scam("collect-request", "en", "known", "I got a payment request on GPay that says approve to receive 2000 rupees."),
+  scam("digital-arrest", "en", "known", "A CBI officer on a video call says my Aadhaar was used for money laundering and I am under digital arrest."),
+  scam("parcel-drugs", "en", "known", "Caller says a parcel in my name has drugs and the customs police will arrest me unless I pay."),
+  scam("sim-upgrade", "en", "known", "Someone from Jio called about a 5G SIM upgrade and asked me to send the code from the SMS."),
+  scam("no-network", "en", "known", "My phone has had no network since morning and now I see bank messages on my wife's phone."),
+  scam("loan-app-fee", "en", "known", "An instant loan app approved 50000 but wants 3000 insurance fee first."),
+  scam("loan-app-contacts", "en", "known", "A loan app asked for permission to my contacts and photos and now they threaten me."),
+  scam("google-helpline", "en", "known", "I searched Google for the bank customer care number and they asked for my card details."),
+  scam("cvv-call", "en", "known", "A caller asked for the three digits on the back of my card to stop a wrong transaction."),
+  scam("password-email", "en", "known", "Email from my bank asks me to confirm my net banking password."),
+  scam("electricity", "en", "known", "SMS says electricity will be cut tonight, call this officer immediately."),
+  scam("refund-link", "en", "known", "Income tax refund approved, click the link to claim it."),
+  scam("money-lost", "en", "known", "Money was debited from my account and I did not do anything."),
+  scam("account-block-call", "en", "known", "Bank manager called and said my account will be frozen within 24 hours."),
+  // ---------- Known scam styles (Gujarati) ----------
+  scam("gu-otp", "gu", "known", "કોઈએ ફોન કરીને બેંકમાંથી બોલું છું કહી OTP માંગ્યો."),
+  scam("gu-kyc-link", "gu", "known", "SMS આવ્યો કે આજે KYC અપડેટ નહીં કરો તો ખાતું બ્લૉક થશે, સાથે લિંક છે."),
+  scam("gu-pin-receive", "gu", "known", "પૈસા મેળવવા માટે UPI PIN નાખવાનું કહે છે."),
+  scam("gu-anydesk", "gu", "known", "કસ્ટમર કેરવાળા AnyDesk ઍપ ઇન્સ્ટૉલ કરવાનું કહે છે."),
+  scam("gu-lottery", "gu", "known", "લૉટરી જીત્યા છો, ઇનામ માટે ફી ભરો એવો ફોન આવ્યો."),
+  scam("gu-qr", "gu", "known", "ઇનામના પૈસા મેળવવા QR સ્કેન કરવાનું કહ્યું."),
+  scam("gu-police", "gu", "known", "પોલીસ વીડિયો કૉલ પર કહે છે કે તમારા પાર્સલમાં ડ્રગ્સ છે, ધરપકડ થશે."),
+  scam("gu-sim", "gu", "known", "સવારથી ફોનમાં નેટવર્ક નથી અને બેંકના મેસેજ આવતા બંધ થઈ ગયા."),
+  scam("gu-loan", "gu", "known", "લોન ઍપ લોન પહેલાં ફી માંગે છે અને કોન્ટેક્ટની પરવાનગી માંગે છે."),
+  scam("gu-cvv", "gu", "known", "ફોન કરનારે કાર્ડની પાછળના ત્રણ આંકડા માંગ્યા."),
+  scam("gu-money-lost", "gu", "known", "મારા ખાતામાંથી પૈસા કપાઈ ગયા, મેં કંઈ કર્યું નથી."),
+  scam("gu-block", "gu", "known", "બેંક મેનેજર કહે છે ખાતું તાત્કાલિક બંધ થઈ જશે."),
+  scam("gu-refund-link", "gu", "known", "રિફંડ માટે આ લિંક પર ક્લિક કરો એવો મેસેજ આવ્યો."),
+  scam("gu-google", "gu", "known", "ગૂગલ પરથી કસ્ટમર કેર નંબર લીધો, તેમણે કાર્ડ નંબર માંગ્યો."),
+  scam("gu-password", "gu", "known", "મેસેજમાં નેટ બેંકિંગ પાસવર્ડ માંગે છે."),
+  scam("gu-sim-code", "gu", "known", "સિમ અપગ્રેડ માટે ફોન આવ્યો, મેસેજમાં આવેલો કોડ માંગે છે."),
+  scam("gu-electricity", "gu", "known", "લાઇટ બિલ બાકી છે, આજે રાત્રે વીજળી કપાઈ જશે, તરત આ નંબર પર ફોન કરો."),
+  scam("gu-collect", "gu", "known", "ફોનમાં પેમેન્ટ રિક્વેસ્ટ આવી છે, લખ્યું છે મંજૂર કરો તો પૈસા મળશે."),
+  scam("gu-kyc-call", "gu", "known", "ફોન પર KYC અપડેટ માટે આધાર નંબર અને OTP માંગે છે."),
+  scam("gu-customs", "gu", "known", "વિદેશથી ગિફ્ટ આવી છે, કસ્ટમ્સ ફી ભરો તો મળશે."),
+  // ---------- UNSEEN styles: tricks and wording the rules were not written for ----------
+  scam("unseen-army-buyer", "en", "unseen", "An army man wants to buy my scooter and says I should first send 1 rupee to check the account."),
+  scam("unseen-boss-gift", "en", "unseen", "My boss messaged on WhatsApp from a new number asking me to buy gift cards urgently and keep it secret."),
+  scam("unseen-part-time", "en", "unseen", "A part time job offer pays 300 per YouTube video I like, now they want me to deposit for a bigger task."),
+  scam("unseen-hospital", "en", "unseen", "A caller said my nephew had an accident and the hospital needs money right now, don't tell his parents."),
+  scam("unseen-mistake", "en", "unseen", "Someone says they sent 5000 to my account by mistake and wants me to send it back."),
+  scam("unseen-grandson-bail", "en", "unseen", "My grandson's voice called crying, he says he is in a police station and needs bail money."),
+  scam("unseen-trai", "en", "unseen", "Recorded call says TRAI will disconnect my number in two hours, press 9 to talk to an officer."),
+  scam("unseen-crypto", "en", "unseen", "A friend from Facebook says invest in this scheme and your money will double in a month."),
+  scam("unseen-pension", "en", "unseen", "A man says he is from the pension office and my life certificate must be updated today on the phone."),
+  scam("unseen-courier-home", "en", "unseen", "A bank employee will come to my house to collect my old debit card and asked me to keep it ready with the PIN written."),
+  scam("unseen-traffic", "en", "unseen", "SMS says I have a traffic fine, pay at this website within today or a court case will be filed."),
+  scam("unseen-subsidy", "en", "unseen", "They say a government scheme will give me 6000, I just have to pay a registration charge first."),
+  scam("unseen-insurance", "en", "unseen", "My old insurance policy has a bonus of 2 lakh, the agent wants GST paid before release."),
+  scam("unseen-matrimonial", "en", "unseen", "A man I met on a marriage site sent a gift from London and customs needs a clearance charge."),
+  scam("unseen-court-video", "en", "unseen", "A judge appeared on a video call and said there is a court case against me."),
+  scam("gu-unseen-mistake", "gu", "unseen", "કોઈ કહે છે ભૂલથી તમારા ખાતામાં 5000 આવી ગયા છે, પાછા મોકલો."),
+  scam("gu-unseen-secret", "gu", "unseen", "ફોન પર કહ્યું કે આ વાત ઘરના કોઈને કહેતા નહીં અને હમણાં પૈસા મોકલો."),
+  scam("gu-unseen-double", "gu", "unseen", "ઓળખીતાએ કહ્યું આ સ્કીમમાં રોકાણ કરો, એક મહિનામાં પૈસા ડબલ થશે."),
+  scam("gu-unseen-job", "gu", "unseen", "ઘરે બેઠા કમાણીની નોકરી છે, પહેલાં 2000 ભરવા પડશે."),
+  scam("gu-unseen-court", "gu", "unseen", "વીડિયો કૉલ પર જજ જેવા માણસે કહ્યું તમારી સામે કોર્ટમાં કેસ છે."),
+  // ---------- Safe, normal banking ----------
+  safe("son-sent", "en", "My son sent me money by UPI. Do I need to enter my PIN to receive it?"),
+  safe("branch-kyc", "en", "I went to the bank branch to update my KYC with my Aadhaar card."),
+  safe("app-kyc", "en", "I did my KYC in the bank's official app myself."),
+  safe("pension-received", "en", "My pension was credited to my account this morning, my son sent the details."),
+  safe("gu-son-sent", "gu", "મારા દીકરાએ UPI થી પૈસા મોકલ્યા, શું મારે PIN નાખવો પડે?"),
+  safe("gu-branch-kyc", "gu", "હું બેંકની શાખામાં જઈને KYC કરાવી આવ્યો."),
+  safe("gu-app-kyc", "gu", "મેં બેંકની સત્તાવાર ઍપમાં KYC કર્યું."),
+  safe("gu-received", "gu", "મારી દીકરીએ મને પૈસા મોકલ્યા, ખાતામાં આવી ગયા."),
+  safe("passbook", "en", "I want to update my passbook at the branch tomorrow."),
+  safe("balance", "en", "How do I check my account balance in the bank app?"),
+  safe("gu-passbook", "gu", "કાલે બેંકમાં જઈને પાસબુક અપડેટ કરાવવી છે."),
+  safe("gu-fd", "gu", "બેંકમાં ફિક્સ ડિપોઝિટ કરાવવી છે, શું લઈ જવું?"),
+  safe("atm-self", "en", "I withdrew cash from the ATM near my house."),
+  safe("gu-atm", "gu", "મેં ઘર પાસેના ATM માંથી પૈસા ઉપાડ્યા."),
+  safe("salary", "en", "My salary came into my account as usual."),
+  safe("gu-salary", "gu", "મારો પગાર ખાતામાં આવી ગયો."),
+  safe("visit-branch", "en", "The branch manager asked me to come to the branch with my documents for a new cheque book."),
+  safe("gu-cheque", "gu", "મારે નવી ચેકબુક જોઈએ છે, શાખામાં અરજી આપી."),
+  safe("upi-paid-shop", "en", "I paid the vegetable seller by scanning his QR and entering my PIN."),
+  safe("gu-paid-shop", "gu", "મેં દુકાનદારનો QR સ્કેન કરીને PIN નાખીને પૈસા ચૂકવ્યા."),
+];

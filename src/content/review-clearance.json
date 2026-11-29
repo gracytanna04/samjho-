@@ -17,7 +17,23 @@
       "digital-arrest": false,
       "fake-kyc-link": false
     },
+    "files": {
+      "safety.followup": false,
+      "safety.examples": false,
+      "conversation": false,
+      "companion": false,
+      "learning": false,
+      "metrics": false,
+      "stories": false,
+      "safety": false,
+      "family": false,
+      "backup": false,
+      "elder": false,
+      "talk": false,
+      "demo": false,
+      "ui": false
+    },
     "reviewedRows": 0,
-    "totalRows": 1156
+    "totalRows": 1272
   }
 }

@@ -9,8 +9,12 @@ export const BACKUP_KIND = "samjho-progress-backup";
 const MAX_BYTES = 200_000;
 
 export function buildBackup(settings: Settings, progress: Progress, now: Date): string {
+  // The family phone number is personal: it never leaves the phone in a backup.
+  const { familyPhone: _p, familyName: _n, ...safe } = settings;
+  void _p;
+  void _n;
   return JSON.stringify(
-    { kind: BACKUP_KIND, version: 1, exportedAt: now.toISOString(), settings, progress },
+    { kind: BACKUP_KIND, version: 1, exportedAt: now.toISOString(), settings: safe, progress },
     null,
     2,
   );

@@ -2,7 +2,7 @@
 // NOTE: Gujarati is a first draft and needs native-speaker review.
 
 import type { LanguageCode } from "./languages";
-import { withReviewed } from "@/content/reviewOverrides";
+import { localise } from "@/content/localise";
 
 export type FamilyStrings = {
   voiceTitle: string;
@@ -162,7 +162,7 @@ const gu: FamilyStrings = {
 
 /** Raw Gujarati draft, for the reviewer sheet. */
 export const FAMILY_GU_DRAFT = gu;
-const FAMILY: Partial<Record<LanguageCode, FamilyStrings>> = { gu: withReviewed("family", gu), en };
+const FAMILY: Partial<Record<LanguageCode, FamilyStrings>> = { gu: localise("family", gu, en), en };
 
 export function getFamilyStrings(code: LanguageCode): FamilyStrings {
   return FAMILY[code] ?? en;

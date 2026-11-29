@@ -2,8 +2,13 @@
 
 // React wrapper around AudioCaptureService.
 
+import { feedbackTick } from "@/lib/feedback";
+import { loadSettings } from "@/lib/settings";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AudioCaptureService } from "@/voice/capture";
+
+const soundsOn = () => (typeof window === "undefined" ? false : loadSettings(window.localStorage).sounds);
 
 const DEFAULT_MAX_MS = 30_000; // Sarvam's REST API is meant for clips under 30 s
 
@@ -44,8 +49,16 @@ export function useRecorder({ maxMs = DEFAULT_MAX_MS, onAutoStop, endOfSpeech, s
 
   useEffect(() => () => serviceRef.current?.cancel(), []);
 
-  const start = useCallback(() => service().start(), [service]);
-  const stop = useCallback(() => service().stop(), [service]);
+  // A soft tone + haptic tick so the mic state is felt as well as seen (every mic in the app).
+  const start = useCallback(async () => {
+    const r = await service().start();
+    feedbackTick("start", soundsOn());
+    return r;
+  }, [service]);
+  const stop = useCallback(() => {
+    feedbackTick("stop", soundsOn());
+    return service().stop();
+  }, [service]);
   const cancel = useCallback(() => serviceRef.current?.cancel(), []);
 
   return { recording, analyser, start, stop, cancel };

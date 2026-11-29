@@ -25,6 +25,8 @@ export type SafetyAssessment = {
   clarifyingQuestions: string[];
   showReporting: boolean;
   uncertaintyNote: string;
+  /** The 3 golden rules: shown and spoken after every check, whatever the level. */
+  goldenRules: string[];
   /** The description after hiding secret-looking numbers. */
   redactedText: string;
   redacted: boolean;
@@ -109,6 +111,30 @@ const DIGITAL_ARREST: Rule = [
   ["stay on", "call"], ["don't disconnect"], ["do not disconnect"], ["ફોન ન કાપ"], ["કૉલ ન કાપ"], ["કોલ ન કાપ"],
 ];
 const BENIGN_KYC_PLACE = w("branch", "શાખા", "બ્રાન્ચ", "official app", "bank's app", "bank app", "સત્તાવાર ઍપ", "સત્તાવાર એપ", "bank ni app", "went to the bank", "બેંકમાં ગ", "બેંકમાં જઈ");
+// ---------- Universal red flags (work on scripts Samjho has never seen) ----------
+const SECRECY = w(
+  "don't tell anyone", "do not tell anyone", "don't tell your family", "keep it secret", "keep this secret", "keep it confidential",
+  "don't inform", "tell no one", "between us", "don't tell the bank", "do not tell the bank",
+  "કોઈને કહેતા નહીં", "કોઈને ન કહેતા", "કોઈને કહેશો નહીં", "કોઈને ન કહો", "ઘરનાને ન કહ", "ખાનગી રાખ", "ગુપ્ત રાખ",
+  "kisi ko mat batana", "kisi ko mat bolna", "koine kehta nahi", "koi ne na kaheta", "secret rakho", "kisi ko nahi batana",
+);
+const MONEY_OFFER = w(
+  "sent by mistake", "by mistake", "send it back", "send back", "return the money", "refund the extra", "excess amount",
+  "ભૂલથી", "પાછા મોકલ", "પાછા આપ", "wapas bhej", "galti se", "bhool thi", "bhulthi", "pacha mokal",
+  "will give you money", "earn money", "work from home", "part time job", "like videos", "task", "investment", "double your money",
+  "guaranteed return", "ઘરે બેઠા કમાણી", "પૈસા ડબલ", "રોકાણ", "paisa double", "ghar baithe",
+);
+const VIDEO_AUTHORITY: Rule = [
+  ["video", "court"], ["video", "judge"], ["video", "cbi"], ["video", "officer"], ["video", "customs"],
+  ["વીડિયો", "કોર્ટ"], ["વિડિયો", "કોર્ટ"], ["court", "case"], ["કોર્ટ", "કેસ"], ["arrest warrant"], ["fir"],
+];
+const AUTH_CODE = w("code", "કોડ", "कोड", "otp", "pin");
+const ASKED_ACTION = w("asked", "asking", "ask", "wants", "told", "send", "share", "give", "tell", "માંગ", "માગ", "કહ્યું", "કહે", "આપો", "મોકલો", "mange", "mangyo", "maang", "batao", "bhejo");
+
+/** Paying a shop yourself ("I scanned the vegetable seller's QR and entered my PIN"). */
+const SHOP_PAY = w("shop", "seller", "shopkeeper", "vendor", "store", "દુકાન", "દુકાનદાર", "શાકવાળા", "dukan", "dukandar", "kirana", "petrol pump", "restaurant");
+const SELF_PAID = w("i paid", "i scanned", "paid the", "મેં ચૂકવ", "ચૂકવ્યા", "મેં સ્કેન", "maine pay", "mein pay");
+
 const CHANNEL = w("call", "phone", "sms", "message", "whatsapp", "link", "ફોન", "મેસેજ", "લિંક", "કૉલ", "કોલ", "email", "ઈમેલ");
 
 // ---------- Engine ----------
@@ -146,13 +172,34 @@ export function analyseSituation(input: string, lang: SafetyLang): SafetyAssessm
   if (has(t, SEARCHED) && has(t, HELPLINE)) detected.add("searched_number");
   if (has(t, DIGITAL_ARREST)) detected.add("digital_arrest");
   if (has(t, KYC) && has(t, LINK)) detected.add("kyc_link");
+  if (has(t, SECRECY)) detected.add("secrecy");
+  if (has(t, MONEY_OFFER)) detected.add("money_offer");
+  if (has(t, VIDEO_AUTHORITY)) detected.add("digital_arrest");
+  // Any code or PIN that someone asks for counts, even with words Samjho has not seen.
+  if (has(t, AUTH_CODE) && has(t, ASKED_ACTION) && !receivingOnlyPin(t)) {
+    if (!detected.has("share_pin") && !detected.has("share_otp") && !detected.has("approve_collect_request")) detected.add("share_otp");
+  }
 
   const d = (id: SignalId) => detected.has(id);
+  /** Universal red flags: any ONE means at least "suspicious", never "safe". */
+  const RED_FLAGS: SignalId[] = [
+    "send_money", "money_offer", "urgency_pressure", "account_block_threat", "secrecy", "install_app", "click_link",
+    "digital_arrest", "prize_refund", "kyc_link", "share_otp", "share_pin", "share_cvv_card", "share_password",
+    "approve_collect_request", "qr_receive", "impersonation", "loan_app", "sim_swap", "searched_number",
+  ];
+  const redFlag = RED_FLAGS.some(d);
   const loanHighRisk = d("loan_app") && (has(t, LOAN_FEE) || has(t, LOAN_DATA));
   const benignReceive = mentionsPin && receiving && !asking && !d("approve_collect_request") && !d("money_lost");
   const kycViaChannel = d("kyc_update") && has(t, CHANNEL);
+  const benignShopPay =
+    has(t, SHOP_PAY) && has(t, SELF_PAID) && !asking && !has(t, MONEY_LOST.filter((alt) => !["i paid", "i already paid"].includes(alt[0]))) &&
+    !(["send_money", "money_offer", "urgency_pressure", "secrecy", "install_app", "click_link", "prize_refund", "impersonation", "digital_arrest", "share_otp", "share_cvv_card", "share_password"] as SignalId[]).some(d);
+  if (benignShopPay) {
+    detected.delete("share_pin");
+    detected.delete("money_lost");
+  }
   const benignKyc =
-    d("kyc_update") && has(t, BENIGN_KYC_PLACE) && !kycViaChannel &&
+    d("kyc_update") && has(t, BENIGN_KYC_PLACE) && !kycViaChannel && !redFlag &&
     ![...SECRET_SIGNALS, "click_link", "install_app", "account_block_threat", "urgency_pressure", "send_money"].some((x) =>
       detected.has(x as SignalId),
     );
@@ -167,16 +214,16 @@ export function analyseSituation(input: string, lang: SafetyLang): SafetyAssessm
     d("sim_swap") ||
     d("digital_arrest") ||
     loanHighRisk ||
+    (d("secrecy") && (d("send_money") || d("impersonation") || d("money_offer"))) ||
+    (d("money_offer") && (d("send_money") || d("urgency_pressure"))) ||
     (d("send_money") && (d("impersonation") || d("urgency_pressure") || d("prize_refund")))
   ) {
     level = "high_risk";
-  } else if (benignReceive || benignKyc) {
+  } else if (benignShopPay) {
     level = "likely_safe";
-  } else if (
-    d("click_link") || d("account_block_threat") || d("prize_refund") || d("urgency_pressure") ||
-    d("send_money") || d("impersonation") || kycViaChannel ||
-    d("loan_app") || d("searched_number") || d("kyc_link")
-  ) {
+  } else if ((benignReceive || benignKyc) && !RED_FLAGS.filter((x) => x !== "share_pin" && x !== "approve_collect_request").some(d)) {
+    level = "likely_safe";
+  } else if (redFlag || kycViaChannel) {
     level = "suspicious";
   } else {
     level = "unclear";
@@ -199,6 +246,8 @@ export function analyseSituation(input: string, lang: SafetyLang): SafetyAssessm
     add("call_bank", "report");
   } else if (level === "suspicious") {
     add("hang_up", "no_secrets");
+    if (d("secrecy")) add("call_bank");
+    if (d("send_money") || d("money_offer")) add("no_approve");
     if (d("searched_number")) add("official_number");
     if (d("loan_app")) add("loan_registered");
     if (d("click_link") || d("install_app") || d("kyc_update") || d("kyc_link")) add("no_links_apps");
@@ -226,11 +275,34 @@ export function analyseSituation(input: string, lang: SafetyLang): SafetyAssessm
     safeSteps: steps.map((id) => s.steps[id]),
     stepIds: [...steps],
     clarifyingQuestions: clarifying,
+    // 1930 and cybercrime.gov.in are always shown; this flag only makes them prominent.
     showReporting: level === "high_risk" || d("money_lost"),
+    goldenRules: [...s.golden],
     uncertaintyNote: s.uncertainty,
     redactedText,
     redacted,
   };
+}
+
+/** "My son sent money, do I need a PIN?" — receiving, nobody asking for anything. */
+function receivingOnlyPin(t: string): boolean {
+  return has(t, RECEIVING) && !has(t, ASKING) && has(t, PIN);
+}
+
+export type { SafetyLevel as Level };
+const RANK: Record<SafetyLevel, number> = { likely_safe: 0, unclear: 1, suspicious: 2, high_risk: 3 };
+
+/**
+ * An optional model hint can only RAISE the level (add signals it heard), never lower it.
+ * Returns the stricter of the rule-based assessment and the assessment with the hinted signals.
+ */
+export function raiseWithSignals(a: SafetyAssessment, hinted: SignalId[], lang: SafetyLang): SafetyAssessment {
+  const extra = hinted.filter((x) => !a.detected.includes(x));
+  if (!extra.length) return a;
+  const phrase = SAFETY_STRINGS[lang].signalReadback;
+  const words = extra.map((x) => phrase[x] ?? "").join(". ");
+  const raised = analyseSituation(`${a.redactedText}. ${words}`, lang);
+  return RANK[raised.level] > RANK[a.level] ? raised : a;
 }
 
 export { SAFETY_EXAMPLES } from "@/i18n/safety";

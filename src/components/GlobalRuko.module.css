@@ -14,7 +14,7 @@
   padding: 0 1.3rem 0 1.05rem;
   border: 2px solid rgba(255, 255, 255, 0.9);
   border-radius: 999px;
-  background: #c94b4b;
+  background: #b23d3d;
   color: #fff;
   font: inherit;
   cursor: pointer;
@@ -23,7 +23,7 @@
 }
 
 .ruko:hover {
-  background: #b23d3d;
+  background: #9a3232;
 }
 
 .ruko:active {
@@ -51,7 +51,6 @@
 .sub {
   font-size: var(--fs-small);
   font-weight: 600;
-  opacity: 0.92;
 }
 
 /* Desktop: the wrapper is invisible and lets clicks through. */
@@ -70,8 +69,10 @@
     right: 0;
     bottom: 0;
     display: flex;
-    justify-content: center;
-    padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
     background: var(--surface-home);
     border-top: 1px solid rgba(16, 36, 58, 0.12);
     box-shadow: 0 -6px 18px rgba(16, 36, 58, 0.08);

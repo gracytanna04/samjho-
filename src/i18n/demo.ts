@@ -1,4 +1,4 @@
-import { withReviewed } from "@/content/reviewOverrides";
+import { localise } from "@/content/localise";
 // Judge demo landing page (/demo). Gujarati is a draft and needs native-speaker review.
 
 export type DemoStrings = {
@@ -11,8 +11,11 @@ export type DemoStrings = {
   hearDemo: string;
   langTitle: string;
   evidenceTitle: string;
-  evidenceNone: string;
+  evidencePending: (date: string | null) => string;
   evidenceSome: (n: number) => string;
+  taskSuccess: string;
+  sus: string;
+  smallSample: string;
   teachBack: string;
   recall3: string;
   small: (n: number) => string;
@@ -33,8 +36,11 @@ const gu: DemoStrings = {
   hearDemo: "ડેમો મોડ: અવાજ બંધ છે.",
   langTitle: "ભાષા",
   evidenceTitle: "વડીલો સાથેની ચકાસણી",
-  evidenceNone: "સાચા વપરાશકારો સાથેની ચકાસણી હજી શરૂ થઈ નથી. પરિણામો આવશે ત્યારે અહીં, સંખ્યા સાથે, દેખાશે.",
+  evidencePending: (date) => (date ? `ચકાસણી ચાલુ છે. પરિણામો ${date} સુધીમાં.` : "ચકાસણી ચાલુ છે. પરિણામો થોડા સમયમાં."),
   evidenceSome: (n) => `${n} વડીલો સાથે ચકાસણી (સંમતિ સાથે)`,
+  taskSuccess: "મદદ વગર કામ પૂરું કર્યું",
+  sus: "વાપરવામાં સરળતા (SUS, 100 માંથી)",
+  smallSample: "નાનો નમૂનો",
   teachBack: "પોતાના શબ્દોમાં સાચું સમજાવ્યું",
   recall3: "3 દિવસ પછી યાદ રહ્યું",
   small: (n) => `n = ${n}, આંકડાકીય રીતે નિર્ણાયક નથી`,
@@ -55,8 +61,11 @@ const en: DemoStrings = {
   hearDemo: "Demo mode: voice is off.",
   langTitle: "Language",
   evidenceTitle: "Testing with elders",
-  evidenceNone: "Testing with real users has not started yet. Results will appear here, with the sample size, once sessions are done.",
+  evidencePending: (date) => (date ? `Testing in progress — results by ${date}.` : "Testing in progress — results to follow."),
   evidenceSome: (n) => `Tested with ${n} elders (with consent)`,
+  taskSuccess: "Finished tasks without help",
+  sus: "Ease of use (SUS, out of 100)",
+  smallSample: "small sample",
   teachBack: "Explained it correctly in their own words",
   recall3: "Remembered it 3 days later",
   small: (n) => `n = ${n}, not statistically significant`,
@@ -65,5 +74,5 @@ const en: DemoStrings = {
 
 /** Raw Gujarati draft, for the reviewer sheet. */
 export const DEMO_GU_DRAFT = gu;
-export const DEMO_STRINGS = { gu: withReviewed("demo", gu), en };
+export const DEMO_STRINGS = { gu: localise("demo", gu, en), en };
 export const getDemoStrings = (lang: string): DemoStrings => (lang === "en" ? en : DEMO_STRINGS.gu);

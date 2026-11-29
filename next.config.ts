@@ -43,6 +43,8 @@ const nextConfig: NextConfig = {
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   cacheComponents: true,
   partialPrefetching: true,
+  // Styles arrive with the HTML: no render-blocking CSS request on slow 3G/4G (Part 5 speed).
+  experimental: { inlineCss: true },
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
