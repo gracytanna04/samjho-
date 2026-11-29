@@ -6,7 +6,8 @@
 //   → speaking (audio is actually playing) → idle, or → error.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertCircle, Loader2, Mic, MessageSquareText, Play, RotateCcw, Send, Square, Volume2 } from "lucide-react";
+import { AlertCircle, Keyboard, Loader2, Mic, MessageSquareText, Play, RotateCcw, Send, Square, Volume2 } from "lucide-react";
+import { RukoButton } from "../RukoButton";
 import { useSettings } from "../SettingsProvider";
 import { ScreenHeader } from "../ui/ScreenHeader";
 import { Waveform } from "../ui/Waveform";
@@ -28,7 +29,8 @@ const understanding = new KeywordUnderstanding();
 export function VoiceScreen() {
   const { t, settings, voiceMode } = useSettings();
   const language = settings.language;
-  const recorder = useRecorder();
+  const sendRef = useRef<(blob: Blob) => void>(() => {});
+  const recorder = useRecorder({ onAutoStop: (blob) => sendRef.current(blob) });
   const playback = useAudioPlayback();
 
   const [phase, setPhase] = useState<Phase>("idle");
@@ -38,7 +40,6 @@ export function VoiceScreen() {
   const [redacted, setRedacted] = useState(false);
   const [answer, setAnswer] = useState<string | null>(null);
   const [answerAudio, setAnswerAudio] = useState<Blob | null>(null);
-  const [stopped, setStopped] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   const live = voiceMode === "live";
@@ -66,7 +67,6 @@ export function VoiceScreen() {
   /** Turns a question into an answer and (in live mode) speaks it. */
   const answerQuestion = useCallback(
     async (question: string) => {
-      setStopped(false);
       setErrorCode(null);
       setAnswerAudio(null);
       const lang = contentLanguage(language);
@@ -93,33 +93,39 @@ export function VoiceScreen() {
     [language, live, fail],
   );
 
+  /** Sends a finished recording for transcription, then answers it. */
+  async function sendRecording(blob: Blob) {
+    setPhase("processing");
+    if (blob.size < 1024) {
+      fail(new SpeechError("empty_audio"));
+      return;
+    }
+    const controller = new AbortController();
+    abortRef.current = controller;
+    try {
+      const result = await stt.transcribe(blob, language, controller.signal);
+      if (result.text.trim().length < 2) throw new SpeechError("no_speech");
+      setTranscript(result.text);
+      setTranscriptIsSample(false);
+      setRedacted(result.redacted);
+      await answerQuestion(result.text);
+    } catch (err) {
+      fail(err);
+    }
+  }
+  useEffect(() => {
+    sendRef.current = (blob) => void sendRecording(blob);
+  });
+
   async function onMicPress() {
     if (phase === "listening") {
       // Second tap: stop recording and send it.
-      setPhase("processing");
-      const blob = await recorder.stop();
-      if (blob.size < 1024) {
-        fail(new SpeechError("empty_audio"));
-        return;
-      }
-      const controller = new AbortController();
-      abortRef.current = controller;
-      try {
-        const result = await stt.transcribe(blob, language, controller.signal);
-        if (result.text.trim().length < 2) throw new SpeechError("no_speech");
-        setTranscript(result.text);
-        setTranscriptIsSample(false);
-        setRedacted(result.redacted);
-        await answerQuestion(result.text);
-      } catch (err) {
-        fail(err);
-      }
+      await sendRecording(await recorder.stop());
       return;
     }
 
     // First tap: start listening.
     stopAudio();
-    setStopped(false);
     setErrorCode(null);
     setAnswer(null);
     setAnswerAudio(null);
@@ -139,6 +145,17 @@ export function VoiceScreen() {
     void answerQuestion(question);
   }
 
+  const [typed, setTyped] = useState("");
+  function onTyped() {
+    const { text, redacted: hid } = redactSecrets(typed.trim());
+    if (!text) return;
+    setTranscript(text);
+    setTranscriptIsSample(false);
+    setRedacted(hid);
+    setTyped("");
+    void answerQuestion(text);
+  }
+
   function onAskEdited() {
     const { text, redacted: hid } = redactSecrets(transcript);
     setTranscript(text);
@@ -152,12 +169,10 @@ export function VoiceScreen() {
     recorder.cancel();
     stopAudio();
     setPhase("idle");
-    setStopped(true);
   }
 
   async function onReplay() {
     if (!answerAudio) return;
-    setStopped(false);
     try {
       await playAudio(answerAudio);
     } catch (err) {
@@ -218,10 +233,7 @@ export function VoiceScreen() {
         <p className="voice-stage__hint">{t.dontSaySecrets}</p>
 
         <div className="voice-stage__controls">
-          <button type="button" className="btn btn--danger" onClick={onStop} disabled={!busy}>
-            <Square size={18} aria-hidden="true" fill="currentColor" />
-            {t.stop}
-          </button>
+          <RukoButton lang={contentLanguage(language)} onStop={onStop} className="voice-stage__ruko" />
           {phase === "error" && live && (
             <button type="button" className="btn btn--light" onClick={onMicPress}>
               <RotateCcw size={18} aria-hidden="true" />
@@ -229,7 +241,29 @@ export function VoiceScreen() {
             </button>
           )}
         </div>
-        {stopped && <p className="voice-stage__stopped">{t.stoppedNote}</p>}
+        
+      </section>
+
+      <section className="card type-card">
+        <label htmlFor="typed-question" className="card__title">
+          <Keyboard size={20} aria-hidden="true" /> {t.typeInstead}
+        </label>
+        <div className="type-card__row">
+          <input
+            id="typed-question"
+            className="text-input"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && onTyped()}
+            placeholder={t.typePlaceholder}
+            maxLength={300}
+            lang={language}
+            disabled={busy}
+          />
+          <button type="button" className="btn btn--primary" onClick={onTyped} disabled={busy || !typed.trim()} aria-label={t.getAnswer}>
+            <Send size={18} aria-hidden="true" />
+          </button>
+        </div>
       </section>
 
       {!live && voiceMode !== "checking" && (

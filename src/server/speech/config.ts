@@ -4,7 +4,7 @@ import "server-only";
 // This file is server-only: importing it from a browser component fails the
 // build, so the API key can never end up in frontend code.
 
-import type { LanguageCode } from "@/i18n/languages";
+import { LANGUAGES, type LanguageCode } from "@/i18n/languages";
 
 export type SarvamConfig = {
   apiKey: string;
@@ -31,9 +31,6 @@ export function getSarvamConfig(): SarvamConfig | null {
 }
 
 /** Samjho language code → Sarvam BCP-47 language code. */
-export const SARVAM_LANGUAGE: Record<LanguageCode, string> = {
-  gu: "gu-IN",
-  en: "en-IN",
-  hi: "hi-IN",
-  mr: "mr-IN",
-};
+export const SARVAM_LANGUAGE: Record<LanguageCode, string> = Object.fromEntries(
+  LANGUAGES.map((l) => [l.code, l.speechCode]),
+) as Record<LanguageCode, string>;

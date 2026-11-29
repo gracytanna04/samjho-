@@ -1,0 +1,263 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem 1.25rem;
+  border-radius: 22px;
+  background: #10243a;
+  color: #fff;
+  box-shadow: 0 2px 4px rgba(13, 30, 50, 0.06), 0 14px 32px rgba(13, 30, 50, 0.14);
+}
+
+.panelHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.panelIcon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: rgba(230, 162, 60, 0.18);
+  color: #e6a23c;
+}
+
+.panel h1 {
+  font-size: 1.6rem;
+  line-height: 1.25;
+}
+
+.panelSub {
+  margin-top: 0.3rem;
+  color: #c3cfdc;
+}
+
+.label {
+  font-weight: 700;
+  color: #fff;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font: inherit;
+  font-size: 1.05rem;
+  resize: vertical;
+}
+
+.textarea::placeholder {
+  color: #8fa2b8;
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: #e6a23c;
+  box-shadow: 0 0 0 4px rgba(230, 162, 60, 0.2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.checkBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 56px;
+  padding: 0 1.5rem;
+  border: none;
+  border-radius: 16px;
+  background: #e6a23c;
+  color: #10243a;
+  font-weight: 800;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+.checkBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ghostBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 56px;
+  padding: 0 1.25rem;
+  border-radius: 16px;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ghostBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.recording {
+  border-color: #c94b4b;
+  background: #c94b4b;
+}
+
+.voiceNote {
+  font-size: 0.85rem;
+  color: #f3d49d;
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.exampleChip {
+  min-height: 48px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  color: #e3ebf3;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.exampleChip:hover {
+  border-color: #e6a23c;
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 18px;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.high {
+  background: #c94b4b;
+  color: #fff;
+}
+
+.suspicious {
+  background: #fbefd9;
+  color: #7a4c0e;
+  border: 2px solid #d99a37;
+}
+
+.unclear {
+  background: #eef1f5;
+  color: #172f49;
+  border: 2px solid #c9d2dd;
+}
+
+.safe {
+  background: #e5f2ef;
+  color: #1d6b4f;
+  border: 2px solid #bce8d9;
+}
+
+.sectionTitle {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #172f49;
+}
+
+.signs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.signs li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+
+.signs svg {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  color: #d99a37;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.steps li {
+  counter-increment: step;
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #10243a;
+}
+
+.steps li::before {
+  content: counter(step);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #167d78;
+  color: #fff;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.clarify {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.rukoDock {
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 15;
+}
+
+@media (min-width: 900px) {
+  .rukoDock {
+    position: static;
+  }
+}

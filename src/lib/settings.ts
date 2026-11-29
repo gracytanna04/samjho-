@@ -13,7 +13,13 @@ export type Settings = {
 export const SETTINGS_KEY = "samjho.settings.v1";
 
 /** Every key Samjho writes to this device. Used by "Delete all my data". */
-export const ALL_STORAGE_KEYS = [SETTINGS_KEY, "samjho.progress.v1"] as const;
+export const ALL_STORAGE_KEYS = [
+  SETTINGS_KEY,
+  "samjho.progress.v1",
+  "samjho.progress.v2",
+  "samjho.family.v1",
+  "samjho.testclock.v1",
+] as const;
 
 export const DEFAULT_SETTINGS: Settings = {
   language: DEFAULT_LANGUAGE,

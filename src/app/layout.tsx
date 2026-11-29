@@ -1,11 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/inter";
+import "@fontsource-variable/manrope";
 import "@fontsource/noto-sans-gujarati/400.css";
 import "@fontsource/noto-sans-gujarati/500.css";
 import "@fontsource/noto-sans-gujarati/600.css";
 import "@fontsource/noto-sans-gujarati/700.css";
+// Other Indian scripts (planned languages). Each only downloads when used.
+import "@fontsource/noto-sans-devanagari/500.css";
+import "@fontsource/noto-sans-bengali/500.css";
+import "@fontsource/noto-sans-tamil/500.css";
+import "@fontsource/noto-sans-telugu/500.css";
+import "@fontsource/noto-sans-kannada/500.css";
+import "@fontsource/noto-sans-gurmukhi/500.css";
+import "@fontsource/noto-sans-malayalam/500.css";
+import "@fontsource/noto-sans-oriya/500.css";
 import "./globals.css";
 import { SettingsProvider } from "@/components/SettingsProvider";
+import { LearningProvider } from "@/components/LearningProvider";
+import { TestModeBanner } from "@/components/TestModeBanner";
 import { DemoBanner } from "@/components/DemoBanner";
 import { AppHeader } from "@/components/AppHeader";
 
@@ -25,9 +36,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="gu">
       <body>
         <SettingsProvider>
-          <AppHeader />
-          <DemoBanner />
-          {children}
+          <LearningProvider>
+            <a href="#main" className="skip-link">Skip to content</a>
+            <AppHeader />
+            <DemoBanner />
+            <TestModeBanner />
+            <div id="main">{children}</div>
+          </LearningProvider>
         </SettingsProvider>
       </body>
     </html>

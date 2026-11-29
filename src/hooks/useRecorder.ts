@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SpeechError } from "@/lib/speechErrors";
 
-const MAX_RECORDING_MS = 30_000; // Sarvam's REST API is meant for clips under 30 s
+const DEFAULT_MAX_MS = 30_000; // Sarvam's REST API is meant for clips under 30 s
 const PREFERRED_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
 
 function pickMimeType(): string | undefined {
@@ -21,7 +21,17 @@ function micError(err: unknown): SpeechError {
   return new SpeechError("mic_unavailable");
 }
 
-export function useRecorder() {
+type RecorderOptions = {
+  maxMs?: number;
+  /** Called with the audio if recording stops itself at maxMs. */
+  onAutoStop?: (blob: Blob) => void;
+};
+
+export function useRecorder({ maxMs = DEFAULT_MAX_MS, onAutoStop }: RecorderOptions = {}) {
+  const onAutoStopRef = useRef(onAutoStop);
+  useEffect(() => {
+    onAutoStopRef.current = onAutoStop;
+  }, [onAutoStop]);
   const [recording, setRecording] = useState(false);
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -69,8 +79,11 @@ export function useRecorder() {
     recorder.onstop = () => {
       const blob = new Blob(chunksRef.current, { type: recorder.mimeType || mimeType || "audio/webm" });
       chunksRef.current = [];
-      stopResolverRef.current?.(blob);
+      const resolve = stopResolverRef.current;
       stopResolverRef.current = null;
+      if (resolve) resolve(blob);
+      else onAutoStopRef.current?.(blob); // stopped itself at the time limit
+
       cleanup();
     };
     recorderRef.current = recorder;
@@ -92,8 +105,8 @@ export function useRecorder() {
     setRecording(true);
     timerRef.current = setTimeout(() => {
       if (recorder.state === "recording") recorder.stop();
-    }, MAX_RECORDING_MS);
-  }, [cleanup]);
+    }, maxMs);
+  }, [cleanup, maxMs]);
 
   /** Stops recording and resolves with the recorded audio. */
   const stop = useCallback((): Promise<Blob> => {

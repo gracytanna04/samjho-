@@ -1,0 +1,74 @@
+# Samjho project status
+
+Last updated: 29 Nov 2026. Status words: **Not started · In progress · Implemented · Tested · Blocked**.
+"Tested" means automated tests and/or scripted browser journeys were actually run. Anything needing
+a real Sarvam key is marked **Blocked (needs key)** until it is tried on a real machine with a key.
+
+## Features
+
+| Area | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| UI | Design system (palette, Manrope + Noto Sans scripts, tokens, buttons, focus) | Tested | Screens checked at 390, 820, 1366 px; no sideways scrolling |
+| UI | Bento home: hero + Talk to Samjho, Learn, Check, progress ring, Family, trust | Tested | Progress shows only saved data |
+| UI | Custom language menu (keyboard: arrows, Enter, Escape) | Tested | |
+| UI | Hand-made SVG illustrations (hero, 5 concepts, safety, family) | Implemented | Decorative, never animated |
+| UI | Accessibility: 48px+ targets, skip link, aria-live, reduced motion | Implemented | Screen-reader pass with a real reader not yet done |
+| Voice | Mic recording, real level waveform, 30 s auto-stop (audio kept) | Tested | Chrome with fake mic |
+| Voice | Server STT route → Sarvam `saaras:v4`, `gu-IN` | Implemented / Blocked (needs key) | Request format unit-tested; sandbox can't reach Sarvam |
+| Voice | Server TTS route → Sarvam `bulbul:v4-flash`, voice `pooja_gu_conversational` | Implemented / Blocked (needs key) | Request format unit-tested |
+| Voice | Transcript edit, typed-question fallback, retry, replay, stop | Tested | Simulated server responses in browser |
+| Voice | Errors: mic denied, no mic, empty audio, timeout, network, auth, rate limit | Tested | Unit + browser |
+| Voice | Secret-number redaction (server and client) | Tested | Not perfect: hides any run of 3+ digits except 1930 |
+| Voice | Keyless demo mode, clearly labelled | Tested | |
+| Learning | 5 concept packs (gu + en): ladder, alternatives, facts, myths, scenario, rubric, misconceptions, recall, safety notes | Tested | 92 pack tests; **native-speaker + banking review pending** |
+| Learning | Explanation ladder + "Explain differently" | Tested | Journey 1 |
+| Learning | Teach-back with deterministic rubric (voice or text) | Tested | Journey 1 |
+| Learning | Adaptive: targeted re-explanation + new analogy + new question | Tested | Journey 1 |
+| Memory | Progress v2 (status, levels seen, helpful style, attempts, misconceptions, schedule) | Tested | localStorage; v1 auto-migrated |
+| Memory | Spaced repetition 1 → 3 → 7 → 21 days; fail → step back + tomorrow | Tested | Unit + Journey 4 |
+| Memory | Developer test mode (simulated date) | Tested | Always shown with a striped banner |
+| Safety | Deterministic situation analysis (13 signals + money lost) | Tested | 34 tests; no scores; KYC not auto-flagged |
+| Safety | Clarifying questions, warning signs, why it matters, safe steps, 1930 / cybercrime.gov.in | Tested | Journey 3 |
+| Safety | RUKO button (stops audio, recording, requests; shows guidance) | Tested | Talk + Check screens |
+| Family | Family Voice: consent required, record, preview, save, play, replace, delete, retention toggle | Tested | IndexedDB, never leaves device |
+| Family | Family learning report: opt-in, copy/share only on tap, revoke | Implemented | Unit-tested text builder |
+| Privacy | Delete all my data (settings, progress, family, test clock) | Implemented | |
+| Multilingual | Language registry with STT/TTS/content flags; 9 planned languages hidden | Tested | Shown honestly in Settings as "Planned" |
+| Multilingual | Hindi, Marathi and Phase 3 content packs | Not started | Needs native writers and reviewers |
+| AI | LLM-assisted teach-back / intent | Not started | Interface exists; deterministic rules are the fallback and source of truth |
+| Notifications | Revision reminders | Not started | Needs permission + real scheduling |
+
+## Environment variables
+
+| Name | Required | Default |
+| --- | --- | --- |
+| `SARVAM_API_KEY` | For live voice | none (demo mode) |
+| `SARVAM_STT_MODEL` | No | `saaras:v4` |
+| `SARVAM_TTS_MODEL` | No | `bulbul:v4-flash` |
+| `SARVAM_TTS_SPEAKER_GU` | No | `pooja_gu_conversational` |
+| `SARVAM_TTS_SPEAKER_EN` | No | `sanchita_en_companion` |
+
+## Tests (last run)
+
+- Unit: `npm test`: 197 tests in 11 files, all passing.
+- Type check `npx tsc --noEmit`, lint `npx eslint src`, production build `npm run build`: all clean.
+- Browser journeys (headless Chrome, `~/tools` scripts, not committed): 29 journey checks + 6 Family
+  Voice checks + 11 voice-state checks, all passing, no console errors.
+- Security: built client bundle scanned for the key name/header and a test key value: none found.
+
+## Known limitations
+
+- Real Sarvam speech has not been heard yet (no key in the build environment).
+- Keyword rubrics can miss unusual phrasing or be fooled by negation. They were tuned on the
+  example answers; real user testing will surface gaps.
+- All Gujarati text is an unreviewed draft.
+- Microphone needs `localhost` or `https`.
+- Progress is per-device (no account sync yet). The v2 format has `updatedAt` per concept so it can be
+  merged into a server later.
+
+## Next steps
+
+1. Add `SARVAM_API_KEY`, run the live voice journey in Gujarati, and judge the voice quality.
+2. Native Gujarati + banking review of `src/content/packs/*` and `src/i18n/*`.
+3. Small user test with 3–5 older adults; log answers the rubric misjudged and add keywords.
+4. Deploy to Vercel (https link for phones).

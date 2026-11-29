@@ -39,6 +39,23 @@ export type UiStrings = {
   progressOverall: string;
   progressEmpty: string;
   trustTitle: string;
+  greeting: string;
+  topicsCount: string;
+  inProgressLabel: string;
+  startRevision: string;
+  allCaughtUp: string;
+  rukoHint: string;
+  typeInstead: string;
+  typePlaceholder: string;
+  testModeTitle: string;
+  testModeBody: string;
+  testModeAdvance: string;
+  testModeReset: string;
+  languagesTitle: string;
+  languagesBody: string;
+  langStatusReady: string;
+  langStatusPlanned: string;
+  langSpeechNote: string;
   trustBody: string;
 
   // Voice
@@ -61,7 +78,6 @@ export type UiStrings = {
   demoNoAudio: string;
   dontSaySecrets: string;
   redactedNote: string;
-  stoppedNote: string;
   checkingVoice: string;
 
   // Errors
@@ -146,7 +162,7 @@ const gu: UiStrings = {
   settings: "સેટિંગ્સ",
 
   heroTitle: "બેંકિંગ સમજવું હવે વધુ સરળ.",
-  heroBody: "પ્રશ્ન પૂછો, તમારી ઝડપે શીખો, અને રોજના બેંકિંગમાં વધુ વિશ્વાસ અનુભવો.",
+  heroBody: "કંઈ પણ પૂછો. તમારી ઝડપે શીખો. દરેક નિર્ણયમાં વધુ સલામત રહો.",
   talkCta: "સમજો સાથે વાત કરો",
   talkHint: "ટાઇપ કરવાની જરૂર નથી, બસ બોલો",
   learn: "બેંકિંગ શીખો",
@@ -163,6 +179,23 @@ const gu: UiStrings = {
   progressOverall: "કુલ પ્રગતિ",
   progressEmpty: "તમે હજી કોઈ પાઠ શરૂ કર્યો નથી.",
   trustTitle: "તમારી સલામતી સૌથી પહેલાં.",
+  greeting: "નમસ્તે",
+  topicsCount: "5 વિષયો",
+  inProgressLabel: "ચાલુ પાઠ",
+  startRevision: "યાદ કરો",
+  allCaughtUp: "આજે યાદ કરવાનું કંઈ બાકી નથી.",
+  rukoHint: "શંકા લાગે તો રુકો. ઉતાવળ ન કરો.",
+  typeInstead: "અથવા લખીને પૂછો",
+  typePlaceholder: "દા.ત. OTP એટલે શું?",
+  testModeTitle: "ડેવલપર ટેસ્ટ મોડ",
+  testModeBody: "યાદ કરવાનું ટેસ્ટ કરવા તારીખ આગળ ધારો. આ સાચી તારીખ બદલતું નથી અને સ્પષ્ટ રીતે દેખાડાય છે.",
+  testModeAdvance: "1 દિવસ આગળ",
+  testModeReset: "સાચી તારીખ પર પાછા",
+  languagesTitle: "ભાષાઓ",
+  languagesBody: "ભાષા ત્યારે જ ઉમેરાય છે જ્યારે તેનો આખો શીખવાનો અને અવાજનો અનુભવ તપાસાઈ જાય.",
+  langStatusReady: "ઉપલબ્ધ (સમીક્ષા બાકી)",
+  langStatusPlanned: "આયોજિત",
+  langSpeechNote: "અવાજ સેવા",
   trustBody: "સમજો ક્યારેય તમારો OTP, UPI PIN, CVV કે પાસવર્ડ નહીં માંગે.",
 
   voiceTitle: "સમજો સાથે વાત કરો",
@@ -184,7 +217,6 @@ const gu: UiStrings = {
   demoNoAudio: "ડેમો: કોઈ ઑડિયો બનાવવામાં આવ્યો નથી.",
   dontSaySecrets: "તમારો OTP, PIN કે CVV ક્યારેય મોટેથી ન બોલો.",
   redactedNote: "કોડ કે કાર્ડ નંબર જેવા લાગતા અંકો છુપાવી દીધા છે.",
-  stoppedNote: "અટકાવ્યું. યાદ રાખો: OTP, PIN કે CVV કોઈને ન આપો.",
   checkingVoice: "અવાજ સેવા તપાસી રહ્યા છીએ...",
 
   errMicDenied: "માઇક્રોફોનની પરવાનગી નથી. બ્રાઉઝરના સેટિંગ્સમાં માઇક્રોફોન ચાલુ કરો.",
@@ -263,7 +295,7 @@ const en: UiStrings = {
   settings: "Settings",
 
   heroTitle: "Understand banking. Stay one step safer.",
-  heroBody: "Ask questions, learn at your own pace, and feel more confident with everyday banking.",
+  heroBody: "Ask anything. Learn at your own pace. Stay safer with every decision.",
   talkCta: "Talk to Samjho",
   talkHint: "No typing needed, just speak",
   learn: "Learn Banking",
@@ -280,6 +312,23 @@ const en: UiStrings = {
   progressOverall: "Overall progress",
   progressEmpty: "You haven't started a lesson yet.",
   trustTitle: "Your safety comes first.",
+  greeting: "Namaste",
+  topicsCount: "5 topics",
+  inProgressLabel: "In progress",
+  startRevision: "Revise now",
+  allCaughtUp: "Nothing due for revision today.",
+  rukoHint: "If something feels wrong, stop. Don't rush.",
+  typeInstead: "Or type your question",
+  typePlaceholder: "e.g. What is an OTP?",
+  testModeTitle: "Developer test mode",
+  testModeBody: "Simulate the date moving forward to test revision. This never changes the real date and is always clearly shown.",
+  testModeAdvance: "Move 1 day ahead",
+  testModeReset: "Back to the real date",
+  languagesTitle: "Languages",
+  languagesBody: "A language is only offered once its full learning and voice journey has been written, reviewed and tested.",
+  langStatusReady: "Available (review pending)",
+  langStatusPlanned: "Planned",
+  langSpeechNote: "Speech service",
   trustBody: "Samjho will never ask you for your OTP, UPI PIN, CVV or password.",
 
   voiceTitle: "Talk to Samjho",
@@ -301,7 +350,6 @@ const en: UiStrings = {
   demoNoAudio: "Demo: no audio was generated.",
   dontSaySecrets: "Never say your OTP, PIN or CVV out loud.",
   redactedNote: "Numbers that looked like a code or card number were hidden.",
-  stoppedNote: "Stopped. Remember: never share an OTP, PIN or CVV.",
   checkingVoice: "Checking the voice service...",
 
   errMicDenied: "Microphone permission is off. Allow the microphone in your browser settings.",

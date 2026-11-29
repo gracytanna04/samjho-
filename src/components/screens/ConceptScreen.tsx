@@ -1,93 +1,275 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import { AlertCircle, Lightbulb, Loader2, Mic, MessageCircle, Play, ScrollText, Square, Users } from "lucide-react";
-import { useSettings } from "../SettingsProvider";
-import { ScreenHeader } from "../ui/ScreenHeader";
-import { CONCEPT_ICONS } from "./LearnScreen";
-import { getConcept, contentLanguage, type ConceptId } from "@/content/concepts";
-import { HttpSpeechOutput } from "@/providers/browser/httpSpeech";
-import { playAudio, stopAudio } from "@/lib/audioPlayer";
-import { useAudioPlayback } from "@/hooks/useAudioPlayback";
-import { SpeechError, speechErrorMessage, type SpeechErrorCode } from "@/lib/speechErrors";
+// A full lesson: explanation ladder → teach-back → adaptive re-explanation → saved progress.
 
-const tts = new HttpSpeechOutput();
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, BookOpenCheck, CheckCircle2, ChevronDown, CircleAlert, Lightbulb, RefreshCw, ScrollText, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { useSettings } from "../SettingsProvider";
+import { useLearning } from "../LearningProvider";
+import { ScreenHeader } from "../ui/ScreenHeader";
+import { ListenButton } from "../ListenButton";
+import { AnswerInput } from "../AnswerInput";
+import { ConceptArt } from "../illustrations";
+import { CONCEPT_ICONS } from "./LearnScreen";
+import { contentLanguage, type ConceptId } from "@/content/concepts";
+import { getPack } from "@/content/packs";
+import { evaluateAnswer, type Evaluation } from "@/engine/evaluate";
+import { recordLevelSeen, recordTeachBack, type ExplanationStyle } from "@/lib/progress";
+import { getLearningStrings } from "@/i18n/learning";
+import { formatDate } from "@/lib/format";
+
+type Question = { text: string; pointIds?: string[] };
 
 export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
-  const { t, settings, voiceMode } = useSettings();
-  const concept = getConcept(conceptId)!;
+  const { settings } = useSettings();
   const lang = contentLanguage(settings.language);
-  const text = concept.text[lang];
-  const playback = useAudioPlayback();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<SpeechErrorCode | null>(null);
+  const l = getLearningStrings(settings.language);
+  const pack = getPack(conceptId, lang);
+  const { progress, update } = useLearning();
+  const entry = progress.concepts[conceptId];
 
-  async function listen() {
-    setError(null);
-    setLoading(true);
-    try {
-      const audio = await tts.speak(text.voiceAnswer, settings.language);
-      setLoading(false);
-      await playAudio(audio);
-    } catch (err) {
-      setLoading(false);
-      setError(err instanceof SpeechError ? err.code : "provider_error");
+  const [step, setStep] = useState(0); // 0 simple, 1 analogy, 2 story, 3 teach-back, 4 done
+  const [altIndex, setAltIndex] = useState<number | null>(null);
+  const [lastStyle, setLastStyle] = useState<ExplanationStyle>("simple");
+  const [question, setQuestion] = useState<Question>({ text: pack.teachBack.question });
+  const [attempt, setAttempt] = useState(0);
+  const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
+  const [inputKey, setInputKey] = useState(0);
+
+  const ladder = useMemo(
+    () => [
+      { style: "simple" as const, label: l.level1, text: pack.simple, icon: <Lightbulb size={20} /> },
+      { style: "analogy" as const, label: l.level2, text: pack.analogy, icon: <Users size={20} /> },
+      { style: "story" as const, label: l.level3, text: pack.story, icon: <ScrollText size={20} /> },
+    ],
+    [l, pack],
+  );
+
+  function goTo(next: number) {
+    const current = step <= 2 ? ladder[step].style : null;
+    const target = next <= 2 ? ladder[next].style : null;
+    setAltIndex(null);
+    setStep(next);
+    if (target) setLastStyle(target);
+    // The level the user just read, and the one they move to, count as seen.
+    update((p, now) => {
+      let out = current ? recordLevelSeen(p, conceptId, current, now) : p;
+      if (target) out = recordLevelSeen(out, conceptId, target, now);
+      return out;
+    });
+  }
+
+  function explainDifferently() {
+    const nextAlt = altIndex === null ? attempt % pack.alternatives.length : (altIndex + 1) % pack.alternatives.length;
+    setAltIndex(nextAlt);
+    setLastStyle("alternative");
+    update((p, now) => recordLevelSeen(p, conceptId, "alternative", now));
+  }
+
+  function onAnswer(answer: string) {
+    const result = evaluateAnswer(answer, pack.teachBack.rubric, pack.teachBack.misconceptions, question.pointIds);
+    setEvaluation(result);
+    update((p, now) =>
+      recordTeachBack(
+        p,
+        conceptId,
+        {
+          verdict: result.verdict,
+          missingPointIds: result.missing.map((m) => m.id),
+          misconceptionIds: result.misconceptions.map((m) => m.id),
+          lastStyle,
+        },
+        now,
+      ),
+    );
+    if (result.verdict === "understood") {
+      setStep(4);
     }
   }
 
-  const steps = [
-    { icon: <Lightbulb size={20} />, label: t.stepSimple },
-    { icon: <Users size={20} />, label: t.stepAnalogy },
-    { icon: <ScrollText size={20} />, label: t.stepStory },
-    { icon: <MessageCircle size={20} />, label: t.stepTeachBack },
-  ];
+  /** After a miss: a different explanation and a different question. */
+  function tryNextQuestion() {
+    const next = pack.recall[attempt % pack.recall.length];
+    setQuestion({ text: next.question, pointIds: next.rubricPointIds });
+    setAttempt((a) => a + 1);
+    setEvaluation(null);
+    setInputKey((k) => k + 1);
+  }
+
+  const progressPct = Math.round((Math.min(step, 4) / 4) * 100);
+  const nextReview = entry?.nextReviewAt ? formatDate(entry.nextReviewAt, settings.language) : null;
 
   return (
-    <main className="page page--narrow">
-      <ScreenHeader title={text.title} subtitle={text.summary} icon={CONCEPT_ICONS[concept.id]} backHref="/learn" />
+    <main className="page page--narrow lesson">
+      <ScreenHeader title={pack.title} subtitle={pack.tagline} icon={CONCEPT_ICONS[conceptId]} backHref="/learn" />
 
-      <section className="card answer-card">
-        <p className="answer-card__text" lang={lang}>{text.voiceAnswer}</p>
-        {voiceMode === "live" ? (
+      <div className="lesson__meta">
+        <span className={`status-pill status-pill--${entry?.status ?? "new"}`}>
+          {entry?.status === "learned" ? l.statusLearned : entry ? l.statusInProgress : l.statusNew}
+        </span>
+        {entry?.status === "learned" && nextReview && <span className="muted small">{l.dueOn(nextReview)}</span>}
+      </div>
+
+      <div className="lesson-progress" aria-hidden="true">
+        <span style={{ width: `${progressPct}%` }} />
+      </div>
+
+      {step <= 2 && (
+        <section className="lesson-card" aria-live="polite">
+          <div className="lesson-card__art">
+            <ConceptArt conceptId={conceptId} />
+          </div>
+          <ol className="ladder" aria-label={l.levelHint}>
+            {ladder.map((s, i) => (
+              <li key={s.style}>
+                <button
+                  type="button"
+                  className={`ladder__step${i === step ? " is-current" : ""}${i < step ? " is-done" : ""}`}
+                  onClick={() => goTo(i)}
+                  aria-current={i === step ? "step" : undefined}
+                >
+                  <span className="ladder__icon">{i < step ? <CheckCircle2 size={18} /> : s.icon}</span>
+                  <span>{s.label}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <p className="muted small">{l.stepOf(step + 1, 4)}</p>
+          <h2 className="lesson-card__title">{ladder[step].label}</h2>
+          <p className="lesson-card__text" lang={lang}>{ladder[step].text}</p>
           <div className="row">
-            {playback.playing ? (
-              <button type="button" className="btn btn--danger" onClick={stopAudio}>
-                <Square size={16} fill="currentColor" aria-hidden="true" />
-                {t.stop}
+            <ListenButton text={ladder[step].text} />
+            <button type="button" className="btn btn--ghost" onClick={explainDifferently}>
+              <RefreshCw size={18} aria-hidden="true" />
+              {l.explainDifferently}
+            </button>
+          </div>
+          {altIndex !== null && (
+            <div className="alt-explanation" aria-live="polite">
+              <p className="alt-explanation__label"><Sparkles size={16} aria-hidden="true" /> {l.anotherWay}</p>
+              <p lang={lang}>{pack.alternatives[altIndex]}</p>
+              <ListenButton text={pack.alternatives[altIndex]} compact />
+            </div>
+          )}
+          <div className="lesson-nav">
+            {step > 0 && (
+              <button type="button" className="btn btn--secondary" onClick={() => goTo(step - 1)}>
+                <ArrowLeft size={18} aria-hidden="true" /> {l.previous}
+              </button>
+            )}
+            {step < 2 ? (
+              <button type="button" className="btn btn--primary" onClick={() => goTo(step + 1)}>
+                {l.next} <ArrowRight size={18} aria-hidden="true" />
               </button>
             ) : (
-              <button type="button" className="btn btn--primary" onClick={listen} disabled={loading}>
-                {loading ? <Loader2 size={18} className="spin" aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
-                {t.replay}
+              <button type="button" className="btn btn--accent" onClick={() => goTo(3)}>
+                <BookOpenCheck size={18} aria-hidden="true" /> {l.checkUnderstanding}
               </button>
             )}
           </div>
-        ) : (
-          voiceMode === "demo" && <p className="label-demo">{t.demoNoAudio}</p>
-        )}
-        {error && (
-          <p className="error-text">
-            <AlertCircle size={18} aria-hidden="true" /> {speechErrorMessage(error, t)}
-          </p>
-        )}
-      </section>
+        </section>
+      )}
 
-      <section className="card">
-        <h2 className="card__title">{t.lessonPlanTitle}</h2>
-        <ol className="stepper">
-          {steps.map((s, i) => (
-            <li key={i} className="stepper__item">
-              <span className="stepper__icon">{s.icon}</span>
-              <span>{s.label}</span>
-            </li>
+      {step === 3 && (
+        <section className="lesson-card teachback">
+          <p className="muted small">{l.stepOf(4, 4)}</p>
+          <h2 className="lesson-card__title">{l.teachBackTitle}</h2>
+          <p className="muted">{l.teachBackIntro}</p>
+          <p className="teachback__question" lang={lang}>{question.text}</p>
+          <ListenButton text={question.text} compact />
+
+          {!evaluation && (
+            <AnswerInput key={inputKey} id="teachback-answer" label={l.teachBackTitle} onSubmit={onAnswer} />
+          )}
+
+          {evaluation && evaluation.verdict !== "understood" && (
+            <div className="feedback" aria-live="polite">
+              <p className={`feedback__headline feedback__headline--${evaluation.verdict}`}>
+                {evaluation.verdict === "partial" ? l.resultPartial : l.resultNotYet}
+              </p>
+              {evaluation.covered.length > 0 && (
+                <div className="feedback__block feedback__block--good">
+                  <h3><CheckCircle2 size={18} aria-hidden="true" /> {l.youGotRight}</h3>
+                  <ul>{evaluation.covered.map((p) => <li key={p.id}>{p.label}</li>)}</ul>
+                </div>
+              )}
+              {evaluation.misconceptions.length > 0 && (
+                <div className="feedback__block feedback__block--warn">
+                  <h3><CircleAlert size={18} aria-hidden="true" /> {l.letsFix}</h3>
+                  {evaluation.misconceptions.map((m) => <p key={m.id} lang={lang}>{m.correction}</p>)}
+                </div>
+              )}
+              {evaluation.missing.filter((p) => p.required).length > 0 && (
+                <div className="feedback__block">
+                  <h3><Lightbulb size={18} aria-hidden="true" /> {l.stillMissing}</h3>
+                  {evaluation.missing
+                    .filter((p) => p.required)
+                    .map((p) => (
+                      <div key={p.id} className="feedback__missing">
+                        <strong>{p.label}</strong>
+                        <p lang={lang}>{p.explainIfMissing}</p>
+                        <ListenButton text={p.explainIfMissing} compact />
+                      </div>
+                    ))}
+                </div>
+              )}
+              <div className="alt-explanation">
+                <p className="alt-explanation__label"><Sparkles size={16} aria-hidden="true" /> {l.anotherWay}</p>
+                <p lang={lang}>{pack.alternatives[attempt % pack.alternatives.length]}</p>
+              </div>
+              <button type="button" className="btn btn--primary" onClick={tryNextQuestion}>
+                <ArrowRight size={18} aria-hidden="true" /> {l.tryQuestion}
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {step === 4 && (
+        <section className="lesson-card lesson-done" aria-live="polite">
+          <CheckCircle2 size={56} className="lesson-done__icon" aria-hidden="true" />
+          <h2 className="lesson-card__title">{l.lessonDone}</h2>
+          <p>{l.resultUnderstood}</p>
+          {evaluation && evaluation.covered.length > 0 && (
+            <ul className="check-list">{evaluation.covered.map((p) => <li key={p.id}><CheckCircle2 size={18} aria-hidden="true" /> {p.label}</li>)}</ul>
+          )}
+          <p className="muted">{l.lessonDoneBody}</p>
+          {nextReview && <p className="next-review">{l.nextReview}: <strong>{nextReview}</strong></p>}
+          <div className="row">
+            <Link href="/learn" className="btn btn--primary">{l.backToTopics}</Link>
+          </div>
+        </section>
+      )}
+
+      <section className="lesson-extras">
+        <details className="disclosure">
+          <summary>{l.keyFacts}<ChevronDown size={20} aria-hidden="true" /></summary>
+          <ul>{pack.facts.map((f) => <li key={f} lang={lang}>{f}</li>)}</ul>
+        </details>
+        <details className="disclosure">
+          <summary>{l.myths}<ChevronDown size={20} aria-hidden="true" /></summary>
+          {pack.misunderstandings.map((m) => (
+            <div key={m.myth} className="myth">
+              <p lang={lang}><span className="myth__tag myth__tag--myth">{l.myth}</span> {m.myth}</p>
+              <p lang={lang}><span className="myth__tag myth__tag--truth">{l.truth}</span> {m.truth}</p>
+            </div>
           ))}
-        </ol>
-        <p className="muted">{t.lessonComing}</p>
-        <Link href="/talk" className="btn btn--secondary">
-          <Mic size={18} aria-hidden="true" />
-          {t.askAboutThis}
-        </Link>
+        </details>
+        <details className="disclosure">
+          <summary>{l.scenario}<ChevronDown size={20} aria-hidden="true" /></summary>
+          <p lang={lang}>{pack.scenario.situation}</p>
+          <p lang={lang}><strong>{pack.scenario.question}</strong></p>
+          <details className="reveal">
+            <summary>{l.showSafeAnswer}</summary>
+            <p lang={lang}>{pack.scenario.safeAnswer}</p>
+          </details>
+        </details>
+        <details className="disclosure">
+          <summary><span><ShieldCheck size={18} aria-hidden="true" /> {l.safetyNotes}</span><ChevronDown size={20} aria-hidden="true" /></summary>
+          <ul>{pack.safetyNotes.map((n) => <li key={n} lang={lang}>{n}</li>)}</ul>
+        </details>
+        {!pack.reviewed && <p className="note small">{l.reviewedDraft}</p>}
       </section>
     </main>
   );

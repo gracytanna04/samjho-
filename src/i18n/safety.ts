@@ -1,0 +1,243 @@
+// All text for the scam-safety feature, per language.
+// NOTE: Gujarati text is a first draft and needs native-speaker review.
+
+export type SafetyLang = "gu" | "en";
+
+export type SignalId =
+  | "share_otp"
+  | "share_pin"
+  | "share_cvv_card"
+  | "share_password"
+  | "approve_collect_request"
+  | "click_link"
+  | "install_app"
+  | "kyc_update"
+  | "account_block_threat"
+  | "urgency_pressure"
+  | "impersonation"
+  | "prize_refund"
+  | "send_money"
+  | "money_lost";
+
+export type StepId =
+  | "no_secrets"
+  | "no_approve"
+  | "hang_up"
+  | "no_links_apps"
+  | "call_bank"
+  | "report"
+  | "lost_1930"
+  | "lost_portal"
+  | "lost_block"
+  | "verify_official"
+  | "receive_no_pin";
+
+export type SafetyStrings = {
+  title: string;
+  subtitle: string;
+  inputLabel: string;
+  placeholder: string;
+  check: string;
+  examplesTitle: string;
+  speak: string;
+  stopRecording: string;
+  listening: string;
+  transcribing: string;
+  voiceNeedsLive: string;
+  levelHigh: string;
+  levelSuspicious: string;
+  levelUnclear: string;
+  levelSafe: string;
+  warningSignsTitle: string;
+  whyTitle: string;
+  stepsTitle: string;
+  clarifyTitle: string;
+  clarifyHint: string;
+  reportTitle: string;
+  report1930: string;
+  reportPortal: string;
+  uncertainty: string;
+  listen: string;
+  beforeTitle: string;
+  ruko: string;
+  rukoAria: string;
+  rukoTitle: string;
+  rukoBody: string;
+  redactedNote: string;
+  clear: string;
+  signals: Record<SignalId, string>;
+  steps: Record<StepId, string>;
+  why: { high: string; suspicious: string; unclear: string; safe: string };
+  clarify: { who: string; what: string; money: string };
+};
+
+const gu: SafetyStrings = {
+  title: "શંકાસ્પદ સ્થિતિ તપાસો",
+  subtitle: "શું થયું તે બોલો અથવા લખો. સમજો ચેતવણીના સંકેતો અને સલામત પગલાં બતાવશે.",
+  inputLabel: "શું થયું?",
+  placeholder: "દા.ત. કોઈએ ફોન કરીને બેંકમાંથી બોલું છું કહી OTP માંગ્યો.",
+  check: "તપાસો",
+  examplesTitle: "ઉદાહરણ પસંદ કરો",
+  speak: "બોલીને કહો",
+  stopRecording: "બોલી લીધું",
+  listening: "સાંભળી રહ્યું છે...",
+  transcribing: "તમારી વાત લખાઈ રહી છે...",
+  voiceNeedsLive: "બોલીને કહેવા માટે લાઇવ મોડ જરૂરી છે. હમણાં લખીને કહો.",
+  levelHigh: "ખૂબ જોખમી: હમણાં જ અટકો",
+  levelSuspicious: "શંકાસ્પદ લાગે છે",
+  levelUnclear: "થોડી વધુ માહિતી જોઈએ",
+  levelSafe: "સામાન્ય બેંકિંગ પગલું લાગે છે",
+  warningSignsTitle: "ચેતવણીના સંકેતો",
+  whyTitle: "આ કેમ મહત્વનું છે",
+  stepsTitle: "હવે શું કરવું",
+  clarifyTitle: "થોડા પ્રશ્નો",
+  clarifyHint: "જવાબ તમારી વાતમાં ઉમેરવા પ્રશ્ન પર ટૅપ કરો.",
+  reportTitle: "ફરિયાદ ક્યાં કરવી",
+  report1930: "રાષ્ટ્રીય સાયબર ક્રાઇમ હેલ્પલાઇન 1930 પર ફોન કરો",
+  reportPortal: "cybercrime.gov.in પર ફરિયાદ નોંધાવો",
+  uncertainty: "સમજો ફોન કૉલ સાંભળી શકતું નથી, કૉલ કરનારની ઓળખ ચકાસી શકતું નથી અને દરેક છેતરપિંડી પકડવાની ખાતરી આપી શકતું નથી. શંકા હોય તો બેંકને જાતે ફોન કરો.",
+  listen: "સાંભળો",
+  beforeTitle: "કોઈ પણ સ્થિતિમાં પહેલાં આ યાદ રાખો",
+  ruko: "રુકો",
+  rukoAria: "રુકો: ઑડિયો બંધ કરો અને તરત સલામતી માર્ગદર્શન જુઓ",
+  rukoTitle: "અટકો. ઉતાવળ ન કરો.",
+  rukoBody: "કોઈ OTP, PIN, CVV કે પાસવર્ડ ન આપો. ફોન મૂકી દો. પછી પાસબુક કે કાર્ડ પરના નંબર પર બેંકને જાતે ફોન કરો.",
+  redactedNote: "કોડ કે કાર્ડ નંબર જેવા લાગતા અંકો છુપાવી દીધા છે. આવા નંબર ક્યાંય ન લખો.",
+  clear: "સાફ કરો",
+  signals: {
+    share_otp: "કોઈ તમારો OTP માંગે છે. બેંક ક્યારેય OTP માંગતી નથી.",
+    share_pin: "કોઈ તમારો PIN માંગે છે. PIN ફક્ત તમારે જ જાણવો જોઈએ.",
+    share_cvv_card: "કોઈ CVV કે કાર્ડની વિગતો માંગે છે. આ ગુપ્ત માહિતી છે.",
+    share_password: "કોઈ પાસવર્ડ માંગે છે. બેંક ક્યારેય પાસવર્ડ માંગતી નથી.",
+    approve_collect_request: "પૈસા મેળવવા માટે મંજૂરી કે PIN માંગવામાં આવે છે. પૈસા મેળવવા PIN ક્યારેય જરૂરી નથી.",
+    click_link: "લિંક પર ક્લિક કરવાનું કહે છે. ખોટી લિંક તમારી માહિતી ચોરી શકે છે.",
+    install_app: "કોઈ ઍપ ઇન્સ્ટૉલ કરવા કે સ્ક્રીન શેર કરવાનું કહે છે. આથી તે તમારો ફોન જોઈ કે ચલાવી શકે છે.",
+    kyc_update: "KYC અપડેટની વાત છે. સાચું KYC ફક્ત બેંકની શાખા કે સત્તાવાર ઍપથી થાય છે.",
+    account_block_threat: "ખાતું બ્લૉક થવાની ધમકી આપે છે. ડરાવીને ઉતાવળ કરાવવી એ સામાન્ય યુક્તિ છે.",
+    urgency_pressure: "તરત કરવાનું દબાણ કરે છે. સાચી બેંક આવી ઉતાવળ કરાવતી નથી.",
+    impersonation: "પોતાને બેંક, RBI, પોલીસ કે સરકારી અધિકારી કહે છે. ફોન પર ઓળખ ચકાસી શકાતી નથી.",
+    prize_refund: "ઇનામ, લૉટરી, કૅશબૅક કે રિફંડની વાત છે. આવી લાલચ સામાન્ય છેતરપિંડી છે.",
+    send_money: "પૈસા મોકલવા કે ફી ભરવાનું કહે છે.",
+    money_lost: "પૈસા કપાઈ ગયા હોય તેવું લાગે છે. તરત પગલાં લેવાથી પૈસા બચવાની શક્યતા વધે છે.",
+  },
+  steps: {
+    no_secrets: "OTP, UPI PIN, CVV કે પાસવર્ડ કોઈને ન આપો.",
+    no_approve: "અણધારી પેમેન્ટ વિનંતી મંજૂર ન કરો. પૈસા મેળવવા PIN ક્યારેય જરૂરી નથી.",
+    hang_up: "વાત બંધ કરો. ફોન મૂકી દો કે મેસેજનો જવાબ ન આપો.",
+    no_links_apps: "અજાણી લિંક પર ક્લિક ન કરો અને અજાણી ઍપ ઇન્સ્ટૉલ ન કરો.",
+    call_bank: "પાસબુક, કાર્ડ કે સત્તાવાર ઍપ પરના નંબર પર બેંકને જાતે ફોન કરો.",
+    report: "છેતરપિંડીની શંકા હોય તો 1930 પર ફોન કરો અથવા cybercrime.gov.in પર ફરિયાદ કરો.",
+    lost_1930: "તરત જ 1930 પર ફોન કરો. જેટલું વહેલું, એટલું સારું.",
+    lost_portal: "cybercrime.gov.in પર ફરિયાદ નોંધાવો.",
+    lost_block: "બેંકને ફોન કરીને કાર્ડ અને UPI તરત બંધ કરાવો.",
+    verify_official: "તો પણ, શંકા લાગે તો બેંકની શાખા કે સત્તાવાર નંબર પર ખાતરી કરો.",
+    receive_no_pin: "પૈસા મેળવવા માટે PIN દાખલ કરવાની જરૂર નથી. PIN ફક્ત પૈસા મોકલવા માટે છે.",
+  },
+  why: {
+    high: "આ માહિતી કે મંજૂરીથી કોઈ તમારા ખાતામાંથી પૈસા કાઢી શકે છે. એક વખત પૈસા ગયા પછી પાછા મેળવવા મુશ્કેલ છે.",
+    suspicious: "આ સ્થિતિમાં છેતરપિંડીના સામાન્ય સંકેતો છે. આગળ વધતા પહેલાં બેંક સાથે જાતે ખાતરી કરો.",
+    unclear: "સલાહ આપતા પહેલાં થોડું વધુ જાણવું જરૂરી છે.",
+    safe: "આ સામાન્ય બેંકિંગ પગલું લાગે છે, પણ કોઈ OTP કે PIN માંગે તો તરત અટકો.",
+  },
+  clarify: {
+    who: "કોણે સંપર્ક કર્યો: ફોન, SMS, WhatsApp કે રૂબરૂ?",
+    what: "તેઓ શું કરવાનું કહે છે: કોડ આપવો, લિંક ખોલવી, પૈસા ભરવા કે ઍપ ઇન્સ્ટૉલ કરવી?",
+    money: "શું તમારા ખાતામાંથી પૈસા કપાઈ ગયા છે?",
+  },
+};
+
+const en: SafetyStrings = {
+  title: "Check a Suspicious Situation",
+  subtitle: "Say or type what happened. Samjho will show warning signs and safe next steps.",
+  inputLabel: "What happened?",
+  placeholder: "e.g. Someone called saying they are from my bank and asked for my OTP.",
+  check: "Check",
+  examplesTitle: "Try an example",
+  speak: "Describe by voice",
+  stopRecording: "Done speaking",
+  listening: "Listening...",
+  transcribing: "Writing down what you said...",
+  voiceNeedsLive: "Describing by voice needs live mode. Please type for now.",
+  levelHigh: "High risk: stop now",
+  levelSuspicious: "Looks suspicious",
+  levelUnclear: "Need more details",
+  levelSafe: "Looks like a normal banking step",
+  warningSignsTitle: "Warning signs",
+  whyTitle: "Why it matters",
+  stepsTitle: "What to do now",
+  clarifyTitle: "A few questions",
+  clarifyHint: "Tap a question to add your answer to the description.",
+  reportTitle: "Where to report",
+  report1930: "Call the National Cyber Crime Helpline: 1930",
+  reportPortal: "File a complaint at cybercrime.gov.in",
+  uncertainty: "Samjho can't listen to calls, can't verify who is calling, and can't guarantee it will spot every scam. If in doubt, call your bank yourself.",
+  listen: "Listen",
+  beforeTitle: "In any situation, remember this first",
+  ruko: "RUKO",
+  rukoAria: "Ruko: stop audio and see immediate safety guidance",
+  rukoTitle: "Stop. Don't rush.",
+  rukoBody: "Don't share any OTP, PIN, CVV or password. Hang up. Then call your bank yourself using the number on your passbook or card.",
+  redactedNote: "Numbers that looked like a code or card number were hidden. Never type such numbers anywhere.",
+  clear: "Clear",
+  signals: {
+    share_otp: "Someone is asking for your OTP. Banks never ask for your OTP.",
+    share_pin: "Someone is asking for your PIN. Only you should ever know your PIN.",
+    share_cvv_card: "Someone is asking for your CVV or card details. This is secret information.",
+    share_password: "Someone is asking for a password. Banks never ask for passwords.",
+    approve_collect_request: "You are asked to approve a request or enter a PIN to receive money. You never need a PIN to receive money.",
+    click_link: "You are asked to click a link. Fake links can steal your details.",
+    install_app: "You are asked to install an app or share your screen. This can let them see or control your phone.",
+    kyc_update: "This is about a KYC update. Genuine KYC happens only through your bank branch or official app.",
+    account_block_threat: "They threaten that your account will be blocked. Scaring you into hurrying is a common trick.",
+    urgency_pressure: "They are pressuring you to act immediately. Real banks don't rush you like this.",
+    impersonation: "They claim to be from a bank, RBI, police or the government. You can't verify identity over the phone.",
+    prize_refund: "It mentions a prize, lottery, cashback or refund. Such offers are a common lure.",
+    send_money: "You are asked to send money or pay a fee.",
+    money_lost: "It sounds like money has already been taken. Acting quickly improves the chance of recovery.",
+  },
+  steps: {
+    no_secrets: "Don't share OTPs, UPI PINs, CVVs or passwords with anyone.",
+    no_approve: "Don't approve unexpected payment requests. You never need a PIN to receive money.",
+    hang_up: "Stop the conversation. Hang up or don't reply to the message.",
+    no_links_apps: "Don't click unknown links and don't install unknown apps.",
+    call_bank: "Call your bank yourself using the number on your passbook, card or official app.",
+    report: "If you suspect fraud, call 1930 or file a complaint at cybercrime.gov.in.",
+    lost_1930: "Call 1930 right away. The sooner, the better.",
+    lost_portal: "File a complaint at cybercrime.gov.in.",
+    lost_block: "Call your bank to block your card and UPI immediately.",
+    verify_official: "Even so, if anything feels wrong, confirm at your branch or on the official number.",
+    receive_no_pin: "You don't need to enter a PIN to receive money. A PIN is only for sending money.",
+  },
+  why: {
+    high: "With this information or approval, someone can take money from your account. Once money is gone it is hard to get back.",
+    suspicious: "This situation has common signs of fraud. Check with your bank yourself before doing anything.",
+    unclear: "We need a little more information before giving advice.",
+    safe: "This looks like a normal banking step, but stop immediately if anyone asks for an OTP or PIN.",
+  },
+  clarify: {
+    who: "Who contacted you: a call, SMS, WhatsApp or in person?",
+    what: "What are they asking you to do: share a code, click a link, pay, or install an app?",
+    money: "Has any money already been taken from your account?",
+  },
+};
+
+export const SAFETY_STRINGS: Record<SafetyLang, SafetyStrings> = { gu, en };
+
+export const SAFETY_EXAMPLES: Record<SafetyLang, string[]> = {
+  gu: [
+    "કોઈએ ફોન કરીને બેંકમાંથી બોલું છું કહી OTP માંગ્યો.",
+    "SMS આવ્યો કે આજે KYC અપડેટ નહીં કરો તો ખાતું બ્લૉક થશે, સાથે લિંક છે.",
+    "પૈસા મેળવવા માટે UPI PIN નાખવાનું કહે છે.",
+    "કસ્ટમર કેરવાળા AnyDesk ઍપ ઇન્સ્ટૉલ કરવાનું કહે છે.",
+    "લૉટરી જીત્યા છો, ઇનામ માટે ફી ભરો એવો ફોન આવ્યો.",
+    "મારા દીકરાએ UPI થી પૈસા મોકલ્યા, શું મારે PIN નાખવો પડે?",
+  ],
+  en: [
+    "Someone called saying they're from my bank and asked for my OTP.",
+    "I got an SMS saying my account will be blocked today unless I update KYC through a link.",
+    "They asked me to enter my UPI PIN to receive money.",
+    "Customer care asked me to install the AnyDesk app.",
+    "A caller said I won a lottery and must pay a fee to get the prize.",
+    "My son sent me money via UPI. Do I need to enter my PIN?",
+  ],
+};

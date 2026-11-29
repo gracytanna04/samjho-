@@ -9,7 +9,7 @@ Core journey: **TEACH → UNDERSTAND → REMEMBER → RECOGNISE → PROTECT**
 - **Phase A (redesign): done.** New design system, home screen, voice screen and all other screens.
 - **Phase B (Gujarati voice engine): built and tested with simulated responses.** It needs a real
   Sarvam API key on your computer for the final live test (see below).
-- Lessons with teach-back, recall scheduling and the scam checker are not built yet. See `PROJECT_LOG.md`.
+- Lessons with teach-back, revision scheduling, the scam checker, Family Voice and the family report are built and tested. See `PROJECT_STATUS.md`.
 
 ## Safety promises (apply from day one)
 
@@ -59,5 +59,6 @@ The microphone only works on `http://localhost` or an `https://` address. Openin
 | `src/providers/` | Interfaces for speech-to-text, text-to-speech and language AI, plus browser-side implementations. |
 | `src/server/speech/` | Server-only Sarvam code. The only place the API key is read. |
 | `src/app/api/speech/` | The server routes the browser calls: `status`, `transcribe`, `synthesize`. |
-| `src/content/` | Banking concept text (Gujarati and English). Needs native-speaker review. |
-| `src/hooks/` | Reusable browser logic: microphone recording, audio playback state, saved progress. |
+| `src/content/` | Banking concept packs (Gujarati and English) and their schema. Needs native-speaker review. |
+| `src/engine/` | Deterministic logic: teach-back evaluation and the scam-safety rules. |
+| `src/hooks/` | Reusable browser logic: microphone recording and audio playback state. |

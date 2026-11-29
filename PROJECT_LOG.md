@@ -1,5 +1,42 @@
 # Samjho project log
 
+## 2026-11-29 (evening): Full product build
+
+See `PROJECT_STATUS.md` for the feature-by-feature status table.
+
+**Completed work**
+- Learning engine: content schema (`src/content/schema.ts`), five concept packs in Gujarati and
+  English (`src/content/packs/`), deterministic rubric evaluator (`src/engine/evaluate.ts`), full lesson
+  screen with explanation ladder, "explain differently", teach-back by voice or text, feedback,
+  targeted re-explanation, and a new question after a miss.
+- Learning memory v2 (`src/lib/progress.ts`) with automatic v1 migration; spaced repetition
+  1/3/7/21 days; failed recall steps back and schedules tomorrow. Revision screen with recall questions.
+- Labelled developer test mode for simulated dates (`src/lib/clock.ts`).
+- Scam-safety engine (`src/engine/safety.ts`) and new Check screen with voice/text input, examples,
+  clarifying questions, safe steps, reporting links, and a reusable RUKO button.
+- Family Voice (IndexedDB, consent required, play/replace/delete, retention toggle) and opt-in family
+  learning report (copy/share only when tapped, revocable).
+- Multilingual registry for 11 languages with separate STT, TTS and content-ready flags; only Gujarati
+  and English are offered. Noto Sans fonts for all planned scripts.
+- Design refresh: new palette, Manrope, bento home, illustrations, status pills, skip link.
+- Talk screen: typed-question fallback, RUKO, and recordings that hit the 30 s limit are now kept.
+
+**Commands run**
+- `npm i @fontsource-variable/manrope @fontsource/noto-sans-{devanagari,bengali,tamil,telugu,kannada,gurmukhi,malayalam,oriya}`
+- `npm test`, `npx tsc --noEmit`, `npx eslint src`, `npm run build`, headless Chrome journey scripts
+
+**Tests passed**
+- 197/197 unit tests; all six end-to-end journeys (live speech simulated); Family Voice flow with a fake
+  microphone; no console errors; no sideways scrolling at 390/820/1366 px.
+
+**Decisions made**
+- Rubrics are deterministic keyword rules (reviewable data). AI can be added later behind
+  `LanguageUnderstandingProvider` but never overrides safety rules.
+- Parallel workstreams (content, safety, family) were built by separate agents with strict file
+  ownership, then integrated and tested together.
+
+---
+
 ## 2026-11-29: Phase A redesign + Phase B Gujarati voice engine
 
 **Completed work: Phase A (redesign)**

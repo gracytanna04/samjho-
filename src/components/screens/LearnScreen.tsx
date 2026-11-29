@@ -4,36 +4,50 @@ import Link from "next/link";
 import { BookOpen, ChevronRight, CreditCard, KeyRound, Lock, MessageSquareLock, UserCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { useSettings } from "../SettingsProvider";
+import { useLearning } from "../LearningProvider";
 import { ScreenHeader } from "../ui/ScreenHeader";
+import { ConceptArt } from "../illustrations";
 import { CONCEPTS, contentLanguage, type ConceptId } from "@/content/concepts";
+import { getPack } from "@/content/packs";
+import { getLearningStrings } from "@/i18n/learning";
 
 export const CONCEPT_ICONS: Record<ConceptId, ReactNode> = {
-  otp: <MessageSquareLock size={28} />,
-  "upi-pin": <KeyRound size={28} />,
-  kyc: <UserCheck size={28} />,
-  cvv: <CreditCard size={28} />,
-  "account-blocked": <Lock size={28} />,
+  otp: <MessageSquareLock size={26} />,
+  "upi-pin": <KeyRound size={26} />,
+  kyc: <UserCheck size={26} />,
+  cvv: <CreditCard size={26} />,
+  "account-blocked": <Lock size={26} />,
 };
 
 export function LearnScreen() {
   const { t, settings } = useSettings();
   const lang = contentLanguage(settings.language);
+  const l = getLearningStrings(settings.language);
+  const { progress } = useLearning();
+
   return (
     <main className="page">
       <ScreenHeader title={t.learnTitle} subtitle={t.learnSubtitle} icon={<BookOpen size={28} />} />
       <ul className="concept-grid">
-        {CONCEPTS.map((c) => (
-          <li key={c.id}>
-            <Link href={`/learn/${c.id}`} className="concept-card">
-              <span className="concept-card__icon">{CONCEPT_ICONS[c.id]}</span>
-              <span className="concept-card__body">
-                <span className="concept-card__title">{c.text[lang].title}</span>
-                <span className="concept-card__text">{c.text[lang].summary}</span>
-              </span>
-              <ChevronRight size={22} aria-hidden="true" className="concept-card__chevron" />
-            </Link>
-          </li>
-        ))}
+        {CONCEPTS.map((c, i) => {
+          const pack = getPack(c.id, lang);
+          const status = progress.concepts[c.id]?.status;
+          return (
+            <li key={c.id} className={i === 0 ? "concept-grid__feature" : undefined}>
+              <Link href={`/learn/${c.id}`} className="concept-card">
+                <span className="concept-card__art"><ConceptArt conceptId={c.id} /></span>
+                <span className="concept-card__body">
+                  <span className={`status-pill status-pill--${status ?? "new"}`}>
+                    {status === "learned" ? l.statusLearned : status ? l.statusInProgress : l.statusNew}
+                  </span>
+                  <span className="concept-card__title">{pack.title}</span>
+                  <span className="concept-card__text">{pack.tagline}</span>
+                </span>
+                <ChevronRight size={22} aria-hidden="true" className="concept-card__chevron" />
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </main>
   );
