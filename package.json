@@ -18,7 +18,8 @@
     "review:import": "node scripts/import-review-sheet.mjs",
     "study:summary": "node scripts/summarise-study.mjs",
     "evidence:sync": "node scripts/sync-evidence.mjs",
-    "prebuild": "node scripts/sync-evidence.mjs"
+    "prebuild": "node scripts/sync-evidence.mjs",
+    "verify": "npm run lint && tsc --noEmit && npm test && npm run check:secrets && npm run build"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
@@ -49,5 +50,8 @@
     "eslint-config-next": "16.4.6",
     "typescript": "^5",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20.9.0"
   }
 }

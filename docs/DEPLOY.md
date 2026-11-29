@@ -3,6 +3,20 @@
 Nothing here has been run. These steps publish code and create a public site, so they wait for your "go".
 Free tiers are enough (Vercel Hobby, GitHub free). Sarvam usage costs money once your free ₹100 credit is used.
 
+## 0. Check it builds cleanly (2–3 minutes)
+
+```
+npm ci
+npm run verify      # lint + types + 688 unit tests + key scan + production build
+```
+
+Verified 30 Nov 2026 on a fresh clone: `npm ci` and the production build pass with no `.env.local`.
+`vercel.json` pins the server to Mumbai (`bom1`), close to your users and to Sarvam. Node 20.9+ (`engines` in package.json).
+
+**Before you deploy, decide:** `NEXT_PUBLIC_CONTENT_GATE=strict` shows English until Gujarati is reviewed;
+`preview` shows the Gujarati drafts with a "draft" label. Leave `LLM_GRADER` and `ANTHROPIC_API_KEY` unset (they cost money).
+Set a monthly spend limit in the Sarvam dashboard: the server's daily budget counts per server instance, so it is a safety net, not a hard cap.
+
 ## 1. Push to GitHub
 
 Create an **empty private** repo on github.com called `samjho` (no README), then on your Mac:
