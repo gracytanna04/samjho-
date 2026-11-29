@@ -108,6 +108,7 @@ export const upiPinPack: Record<"gu" | "en", ConceptPack> = {
     voiceAnswer:
       "UPI PIN તમારા ખાતામાંથી પૈસા મોકલવાની મંજૂરી આપે છે. પૈસા મેળવવા માટે PIN ક્યારેય જરૂરી નથી. તમારો PIN ગુપ્ત રાખો, અને કોઈના કહેવાથી ક્યારેય દાખલ ન કરો.",
     reviewed: false,
+    reviewStatus: "draft",
   },
   en: {
     id: "upi-pin",
@@ -213,5 +214,6 @@ export const upiPinPack: Record<"gu" | "en", ConceptPack> = {
     voiceAnswer:
       "Your UPI PIN approves money leaving your account. You never need it to receive money. Keep it secret, and never enter it just because someone asked you to.",
     reviewed: false,
+    reviewStatus: "draft",
   },
 };

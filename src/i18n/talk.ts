@@ -28,6 +28,12 @@ export type TalkStrings = {
   typePlaceholder: string;
   send: string;
   heardYou: string;
+  yes: string;
+  yesWord: string;
+  fix: string;
+  fixLabel: string;
+  saveFix: string;
+  cancel: string;
   newConversation: string;
   demoNote: string;
   hiddenNumbers: string;
@@ -73,6 +79,12 @@ const gu: TalkStrings = {
   typePlaceholder: "દા.ત. OTP એટલે શું?",
   send: "મોકલો",
   heardYou: "મેં આ સાંભળ્યું. ખોટું હોય તો ફરી બોલો.",
+  yes: "હા, બરાબર",
+  yesWord: "હા",
+  fix: "સુધારો",
+  fixLabel: "શું થયું તે સુધારીને લખો",
+  saveFix: "સુધારેલું મોકલો",
+  cancel: "રદ કરો",
   newConversation: "નવી વાત",
   demoNote: "ડેમો મોડ: અવાજ બંધ છે. લખીને કે બટન દબાવીને આખી વાતચીત અજમાવી શકો.",
   hiddenNumbers: "સલામતી માટે આંકડા છુપાવ્યા.",
@@ -118,6 +130,12 @@ const en: TalkStrings = {
   typePlaceholder: "e.g. What is an OTP?",
   send: "Send",
   heardYou: "This is what I heard. If it's wrong, say it again.",
+  yes: "Yes, that's right",
+  yesWord: "yes",
+  fix: "Fix",
+  fixLabel: "Correct what happened",
+  saveFix: "Send correction",
+  cancel: "Cancel",
   newConversation: "New conversation",
   demoNote: "Demo mode: audio is off. You can try the whole conversation by typing or using the buttons.",
   hiddenNumbers: "Numbers were hidden for your safety.",

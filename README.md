@@ -71,7 +71,9 @@ detects Next.js automatically.
 | `SARVAM_TTS_MODEL` | no | `bulbul:v4-flash` | Default shown. |
 | `SARVAM_TTS_SPEAKER_GU` | no | `pooja_gu_conversational` | Changing it invalidates cached audio automatically. |
 | `SARVAM_TTS_SPEAKER_EN` | no | `sanchita_en_companion` | |
-| `LLM_PROVIDER` | no | unset | Optional language understanding (see ARCHITECTURE.md). Off by default. |
+| `LLM_PROVIDER` | no | unset | Set to `anthropic` to turn on optional language understanding (see docs/ARCHITECTURE.md). Off by default. |
+| `ANTHROPIC_API_KEY` | only with `LLM_PROVIDER` | your key | Server only. |
+| `LLM_MODEL` | no | `claude-opus-5-5` | Model used for understanding. |
 
 Never put a key in a variable that starts with `NEXT_PUBLIC_`: those are sent to every browser.
 

@@ -114,6 +114,7 @@ export const otpPack: Record<"gu" | "en", ConceptPack> = {
     voiceAnswer:
       "OTP એટલે એક વખત વાપરવાનો કોડ. તમે પોતે જે કામ કરો છો, જેમ કે પેમેન્ટ કે લૉગિન, તેની ખાતરી માટે બેંક તે મોકલે છે. આ કોડ ક્યારેય કોઈને ન આપો, ભલે તે પોતાને બેંકનો માણસ કહે.",
     reviewed: false,
+    reviewStatus: "draft",
   },
   en: {
     id: "otp",
@@ -215,5 +216,6 @@ export const otpPack: Record<"gu" | "en", ConceptPack> = {
     voiceAnswer:
       "An OTP is a one-time code. Your bank sends it to confirm an action you are doing yourself, like a payment or a login. Never share it with anyone, even if they say they are from the bank.",
     reviewed: false,
+    reviewStatus: "draft",
   },
 };

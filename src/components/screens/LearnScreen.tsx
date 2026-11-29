@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, ChevronRight, CreditCard, KeyRound, Lock, MessageSquareLock, UserCheck } from "lucide-react";
+import { Banknote, BookOpen, ChevronRight, CreditCard, HandCoins, Headset, KeyRound, Link2Off, Lock, MessageSquareLock, MonitorSmartphone, QrCode, ShieldAlert, SignalZero, UserCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { useSettings } from "../SettingsProvider";
 import { useLearning } from "../LearningProvider";
@@ -17,6 +17,14 @@ export const CONCEPT_ICONS: Record<ConceptId, ReactNode> = {
   kyc: <UserCheck size={26} />,
   cvv: <CreditCard size={26} />,
   "account-blocked": <Lock size={26} />,
+  "upi-collect": <HandCoins size={26} />,
+  "qr-scam": <QrCode size={26} />,
+  "screen-share": <MonitorSmartphone size={26} />,
+  "fake-loan-app": <Banknote size={26} />,
+  "sim-swap": <SignalZero size={26} />,
+  "fake-customer-care": <Headset size={26} />,
+  "digital-arrest": <ShieldAlert size={26} />,
+  "fake-kyc-link": <Link2Off size={26} />,
 };
 
 export function LearnScreen() {

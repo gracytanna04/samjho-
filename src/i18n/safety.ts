@@ -17,7 +17,13 @@ export type SignalId =
   | "impersonation"
   | "prize_refund"
   | "send_money"
-  | "money_lost";
+  | "money_lost"
+  | "qr_receive"
+  | "loan_app"
+  | "sim_swap"
+  | "searched_number"
+  | "digital_arrest"
+  | "kyc_link";
 
 export type StepId =
   | "no_secrets"
@@ -30,7 +36,11 @@ export type StepId =
   | "lost_portal"
   | "lost_block"
   | "verify_official"
-  | "receive_no_pin";
+  | "receive_no_pin"
+  | "call_operator"
+  | "no_agency_money"
+  | "official_number"
+  | "loan_registered";
 
 export type SafetyStrings = {
   title: string;
@@ -86,6 +96,11 @@ export type SafetyStrings = {
   answerByVoice: string;
   spokenReporting: string;
   signals: Record<SignalId, string>;
+  /**
+   * Short spoken read-back of what the user reported, used for
+   * "You told me that … Is that right?" before giving guidance.
+   */
+  signalReadback: Partial<Record<SignalId, string>>;
   steps: Record<StepId, string>;
   why: { high: string; suspicious: string; unclear: string; safe: string };
   clarify: { who: string; what: string; money: string };
@@ -159,6 +174,34 @@ const gu: SafetyStrings = {
     prize_refund: "ઇનામ, લૉટરી, કૅશબૅક કે રિફંડની વાત છે. આવી લાલચ સામાન્ય છેતરપિંડી છે.",
     send_money: "પૈસા મોકલવા કે ફી ભરવાનું કહે છે.",
     money_lost: "પૈસા કપાઈ ગયા હોય તેવું લાગે છે. તરત પગલાં લેવાથી પૈસા બચવાની શક્યતા વધે છે.",
+    qr_receive: "પૈસા મેળવવા QR સ્કેન કરવાનું કહે છે. QR સ્કેન કરવાથી પૈસા જાય છે, આવતા નથી.",
+    loan_app: "લોન ઍપ પહેલાં ફી કે તમારા કોન્ટેક્ટ અને ફોટાની પરવાનગી માંગે છે. આ ખોટી લોન ઍપની નિશાની છે.",
+    sim_swap: "સિમ કે નેટવર્કની સમસ્યા છે. અચાનક નેટવર્ક જવું કે સિમનો કોડ માંગવો SIM સ્વેપની નિશાની હોઈ શકે.",
+    searched_number: "નંબર ગૂગલ કે સોશિયલ મીડિયા પરથી લીધો છે. આવા કસ્ટમર કેર નંબર ખોટા હોઈ શકે.",
+    digital_arrest: "પોલીસ, CBI, કસ્ટમ્સ કે પાર્સલના નામે ધરપકડની ધમકી છે. 'ડિજિટલ અરેસ્ટ' જેવું કંઈ નથી.",
+    kyc_link: "KYC ના નામે લિંક આવી છે. સાચું KYC લિંકથી નહીં, શાખા કે સત્તાવાર ઍપથી થાય છે.",
+  },
+  signalReadback: {
+    share_otp: "કોઈએ તમારો OTP માંગ્યો",
+    share_pin: "કોઈએ તમારો PIN માંગ્યો",
+    share_cvv_card: "કોઈએ તમારા કાર્ડની વિગત કે CVV માંગ્યા",
+    share_password: "કોઈએ તમારો પાસવર્ડ માંગ્યો",
+    approve_collect_request: "પૈસા મેળવવા માટે તમને રિક્વેસ્ટ મંજૂર કરવા કે PIN નાખવા કહ્યું",
+    click_link: "તમને લિંક પર ક્લિક કરવા કહ્યું",
+    install_app: "તમને ઍપ ઇન્સ્ટોલ કરવા કે સ્ક્રીન શેર કરવા કહ્યું",
+    kyc_update: "KYC અપડેટની વાત થઈ",
+    account_block_threat: "તમારું ખાતું બ્લૉક થશે એવું કહ્યું",
+    urgency_pressure: "તરત કરવાનું દબાણ કર્યું",
+    impersonation: "સામેવાળાએ પોતાને બેંક, પોલીસ કે સરકારી અધિકારી કહ્યા",
+    prize_refund: "ઇનામ, કૅશબૅક કે રિફંડની વાત કરી",
+    send_money: "તમને પૈસા મોકલવા કે ફી ભરવા કહ્યું",
+    money_lost: "તમારા ખાતામાંથી પૈસા કપાઈ ગયા છે",
+    qr_receive: "પૈસા મેળવવા QR સ્કેન કરવા કહ્યું",
+    loan_app: "લોન ઍપે ફી કે તમારા કોન્ટેક્ટની પરવાનગી માંગી",
+    sim_swap: "તમારા સિમ કે નેટવર્કમાં સમસ્યા છે, કે કોઈએ સિમનો કોડ માંગ્યો",
+    searched_number: "તમે નંબર ગૂગલ કે સોશિયલ મીડિયા પરથી લીધો",
+    digital_arrest: "કોઈએ પોલીસ કે CBI બનીને ધરપકડની ધમકી આપી",
+    kyc_link: "KYC ના નામે લિંક આવી",
   },
   steps: {
     no_secrets: "OTP, UPI PIN, CVV કે પાસવર્ડ કોઈને ન આપો.",
@@ -172,6 +215,10 @@ const gu: SafetyStrings = {
     lost_block: "બેંકને ફોન કરીને કાર્ડ અને UPI તરત બંધ કરાવો.",
     verify_official: "તો પણ, શંકા લાગે તો બેંકની શાખા કે સત્તાવાર નંબર પર ખાતરી કરો.",
     receive_no_pin: "પૈસા મેળવવા માટે PIN દાખલ કરવાની જરૂર નથી. PIN ફક્ત પૈસા મોકલવા માટે છે.",
+    call_operator: "બીજા ફોનથી તરત તમારી મોબાઇલ કંપની અને બેંકને ફોન કરો.",
+    no_agency_money: "સાચી પોલીસ કે કોઈ એજન્સી ફોન પર ધરપકડ નથી કરતી અને પૈસા નથી માંગતી. કૉલ કાપી નાખો.",
+    official_number: "બેંકનો નંબર ફક્ત કાર્ડ, પાસબુક કે સત્તાવાર ઍપમાંથી લો, ગૂગલ પરથી નહીં.",
+    loan_registered: "લોન ફક્ત બેંક કે RBI માં નોંધાયેલી સંસ્થા પાસેથી લો. લોન પહેલાં કોઈ ફી ન ભરો.",
   },
   why: {
     high: "આ માહિતી કે મંજૂરીથી કોઈ તમારા ખાતામાંથી પૈસા કાઢી શકે છે. એક વખત પૈસા ગયા પછી પાછા મેળવવા મુશ્કેલ છે.",
@@ -254,6 +301,34 @@ const en: SafetyStrings = {
     prize_refund: "It mentions a prize, lottery, cashback or refund. Such offers are a common lure.",
     send_money: "You are asked to send money or pay a fee.",
     money_lost: "It sounds like money has already been taken. Acting quickly improves the chance of recovery.",
+    qr_receive: "You are asked to scan a QR code to receive money. Scanning a QR sends money out, never in.",
+    loan_app: "A loan app wants a fee first or access to your contacts and photos. These are signs of a fake loan app.",
+    sim_swap: "There is a SIM or network problem. Sudden loss of network or a request for a SIM code can mean a SIM swap.",
+    searched_number: "The number came from Google or social media. Customer care numbers found there can be fake.",
+    digital_arrest: "They threaten arrest in the name of police, CBI, customs or a parcel. There is no such thing as a 'digital arrest'.",
+    kyc_link: "A link was sent in the name of KYC. Real KYC is done at the branch or in the official app, not through a link.",
+  },
+  signalReadback: {
+    share_otp: "someone asked you for an OTP",
+    share_pin: "someone asked you for your PIN",
+    share_cvv_card: "someone asked for your card details or CVV",
+    share_password: "someone asked for your password",
+    approve_collect_request: "you were asked to approve a request or enter a PIN to receive money",
+    click_link: "you were asked to click a link",
+    install_app: "you were asked to install an app or share your screen",
+    kyc_update: "it was about a KYC update",
+    account_block_threat: "they said your account will be blocked",
+    urgency_pressure: "they pressured you to act right away",
+    impersonation: "they said they were from a bank, the police or the government",
+    prize_refund: "they talked about a prize, cashback or refund",
+    send_money: "you were asked to send money or pay a fee",
+    money_lost: "money has already gone from your account",
+    qr_receive: "you were asked to scan a QR code to receive money",
+    loan_app: "a loan app asked for a fee or access to your contacts",
+    sim_swap: "your SIM or network stopped working, or someone asked for a SIM code",
+    searched_number: "you got the number from Google or social media",
+    digital_arrest: "someone posing as police or CBI threatened to arrest you",
+    kyc_link: "a link came in the name of KYC",
   },
   steps: {
     no_secrets: "Don't share OTPs, UPI PINs, CVVs or passwords with anyone.",
@@ -267,6 +342,10 @@ const en: SafetyStrings = {
     lost_block: "Call your bank to block your card and UPI immediately.",
     verify_official: "Even so, if anything feels wrong, confirm at your branch or on the official number.",
     receive_no_pin: "You don't need to enter a PIN to receive money. A PIN is only for sending money.",
+    call_operator: "From another phone, call your mobile operator and your bank right away.",
+    no_agency_money: "Real police or agencies don't arrest anyone over a call or ask for money. Cut the call.",
+    official_number: "Take your bank's number only from your card, passbook or official app, not from Google.",
+    loan_registered: "Borrow only from a bank or an RBI-registered lender. Never pay a fee before the loan.",
   },
   why: {
     high: "With this information or approval, someone can take money from your account. Once money is gone it is hard to get back.",

@@ -1,0 +1,142 @@
+# Samjho architecture
+
+Samjho is a Next.js 16 app (React 19, TypeScript). The browser does the
+conversation; a few small server routes hold every secret and talk to the
+speech service. Every decision about **safety** or **learning** is made by
+fixed, tested rules, never by an AI model.
+
+## The big picture
+
+```
+Browser                                              Server (Next.js routes)           Outside
+──────────────────────────────────────────────────   ──────────────────────────────   ─────────────
+Mic button (user presses)                            
+  → AudioCaptureService (src/voice/capture.ts)       
+      end-of-speech detection (src/voice/vad.ts)     
+      ≤25 s pieces for long speech                   
+  → HttpSpeechInput ───────────────────────────────→ /api/speech/transcribe ───────→ Sarvam Saaras v4
+                                                       redacts digits before reply      (speech → text)
+  → [optional] getUnderstandingHint ───────────────→ /api/understand ──────────────→ Claude (only if
+                                                       redacts first, schema-checked      LLM_PROVIDER set)
+  → conversation engine (src/engine/conversation.ts)
+      evaluate.ts  (teach-back rubric)
+      safety.ts    (13+ scam signals → level + steps)
+      progress.ts  (spaced repetition 1/3/7/21 days, saved on device)
+  → speakText (src/voice/speak.ts)
+      split at sentence ends (chunk.ts)
+      fixed lesson lines from audio cache (audioCache.ts)
+      else ────────────────────────────────────────→ /api/speech/synthesize ───────→ Sarvam Bulbul v4 Flash
+  → AudioPlaybackController (src/lib/audioPlayer.ts)                                      (text → speech)
+      queue, prefetch next chunk, pause/resume, stop
+  ← state machine (src/voice/conversationState.ts) drives every visible state
+```
+
+## Folders
+
+| Folder | What lives there |
+| --- | --- |
+| `src/app` | Pages (`/`, `/talk`, `/learn`, `/learn/[concept]`, `/revise`, `/check`, `/ruko`, `/family`, `/settings`, `/design`) and API routes. |
+| `src/app/api/speech/*` | `status` (live or demo, voice names, LLM on/off), `transcribe`, `synthesize`, `fixed-lines` (list for audio pre-generation). |
+| `src/app/api/understand` | Optional language-model hint. Returns `{enabled:false}` unless configured. |
+| `src/server` | Server-only code (`import "server-only"`): Sarvam client, validation, LLM provider. Importing it in the browser fails the build, so keys can't leak. |
+| `src/engine` | Pure logic with tests: `conversation.ts`, `evaluate.ts`, `safety.ts`, `hint.ts`. No React, no network. |
+| `src/voice` | Capture, end-of-speech detection, chunking, speaking, audio cache, timings, state machine. |
+| `src/content` | 13 concept packs (Gujarati + English), review status, review-sheet builder. |
+| `src/i18n` | All interface and spoken strings. 11 languages registered; only Gujarati and English are available. |
+| `src/components` | Screens, the global RUKO button, the dev panel, UI parts. |
+| `scripts` | `pregenerate-audio.mjs`, `export-review-sheet.mjs`. |
+
+## Voice states
+
+The UI shows only what the state machine holds, and states change only when
+something real happens:
+
+`IDLE → PERMISSION_REQUESTED → LISTENING → PROCESSING → RESPONDING → SPEAKING → IDLE`,
+plus `INTERRUPTED` (Stop, RUKO, barge-in) and `ERROR` (mic denied, network,
+provider). `SPEAKING` begins only when audio is actually playing.
+
+## Conversation engine
+
+`respond(ctx, {text, lowConfidence?, hint?}, {dueIds}) → {ctx, turns, effects}`
+
+- Modes: idle, learning (explain → example → teach-back question → evaluate →
+  adapt), revision (recall question → pass/fail → reschedule), safety.
+- Voice commands: explain again, example, story, ask me a question, I don't
+  understand, stop, yes/no, revise, help (Gujarati script, romanised, English).
+- **Never guess:** an empty or very short transcript asks the user to repeat and
+  leaves the state untouched. In safety mode, Samjho **reads back the facts it
+  detected** ("You told me that someone asked you for an OTP. Is that right?")
+  and waits for yes, no, or a correction before giving guidance. The Talk
+  screen offers **Yes** and **Fix** (edit the description) buttons.
+- Effects (`levelSeen`, `teachBack`, `recall`, `showRuko`) are applied by the screen.
+
+## Optional language understanding (off by default)
+
+Keyword rules miss free-form, code-mixed or misheard speech. When
+`LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` are set:
+
+1. The browser sends the transcript to `/api/understand`. The server redacts
+   digit runs again, then asks the model (default `claude-opus-5-5`, low effort,
+   6 s timeout, no retries) for a structured-output JSON hint:
+   `{intent, conceptId|null, command|null, safetySignals[], needsClarification}`.
+2. The output is checked twice: by the Zod schema on the server, and by
+   `validateHint` (unknown keys, intents, topics, commands or signals → rejected).
+3. The engine uses the hint **only where the keyword rules found nothing**: a
+   command the keywords missed (only when the model says it is a command, so a
+   quiz answer is never swallowed), or in idle mode a topic to learn / a scam
+   description to check. **The safety level always comes from `safety.ts`.**
+4. Any failure, refusal or timeout (3 s on the browser side) → no hint → keyword rules.
+
+The model never writes what Samjho says, and nothing it returns is stored.
+
+## Speech
+
+- **STT:** Sarvam Saaras v4 REST, `mode=transcribe`, language `gu-IN` / `en-IN`.
+  Recordings stop automatically ~1.2 s after the user goes quiet (energy-based
+  VAD with background-noise calibration; tapping still works). Recordings up to
+  60 s are cut into complete ≤25 s files; earlier pieces are transcribed while
+  the user keeps talking, then joined.
+- **TTS:** Bulbul v4 Flash. Text is split at sentence ends (≤280 chars); the next
+  chunk is fetched while the current one plays.
+- **Audio cache:** only fixed lines (lesson content, standard phrases, intro +
+  lesson combinations) can be cached, keyed by `hash(model/speaker | language | text)`.
+  Sources in order: pre-generated `/public/audio` files, then browser Cache
+  Storage, then live TTS. Anything built from what the user said is never cached.
+  "Delete all my data" also clears the audio cache.
+
+### Evaluation: Saaras streaming (WebSocket) vs today's REST
+
+Sarvam offers streaming STT at `wss://api.sarvam.ai/speech-to-text/ws` with
+`saaras:v4`, 16 kHz PCM/WAV input, server-side VAD signals and a flush signal
+(docs read 29 Nov 2026; partial-vs-final transcript behaviour is not documented there).
+
+| | REST (current) | Streaming |
+| --- | --- | --- |
+| Latency after the user stops | Upload + full transcription, likely 1–2 s for a 5 s clip (to be measured, see LIVE_VOICE_TEST.md) | Transcript is mostly ready when speech ends; likely a few hundred ms |
+| Browser support | Simple `fetch` with a WebM/MP4 file | Browsers can't set the `Api-Subscription-Key` header on a WebSocket, so the key would need a server relay. Audio must be converted to 16 kHz PCM in an AudioWorklet. |
+| Hosting | Works on Vercel serverless | Vercel functions can't hold WebSockets; needs a separate always-on relay (e.g. a small Node service) |
+| Cost | Per audio second | Per audio second (same model); plus the relay server |
+| Complexity / risk | Low, tested | High: relay, reconnection, PCM pipeline, partial results UI |
+
+**Decision:** stay on REST now, with client-side end-of-speech detection and
+early transcription of long-speech pieces. Revisit streaming only if the real
+measurements show STT above ~2 s for typical 3–8 s turns on 4G.
+
+## Data and privacy
+
+| Data | Where | Notes |
+| --- | --- | --- |
+| Settings, progress, test clock | `localStorage` on the device | No account, no server copy. |
+| Family Voice recording | IndexedDB on the device | Consent first; delete any time. |
+| Cached lesson audio | Cache Storage on the device | Fixed lesson lines only. |
+| Voice timings | Memory only | Numbers only, dev panel (`?dev=1`). |
+| Audio sent for transcription | Sarvam, per request | Not stored by Samjho. |
+| Text sent for understanding | The LLM provider, per request, only if enabled | Digits redacted first. |
+
+Secrets: digit runs of 3+ (except 1930) are replaced with `•••` on the server
+before a transcript reaches the browser, and again before any LLM call. API keys
+live only in server environment variables.
+
+## Testing
+
+See [TESTING.md](./TESTING.md).

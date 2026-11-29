@@ -1,4 +1,4 @@
-// The five starting banking concepts.
+// Banking and scam-safety concepts (5 core + 8 common scams).
 // `voiceAnswer` is the short, safe answer Samjho speaks when asked about a topic.
 // The full lesson (definition, analogy, story, teach-back, rubric) comes in the
 // next phase.
@@ -6,7 +6,29 @@
 // NOTE: Gujarati text is a first draft. It must be reviewed by a fluent native
 // speaker and, ideally, a banking subject-matter reviewer before launch.
 
-export type ConceptId = "otp" | "upi-pin" | "kyc" | "cvv" | "account-blocked";
+import { UPI_COLLECT_VOICE } from "./packs/upi-collect";
+import { QR_SCAM_VOICE } from "./packs/qr-scam";
+import { SCREEN_SHARE_VOICE } from "./packs/screen-share";
+import { FAKE_LOAN_APP_VOICE } from "./packs/fake-loan-app";
+import { SIM_SWAP_VOICE } from "./packs/sim-swap";
+import { FAKE_CUSTOMER_CARE_VOICE } from "./packs/fake-customer-care";
+import { DIGITAL_ARREST_VOICE } from "./packs/digital-arrest";
+import { FAKE_KYC_LINK_VOICE } from "./packs/fake-kyc-link";
+
+export type ConceptId =
+  | "otp"
+  | "upi-pin"
+  | "kyc"
+  | "cvv"
+  | "account-blocked"
+  | "upi-collect"
+  | "qr-scam"
+  | "screen-share"
+  | "fake-loan-app"
+  | "sim-swap"
+  | "fake-customer-care"
+  | "digital-arrest"
+  | "fake-kyc-link";
 
 type ConceptText = {
   title: string;
@@ -107,9 +129,37 @@ export const CONCEPTS: Concept[] = [
   },
 ];
 
+
+const scam = (
+  id: ConceptId,
+  voice: { gu: string; en: string },
+  gu: [string, string],
+  en: [string, string],
+): Concept => ({
+  id,
+  text: {
+    gu: { title: gu[0], summary: gu[1], voiceAnswer: voice.gu },
+    en: { title: en[0], summary: en[1], voiceAnswer: voice.en },
+  },
+});
+
+/** Common scams, added after the five core concepts. */
+const SCAM_CONCEPTS: Concept[] = [
+  scam("upi-collect", UPI_COLLECT_VOICE, ["UPI કલેક્ટ રિક્વેસ્ટ", "મંજૂર કરો એટલે પૈસા જાય, આવે નહીં."], ["UPI collect request", "Approving sends money out, never in."]),
+  scam("qr-scam", QR_SCAM_VOICE, ["QR કોડની છેતરપિંડી", "QR સ્કેન કરવો એ ચૂકવણી છે, પૈસા મેળવવાનું નહીં."], ["QR code scams", "Scanning a QR is paying, never receiving."]),
+  scam("screen-share", SCREEN_SHARE_VOICE, ["સ્ક્રીન શેર ઍપ", "કોઈના કહેવાથી રિમોટ ઍપ ક્યારેય ન નાખો."], ["Screen-sharing apps", "Never install a remote app because someone asks."]),
+  scam("fake-loan-app", FAKE_LOAN_APP_VOICE, ["ખોટી લોન ઍપ", "લોન પહેલાં ફી નહીં, ફક્ત નોંધાયેલી સંસ્થા."], ["Fake loan apps", "No fee before a loan; registered lenders only."]),
+  scam("sim-swap", SIM_SWAP_VOICE, ["SIM સ્વેપ", "અચાનક નેટવર્ક જાય તો તરત ઓપરેટર અને બેંકને ફોન."], ["SIM swap", "Sudden loss of network? Call your operator and bank."]),
+  scam("fake-customer-care", FAKE_CUSTOMER_CARE_VOICE, ["ખોટો કસ્ટમર કેર નંબર", "નંબર ફક્ત કાર્ડ, પાસબુક કે સત્તાવાર ઍપમાંથી."], ["Fake customer care numbers", "Take numbers only from your card, passbook or official app."]),
+  scam("digital-arrest", DIGITAL_ARREST_VOICE, ["ડિજિટલ અરેસ્ટ", "ફોન પર ધરપકડ અને પૈસાની માંગ એ છેતરપિંડી છે."], ["Digital arrest calls", "Arrest threats and money demands on a call are a scam."]),
+  scam("fake-kyc-link", FAKE_KYC_LINK_VOICE, ["ખોટી KYC લિંક", "KYC ની લિંક ન ખોલો, શાખા કે સત્તાવાર ઍપ વાપરો."], ["Fake KYC links", "Don't open KYC links; use the branch or official app."]),
+];
+
+CONCEPTS.push(...SCAM_CONCEPTS);
+
 export const UNKNOWN_ANSWER = {
-  gu: "માફ કરશો, મને બેંકિંગનો વિષય સમજાયો નહીં. તમે મને OTP, UPI PIN, KYC, CVV કે બ્લૉક થયેલા ખાતા વિશે પૂછી શકો છો.",
-  en: "Sorry, I didn't recognise the banking topic. You can ask me about OTP, UPI PIN, KYC, CVV or a blocked account.",
+  gu: "માફ કરશો, મને બેંકિંગનો વિષય સમજાયો નહીં. તમે મને OTP, UPI PIN, KYC, CVV, બ્લૉક થયેલું ખાતું, QR કોડ, લોન ઍપ કે શંકાસ્પદ ફોન વિશે પૂછી શકો છો.",
+  en: "Sorry, I didn't recognise the banking topic. You can ask me about OTP, UPI PIN, KYC, CVV, a blocked account, QR codes, loan apps or a suspicious call.",
 };
 
 /** Sample questions for demo mode. Clearly labelled as samples in the UI. */

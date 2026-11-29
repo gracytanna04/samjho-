@@ -9,6 +9,7 @@ import {
   startLesson,
   startRevision,
   startSafety,
+  correctSafety,
   type ConvContext,
 } from "./conversation";
 
@@ -245,8 +246,20 @@ describe("revision", () => {
 });
 
 describe("safety by voice", () => {
-  it("high-risk Gujarati situation gives spoken steps with reporting", () => {
+  const yes = (r: ReturnType<typeof respond>, word = "હા") => respond(r.ctx, { text: word }, noDue);
+
+  it("reads back the facts before any guidance (never guesses)", () => {
     const r = respond(gu(), { text: "કોઈએ ફોન કરીને બેંકમાંથી બોલું છું કહી OTP માંગ્યો." }, noDue);
+    const t = r.turns.at(-1)!;
+    expect(t.kind).toBe("confirm");
+    expect(t.readback).toBe(true);
+    expect(t.text).toContain(CONVERSATION_STRINGS.gu.readbackIntro);
+    expect(r.turns.some((x) => x.kind === "safety")).toBe(false);
+    expect(r.ctx.pendingConfirm).toBe("safety");
+  });
+
+  it("high-risk Gujarati situation: yes → spoken steps with reporting", () => {
+    const r = yes(respond(gu(), { text: "કોઈએ ફોન કરીને બેંકમાંથી બોલું છું કહી OTP માંગ્યો." }, noDue));
     const t = r.turns[0];
     expect(t.kind).toBe("safety");
     expect(t.safety?.level).toBe("high_risk");
@@ -259,18 +272,46 @@ describe("safety by voice", () => {
   });
 
   it("high-risk English situation", () => {
-    const r = respond(en(), { text: "Customer care asked me to install the AnyDesk app." }, noDue);
+    const rb = respond(en(), { text: "Customer care asked me to install the AnyDesk app." }, noDue);
+    expect(rb.turns.at(-1)?.text).toContain("You told me that");
+    const r = yes(rb, "yes");
     expect(r.turns[0].safety?.level).toBe("high_risk");
     expect(r.turns[0].text).toContain("First,");
     expect(r.turns[0].text).toContain("1930");
   });
 
-  it("unclear → clarifying question → more detail → guidance", () => {
+  it("'no' clears the description and asks again", () => {
+    const rb = respond(en(), { text: "Someone asked for my OTP on the phone" }, noDue);
+    const r = respond(rb.ctx, { text: "no" }, noDue);
+    expect(r.ctx.mode).toBe("safety");
+    expect(r.ctx.safetyText).toBe("");
+    expect(r.turns[0].text).toBe(CONVERSATION_STRINGS.en.readbackRetry);
+  });
+
+  it("a correction is added and read back again; read-back happens at most twice", () => {
+    let r = respond(en(), { text: "Someone asked for my OTP on the phone" }, noDue);
+    r = respond(r.ctx, { text: "they also asked me to install an app" }, noDue);
+    expect(r.turns.at(-1)?.readback).toBe(true);
+    r = respond(r.ctx, { text: "and they said my account will be blocked today" }, noDue);
+    expect(r.turns.some((t) => t.kind === "safety")).toBe(true);
+  });
+
+  it("correctSafety (Fix button) replaces the description", () => {
+    const rb = respond(en(), { text: "Someone asked for my OTP on the phone" }, noDue);
+    const r = correctSafety(rb.ctx, "I went to my bank branch for KYC");
+    const last = r.turns.at(-1)!;
+    expect(r.ctx.safetyText).not.toContain("OTP");
+    expect(last.kind === "safety" || last.readback === true || last.kind === "help").toBe(true);
+  });
+
+  it("unclear → clarifying question → more detail → read-back → guidance", () => {
     let r = respond(gu(), { text: "મને એક ફોન આવ્યો" }, noDue);
     expect(r.ctx.mode).toBe("safety");
     expect(r.turns.at(-1)?.kind).toBe("question");
     expect(r.ctx.safetyClarifyCount).toBe(1);
     r = respond(r.ctx, { text: "તેમણે મારો OTP માંગ્યો" }, noDue);
+    expect(r.turns.at(-1)?.readback).toBe(true);
+    r = yes(r);
     expect(r.turns[0].safety?.level).toBe("high_risk");
     expect(r.ctx.mode).toBe("idle");
   });
@@ -280,15 +321,17 @@ describe("safety by voice", () => {
     r = respond(r.ctx, { text: "someone called me" }, noDue);
     r = respond(r.ctx, { text: "I am not sure" }, noDue);
     r = respond(r.ctx, { text: "nothing more" }, noDue);
+    if (r.turns.at(-1)?.readback) r = yes(r, "yes");
     expect(r.turns[0].kind).toBe("safety");
     expect(r.ctx.mode).toBe("idle");
   });
 
   it("redacts secrets and never echoes them", () => {
-    const r = respond(en(), { text: "The caller asked for my OTP 482913, I said it" }, noDue);
-    const all = r.turns.map((t) => t.text).join(" ") + JSON.stringify(r.ctx);
+    const rb = respond(en(), { text: "The caller asked for my OTP 482913, I said it" }, noDue);
+    expect(rb.turns[0].text).toContain(CONVERSATION_STRINGS.en.redactedNote);
+    const r = yes(rb, "yes");
+    const all = [...rb.turns, ...r.turns].map((t) => t.text).join(" ") + JSON.stringify(r.ctx) + JSON.stringify(rb.ctx);
     expect(all).not.toContain("482913");
-    expect(r.turns[0].text).toContain(CONVERSATION_STRINGS.en.redactedNote);
     expect(r.turns[0].safety?.redactedText).not.toContain("482913");
   });
 
@@ -317,5 +360,36 @@ describe("robustness", () => {
   it("unknown input in idle gives help", () => {
     const r = respond(gu(), { text: "આજે હવામાન કેવું છે" }, noDue);
     expect(r.turns[0].kind).toBe("help");
+  });
+});
+
+describe("optional language-model hints", () => {
+  const h = (o: Partial<import("./hint").UnderstandingHint>) => ({ intent: "unknown" as const, safetySignals: [], needsClarification: false, ...o });
+  it("starts a lesson the keywords missed", () => {
+    const r = respond(gu(), { text: "પેલો છ આંકડાવાળો મેસેજ શું હોય?", hint: h({ intent: "learn", conceptId: "otp" }) }, noDue);
+    expect(r.ctx.mode).toBe("learning");
+    expect(r.ctx.conceptId).toBe("otp");
+  });
+  it("applies a command the keywords missed", () => {
+    const start = startLesson(en(), "otp");
+    const r = respond(start.ctx, { text: "could you put it in a little tale", hint: h({ intent: "command", command: "story" }) }, noDue);
+    expect(r.turns[0].level).toBe("story");
+  });
+  it("never overrides the keyword rules", () => {
+    const r = respond(gu(), { text: "OTP સમજાવો", hint: h({ intent: "learn", conceptId: "cvv" }) }, noDue);
+    expect(r.ctx.conceptId).toBe("otp");
+  });
+  it("does not swallow a quiz answer", () => {
+    const start = startLesson(en(), "otp");
+    const r = respond(start.ctx, { text: "never share it", hint: h({ intent: "answer" }) }, noDue);
+    expect(r.effects.some((e) => e.type === "teachBack")).toBe(true);
+  });
+  it("routes a scam story to safety, but the rules decide the level", () => {
+    const r = respond(en(), { text: "a man rang saying my parcel had drugs", hint: h({ intent: "safety", safetySignals: ["digital_arrest"] }) }, noDue);
+    expect(r.ctx.mode === "safety" || r.turns.some((t) => t.kind === "safety")).toBe(true);
+  });
+  it("ignores a null hint", () => {
+    const r = respond(en(), { text: "hello there", hint: null }, noDue);
+    expect(r.ctx.mode).toBe("idle");
   });
 });

@@ -38,6 +38,8 @@ export type RecallQuestion = {
   modelAnswer: string;
 };
 
+export type ReviewStatus = "draft" | "native_reviewed" | "banking_reviewed";
+
 export type ConceptPack = {
   id: ConceptId;
   title: string;
@@ -63,6 +65,8 @@ export type ConceptPack = {
   safetyNotes: string[];
   /** Short answer used by Talk to Samjho. Must match what is displayed. */
   voiceAnswer: string;
-  /** Has a fluent native speaker reviewed this pack? */
+  /** Has a fluent native speaker reviewed this pack? (true once reviewStatus is past "draft") */
   reviewed: boolean;
+  /** Review workflow: draft → native_reviewed (language) → banking_reviewed (facts). */
+  reviewStatus: ReviewStatus;
 };

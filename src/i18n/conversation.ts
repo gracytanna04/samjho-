@@ -41,6 +41,10 @@ export type ConversationStrings = {
   reporting: string;
   uncertaintyShort: string;
   anythingElse: string;
+  readbackIntro: string;
+  readbackQuestion: string;
+  readbackJoin: string;
+  readbackRetry: string;
   noAnswer: string;
   okay: string;
   stopping: string;
@@ -85,6 +89,10 @@ const gu: ConversationStrings = {
   reporting: "પૈસા ગયા હોય કે છેતરપિંડી લાગે, તો 1930 પર ફોન કરો અથવા cybercrime.gov.in પર ફરિયાદ કરો.",
   uncertaintyShort: "યાદ રાખો, સમજો ફોન કૉલ સાંભળી કે ચકાસી શકતું નથી. શંકા હોય તો બેંકને જાતે ફોન કરો.",
   anythingElse: "બીજું કંઈ પૂછવું છે?",
+  readbackIntro: "હું બરાબર સમજ્યો કે નહીં તે ચકાસું. તમે કહ્યું કે",
+  readbackQuestion: "બરાબર છે? હા કહો, અથવા સુધારો.",
+  readbackJoin: ", અને ",
+  readbackRetry: "ઠીક છે. શું થયું તે ફરીથી તમારા શબ્દોમાં કહો.",
   noAnswer: "સમજાયું. તમારે જે પૂછવું હોય તે પૂછો.",
   okay: "બરાબર.",
   stopping: "અટકી ગયા. હવે સલામતીનાં પગલાં જુઓ.",
@@ -129,6 +137,10 @@ const en: ConversationStrings = {
   reporting: "If you lost money or think it's fraud, call 1930 or file a complaint at cybercrime.gov.in.",
   uncertaintyShort: "Remember, Samjho cannot listen to or verify phone calls. If in doubt, call your bank yourself.",
   anythingElse: "Anything else you'd like to ask?",
+  readbackIntro: "Let me check I heard you right. You told me that",
+  readbackQuestion: "Is that right? Say yes, or correct me.",
+  readbackJoin: ", and ",
+  readbackRetry: "Okay. Please tell me again what happened, in your own words.",
   noAnswer: "Okay. Ask me whatever you like.",
   okay: "Okay.",
   stopping: "Stopped. Please look at the safety steps now.",

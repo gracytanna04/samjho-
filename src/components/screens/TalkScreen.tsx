@@ -15,7 +15,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  AlertCircle, Keyboard, Loader2, Mic, Pause, Phone, Play, RotateCcw, Send, ShieldAlert, Square, Volume2,
+  AlertCircle, Check, Keyboard, Pencil, Loader2, Mic, Pause, Phone, Play, RotateCcw, Send, ShieldAlert, Square, Volume2,
 } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
 import { useLearning } from "../LearningProvider";
@@ -27,10 +27,11 @@ import { pauseAudio, resumeAudio, stopAudio } from "@/lib/audioPlayer";
 import { SpeechError, speechErrorMessage, type SpeechErrorCode } from "@/lib/speechErrors";
 import { HttpSpeechInput } from "@/providers/browser/httpSpeech";
 import { speakText } from "@/voice/speak";
+import { getUnderstandingHint } from "@/providers/browser/llmUnderstanding";
 import { markDone, markMicStop, markText } from "@/voice/timing";
 import { nextVoiceState, type VoiceState } from "@/voice/conversationState";
 import {
-  greet, initialContext, respond, startLesson, startRevision, startSafety,
+  correctSafety, greet, initialContext, respond, startLesson, startRevision, startSafety,
   type ConvContext, type Effect, type Result, type Turn,
 } from "@/engine/conversation";
 import { CONCEPTS, contentLanguage, getConcept, type ConceptId } from "@/content/concepts";
@@ -62,6 +63,7 @@ export function TalkScreen() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [mode, setMode] = useState<ConvContext["mode"]>("idle");
   const [typed, setTyped] = useState("");
+  const [fixing, setFixing] = useState<string | null>(null);
   const ctxRef = useRef<ConvContext>(initialContext(lang));
   const abortRef = useRef<AbortController | null>(null);
   const lastSpokenRef = useRef("");
@@ -69,7 +71,17 @@ export function TalkScreen() {
 
   const playback = useAudioPlayback();
   const sendRef = useRef<(blob: Blob) => void>(() => {});
-  const recorder = useRecorder({ onAutoStop: (blob) => sendRef.current(blob) });
+  // Earlier pieces of a long recording, already being transcribed.
+  const segmentsRef = useRef<Promise<{ text: string; redacted: boolean }>[]>([]);
+  const segmentAbortRef = useRef<AbortController | null>(null);
+  const segmentRef = useRef<(blob: Blob) => void>(() => {});
+  const recorder = useRecorder({
+    maxMs: 60_000, // up to a minute, sent as ≤25 s pieces
+    endOfSpeech: true, // stops ~1.2 s after the user goes quiet; tapping still works
+    segmentMs: 25_000,
+    onSegment: (blob) => segmentRef.current(blob),
+    onAutoStop: (blob) => sendRef.current(blob),
+  });
 
   // Keep the latest learning state reachable from async callbacks.
   const learningRef = useRef(learning);
@@ -153,9 +165,15 @@ export function TalkScreen() {
       if (text) setMessages((m) => [...m, { id: nextId++, role: "you", text, redacted: redacted || !!opts.redacted }]);
       markText(opts.fromVoice ? "voice" : "typed");
       dispatch({ type: "TRANSCRIBED" });
-      apply(respond(ctxRef.current, { text, lowConfidence: opts.lowConfidence }, { dueIds: dueIds() }));
+      const ctx = ctxRef.current;
+      void (async () => {
+        // Optional model hint (off unless configured on the server); never blocks > 3 s.
+        const hint = opts.lowConfidence ? null : await getUnderstandingHint(text, lang, { mode: ctx.mode, question: ctx.question?.text });
+        if (ctxRef.current !== ctx) return; // the conversation moved on (RUKO, restart)
+        apply(respond(ctx, { text, lowConfidence: opts.lowConfidence, hint }, { dueIds: dueIds() }));
+      })();
     },
-    [apply],
+    [apply, lang],
   );
 
   /** Starts (or restarts) the conversation in the current language. */
@@ -191,6 +209,8 @@ export function TalkScreen() {
   // Global RUKO: cancel recording, requests and speech.
   useEffect(() => {
     const onRuko = () => {
+      segmentAbortRef.current?.abort();
+      segmentsRef.current = [];
       abortRef.current?.abort();
       recorder.cancel();
       dispatch({ type: "INTERRUPT" });
@@ -209,27 +229,44 @@ export function TalkScreen() {
     logEndRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
   }, [messages.length]);
 
+  function resetSegments() {
+    segmentAbortRef.current?.abort();
+    segmentAbortRef.current = null;
+    segmentsRef.current = [];
+  }
+
   async function sendRecording(blob: Blob) {
     markMicStop();
     dispatch({ type: "STOP_LISTENING" });
-    if (blob.size < 1024) {
+    const earlier = segmentsRef.current;
+    segmentsRef.current = [];
+    if (blob.size < 1024 && earlier.length === 0) {
       fail(new SpeechError("empty_audio"));
       return;
     }
     const controller = new AbortController();
     abortRef.current = controller;
     try {
-      const result = await stt.transcribe(blob, language, controller.signal);
+      const last = blob.size >= 1024 ? stt.transcribe(blob, language, controller.signal) : Promise.resolve({ text: "", redacted: false });
+      const parts = await Promise.all([...earlier, last]);
       // Saaras gives no confidence score in transcribe mode, so very short or
       // empty transcripts count as "not sure": Samjho asks again, never guesses.
-      const text = result.text.trim();
-      handleUtterance(text, { lowConfidence: text.replace(/\s/g, "").length < 2, redacted: result.redacted, fromVoice: true });
+      const text = parts.map((p) => p.text.trim()).filter(Boolean).join(" ");
+      const redacted = parts.some((p) => p.redacted);
+      handleUtterance(text, { lowConfidence: text.replace(/\s/g, "").length < 2, redacted, fromVoice: true });
     } catch (err) {
       fail(err);
     }
   }
   useEffect(() => {
     sendRef.current = (blob) => void sendRecording(blob);
+    segmentRef.current = (blob) => {
+      if (blob.size < 1024) return;
+      segmentAbortRef.current ??= new AbortController();
+      const p = stt.transcribe(blob, language, segmentAbortRef.current.signal);
+      p.catch(() => {}); // surfaced when awaited in sendRecording
+      segmentsRef.current.push(p);
+    };
   });
 
   async function onMic() {
@@ -242,6 +279,7 @@ export function TalkScreen() {
     stopAudio();
     if (voice === "RESPONDING" || voice === "PROCESSING") dispatch({ type: "INTERRUPT" });
     setErrorCode(null);
+    resetSegments();
     dispatch({ type: "MIC_PRESSED" });
     try {
       await recorder.start();
@@ -252,6 +290,7 @@ export function TalkScreen() {
   }
 
   function onStop() {
+    resetSegments();
     abortRef.current?.abort();
     recorder.cancel();
     stopAudio();
@@ -266,6 +305,17 @@ export function TalkScreen() {
     void speak([text]);
   }
 
+  /** "Fix": the user corrects the description Samjho read back. */
+  function onFix() {
+    if (fixing === null || !fixing.trim()) return;
+    const { text, redacted } = redactSecrets(fixing.trim());
+    setFixing(null);
+    setMessages((m) => [...m, { id: nextId++, role: "you", text, redacted }]);
+    markText("typed");
+    dispatch({ type: "TRANSCRIBED" });
+    apply(correctSafety(ctxRef.current, text));
+  }
+
   function onTyped() {
     if (!typed.trim()) return;
     handleUtterance(typed);
@@ -276,6 +326,7 @@ export function TalkScreen() {
   const speaking = voice === "SPEAKING" || voice === "RESPONDING";
   const analyser = voice === "LISTENING" ? recorder.analyser : voice === "SPEAKING" ? playback.analyser : null;
   const statusText = voice === "ERROR" && errorCode ? speechErrorMessage(errorCode, t) : s.states[voice];
+  const lastSamjhoId = [...messages].reverse().find((m) => m.role === "samjho")?.id;
   const due = learning.loaded ? summariseProgress(learning.progress, learning.now()).dueIds : [];
 
   return (
@@ -305,7 +356,7 @@ export function TalkScreen() {
               {m.redacted && <p className={styles.hidden}>{s.hiddenNumbers}</p>}
             </div>
           ) : (
-            <div key={m.id} className={`${styles.bubble} ${styles.samjho} ${styles[m.turn.kind] ?? ""}`} data-role="samjho" data-kind={m.turn.kind}>
+            <div key={m.id} className={`${styles.bubble} ${styles.samjho} ${styles[m.turn.kind] ?? ""} ${m.turn.readback ? styles.heardBubble : ""}`} data-role="samjho" data-kind={m.turn.kind}>
               <span className={styles.who}>
                 {s.samjho}
                 {m.turn.safety && (
@@ -320,6 +371,33 @@ export function TalkScreen() {
                 <div className={styles.report}>
                   <a href="tel:1930" className="btn btn--danger-outline btn--sm"><Phone size={16} aria-hidden="true" /> 1930</a>
                   <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer" className="btn btn--secondary btn--sm">cybercrime.gov.in</a>
+                </div>
+              )}
+              {m.turn.readback && m.id === lastSamjhoId && mode === "safety" && (
+                <div className={styles.heardActions}>
+                  {fixing === null ? (
+                    <>
+                      <button type="button" className={styles.yesBtn} data-testid="readback-yes" onClick={() => handleUtterance(s.yesWord)} disabled={busy}>
+                        <Check size={18} aria-hidden="true" /> {s.yes}
+                      </button>
+                      <button type="button" className={styles.fixBtn} data-testid="readback-fix" onClick={() => setFixing(ctxRef.current.safetyText ?? "")} disabled={busy}>
+                        <Pencil size={18} aria-hidden="true" /> {s.fix}
+                      </button>
+                    </>
+                  ) : (
+                    <form
+                      className={styles.heardActions}
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        onFix();
+                      }}
+                    >
+                      <label htmlFor="readback-edit" className={styles.smallTitle}>{s.fixLabel}</label>
+                      <textarea id="readback-edit" className={styles.heardEdit} value={fixing} onChange={(e) => setFixing(e.target.value)} maxLength={500} lang={language} />
+                      <button type="submit" className={styles.yesBtn} disabled={!fixing.trim()}>{s.saveFix}</button>
+                      <button type="button" className={styles.fixBtn} onClick={() => setFixing(null)}>{s.cancel}</button>
+                    </form>
+                  )}
                 </div>
               )}
               {live && (

@@ -15,6 +15,7 @@ import type { ExplanationStyle, Verdict } from "@/lib/progress";
 import { redactSecrets } from "@/lib/redact";
 import { evaluateAnswer, normaliseText, type Evaluation } from "./evaluate";
 import { analyseSituation, type SafetyAssessment } from "./safety";
+import { COMMAND_PHRASE, type UnderstandingHint } from "./hint";
 
 export type ConvMode = "idle" | "learning" | "revision" | "safety";
 export type LearnStep = "simple" | "analogy" | "story" | "teachback" | "done";
@@ -40,6 +41,8 @@ export type ConvContext = {
   lastSpoken?: string;
   /** What a yes/no answer would confirm. */
   pendingConfirm?: string;
+  /** How many times the safety facts were read back in this check. */
+  readbackCount?: number;
   /** The explanation style used most recently in this lesson. */
   lastStyle?: ExplanationStyle;
 };
@@ -51,6 +54,8 @@ export type Turn = {
   level?: LearnStep | "alternative";
   evaluation?: Evaluation;
   safety?: SafetyAssessment;
+  /** A safety read-back ("You told me that … Is that right?"): the UI offers Yes / Fix. */
+  readback?: boolean;
 };
 
 export type Effect =
@@ -67,7 +72,12 @@ export type Effect =
   | { type: "showRuko" };
 
 export type Result = { ctx: ConvContext; turns: Turn[]; effects: Effect[] };
-export type ConvInput = { text: string; lowConfidence?: boolean };
+export type ConvInput = {
+  text: string;
+  lowConfidence?: boolean;
+  /** Optional language-model hint, used only when the keyword rules find nothing. */
+  hint?: UnderstandingHint | null;
+};
 export type ConvDeps = { dueIds: ConceptId[] };
 
 // ---------- Command detection ----------
@@ -481,10 +491,56 @@ function safetyGuidance(ctx: ConvContext, a: SafetyAssessment, redacted: boolean
   ]);
 }
 
+/**
+ * Never guess when money is at stake: before giving guidance, read back the
+ * facts Samjho understood and wait for "yes" or a correction. Only facts the
+ * fixed rules detected are read back (never the user's raw words or numbers).
+ */
+function readback(ctx: ConvContext, a: SafetyAssessment, redacted: boolean): Result | null {
+  const phrases = SAFETY_STRINGS[ctx.lang].signalReadback ?? {};
+  const facts = a.detected.map((id) => phrases[id]).filter((x): x is string => Boolean(x));
+  if (facts.length === 0 || (ctx.readbackCount ?? 0) >= 2) return null;
+  const s = STR(ctx);
+  const unique = Array.from(new Set(facts)).slice(0, 3);
+  const next: ConvContext = {
+    ...ctx,
+    mode: "safety",
+    safetyText: a.redactedText,
+    pendingConfirm: "safety",
+    readbackCount: (ctx.readbackCount ?? 0) + 1,
+  };
+  const turns: Turn[] = [];
+  if (redacted) turns.push({ role: "samjho", text: s.redactedNote, kind: "help" });
+  turns.push({ role: "samjho", text: `${s.readbackIntro} ${unique.join(s.readbackJoin)}. ${s.readbackQuestion}`, kind: "confirm", readback: true });
+  return finish(next, turns);
+}
+
+/** Replaces the safety description (the "Fix" button) and reads it back again. */
+export function correctSafety(ctx: ConvContext, text: string): Result {
+  const { text: clean, redacted } = redactSecrets(text.trim());
+  const base: ConvContext = { ...ctx, mode: "safety", safetyText: "", pendingConfirm: undefined, readbackCount: 0, safetyClarifyCount: 0 };
+  if (nonSpaceLength(clean) < 2) return finish(base, [{ role: "samjho", text: STR(ctx).readbackRetry, kind: "question" }]);
+  return respondSafety(base, clean, redacted);
+}
+
 function respondSafety(ctx: ConvContext, text: string, redacted: boolean): Result {
   const s = STR(ctx);
   const command = detectCommand(text);
   if (command === "stop") return finish(ctx, [{ role: "samjho", text: s.stopping, kind: "help" }], [{ type: "showRuko" }]);
+
+  if (ctx.pendingConfirm === "safety") {
+    if (command === "yes") {
+      const confirmed = analyseSituation(ctx.safetyText ?? "", ctx.lang);
+      return safetyGuidance({ ...ctx, pendingConfirm: undefined }, confirmed, false);
+    }
+    if (command === "no") {
+      return finish({ ...ctx, safetyText: "", pendingConfirm: undefined, safetyClarifyCount: 0 }, [
+        { role: "samjho", text: s.readbackRetry, kind: "question" },
+      ]);
+    }
+    // Anything else is a correction or more detail: add it and read back again.
+    ctx = { ...ctx, pendingConfirm: undefined };
+  }
 
   const accumulated = [ctx.safetyText, text].filter(Boolean).join(" ");
   const a = analyseSituation(accumulated, ctx.lang);
@@ -501,7 +557,7 @@ function respondSafety(ctx: ConvContext, text: string, redacted: boolean): Resul
     turns.push({ role: "samjho", text: `${s.safetyClarifyIntro} ${q}`, kind: "question" });
     return finish(next, turns);
   }
-  return safetyGuidance(ctx, a, redacted || a.redacted);
+  return readback(ctx, a, redacted || a.redacted) ?? safetyGuidance(ctx, a, redacted || a.redacted);
 }
 
 // ---------- Entry points ----------
@@ -544,6 +600,28 @@ function respondIdle(ctx: ConvContext, text: string, redacted: boolean, deps: Co
   return finish(idleCtx(ctx), [helpTurn(ctx)]);
 }
 
+/**
+ * Uses a model hint only where the fixed rules are silent:
+ * - a command the keywords missed (only when the model says it IS a command,
+ *   so a quiz answer is never swallowed),
+ * - in idle mode, a topic to learn or a scam description to check.
+ * The safety level always comes from analyseSituation.
+ */
+function applyHint(ctx: ConvContext, text: string, hint: UnderstandingHint | null | undefined, deps: ConvDeps): Result | null {
+  if (!hint || detectCommand(text)) return null;
+  if (hint.intent === "command" && hint.command) {
+    return respond(ctx, { text: COMMAND_PHRASE[hint.command] }, deps);
+  }
+  if (ctx.mode !== "idle" || ctx.pendingConfirm) return null;
+  if (detectConcept(text).conceptId) return null; // keywords already know the topic
+  if (hint.intent === "learn" && hint.conceptId) return startLesson(ctx, hint.conceptId);
+  if (hint.intent === "revise") return startRevision(ctx, deps.dueIds);
+  if (hint.intent === "safety") {
+    return respondSafety({ ...idleCtx(ctx), mode: "safety", safetyText: "", safetyClarifyCount: 0 }, text, false);
+  }
+  return null;
+}
+
 /** The main step: what Samjho says and does after the user speaks (or types). */
 export function respond(ctx: ConvContext, input: ConvInput, deps: ConvDeps): Result {
   const { text, redacted } = redactSecrets(input.text ?? "");
@@ -551,6 +629,8 @@ export function respond(ctx: ConvContext, input: ConvInput, deps: ConvDeps): Res
     // Never guess: ask again and keep the context exactly as it was.
     return { ctx, turns: [{ role: "samjho", text: STR(ctx).lowConfidence, kind: "help" }], effects: [] };
   }
+  const hinted = applyHint(ctx, text, input.hint, deps);
+  if (hinted) return hinted;
   switch (ctx.mode) {
     case "learning":
       return respondLearning(ctx, text, deps);

@@ -107,6 +107,7 @@ export const accountBlockedPack: Record<"gu" | "en", ConceptPack> = {
     voiceAnswer:
       "ખાતું જુદાં જુદાં કારણોસર બ્લૉક થઈ શકે છે, જેમ કે KYC બાકી હોય કે અજાણી પ્રવૃત્તિ થઈ હોય. કોઈ ફોન કરીને કહે કે તમારું ખાતું બ્લૉક થશે, તો ગભરાશો નહીં. પાસબુક કે કાર્ડ પરના નંબર પર તમે પોતે બેંકને ફોન કરો.",
     reviewed: false,
+    reviewStatus: "draft",
   },
   en: {
     id: "account-blocked",
@@ -211,5 +212,6 @@ export const accountBlockedPack: Record<"gu" | "en", ConceptPack> = {
     voiceAnswer:
       "An account can be blocked for different reasons, such as pending KYC or unusual activity. If someone calls saying your account will be blocked, don't panic. Call your bank yourself, using the number on your passbook or card.",
     reviewed: false,
+    reviewStatus: "draft",
   },
 };

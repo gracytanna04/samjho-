@@ -47,12 +47,9 @@ const CVV_CARD: Rule = [
 ];
 const PASSWORD = w("password", "પાસવર્ડ", "passcode", "login details", "લૉગિન", "net banking id", "user id");
 const APPROVE: Rule = [
-  ...w("collect request", "payment request", "approve", "accept request", "મંજૂર", "manjur", "એપ્રૂવ", "approve karo"),
-  ["scan", "qr"],
-  ["qr", "receive"],
-  ["ક્યુઆર", "સ્કેન"],
-  ["qr", "સ્કેન"],
+  ...w("collect request", "payment request", "approve", "accept request", "મંજૂર", "manjur", "એપ્રૂવ", "approve karo", "કલેક્ટ રિક્વેસ્ટ", "પેમેન્ટ રિક્વેસ્ટ"),
 ];
+const QR = w("qr", "ક્યુઆર", "ક્યૂઆર", "કયુઆર", "scanner", "સ્કેનર");
 const RECEIVING = w("receive", "receiving", "sent me", "send me money", "get money", "મેળવ", "મોકલ્યા", "આવ્યા", "malse", "maḷse", "મળશે", "મળે", "credited to me", "jama");
 const ASKING = w(
   "asked", "asking", "ask me", "told me", "tells me", "wants", "said", "saying", "call", "sms", "message", "whatsapp",
@@ -89,6 +86,26 @@ const MONEY_LOST: Rule = [
     "મોકલી દીધા", "ભરી દીધા",
   ),
 ];
+// ---------- Common scam patterns ----------
+const LOAN = w("loan", "લોન", "lon app");
+const LOAN_APP = w("app", "ઍપ", "એપ", "instant", "તરત લોન", "5 minute", "5 મિનિટ");
+const LOAN_FEE = w("fee", "ફી", "advance", "એડવાન્સ", "insurance", "deposit", "ભરો", "ભરવા", "pay ");
+const LOAN_DATA = w("contacts", "contact list", "કોન્ટેક્ટ", "gallery", "ગેલેરી", "photos", "ફોટા", "permission", "પરમિશન", "પરવાનગી", "harass", "threat", "morph", "બદનામ", "ધમકી", "dhamki");
+const SIM_SWAP: Rule = [
+  ...w(
+    "sim swap", "esim", "e-sim", "sim upgrade", "5g upgrade", "4g to 5g", "new sim", "sim replace", "sim block", "sim band", "sim card band",
+    "sim stopped", "sim not working", "no network", "network gone", "lost network", "no signal", "network chalu nathi", "network nathi",
+    "નવું સિમ", "સિમ અપગ્રેડ", "સિમ બંધ", "સિમ બ્લોક", "નેટવર્ક જતું", "નેટવર્ક નથી", "નેટવર્ક ગયું", "નેટવર્ક બંધ",
+  ),
+];
+const SEARCHED = w("google", "ગૂગલ", "searched", "search kar", "internet par", "ઇન્ટરનેટ", "facebook", "ફેસબુક", "instagram", "social media", "youtube", "સોશિયલ મીડિયા");
+const HELPLINE = w("number", "નંબર", "customer care", "કસ્ટમર કેર", "helpline", "હેલ્પલાઇન", "toll free");
+const DIGITAL_ARREST: Rule = [
+  ...w("digital arrest", "ડિજિટલ અરેસ્ટ", "ડિજિટલ ધરપકડ", "cbi", "સીબીઆઈ", "narcotics", "ncb", "money laundering", "enforcement directorate", "ed officer", "drugs", "ડ્રગ્સ"),
+  ["parcel", "police"], ["parcel", "customs"], ["courier", "police"], ["courier", "customs"], ["પાર્સલ", "પોલીસ"], ["પાર્સલ", "કસ્ટમ"],
+  ["video", "police"], ["video", "arrest"], ["વીડિયો", "પોલીસ"], ["વિડિયો", "પોલીસ"], ["video call", "warrant"],
+  ["stay on", "call"], ["don't disconnect"], ["do not disconnect"], ["ફોન ન કાપ"], ["કૉલ ન કાપ"], ["કોલ ન કાપ"],
+];
 const BENIGN_KYC_PLACE = w("branch", "શાખા", "બ્રાન્ચ", "official app", "bank's app", "bank app", "સત્તાવાર ઍપ", "સત્તાવાર એપ", "bank ni app", "went to the bank", "બેંકમાં ગ", "બેંકમાં જઈ");
 const CHANNEL = w("call", "phone", "sms", "message", "whatsapp", "link", "ફોન", "મેસેજ", "લિંક", "કૉલ", "કોલ", "email", "ઈમેલ");
 
@@ -109,7 +126,9 @@ export function analyseSituation(input: string, lang: SafetyLang): SafetyAssessm
   if (has(t, OTP)) detected.add("share_otp");
   if (has(t, CVV_CARD)) detected.add("share_cvv_card");
   if (has(t, PASSWORD)) detected.add("share_password");
-  if (has(t, APPROVE) || (mentionsPin && receiving && asking)) detected.add("approve_collect_request");
+  const qrReceive = has(t, QR) && (receiving || has(t, PRIZE));
+  if (qrReceive) detected.add("qr_receive");
+  if (has(t, APPROVE) || (mentionsPin && receiving && asking && !qrReceive)) detected.add("approve_collect_request");
   else if (mentionsPin && !(receiving && !asking)) detected.add("share_pin");
   if (has(t, LINK)) detected.add("click_link");
   if (has(t, INSTALL)) detected.add("install_app");
@@ -120,8 +139,14 @@ export function analyseSituation(input: string, lang: SafetyLang): SafetyAssessm
   if (has(t, PRIZE)) detected.add("prize_refund");
   if (has(t, SEND_MONEY)) detected.add("send_money");
   if (has(t, MONEY_LOST)) detected.add("money_lost");
+  if (has(t, LOAN) && (has(t, LOAN_APP) || has(t, LOAN_FEE) || has(t, LOAN_DATA))) detected.add("loan_app");
+  if (has(t, SIM_SWAP)) detected.add("sim_swap");
+  if (has(t, SEARCHED) && has(t, HELPLINE)) detected.add("searched_number");
+  if (has(t, DIGITAL_ARREST)) detected.add("digital_arrest");
+  if (has(t, KYC) && has(t, LINK)) detected.add("kyc_link");
 
   const d = (id: SignalId) => detected.has(id);
+  const loanHighRisk = d("loan_app") && (has(t, LOAN_FEE) || has(t, LOAN_DATA));
   const benignReceive = mentionsPin && receiving && !asking && !d("approve_collect_request") && !d("money_lost");
   const kycViaChannel = d("kyc_update") && has(t, CHANNEL);
   const benignKyc =
@@ -136,6 +161,10 @@ export function analyseSituation(input: string, lang: SafetyLang): SafetyAssessm
     d("approve_collect_request") ||
     d("install_app") ||
     d("money_lost") ||
+    d("qr_receive") ||
+    d("sim_swap") ||
+    d("digital_arrest") ||
+    loanHighRisk ||
     (d("send_money") && (d("impersonation") || d("urgency_pressure") || d("prize_refund")))
   ) {
     level = "high_risk";
@@ -143,7 +172,8 @@ export function analyseSituation(input: string, lang: SafetyLang): SafetyAssessm
     level = "likely_safe";
   } else if (
     d("click_link") || d("account_block_threat") || d("prize_refund") || d("urgency_pressure") ||
-    d("send_money") || d("impersonation") || kycViaChannel
+    d("send_money") || d("impersonation") || kycViaChannel ||
+    d("loan_app") || d("searched_number") || d("kyc_link")
   ) {
     level = "suspicious";
   } else {
@@ -155,15 +185,21 @@ export function analyseSituation(input: string, lang: SafetyLang): SafetyAssessm
   const add = (...ids: StepId[]) => ids.forEach((id) => !steps.includes(id) && steps.push(id));
 
   if (d("money_lost")) add("lost_1930", "lost_block", "lost_portal");
+  if (d("sim_swap")) add("call_operator");
+  if (d("digital_arrest")) add("no_agency_money");
   if (level === "high_risk") {
     add("no_secrets");
-    if (d("approve_collect_request") || d("send_money")) add("no_approve");
+    if (d("approve_collect_request") || d("send_money") || d("qr_receive")) add("no_approve");
+    if (d("loan_app")) add("loan_registered");
     add("hang_up");
     if (d("click_link") || d("install_app")) add("no_links_apps");
+    if (d("searched_number")) add("official_number");
     add("call_bank", "report");
   } else if (level === "suspicious") {
     add("hang_up", "no_secrets");
-    if (d("click_link") || d("install_app") || d("kyc_update")) add("no_links_apps");
+    if (d("searched_number")) add("official_number");
+    if (d("loan_app")) add("loan_registered");
+    if (d("click_link") || d("install_app") || d("kyc_update") || d("kyc_link")) add("no_links_apps");
     if (d("send_money")) add("no_approve");
     add("call_bank");
   } else if (level === "likely_safe") {

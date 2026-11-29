@@ -28,7 +28,7 @@ function learnOtp() {
 
 describe("learning memory", () => {
   it("starts empty", () => {
-    expect(summariseProgress(emptyProgress(), day(0))).toMatchObject({ learned: 0, due: 0, inProgress: 0, total: 5 });
+    expect(summariseProgress(emptyProgress(), day(0))).toMatchObject({ learned: 0, due: 0, inProgress: 0, total: 13 });
   });
 
   it("a partial teach-back keeps the concept in progress and remembers what was missing", () => {

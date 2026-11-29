@@ -107,6 +107,100 @@ const CONCEPT_ART: Record<ConceptId, React.ReactNode> = {
       <circle cx="108" cy="40" r="15" fill={SAFFRON} />
       <path d="M102 34l12 12M114 34l-12 12" stroke={INK} strokeWidth="3" strokeLinecap="round" />
     </>
+  ),  "upi-collect": (
+    <>
+      <rect x="40" y="18" width="60" height="104" rx="12" fill={NAVY} />
+      <rect x="48" y="32" width="44" height="72" rx="6" fill="#fff" />
+      <rect x="54" y="44" width="32" height="8" rx="4" fill="#D8D3C6" />
+      <rect x="54" y="80" width="32" height="14" rx="7" fill={TEAL} />
+      <path d="M70 58v14M64 66l6 6 6-6" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" transform="rotate(180 70 65)" />
+      <circle cx="104" cy="34" r="14" fill={SAFFRON} />
+      <path d="M104 27v9M104 41v1" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+    </>
+  ),
+  "qr-scam": (
+    <>
+      <rect x="30" y="26" width="80" height="80" rx="10" fill={IVORY} />
+      <g fill={NAVY}>
+        <rect x="40" y="36" width="20" height="20" rx="3" />
+        <rect x="80" y="36" width="20" height="20" rx="3" />
+        <rect x="40" y="76" width="20" height="20" rx="3" />
+        <rect x="68" y="66" width="8" height="8" />
+        <rect x="80" y="78" width="8" height="8" />
+        <rect x="92" y="88" width="8" height="8" />
+      </g>
+      <circle cx="108" cy="30" r="13" fill={SAFFRON} />
+      <path d="M102 24l12 12M114 24l-12 12" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+    </>
+  ),
+  "screen-share": (
+    <>
+      <rect x="18" y="36" width="64" height="44" rx="6" fill={NAVY} />
+      <rect x="24" y="42" width="52" height="32" rx="3" fill={IVORY} />
+      <rect x="86" y="30" width="36" height="66" rx="8" fill={NAVY} />
+      <rect x="91" y="38" width="26" height="48" rx="4" fill="#fff" />
+      <path d="M50 92c14 10 36 10 50 0" fill="none" stroke={TEAL} strokeWidth="4" strokeLinecap="round" strokeDasharray="6 6" />
+      <circle cx="104" cy="62" r="7" fill={SAFFRON} />
+    </>
+  ),
+  "fake-loan-app": (
+    <>
+      <rect x="22" y="44" width="84" height="50" rx="8" fill={TEAL} />
+      <circle cx="64" cy="69" r="13" fill={MINT} />
+      <text x="64" y="75" textAnchor="middle" fontSize="16" fontWeight="700" fill={INK}>₹</text>
+      <rect x="30" y="52" width="10" height="4" rx="2" fill={MINT} />
+      <circle cx="108" cy="40" r="15" fill={SAFFRON} />
+      <path d="M108 32v10M108 47v1" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+    </>
+  ),
+  "sim-swap": (
+    <>
+      <path d="M40 24h40l20 20v62a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8V32a8 8 0 0 1 8-8z" fill={IVORY} />
+      <rect x="46" y="54" width="44" height="40" rx="6" fill={SAFFRON} />
+      <path d="M58 54v40M78 54v40M46 74h44" stroke={INK} strokeWidth="2" opacity="0.4" />
+      <g fill={NAVY}>
+        <rect x="100" y="86" width="5" height="8" rx="1" opacity="0.3" />
+        <rect x="108" y="80" width="5" height="14" rx="1" opacity="0.3" />
+        <rect x="116" y="72" width="5" height="22" rx="1" opacity="0.3" />
+      </g>
+      <path d="M98 70l26 26" stroke="#C94B4B" strokeWidth="3" strokeLinecap="round" />
+    </>
+  ),
+  "fake-customer-care": (
+    <>
+      <circle cx="62" cy="58" r="22" fill={NAVY} />
+      <path d="M36 62a26 26 0 0 1 52 0" fill="none" stroke={TEAL} strokeWidth="6" />
+      <rect x="32" y="58" width="10" height="18" rx="4" fill={TEAL} />
+      <rect x="82" y="58" width="10" height="18" rx="4" fill={TEAL} />
+      <path d="M30 108c4-16 16-24 32-24s28 8 32 24z" fill={NAVY} />
+      <circle cx="108" cy="36" r="15" fill={SAFFRON} />
+      <text x="108" y="42" textAnchor="middle" fontSize="18" fontWeight="800" fill={INK}>?</text>
+    </>
+  ),
+  "digital-arrest": (
+    <>
+      <rect x="26" y="30" width="78" height="56" rx="8" fill={NAVY} />
+      <circle cx="65" cy="54" r="12" fill={IVORY} />
+      <path d="M49 80c3-10 9-14 16-14s13 4 16 14z" fill={IVORY} />
+      <path d="M57 42h16l-2-6H59z" fill={SAFFRON} />
+      <rect x="56" y="88" width="18" height="10" fill={NAVY} />
+      <rect x="44" y="98" width="42" height="6" rx="3" fill={NAVY} />
+      <circle cx="110" cy="34" r="14" fill="#C94B4B" />
+      <path d="M104 28l12 12M116 28l-12 12" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+    </>
+  ),
+  "fake-kyc-link": (
+    <>
+      <rect x="24" y="30" width="80" height="54" rx="12" fill={IVORY} />
+      <path d="M36 84l-6 16 20-16z" fill={IVORY} />
+      <g fill="none" stroke={TEAL} strokeWidth="5" strokeLinecap="round">
+        <path d="M52 62l-6 6a8 8 0 0 0 11 11l6-6" />
+        <path d="M68 52l6-6a8 8 0 0 1 11 11l-6 6" />
+      </g>
+      <path d="M58 70l18-18" stroke="#C94B4B" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="108" cy="32" r="13" fill={SAFFRON} />
+      <path d="M108 25v9M108 39v1" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+    </>
   ),
 };
 
