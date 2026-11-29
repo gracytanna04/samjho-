@@ -1,17 +1,22 @@
 "use client";
 
-import { useSettings } from "./SettingsProvider";
+import { Info } from "lucide-react";
 import { getLanguage } from "@/i18n/languages";
+import { useSettings } from "./SettingsProvider";
 
-/** Always-visible notice so nobody mistakes demo features for real ones. */
+/** Visible notice so nobody mistakes demo features for real ones. */
 export function DemoBanner() {
-  const { settings, t } = useSettings();
-  if (settings.mode !== "demo") return null;
+  const { settings, t, voiceMode } = useSettings();
   const reviewed = getLanguage(settings.language).nativeReviewed;
+  if (voiceMode !== "demo" && reviewed) return null;
   return (
-    <div className="demo-banner" role="status">
-      <strong>{t.demoBanner}</strong>
-      {!reviewed && <span>{t.reviewPending}</span>}
+    <div className="notice-bar" role="status">
+      <Info size={18} aria-hidden="true" />
+      <p>
+        {voiceMode === "demo" && <strong>{t.demoBanner}</strong>}
+        {voiceMode === "demo" && !reviewed && " "}
+        {!reviewed && <span>{t.reviewPending}</span>}
+      </p>
     </div>
   );
 }

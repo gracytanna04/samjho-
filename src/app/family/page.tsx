@@ -1,5 +1,5 @@
-import { ComingSoon } from "@/components/ComingSoon";
+import { FamilyScreen } from "@/components/screens/FamilyScreen";
 
 export default function Page() {
-  return <ComingSoon titleKey="family" />;
+  return <FamilyScreen />;
 }

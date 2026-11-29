@@ -8,8 +8,23 @@
 import type { LanguageCode } from "./languages";
 
 export type UiStrings = {
+  // Common
   appName: string;
   tagline: string;
+  back: string;
+  optional: string;
+  demoLabel: string;
+  liveLabel: string;
+  demoBanner: string;
+  reviewPending: string;
+  languageLabel: string;
+  settings: string;
+
+  // Home
+  heroTitle: string;
+  heroBody: string;
+  talkCta: string;
+  talkHint: string;
   learn: string;
   learnHint: string;
   check: string;
@@ -18,56 +33,338 @@ export type UiStrings = {
   reviseHint: string;
   family: string;
   familyHint: string;
-  optional: string;
-  languageLabel: string;
-  demoBanner: string;
-  reviewPending: string;
-  safetyPromise: string;
-  comingSoonTitle: string;
-  comingSoonBody: string;
-  back: string;
+  progressTitle: string;
+  progressLearned: string;
+  progressDue: string;
+  progressOverall: string;
+  progressEmpty: string;
+  trustTitle: string;
+  trustBody: string;
+
+  // Voice
+  voiceTitle: string;
+  stateIdle: string;
+  stateListening: string;
+  stateProcessing: string;
+  stateSpeaking: string;
+  stateError: string;
+  tapToStop: string;
+  transcriptLabel: string;
+  transcriptHint: string;
+  getAnswer: string;
+  retry: string;
+  replay: string;
+  stop: string;
+  responseLabel: string;
+  demoSampleTitle: string;
+  demoSampleNote: string;
+  demoNoAudio: string;
+  dontSaySecrets: string;
+  redactedNote: string;
+  stoppedNote: string;
+  checkingVoice: string;
+
+  // Errors
+  errMicDenied: string;
+  errMicUnavailable: string;
+  errNoSpeech: string;
+  errEmptyAudio: string;
+  errTimeout: string;
+  errNetwork: string;
+  errAuth: string;
+  errRateLimited: string;
+  errProvider: string;
+  errBadRequest: string;
+  errNoKey: string;
+
+  // Learn
+  learnTitle: string;
+  learnSubtitle: string;
+  stepSimple: string;
+  stepAnalogy: string;
+  stepStory: string;
+  stepTeachBack: string;
+  lessonPlanTitle: string;
+  lessonComing: string;
+  askAboutThis: string;
+
+  // Suspicious situation
+  checkTitle: string;
+  checkSubtitle: string;
+  checkStepsTitle: string;
+  checkStep1: string;
+  checkStep2: string;
+  checkStep3: string;
+  checkStep4: string;
+  reportTitle: string;
+  report1930: string;
+  reportPortal: string;
+  limitsNote: string;
+  checkerComing: string;
+
+  // Revise
+  reviseTitle: string;
+  reviseSubtitle: string;
+  reviseEmpty: string;
+  reviseDue: string;
+  reviseUpcoming: string;
+
+  // Family
+  familyTitle: string;
+  familyBody: string;
+  familyRule1: string;
+  familyRule2: string;
+  familyRule3: string;
+  familyComing: string;
+
+  // Settings
+  settingsTitle: string;
+  voiceModeTitle: string;
+  voiceModeDemo: string;
+  voiceModeLive: string;
+  privacyTitle: string;
+  privacyStored: string;
+  privacyNever: string;
+  privacySpeech: string;
+  deleteData: string;
+  deleteConfirm: string;
+  deleteYes: string;
+  deleteDone: string;
+  cancel: string;
 };
 
 const gu: UiStrings = {
   appName: "સમજો",
   tagline: "વિશ્વાસ કરતાં પહેલાં સમજો",
-  learn: "બેંકિંગ શીખો",
-  learnHint: "OTP, UPI PIN જેવી વાતો સરળ ભાષામાં",
-  check: "શંકાસ્પદ સ્થિતિ તપાસો",
-  checkHint: "કોઈ OTP કે PIN માંગે તો શું કરવું",
-  revise: "શીખેલું ફરી યાદ કરો",
-  reviseHint: "આજે યાદ કરવાના વિષયો",
-  family: "પરિવારનો અવાજ",
-  familyHint: "પરિવારનો પ્રેમભર્યો સંદેશ",
-  optional: "વૈકલ્પિક",
-  languageLabel: "ભાષા",
-  demoBanner: "ડેમો મોડ: આ સંસ્કરણમાં સાચી અવાજ ઓળખ કે ઑડિયો નથી.",
-  reviewPending: "ગુજરાતી લખાણની સમીક્ષા હજી બાકી છે.",
-  safetyPromise: "સમજો ક્યારેય તમારો OTP, UPI PIN, CVV કે પાસવર્ડ નહીં માંગે.",
-  comingSoonTitle: "જલદી આવી રહ્યું છે",
-  comingSoonBody: "આ ભાગ હજી બની રહ્યો છે.",
   back: "પાછા જાઓ",
+  optional: "વૈકલ્પિક",
+  demoLabel: "ડેમો",
+  liveLabel: "લાઇવ",
+  demoBanner: "ડેમો મોડ: સાચી અવાજ ઓળખ કે ઑડિયો ચાલુ નથી. નમૂનાના પ્રશ્નો વાપરવામાં આવે છે.",
+  reviewPending: "ગુજરાતી લખાણની સમીક્ષા હજી બાકી છે.",
+  languageLabel: "ભાષા",
+  settings: "સેટિંગ્સ",
+
+  heroTitle: "બેંકિંગ સમજવું હવે વધુ સરળ.",
+  heroBody: "પ્રશ્ન પૂછો, તમારી ઝડપે શીખો, અને રોજના બેંકિંગમાં વધુ વિશ્વાસ અનુભવો.",
+  talkCta: "સમજો સાથે વાત કરો",
+  talkHint: "ટાઇપ કરવાની જરૂર નથી, બસ બોલો",
+  learn: "બેંકિંગ શીખો",
+  learnHint: "OTP, UPI PIN, KYC અને વધુ, સરળ શબ્દોમાં.",
+  check: "શંકાસ્પદ સ્થિતિ તપાસો",
+  checkHint: "કોઈ પૈસા, OTP કે ખાનગી માહિતી માંગે ત્યારે માર્ગદર્શન.",
+  revise: "શીખેલું ફરી યાદ કરો",
+  reviseHint: "વિષયો ફરી જુઓ અને સમજ પાકી કરો.",
+  family: "પરિવારનો અવાજ",
+  familyHint: "પરિવારે રેકોર્ડ કરેલો પ્રેમભર્યો સંદેશ સાંભળો.",
+  progressTitle: "તમારી પ્રગતિ",
+  progressLearned: "શીખેલા વિષયો",
+  progressDue: "યાદ કરવાના",
+  progressOverall: "કુલ પ્રગતિ",
+  progressEmpty: "તમે હજી કોઈ પાઠ શરૂ કર્યો નથી.",
+  trustTitle: "તમારી સલામતી સૌથી પહેલાં.",
+  trustBody: "સમજો ક્યારેય તમારો OTP, UPI PIN, CVV કે પાસવર્ડ નહીં માંગે.",
+
+  voiceTitle: "સમજો સાથે વાત કરો",
+  stateIdle: "બોલવા માટે ટૅપ કરો",
+  stateListening: "સમજો સાંભળી રહ્યું છે...",
+  stateProcessing: "તમારો પ્રશ્ન સમજી રહ્યા છીએ...",
+  stateSpeaking: "સમજો સમજાવી રહ્યું છે...",
+  stateError: "બરાબર સંભળાયું નહીં. કૃપા કરીને ફરી પ્રયાસ કરો.",
+  tapToStop: "બોલી લો પછી ફરી ટૅપ કરો",
+  transcriptLabel: "તમે કહ્યું",
+  transcriptHint: "કંઈ ખોટું લખાયું હોય તો સુધારી શકો છો.",
+  getAnswer: "જવાબ મેળવો",
+  retry: "ફરી બોલો",
+  replay: "ફરી સાંભળો",
+  stop: "રુકો",
+  responseLabel: "સમજોનો જવાબ",
+  demoSampleTitle: "નમૂનાનો પ્રશ્ન પસંદ કરો",
+  demoSampleNote: "નમૂનાનું લખાણ: આ સાચી અવાજ ઓળખ નથી.",
+  demoNoAudio: "ડેમો: કોઈ ઑડિયો બનાવવામાં આવ્યો નથી.",
+  dontSaySecrets: "તમારો OTP, PIN કે CVV ક્યારેય મોટેથી ન બોલો.",
+  redactedNote: "કોડ કે કાર્ડ નંબર જેવા લાગતા અંકો છુપાવી દીધા છે.",
+  stoppedNote: "અટકાવ્યું. યાદ રાખો: OTP, PIN કે CVV કોઈને ન આપો.",
+  checkingVoice: "અવાજ સેવા તપાસી રહ્યા છીએ...",
+
+  errMicDenied: "માઇક્રોફોનની પરવાનગી નથી. બ્રાઉઝરના સેટિંગ્સમાં માઇક્રોફોન ચાલુ કરો.",
+  errMicUnavailable: "આ ઉપકરણ પર માઇક્રોફોન મળ્યો નહીં.",
+  errNoSpeech: "બરાબર સંભળાયું નહીં. કૃપા કરીને ફરી પ્રયાસ કરો.",
+  errEmptyAudio: "રેકોર્ડિંગ ખૂબ ટૂંકું હતું. થોડું લાંબું બોલો.",
+  errTimeout: "સેવા જવાબ આપવામાં બહુ સમય લે છે. ફરી પ્રયાસ કરો.",
+  errNetwork: "ઇન્ટરનેટ જોડાણમાં તકલીફ છે. ફરી પ્રયાસ કરો.",
+  errAuth: "અવાજ સેવાની API કી માન્ય નથી. સેટઅપ તપાસો.",
+  errRateLimited: "હમણાં ઘણી વિનંતીઓ આવી છે. થોડી વાર પછી પ્રયાસ કરો.",
+  errProvider: "અવાજ સેવામાં તકલીફ આવી. ફરી પ્રયાસ કરો.",
+  errBadRequest: "આ વિનંતી પ્રક્રિયા કરી શકાઈ નહીં.",
+  errNoKey: "લાઇવ અવાજ સેવા ગોઠવેલી નથી.",
+
+  learnTitle: "બેંકિંગ શીખો",
+  learnSubtitle: "એક વિષય પસંદ કરો. દરેક પાઠ સરળ ભાષામાં, પગલે પગલે.",
+  stepSimple: "સરળ અર્થ",
+  stepAnalogy: "રોજિંદું ઉદાહરણ",
+  stepStory: "નાની વાર્તા",
+  stepTeachBack: "તમારા શબ્દોમાં કહો",
+  lessonPlanTitle: "આ પાઠમાં શું હશે",
+  lessonComing: "પૂરો પાઠ આગળના તબક્કામાં આવશે. હમણાં તમે આ વિષય વિશે સમજોને પૂછી શકો છો.",
+  askAboutThis: "આ વિશે પૂછો",
+
+  checkTitle: "શંકાસ્પદ સ્થિતિ તપાસો",
+  checkSubtitle: "કોઈ OTP, PIN, પૈસા કે લિંક પર ક્લિક કરવાનું કહે, તો પહેલાં આ કરો.",
+  checkStepsTitle: "તરત શું કરવું",
+  checkStep1: "OTP, UPI PIN, CVV કે પાસવર્ડ કોઈને ન આપો.",
+  checkStep2: "અણધારી પેમેન્ટ વિનંતી મંજૂર ન કરો.",
+  checkStep3: "શંકાસ્પદ વ્યક્તિ સાથે વાત બંધ કરો.",
+  checkStep4: "પાસબુક, કાર્ડ કે સત્તાવાર ઍપ પરના નંબર પર તમે પોતે બેંકનો સંપર્ક કરો.",
+  reportTitle: "છેતરપિંડી થઈ હોય તો",
+  report1930: "રાષ્ટ્રીય સાયબર ક્રાઇમ હેલ્પલાઇન 1930 પર ફોન કરો.",
+  reportPortal: "cybercrime.gov.in પર ફરિયાદ નોંધાવો.",
+  limitsNote: "સમજો ફોન કૉલ સાંભળી શકતું નથી, કૉલ કરનારની ઓળખ ચકાસી શકતું નથી, અને તમારા બેંક ખાતા સાથે જોડાયેલું નથી.",
+  checkerComing: "તમારી સ્થિતિ બોલીને તપાસવાની સુવિધા આગળના તબક્કામાં આવશે.",
+
+  reviseTitle: "શીખેલું ફરી યાદ કરો",
+  reviseSubtitle: "દિવસ 1, 3, 7 અને 21 પર વિષયો ફરી પૂછવામાં આવશે.",
+  reviseEmpty: "હજી યાદ કરવા માટે કંઈ નથી. પહેલાં એક પાઠ પૂરો કરો.",
+  reviseDue: "આજે યાદ કરવાના",
+  reviseUpcoming: "પછી યાદ કરવાના",
+
+  familyTitle: "પરિવારનો અવાજ",
+  familyBody: "પરિવારનું કોઈ સભ્ય પોતાના અવાજમાં ટૂંકો પ્રોત્સાહક સંદેશ રેકોર્ડ કરી શકે છે.",
+  familyRule1: "ફક્ત સાચું રેકોર્ડિંગ. AI અવાજની નકલ ક્યારેય નહીં.",
+  familyRule2: "રેકોર્ડ કરનારની પરવાનગી જરૂરી.",
+  familyRule3: "તમે ગમે ત્યારે સાંભળી, બદલી કે કાઢી શકો છો.",
+  familyComing: "આ સુવિધા આગળના તબક્કામાં આવશે.",
+
+  settingsTitle: "સેટિંગ્સ અને ગોપનીયતા",
+  voiceModeTitle: "અવાજ મોડ",
+  voiceModeDemo: "ડેમો મોડ: API કી ગોઠવેલી નથી, તેથી નમૂનાના પ્રશ્નો વપરાય છે અને ઑડિયો બનતો નથી.",
+  voiceModeLive: "લાઇવ મોડ: તમારો અવાજ લખાણમાં ફેરવવા અને જવાબ બોલવા માટે Sarvam AI પર મોકલાય છે.",
+  privacyTitle: "તમારી માહિતી",
+  privacyStored: "તમારી ભાષા અને શીખવાની પ્રગતિ ફક્ત આ ઉપકરણ પર સચવાય છે.",
+  privacyNever: "સમજો ક્યારેય OTP, UPI PIN, CVV, પાસવર્ડ કે પૂરો કાર્ડ નંબર માંગતું કે સાચવતું નથી.",
+  privacySpeech: "રેકોર્ડિંગ આ ઉપકરણ પર સાચવવામાં આવતું નથી.",
+  deleteData: "આ ઉપકરણ પરની મારી બધી માહિતી કાઢી નાખો",
+  deleteConfirm: "ખાતરી છે? તમારી ભાષા અને પ્રગતિ કાઢી નાખવામાં આવશે.",
+  deleteYes: "હા, કાઢી નાખો",
+  deleteDone: "તમારી માહિતી કાઢી નાખવામાં આવી.",
+  cancel: "રદ કરો",
 };
 
 const en: UiStrings = {
   appName: "Samjho",
-  tagline: "Understand before you trust",
-  learn: "Learn Banking",
-  learnHint: "OTP, UPI PIN and more, in simple words",
-  check: "Check a Suspicious Situation",
-  checkHint: "What to do if someone asks for an OTP or PIN",
-  revise: "Revise What I Learned",
-  reviseHint: "Topics due for revision today",
-  family: "Family Voice",
-  familyHint: "A caring message from your family",
+  tagline: "Understand Before You Trust",
+  back: "Back",
   optional: "Optional",
-  languageLabel: "Language",
-  demoBanner: "Demo mode: this version has no real speech recognition or audio.",
+  demoLabel: "Demo",
+  liveLabel: "Live",
+  demoBanner: "Demo mode: real speech recognition and audio are off. Sample questions are used instead.",
   reviewPending: "Gujarati text is still awaiting native-speaker review.",
-  safetyPromise: "Samjho will never ask for your OTP, UPI PIN, CVV or password.",
-  comingSoonTitle: "Coming soon",
-  comingSoonBody: "This part is still being built.",
-  back: "Go back",
+  languageLabel: "Language",
+  settings: "Settings",
+
+  heroTitle: "Understand banking. Stay one step safer.",
+  heroBody: "Ask questions, learn at your own pace, and feel more confident with everyday banking.",
+  talkCta: "Talk to Samjho",
+  talkHint: "No typing needed, just speak",
+  learn: "Learn Banking",
+  learnHint: "Understand OTP, UPI PIN, KYC and more in simple words.",
+  check: "Check a Suspicious Situation",
+  checkHint: "Get guidance when someone asks for money, OTPs or sensitive information.",
+  revise: "Revise What I Learned",
+  reviseHint: "Revisit concepts and strengthen your understanding.",
+  family: "Family Voice",
+  familyHint: "Listen to a caring message recorded by your family.",
+  progressTitle: "Your progress",
+  progressLearned: "Concepts learned",
+  progressDue: "Due for revision",
+  progressOverall: "Overall progress",
+  progressEmpty: "You haven't started a lesson yet.",
+  trustTitle: "Your safety comes first.",
+  trustBody: "Samjho will never ask you for your OTP, UPI PIN, CVV or password.",
+
+  voiceTitle: "Talk to Samjho",
+  stateIdle: "Tap to speak",
+  stateListening: "I'm listening...",
+  stateProcessing: "Understanding your question...",
+  stateSpeaking: "Samjho is explaining...",
+  stateError: "Couldn't hear that clearly. Please try again.",
+  tapToStop: "Tap again when you're done",
+  transcriptLabel: "You said",
+  transcriptHint: "You can correct anything that was written wrongly.",
+  getAnswer: "Get answer",
+  retry: "Speak again",
+  replay: "Replay",
+  stop: "Ruko / Stop",
+  responseLabel: "Samjho's answer",
+  demoSampleTitle: "Pick a sample question",
+  demoSampleNote: "Sample transcript: this is not real speech recognition.",
+  demoNoAudio: "Demo: no audio was generated.",
+  dontSaySecrets: "Never say your OTP, PIN or CVV out loud.",
+  redactedNote: "Numbers that looked like a code or card number were hidden.",
+  stoppedNote: "Stopped. Remember: never share an OTP, PIN or CVV.",
+  checkingVoice: "Checking the voice service...",
+
+  errMicDenied: "Microphone permission is off. Allow the microphone in your browser settings.",
+  errMicUnavailable: "No microphone was found on this device.",
+  errNoSpeech: "Couldn't hear that clearly. Please try again.",
+  errEmptyAudio: "The recording was too short. Please speak a little longer.",
+  errTimeout: "The service is taking too long. Please try again.",
+  errNetwork: "There's a problem with the internet connection. Please try again.",
+  errAuth: "The voice service API key isn't valid. Check the setup.",
+  errRateLimited: "Too many requests right now. Please try again shortly.",
+  errProvider: "The voice service had a problem. Please try again.",
+  errBadRequest: "This request couldn't be processed.",
+  errNoKey: "The live voice service isn't configured.",
+
+  learnTitle: "Learn Banking",
+  learnSubtitle: "Pick a topic. Every lesson uses simple words, one step at a time.",
+  stepSimple: "Simple meaning",
+  stepAnalogy: "Everyday example",
+  stepStory: "Short story",
+  stepTeachBack: "Say it in your words",
+  lessonPlanTitle: "What this lesson covers",
+  lessonComing: "The full lesson arrives in the next phase. For now, you can ask Samjho about this topic.",
+  askAboutThis: "Ask about this",
+
+  checkTitle: "Check a Suspicious Situation",
+  checkSubtitle: "If someone asks for an OTP, PIN, money or to click a link, do this first.",
+  checkStepsTitle: "What to do right now",
+  checkStep1: "Don't share OTPs, UPI PINs, CVVs or passwords.",
+  checkStep2: "Don't approve unexpected payment requests.",
+  checkStep3: "Stop talking to the suspicious person.",
+  checkStep4: "Contact your bank yourself, using the number on your passbook, card or official app.",
+  reportTitle: "If you've been defrauded",
+  report1930: "Call the National Cyber Crime Helpline: 1930.",
+  reportPortal: "File a complaint at cybercrime.gov.in.",
+  limitsNote: "Samjho can't listen to phone calls, can't verify who is calling, and isn't connected to your bank account.",
+  checkerComing: "Describing your situation by voice arrives in the next phase.",
+
+  reviseTitle: "Revise What I Learned",
+  reviseSubtitle: "Topics come back on day 1, 3, 7 and 21.",
+  reviseEmpty: "Nothing to revise yet. Finish a lesson first.",
+  reviseDue: "Due today",
+  reviseUpcoming: "Coming up",
+
+  familyTitle: "Family Voice",
+  familyBody: "A family member can record a short, encouraging message in their own voice.",
+  familyRule1: "Genuine recordings only. Never AI voice cloning.",
+  familyRule2: "The person recording must give consent.",
+  familyRule3: "You can play, replace or delete it at any time.",
+  familyComing: "This feature arrives in a later phase.",
+
+  settingsTitle: "Settings & privacy",
+  voiceModeTitle: "Voice mode",
+  voiceModeDemo: "Demo mode: no API key is configured, so sample questions are used and no audio is generated.",
+  voiceModeLive: "Live mode: your voice is sent to Sarvam AI to turn it into text, and to speak the answer.",
+  privacyTitle: "Your information",
+  privacyStored: "Your language and learning progress are saved only on this device.",
+  privacyNever: "Samjho never asks for or stores OTPs, UPI PINs, CVVs, passwords or full card numbers.",
+  privacySpeech: "Recordings are not saved on this device.",
+  deleteData: "Delete all my data on this device",
+  deleteConfirm: "Are you sure? Your language and progress will be deleted.",
+  deleteYes: "Yes, delete",
+  deleteDone: "Your data was deleted.",
+  cancel: "Cancel",
 };
 
 // Only languages with `available: true` need an entry here.

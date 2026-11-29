@@ -1,24 +1,22 @@
 // Saves the user's settings on their own device (localStorage).
 // Nothing here is sent to a server.
+//
+// Demo vs live voice mode is NOT a stored setting: it depends on whether the
+// server has a speech API key, so it is checked at runtime (see useVoiceStatus).
 
 import { DEFAULT_LANGUAGE, isAvailableLanguage, type LanguageCode } from "@/i18n/languages";
 
-/**
- * "demo": no paid API keys needed; speech is simulated and clearly labelled.
- * "live": real speech services, only possible once server-side keys exist.
- */
-export type AppMode = "demo" | "live";
-
 export type Settings = {
   language: LanguageCode;
-  mode: AppMode;
 };
 
 export const SETTINGS_KEY = "samjho.settings.v1";
 
+/** Every key Samjho writes to this device. Used by "Delete all my data". */
+export const ALL_STORAGE_KEYS = [SETTINGS_KEY, "samjho.progress.v1"] as const;
+
 export const DEFAULT_SETTINGS: Settings = {
   language: DEFAULT_LANGUAGE,
-  mode: "demo",
 };
 
 /** Minimal storage interface so tests can pass a fake instead of localStorage. */
@@ -36,9 +34,6 @@ export function parseSettings(raw: string | null): Settings {
     const obj = data as Record<string, unknown>;
     return {
       language: isAvailableLanguage(obj.language) ? obj.language : DEFAULT_SETTINGS.language,
-      // Live mode cannot be switched on from stored data yet: it needs real,
-      // server-side speech providers, which do not exist in this version.
-      mode: "demo",
     };
   } catch {
     return { ...DEFAULT_SETTINGS };
@@ -59,5 +54,15 @@ export function saveSettings(storage: KeyValueStorage, settings: Settings): void
     storage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   } catch {
     // If saving fails the app still works; the choice just won't be remembered.
+  }
+}
+
+export function deleteAllData(storage: Pick<Storage, "removeItem">): void {
+  for (const key of ALL_STORAGE_KEYS) {
+    try {
+      storage.removeItem(key);
+    } catch {
+      // ignore
+    }
   }
 }

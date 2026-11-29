@@ -2,7 +2,10 @@
 // The app only talks to these interfaces, so we can swap Sarvam, a browser
 // API or a demo implementation without rewriting screens.
 //
-// Nothing implements these yet. That comes in Phase 2.
+// Implementations:
+//   server/speech/sarvam.ts         Sarvam STT + TTS (server only, holds the key)
+//   providers/browser/httpSpeech.ts calls our own /api/speech routes
+//   providers/browser/keywordUnderstanding.ts deterministic topic detection
 
 import type { LanguageCode } from "@/i18n/languages";
 
@@ -20,13 +23,13 @@ export type Transcript = {
 /** Speech-to-text (STT). */
 export interface SpeechInputProvider extends ProviderBase {
   supportsLanguage(language: LanguageCode): boolean;
-  transcribe(audio: Blob, language: LanguageCode): Promise<Transcript>;
+  transcribe(audio: Blob, language: LanguageCode, signal?: AbortSignal): Promise<Transcript>;
 }
 
 /** Text-to-speech (TTS). A separate capability from STT. */
 export interface SpeechOutputProvider extends ProviderBase {
   supportsLanguage(language: LanguageCode): boolean;
-  speak(text: string, language: LanguageCode): Promise<Blob>;
+  speak(text: string, language: LanguageCode, signal?: AbortSignal): Promise<Blob>;
 }
 
 /** What the user is asking about, e.g. which banking concept. */

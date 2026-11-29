@@ -1,5 +1,5 @@
-import { ComingSoon } from "@/components/ComingSoon";
+import { LearnScreen } from "@/components/screens/LearnScreen";
 
 export default function Page() {
-  return <ComingSoon titleKey="learn" />;
+  return <LearnScreen />;
 }

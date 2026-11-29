@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_SETTINGS,
+  deleteAllData,
   SETTINGS_KEY,
   loadSettings,
   parseSettings,
@@ -20,12 +21,12 @@ function memoryStorage(): KeyValueStorage & { data: Map<string, string> } {
 
 describe("settings", () => {
   it("starts in Gujarati demo mode when nothing is saved", () => {
-    expect(parseSettings(null)).toEqual({ language: "gu", mode: "demo" });
+    expect(parseSettings(null)).toEqual({ language: "gu" });
   });
 
   it("remembers the chosen language after saving and loading again", () => {
     const storage = memoryStorage();
-    saveSettings(storage, { language: "en", mode: "demo" });
+    saveSettings(storage, { language: "en" });
     expect(loadSettings(storage).language).toBe("en");
   });
 
@@ -38,8 +39,14 @@ describe("settings", () => {
     expect(parseSettings(JSON.stringify({ language: "hi" })).language).toBe("gu");
   });
 
-  it("never switches to live mode from stored data", () => {
-    expect(parseSettings(JSON.stringify({ language: "gu", mode: "live" })).mode).toBe("demo");
+  it("ignores unknown stored fields such as an old 'mode' value", () => {
+    expect(parseSettings(JSON.stringify({ language: "gu", mode: "live" }))).toEqual({ language: "gu" });
+  });
+
+  it("deleteAllData removes every Samjho key", () => {
+    const removed: string[] = [];
+    deleteAllData({ removeItem: (k) => void removed.push(k) });
+    expect(removed).toEqual(["samjho.settings.v1", "samjho.progress.v1"]);
   });
 
   it("keeps working when storage throws", () => {

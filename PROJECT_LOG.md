@@ -1,5 +1,100 @@
 # Samjho project log
 
+## 2026-11-29: Phase A redesign + Phase B Gujarati voice engine
+
+**Completed work: Phase A (redesign)**
+- New design system in `globals.css`: navy/teal/ivory/saffron palette, Inter + Noto Sans Gujarati
+  (bundled locally, so no internet is needed for fonts), Lucide icons, 16–22px rounded corners,
+  soft shadows, strong saffron focus rings, reduced-motion support.
+- New header: Samjho wordmark and logo, tagline, Demo/Live chip, custom language menu
+  (keyboard accessible, not a browser dropdown), settings button.
+- Home: navy hero with headline, large "Talk to Samjho" microphone action, Learn and Check as
+  the two prominent cards, Revise and Family Voice as secondary cards, a progress card that
+  shows only real saved data (currently "You haven't started a lesson yet"), and the trust card.
+- New and redesigned screens: Talk (voice), Learn (concept grid), each concept (`/learn/otp` etc.),
+  Check a Suspicious Situation (safety steps, 1930, cybercrime.gov.in, honest limits),
+  Revise (1/3/7/21-day schedule, empty state), Family Voice (consent rules), Settings & privacy
+  (language, voice mode, what is stored, "Delete all my data on this device").
+
+**Completed work: Phase B (voice engine)**
+- Checked Sarvam's official docs (29 Nov 2026): STT `POST /speech-to-text`, model `saaras:v4`,
+  `language_code=gu-IN`; TTS `POST /text-to-speech`, model `bulbul:v4-flash`; header
+  `api-subscription-key`. Gujarati TTS voices: `pooja_gu_conversational` (default here),
+  `pooja_gu_customer`, `bhavik_gu_conversation`.
+- Server routes (the key never leaves the server): `GET /api/speech/status`,
+  `POST /api/speech/transcribe`, `POST /api/speech/synthesize`. Input validation, 20 s timeout,
+  error codes only in logs (never transcripts or audio).
+- Transcripts are redacted on the server: runs of 3+ digits (OTP/PIN/CVV/card numbers, including
+  Gujarati digits) become "•••". 1930 is kept.
+- Browser: real microphone recording (MediaRecorder, 30 s max), live sound-wave from the real
+  mic/playback signal, states idle → listening → processing → speaking → error, editable transcript,
+  "Get answer", Replay, and a Ruko/Stop button that cancels recording, network requests and audio.
+- Answers come from deterministic keyword matching to the 5 concepts (no AI model yet), with a
+  polite fallback when the topic isn't recognised.
+- Demo mode (no key): sample questions labelled "not real speech recognition" and answers labelled
+  "no audio was generated".
+
+**Files created**
+- `src/components/AppHeader.tsx`, `Logo.tsx`, `LanguageSwitcher.tsx`, `ui/ModeChip.tsx`,
+  `ui/ScreenHeader.tsx`, `ui/Waveform.tsx`
+- `src/components/screens/`: Home, Voice, Learn, Concept, Check, Revise, Family, Settings
+- `src/app/talk/page.tsx`, `src/app/settings/page.tsx`, `src/app/learn/[concept]/page.tsx`
+- `src/app/api/speech/{status,transcribe,synthesize}/route.ts`
+- `src/server/speech/{config,sarvam,validate,respond}.ts` (+ tests)
+- `src/providers/browser/{httpSpeech,keywordUnderstanding}.ts`
+- `src/hooks/{useRecorder,useAudioPlayback,useProgress}.ts`
+- `src/lib/{audioPlayer,intent,redact,progress,speechErrors}.ts` (+ tests)
+- `src/content/concepts.ts`, `.env.example`
+
+**Files modified**
+- `src/app/layout.tsx`, `src/app/globals.css`, all existing page files, `src/i18n/ui.ts`,
+  `src/lib/settings.ts` (demo/live is now detected from the server, not stored),
+  `src/components/SettingsProvider.tsx`, `src/components/DemoBanner.tsx`, `src/providers/types.ts`,
+  `package.json` (lucide-react, fonts, server-only), `.gitignore` (allows `.env.example`),
+  `vitest.config.ts` → `vitest.config.mts`
+
+**Files removed**
+- `src/components/{ActionButton,ComingSoon,HomeScreen,LanguageSelector}.tsx` (replaced)
+
+**Commands run** (in Claude's workspace)
+- `npm i lucide-react @fontsource-variable/inter @fontsource/noto-sans-gujarati server-only`
+- `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`
+- Headless Chrome checks of every route at 390px and 1280px, in Gujarati and English
+
+**Tests passed**
+- 49 of 49 unit tests: settings, progress, redaction, topic detection, request validation,
+  Sarvam request format (model, language, speaker, key header), empty transcript, auth (401/403),
+  rate limit (429), timeout, network failure, missing audio from TTS.
+- Lint clean, type check clean, production build succeeds.
+- Browser checks: all 8 routes load with no console errors and no horizontal scrolling;
+  language menu works and survives reload; demo sample → answer works.
+- Voice flow in Chrome with a fake microphone: listening state while recording; Ruko cancels
+  recording; mic permission denied and no-mic errors show the right messages; with simulated
+  server responses, the transcript (redacted) and answer appear, "speaking" shows only while audio
+  really plays, Ruko stops playback, Replay plays again, and the state returns to idle at the end.
+
+**Not yet tested (needs your Sarvam key on your Mac)**
+- Real Gujarati transcription and real Gujarati speech quality. Claude's workspace cannot reach
+  api.sarvam.ai, so live calls returned the "network" error (which confirmed that error path).
+- Safari/iPhone recording format, and a screen reader pass.
+
+**Decisions made**
+- Keyword rules (not an AI model) choose the answer: predictable and safe. An AI provider can be
+  added later behind `LanguageUnderstandingProvider`.
+- TTS speaks the exact text shown on screen, at pace 0.9 for older listeners, as MP3.
+- Hindi/Marathi stay hidden until content is written and reviewed.
+
+**Bugs / gaps remaining**
+- All Gujarati text (UI and answers) needs native-speaker and banking review.
+- The voice answer only covers the 5 concepts; anything else gets the fallback.
+- Microphone needs localhost or https (phones on the local network IP won't get a mic).
+
+**Next step**
+- Add your Sarvam key to `.env.local`, then run the Phase B success test: select Gujarati, tap the
+  mic, ask "OTP એટલે શું?", check the transcript, hear the answer, try Ruko and Replay.
+
+---
+
 ## 2026-11-29: Phase 1 started, product foundation
 
 **Completed work**
