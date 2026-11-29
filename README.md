@@ -19,12 +19,17 @@ clearly labelled demo mode. Learning, safety and family features are not built y
 
 You need Node.js 20 or newer (`node -v` to check).
 
-```bash
-cd ~/Desktop/samjho
-npm install      # downloads the libraries listed in package.json (first time only)
-npm run dev      # starts the app at http://localhost:3000
-npm test         # runs the automated tests
+Run these in Terminal one at a time:
+
 ```
+cd ~/Desktop/samjho
+npm install
+npm run dev
+```
+
+- `npm install` downloads the libraries listed in `package.json` (first time only).
+- `npm run dev` starts the app at http://localhost:3000. Keep that window open.
+- `npm test` (in a second Terminal window) runs the automated tests.
 
 ## How the code is organised
 
