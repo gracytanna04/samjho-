@@ -17,6 +17,9 @@ stored, progress stays on your phone, and there are no ads or trackers.
 | --- | --- | --- | --- | --- | --- |
 | ![Home](docs/screens/launch/home-360-gu.png) | ![Talk](docs/screens/launch/talk-360-gu.png) | ![Check](docs/screens/launch/check-360-en.png) | ![RUKO](docs/screens/launch/ruko-360-gu.png) | ![My learning](docs/screens/launch/my-learning-360-en.png) | ![Demo](docs/screens/launch/demo-360-en.png) |
 
+With a Sarvam key, 9 more Indian languages can be chosen. They are machine translated and unreviewed, and
+labelled so in the app (see [DEPLOY.md](docs/DEPLOY.md#languages-what-translation-costs-and-how-to-pay-only-once)).
+
 Screenshots at 360 px from the local build (Gujarati text is a draft until reviewed).
 
 ## Status (29 Nov 2026)
@@ -153,6 +156,8 @@ detects Next.js automatically.
 | `RATE_LIMIT_PER_MINUTE` | no | `30` | Per person, on /api/stt and /api/tts. |
 | `SARVAM_TTS_SPEAKER_GU` | no | `pooja_gu_conversational` | Changing it invalidates cached audio automatically. |
 | `SARVAM_TTS_SPEAKER_EN` | no | `sanchita_en_companion` | |
+| `SARVAM_TRANSLATE` | no | `on` | `off` hides the 9 machine-translated languages. |
+| `SARVAM_DAILY_TRANSLATE_BUDGET` | no | `400000` | Max characters machine-translated per day per server instance. |
 | `LLM_PROVIDER` | no | unset | Set to `anthropic` to turn on optional language understanding (see docs/ARCHITECTURE.md). Off by default. |
 | `ANTHROPIC_API_KEY` | only with `LLM_PROVIDER` | your key | Server only. |
 | `LLM_MODEL` | no | `claude-opus-5-5` | Model used for understanding. |

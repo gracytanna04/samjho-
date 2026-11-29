@@ -9,8 +9,9 @@ import { availableLanguages, getLanguage, type LanguageCode } from "@/i18n/langu
 import { useSettings } from "./SettingsProvider";
 
 export function LanguageSwitcher() {
-  const { settings, t, setLanguage } = useSettings();
-  const options = availableLanguages();
+  const { settings, t, setLanguage, canTranslate, languageState } = useSettings();
+  // Machine-translated languages need the server's translator (live key); hidden otherwise.
+  const options = availableLanguages().filter((l) => !l.machine || canTranslate || l.code === settings.language);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -80,7 +81,7 @@ export function LanguageSwitcher() {
         }}
       >
         <Languages size={20} aria-hidden="true" />
-        <span>{current.nativeName}</span>
+        <span>{languageState?.status === "loading" ? t.langLoading : current.nativeName}</span>
         <ChevronDown size={18} aria-hidden="true" className={open ? "rotate" : undefined} />
       </button>
       {open && (
@@ -110,12 +111,19 @@ export function LanguageSwitcher() {
                   <span lang={lang.code}>{lang.nativeName}</span>
                   <span className="lang__english">{lang.englishName}</span>
                 </span>
-                {!lang.nativeReviewed && lang.code !== "en" && <span className="draft-pill" title={t.draftNote}>{t.draftPill}</span>}
+                {lang.machine ? (
+                  <span className="draft-pill" title={t.machineNote}>{t.machinePill}</span>
+                ) : (
+                  !lang.nativeReviewed && lang.code !== "en" && <span className="draft-pill" title={t.draftNote}>{t.draftPill}</span>
+                )}
                 {selected && <Check size={20} aria-hidden="true" />}
               </li>
             );
           })}
         </ul>
+      )}
+      {languageState?.status === "failed" && (
+        <p className="lang__error" role="alert">{t.langLoadFailed}</p>
       )}
     </div>
   );

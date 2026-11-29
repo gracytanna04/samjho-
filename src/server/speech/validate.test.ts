@@ -19,7 +19,8 @@ function wav(seconds: number, rate = 16000): Uint8Array {
 describe("request validation", () => {
   it("UI languages: only those with content", () => {
     expect(validateLanguage("gu")).toBe("gu");
-    expect(() => validateLanguage("hi")).toThrow(); // no Hindi content yet
+    expect(validateLanguage("hi")).toBe("hi"); // machine-translated draft
+    expect(() => validateLanguage("xx")).toThrow();
     expect(() => validateLanguage(42)).toThrow();
   });
 

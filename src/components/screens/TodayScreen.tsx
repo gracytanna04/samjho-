@@ -7,6 +7,7 @@
 // Big illustration, Listen / Pause / Replay, answer by voice or by tapping,
 // a small celebration, then a "See you tomorrow" card with an optional reminder.
 
+import { toEngineText } from "@/lib/engineText";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -154,7 +155,7 @@ function StoryTalk({ story }: { story: Story }) {
         if (blob.size < 1024) throw new SpeechError("empty_audio");
         const res = await stt.transcribe(blob, settings.language);
         setHeard(res.text);
-        const yn = parseYesNo(res.text);
+        const yn = parseYesNo(res.text) ?? parseYesNo(await toEngineText(res.text, settings.language));
         if (yn) choose(yn);
       } catch (err) {
         setError(err instanceof SpeechError ? err.code : "provider_error");
@@ -268,7 +269,8 @@ function EngineTalk({ mode, conceptId }: { mode: "learn" | "revise"; conceptId: 
     }
   }, [first, applyEffects]);
 
-  function onAnswer(text: string) {
+  async function onAnswer(raw: string) {
+    const text = await toEngineText(raw, lang);
     const r = respond(ctx, { text }, { dueIds: [] });
     applyEffects(r.effects);
     const good = r.effects.some((e) => (e.type === "teachBack" && e.verdict === "understood") || (e.type === "recall" && e.passed));

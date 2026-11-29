@@ -1,60 +1,117 @@
-import { beforeAll, describe, expect, it } from "vitest";
-import { EXTRA_LANGS, loadLanguage, bundleFor, CORE_PREFIXES, type ExtraLang } from "./registry";
-import { coreReady, fileCoverage, packCoverage } from "./coverage";
-import { LANGUAGE_MATRIX } from "@/config/languages";
-import { evaluateAnswer } from "@/engine/evaluate";
-import { gradeAnswer } from "@/engine/grader";
-import { getPack } from "@/content/packs";
-import { CONCEPTS } from "@/content/concepts";
-import { getUiStrings } from "../ui";
+import { describe, expect, it } from "vitest";
 
-beforeAll(async () => {
-  for (const l of EXTRA_LANGS) await loadLanguage(l);
+// Node has no localStorage: a tiny in-memory one (remote.ts keeps complete translations there).
+const mem = new Map<string, string>();
+(globalThis as { localStorage?: unknown }).localStorage = {
+  getItem: (k: string) => mem.get(k) ?? null,
+  setItem: (k: string, v: string) => void mem.set(k, v),
+  removeItem: (k: string) => void mem.delete(k),
+  clear: () => mem.clear(),
+};
+import { applyLeaves, flattenLeaves, keepsPlaceholders } from "./leaves";
+import { CORE_PARTS, englishLeaves, isPart } from "./sources";
+import { fetchCoreBundle, fetchPart } from "./remote";
+import { registerBundle, bundleFor, isExtraLang } from "./registry";
+import { getUiStrings } from "../ui";
+import { getCompanionStrings } from "../companion";
+import { SAFETY_STRINGS } from "../safety";
+import { getPack, PACKS } from "@/content/packs";
+import { CONCEPTS } from "@/content/concepts";
+import { evaluateAnswer } from "@/engine/evaluate";
+import { toEngineText } from "@/lib/engineText";
+
+/** A pretend translator: puts a Tamil letter in front of every line, keeps {1} placeholders. */
+const fakeFetch = (opts: { failPart?: string; dropPlaceholders?: boolean } = {}) =>
+  (async (url: string | URL | Request) => {
+    const u = new URL(String(url), "http://x");
+    const part = u.searchParams.get("part")!;
+    if (part === opts.failPart) return new Response("{}", { status: 503 });
+    const leaves = Object.fromEntries(
+      Object.entries(englishLeaves(part)).map(([k, v]) => [k, `த ${opts.dropPlaceholders ? v.replace(/\{\d\}/g, "") : v}`]),
+    );
+    return Response.json({ leaves, complete: true });
+  }) as typeof fetch;
+
+describe("leaves", () => {
+  it("round-trips a strings object, rebuilding functions from templates", () => {
+    const en = { a: "Hello", list: ["x", "y"], n: { f: (n: number) => `Step ${n} of 3` } };
+    const leaves = flattenLeaves(en);
+    expect(leaves).toEqual({ a: "Hello", "list.0": "x", "list.1": "y", "n.f": "Step {1} of 3" });
+    const tr = applyLeaves(en, { a: "வணக்கம்", "n.f": "படி {1} / 3" });
+    expect(tr.a).toBe("வணக்கம்");
+    expect(tr.list).toEqual(["x", "y"]); // untranslated lines stay English
+    expect(tr.n.f(2)).toBe("படி 2 / 3");
+  });
+
+  it("a translation that loses a placeholder is not used", () => {
+    expect(keepsPlaceholders("Step {1} of {2}", "படி {1}")).toBe(false);
+    const en = { f: (n: number) => `Step ${n}` };
+    expect(applyLeaves(en, { f: "படி" }).f(4)).toBe("Step 4");
+  });
+
+  it("only known parts can be requested", () => {
+    expect(isPart("str:ui")).toBe(true);
+    expect(isPart("pack:otp")).toBe(true);
+    expect(isPart("pack:../../etc")).toBe(false);
+    expect(isPart("str:nope")).toBe(false);
+    expect(CORE_PARTS.length).toBeGreaterThan(10);
+  });
 });
 
-const offered = (l: ExtraLang) => LANGUAGE_MATRIX.find((m) => m.id === l)!.contentStatus !== "none";
-
-describe.each([...EXTRA_LANGS])("extra language %s", (lang) => {
-  it("is offered only when its whole core path is written (and never marked reviewed)", () => {
-    const status = LANGUAGE_MATRIX.find((m) => m.id === lang)!.contentStatus;
-    if (offered(lang)) {
-      const gaps = CORE_PREFIXES.map((p) => fileCoverage(bundleFor(lang), lang, p)).filter((c) => c.missing.length);
-      expect(gaps.map((g) => `${g.prefix}: ${g.missing.slice(0, 5).join(", ")}`)).toEqual([]);
-      expect(packCoverage(bundleFor(lang), lang, "otp").problems).toEqual([]);
-      expect(coreReady(bundleFor(lang), lang)).toBe(true);
-      expect(status).toBe("draft");
-    }
+describe("machine-translated language bundle", () => {
+  it("builds every screen's text in the new language, same shape as English", async () => {
+    const b = await fetchCoreBundle("ta", fakeFetch());
+    registerBundle("ta", b);
+    expect(getUiStrings("ta").talkCta.startsWith("த ")).toBe(true);
+    expect(getCompanionStrings("ta").daysThisMonth(3)).toContain("3");
+    expect(SAFETY_STRINGS.ta.golden.every((g) => g.startsWith("த "))).toBe(true);
+    expect(CONCEPTS.find((c) => c.id === "otp")!.text.ta.title).toBe("த OTP");
+    expect(Object.keys(getUiStrings("ta")).sort()).toEqual(Object.keys(getUiStrings("en")).sort());
   });
 
-  it("falls back to English for anything not written, never to Gujarati", () => {
-    const t = getUiStrings(lang);
-    const en = getUiStrings("en");
-    for (const [k, v] of Object.entries(t)) {
-      if (typeof v === "string" && /[઀-૿]/.test(v)) throw new Error(`${k} shows Gujarati in ${lang}`);
-      void en;
-    }
+  it("refuses to switch when the main app text can't be fetched (no key, offline)", async () => {
+    localStorage.clear();
+    await expect(fetchCoreBundle("kn", fakeFetch({ failPart: "str:ui" }))).rejects.toThrow();
   });
 
-  const packs = Object.keys(bundleFor(lang)?.packs ?? {});
-  it.each(packs.length ? packs : ["(none yet)"])("pack %s is complete and its examples grade correctly", (id) => {
-    if (id === "(none yet)") return;
-    const cov = packCoverage(bundleFor(lang), lang, id as never);
-    expect(cov.problems).toEqual([]);
-    const pack = getPack(id as never, lang);
-    const { rubric, misconceptions, examples } = pack.teachBack;
-    expect(pack.voiceAnswer).toBe(CONCEPTS.find((c) => c.id === id)!.text[lang].voiceAnswer);
-    for (const a of examples.good) {
-      const r = evaluateAnswer(a, rubric, misconceptions);
-      expect(r.verdict, a).toBe("understood");
-      const g = gradeAnswer(a, rubric, misconceptions, { conceptId: id as never, lang });
-      expect(g.unsafe, `good answer flagged unsafe: ${a}`).toBe(false);
-    }
-    for (const a of examples.wrong) {
-      const g = gradeAnswer(a, rubric, misconceptions, { conceptId: id as never, lang });
-      expect(g.verdict, `wrong answer passed: ${a}`).not.toBe("understood");
-    }
-    for (const q of pack.recall) {
-      expect(evaluateAnswer(q.modelAnswer, rubric, misconceptions, q.rubricPointIds).verdict, q.modelAnswer).toBe("understood");
-    }
+  it("other parts that fail fall back to English, never Gujarati", async () => {
+    localStorage.clear();
+    const b = await fetchCoreBundle("te", fakeFetch({ failPart: "str:safety" }));
+    registerBundle("te", b);
+    expect(SAFETY_STRINGS.te.title).toBe(SAFETY_STRINGS.en.title);
+    expect(getUiStrings("te").back.startsWith("த ")).toBe(true);
+  });
+
+  it("a lesson arrives translated but keeps English keywords, so English answers still grade", async () => {
+    const b = bundleFor("ta")!;
+    await fetchPart("ta", "pack:otp", b, fakeFetch());
+    const p = getPack("otp", "ta");
+    expect(p.simple.startsWith("த ")).toBe(true);
+    expect(p.teachBack.rubric.map((r) => r.keywords)).toEqual(PACKS.otp.en.teachBack.rubric.map((r) => r.keywords));
+    for (const a of PACKS.otp.en.teachBack.examples.good) expect(evaluateAnswer(a, p.teachBack.rubric, p.teachBack.misconceptions).verdict).toBe("understood");
+  });
+
+  it("before a lesson arrives, the English lesson is used (never Gujarati)", () => {
+    expect(getPack("cvv", "ta").simple).toBe(PACKS.cvv.en.simple);
+  });
+});
+
+describe("what the person says is translated to English for the rules", () => {
+  it("hides secrets before sending, and uses the English reply", async () => {
+    let sent = "";
+    const f = (async (_u: unknown, init?: RequestInit) => {
+      sent = JSON.parse(String(init!.body)).text;
+      return Response.json({ text: "someone asked for my OTP" });
+    }) as typeof fetch;
+    expect(isExtraLang("ta")).toBe(true);
+    const out = await toEngineText("என் OTP 482913 கேட்டார்கள்", "ta", f);
+    expect(out).toBe("someone asked for my OTP");
+    expect(sent).not.toContain("482913");
+  });
+
+  it("Gujarati and English go straight through; a failed translation keeps the (redacted) original", async () => {
+    expect(await toEngineText("OTP એટલે શું", "gu")).toBe("OTP એટલે શું");
+    const down = (async () => new Response("", { status: 503 })) as typeof fetch;
+    expect(await toEngineText("என் OTP", "ta", down)).toBe("என் OTP");
   });
 });

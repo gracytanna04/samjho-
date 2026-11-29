@@ -3,6 +3,7 @@
 // Spaced repetition: due concepts come back on day 1, 3, 7 and 21.
 // Pass → next interval. Fail → short re-explanation, another question, review tomorrow.
 
+import { toEngineText } from "@/lib/engineText";
 import { useState } from "react";
 import Link from "next/link";
 import { Mic, CalendarClock, CheckCircle2, Clock, Lightbulb, PlayCircle, RotateCcw } from "lucide-react";
@@ -34,7 +35,8 @@ function RecallSession({ conceptId, onClose }: { conceptId: ConceptId; onClose: 
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const q = pack.recall[qIndex];
 
-  function onAnswer(answer: string) {
+  async function onAnswer(raw: string) {
+    const answer = await toEngineText(raw, lang);
     const result = evaluateAnswer(answer, pack.teachBack.rubric, pack.teachBack.misconceptions, q.rubricPointIds);
     setEvaluation(result);
     if (phase === "retry") {
@@ -115,7 +117,7 @@ export function ReviseScreen() {
   const { progress, loaded, now, dayOffset } = useLearning();
   const [active, setActive] = useState<ConceptId | null>(null);
   const summary = summariseProgress(progress, now());
-  const title = (id: ConceptId) => getPack(id, lang).title;
+  const title = (id: ConceptId) => getPack(id, lang, { request: false }).title;
   const focusId = summary.dueIds[0] ?? summary.upcomingIds[0];
   const currentInterval = focusId ? (progress.concepts[focusId]?.intervalIndex ?? 0) : null;
   const nextDate = (id: ConceptId) => {

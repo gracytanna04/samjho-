@@ -23,7 +23,7 @@ export function audioKey(voice: string, lang: string, chunk: string): string {
 }
 
 function packLines(id: ConceptId, lang: ConvLang): string[] {
-  const p = getPack(id, lang);
+  const p = getPack(id, lang, { request: false });
   return [p.simple, p.analogy, p.story, ...p.alternatives, p.teachBack.question, ...p.recall.map((r) => r.question), p.voiceAnswer];
 }
 

@@ -2,6 +2,7 @@
 
 // A full lesson: explanation ladder → teach-back → adaptive re-explanation → saved progress.
 
+import { toEngineText } from "@/lib/engineText";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Mic, ArrowLeft, ArrowRight, BookOpenCheck, CheckCircle2, ChevronDown, CircleAlert, Lightbulb, RefreshCw, ScrollText, ShieldCheck, Sparkles, Users } from "lucide-react";
@@ -83,7 +84,8 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
     update((p, now) => recordLevelSeen(p, conceptId, "alternative", now));
   }
 
-  function onAnswer(answer: string) {
+  async function onAnswer(raw: string) {
+    const answer = await toEngineText(raw, lang);
     const r = answerTeachBack(lesson, answer, lastStyle);
     const result = r.turns.find((t) => t.evaluation)?.evaluation ?? null;
     applyEffects(r.effects);

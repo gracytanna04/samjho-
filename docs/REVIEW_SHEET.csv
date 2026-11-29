@@ -618,6 +618,10 @@ ui.learnShortHint,Banking words,બેંકિંગના શબ્દો,App 
 ui.homePrivacy,"Samjho never asks for your OTP, PIN or password. Your data stays on this phone.","સમજો ક્યારેય OTP, PIN કે પાસવર્ડ નહીં માંગે. તમારી માહિતી આ ફોનમાં જ રહે છે.",App text,,draft,,2550c493
 ui.draftPill,Draft translation,ડ્રાફ્ટ અનુવાદ,App text,,draft,,3ee45425
 ui.draftNote,Gujarati text is still a draft. A native speaker and a banking expert will review it.,ગુજરાતી લખાણ હજી ડ્રાફ્ટ છે. મૂળ ગુજરાતી ભાષી અને બેંકિંગ નિષ્ણાત તપાસશે.,App text,,draft,,3facd364
+ui.machinePill,Machine translated,મશીન અનુવાદ,App text,,draft,,13ddbc42
+ui.machineNote,This language is machine-translated from English and has not been checked by a native speaker. There may be mistakes. The safety rules stay the same.,આ ભાષા અંગ્રેજીમાંથી મશીનથી અનુવાદિત છે અને કોઈ મૂળ ભાષીએ તપાસી નથી. ભૂલો હોઈ શકે. સલામતીના નિયમો એ જ રહે છે.,App text,,draft,,192c7fa8
+ui.langLoading,Getting the language…,ભાષા લાવી રહ્યા છીએ…,App text,,draft,,ae299fc9
+ui.langLoadFailed,Couldn't get this language right now. Check the internet and try again.,આ ભાષા અત્યારે લાવી શકાઈ નહીં. ઇન્ટરનેટ તપાસીને ફરી પ્રયત્ન કરો.,App text,,draft,,626a7042
 ui.voiceTested,Voice tested,અવાજ ચકાસાયેલ,App text,,draft,,13a74b0c
 ui.voiceUntested,Voice not tested yet,અવાજ હજી ચકાસાયો નથી,App text,,draft,,eb403c22
 ui.timelineLabel,Review schedule (days),યાદ કરવાનો ક્રમ (દિવસ),App text,,draft,,906e839c

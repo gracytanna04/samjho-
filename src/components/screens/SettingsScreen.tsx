@@ -62,7 +62,9 @@ export function SettingsScreen() {
                 <span lang={lang.code}>{lang.nativeName}</span>
                 <span className="muted small">{lang.englishName}</span>
               </span>
-              {lang.nativeReviewed || lang.code === "en" ? (
+              {lang.machine ? (
+                <span className="draft-pill" title={t.machineNote}>{t.machinePill}</span>
+              ) : lang.nativeReviewed || lang.code === "en" ? (
                 <span className="status-pill status-pill--learned">{t.langStatusReady}</span>
               ) : (
                 <span className="draft-pill" title={t.draftNote}>{t.draftPill}</span>
@@ -74,6 +76,7 @@ export function SettingsScreen() {
           ))}
         </ul>
         {availableLanguages().some((l) => !l.nativeReviewed && l.code !== "en") && <p className="muted small">{t.draftNote}</p>}
+        {availableLanguages().some((l) => l.machine) && <p className="muted small">{t.machineNote}</p>}
         <h3 className="settings-sub">{t.langStatusPlanned}</h3>
         <ul className="lang-status lang-status--planned">
           {plannedLanguages().map((lang) => (

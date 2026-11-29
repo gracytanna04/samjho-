@@ -2,7 +2,7 @@
 import type { ConceptId } from "../concepts";
 import type { ConceptPack } from "../schema";
 import { mapPackText } from "../packText";
-import { bundleFor } from "@/i18n/extra/registry";
+import { bundleFor, requestPart } from "@/i18n/extra/registry";
 import { LEDGER, reviewedText } from "../reviewOverrides";
 import { otpPack } from "./otp";
 import { upiPinPack } from "./upi-pin";
@@ -38,9 +38,17 @@ export const PACKS: Record<ConceptId, Record<"gu" | "en", ConceptPack>> = {
 // Gujarati with reviewer-approved text applied.
 const reviewedGu = new Map<ConceptId, ConceptPack>();
 
-/** Lesson pack for any app language. Extra languages use their own pack when written, else English. */
-export function getPack(id: ConceptId, lang: string): ConceptPack {
-  if (lang !== "gu" && lang !== "en") return bundleFor(lang)?.packs?.[id] ?? PACKS[id].en;
+/**
+ * Lesson pack for any app language. Extra languages use their machine-translated pack once
+ * it has arrived (asked for here, in the background), English meanwhile. Pass request:false
+ * for lists that only peek at a title, so opening a list doesn't translate every lesson.
+ */
+export function getPack(id: ConceptId, lang: string, opts: { request?: boolean } = {}): ConceptPack {
+  if (lang !== "gu" && lang !== "en") {
+    const p = bundleFor(lang)?.packs?.[id];
+    if (!p && opts.request !== false) requestPart(lang, `pack:${id}`);
+    return p ?? PACKS[id].en;
+  }
   if (lang !== "gu" || Object.keys(LEDGER).length === 0) return PACKS[id][lang];
   let p = reviewedGu.get(id);
   if (!p) {

@@ -21,6 +21,10 @@ type SettingsContextValue = {
   setLanguage: (language: LanguageCode) => void;
   /** Changes whenever a language bundle finishes loading (screens re-render with its text). */
   stringsVersion: number;
+  /** The server can machine-translate extra languages (live key + SARVAM_TRANSLATE on). */
+  canTranslate: boolean;
+  /** Language being fetched, or the one that failed to load. */
+  languageState: { code: LanguageCode; status: "loading" | "failed" } | null;
   /** Change comfort settings (speed, text size, bright mode, sounds, family number). */
   updateSettings: (patch: Partial<Omit<Settings, "language">>) => void;
   /** Put back a full settings object (Undo after "Delete all"). */
@@ -33,6 +37,8 @@ const SettingsContext = createContext<SettingsContextValue | null>(null);
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [voiceMode, setVoiceMode] = useState<VoiceMode>("checking");
+  const [canTranslate, setCanTranslate] = useState(false);
+  const [languageState, setLanguageState] = useState<SettingsContextValue["languageState"]>(null);
 
   // localStorage only exists in the browser, so we read it after the first render.
   useEffect(() => {
@@ -45,7 +51,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     fetch("/api/speech/status", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : { live: false }))
-      .then((d: { live?: boolean }) => !cancelled && setVoiceMode(d.live ? "live" : "demo"))
+      .then((d: { live?: boolean; translate?: boolean }) => {
+        if (cancelled) return;
+        setVoiceMode(d.live ? "live" : "demo");
+        setCanTranslate(!!d.translate);
+      })
       .catch(() => !cancelled && setVoiceMode("demo"));
     return () => {
       cancelled = true;
@@ -59,13 +69,23 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   // Extra languages (Hindi, Tamil, …) load their text on demand.
   const stringsVersion = useSyncExternalStore(subscribeBundles, bundlesVersion, () => 0);
+  // A saved extra language that can't load (offline first visit, no key): fall back to the default.
   useEffect(() => {
-    void loadLanguage(settings.language).catch(() => {});
+    loadLanguage(settings.language).catch(() => {
+      setSettings((prev) => (prev.language === settings.language ? { ...prev, language: DEFAULT_SETTINGS.language } : prev));
+    });
   }, [settings.language]);
 
   const setLanguage = useCallback(async (language: LanguageCode) => {
     // Fetch the language's text first so the screen switches in one step, not English-then-Tamil.
-    await loadLanguage(language).catch(() => {});
+    setLanguageState({ code: language, status: "loading" });
+    try {
+      await loadLanguage(language);
+    } catch {
+      setLanguageState({ code: language, status: "failed" });
+      return; // stay in the current language
+    }
+    setLanguageState(null);
     setSettings((prev) => {
       const next = { ...prev, language };
       saveSettings(window.localStorage, next);
@@ -104,7 +124,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   return (
     <SettingsContext.Provider
-      value={{ settings, t: getUiStrings(settings.language), voiceMode, setLanguage, stringsVersion, updateSettings, replaceSettings, resetAll }}
+      value={{ settings, t: getUiStrings(settings.language), voiceMode, setLanguage, stringsVersion, canTranslate, languageState, updateSettings, replaceSettings, resetAll }}
     >
       {children}
     </SettingsContext.Provider>

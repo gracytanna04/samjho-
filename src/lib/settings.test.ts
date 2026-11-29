@@ -37,8 +37,9 @@ describe("settings", () => {
     expect(parseSettings("42")).toEqual(DEFAULT_SETTINGS);
   });
 
-  it("ignores languages that are not available yet", () => {
-    expect(parseSettings(JSON.stringify({ language: "hi" })).language).toBe("gu");
+  it("ignores languages that don't exist", () => {
+    expect(parseSettings(JSON.stringify({ language: "xx" })).language).toBe("gu");
+    expect(parseSettings(JSON.stringify({ language: "hi" })).language).toBe("hi");
   });
 
   it("ignores unknown stored fields such as an old 'mode' value", () => {

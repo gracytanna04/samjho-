@@ -21,6 +21,8 @@ export type LanguageInfo = {
   phase: 1 | 2 | 3;
   /** Selectable in the app: our text content exists (lessons work by text and demo). */
   available: boolean;
+  /** Text is machine-translated live by Sarvam: offered only when the server can translate. */
+  machine: boolean;
   /** Has a fluent native speaker reviewed the text? */
   nativeReviewed: boolean;
   /** Our banking content packs and UI text exist for this language. */
@@ -49,6 +51,7 @@ export const LANGUAGES: LanguageInfo[] = APP_CODES.map((code) => {
     phase: m.phase,
     available: contentReady,
     nativeReviewed: m.contentStatus === "native_reviewed",
+    machine: m.contentStatus === "machine_draft",
     contentReady,
     sttSupported: true,
     ttsSupported: m.ttsCode !== null,

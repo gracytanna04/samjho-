@@ -58,7 +58,7 @@ export function LearnScreen() {
       )}
       <ul className="concept-grid">
         {visibleConcepts(lang).map((c, i) => {
-          const pack = getPack(c.id, lang);
+          const pack = getPack(c.id, lang, { request: false });
           const status = progress.concepts[c.id]?.status;
           return (
             <li key={c.id} className={i === 0 ? "concept-grid__feature" : undefined}>

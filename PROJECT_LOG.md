@@ -1,5 +1,15 @@
 # Samjho project log
 
+## 2026-11-30: 9 more languages (machine translated, draft)
+
+- Owner chose: the 9 languages that also have Sarvam voice, translated live by Sarvam (one-time cost accepted).
+- Any language is a bundle over the English text (English fills gaps). The server translates each line once
+  (`/api/i18n/<lang>`), keeps it in memory, lets the CDN cache complete parts for a year; the phone keeps them too.
+- `scripts/freeze-translations.mjs <url>` writes them into `src/i18n/extra/frozen.json` so later deploys pay nothing.
+- What people type or say in those languages is redacted, translated to English, and judged by the English rules.
+- Shown only when the site has a key; each labelled "Machine translated". Not reviewed; not advertised as tested.
+- Tests: languages.mjs 19/19 (fake Sarvam), route unit tests, all earlier suites re-run (only C8 speed, already failing).
+
 ## 2026-11-29 (night): 10/10 elder UX + grading and safety hardening
 
 - One-row header (logo · language · menu, 56 px at 360 px); trust strip and mode chip moved into the menu and the Home footer.

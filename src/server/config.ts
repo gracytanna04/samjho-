@@ -30,6 +30,10 @@ const EnvSchema = z.object({
   SARVAM_DAILY_CHAR_BUDGET: z.coerce.number().int().positive().default(200_000),
   /** Max STT requests per day for this server instance. */
   SARVAM_DAILY_STT_BUDGET: z.coerce.number().int().positive().default(3_000),
+  /** Machine translation of the app into extra languages (Hindi, Tamil, …). "off" hides those languages. */
+  SARVAM_TRANSLATE: z.enum(["on", "off"]).default("on"),
+  /** Max characters sent to Sarvam's translator per day for this server instance. */
+  SARVAM_DAILY_TRANSLATE_BUDGET: z.coerce.number().int().positive().default(400_000),
   /** Requests per minute per IP on /api/stt and /api/tts. */
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(30),
   ...Object.fromEntries(SPEAKER_ENV.map((l) => [`SARVAM_TTS_SPEAKER_${l}`, z.string().trim().min(1).optional()])),
@@ -52,7 +56,9 @@ export type ServerConfig = {
   voiceMode: "live" | "demo";
   sttProvider: "sarvam";
   sarvam: SarvamSettings | null;
-  limits: { dailyChars: number; dailyStt: number; perMinute: number };
+  limits: { dailyChars: number; dailyStt: number; perMinute: number; dailyTranslateChars: number };
+  /** Live machine translation for extra languages (needs a key). */
+  translate: boolean;
   /** Human-readable setup problems (never contain secret values). */
   problems: string[];
 };
@@ -108,7 +114,13 @@ export function parseServerConfig(env: Record<string, string | undefined>): Serv
             timeoutMs: 8_000,
           }
         : null,
-    limits: { dailyChars: data.SARVAM_DAILY_CHAR_BUDGET, dailyStt: data.SARVAM_DAILY_STT_BUDGET, perMinute: data.RATE_LIMIT_PER_MINUTE },
+    limits: {
+      dailyChars: data.SARVAM_DAILY_CHAR_BUDGET,
+      dailyStt: data.SARVAM_DAILY_STT_BUDGET,
+      perMinute: data.RATE_LIMIT_PER_MINUTE,
+      dailyTranslateChars: data.SARVAM_DAILY_TRANSLATE_BUDGET,
+    },
+    translate: voiceMode === "live" && data.SARVAM_TRANSLATE === "on",
     problems,
   };
 }

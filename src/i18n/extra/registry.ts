@@ -1,14 +1,13 @@
 // Languages beyond Gujarati and English ("extra" languages).
 //
-// Each extra language is one bundle file (src/i18n/extra/<code>.ts) holding
-// PARTIAL overrides for every string file, lesson pack and story. Anything a
-// bundle doesn't translate falls back to English, never to Gujarati.
-// Bundles are loaded on demand (one small chunk per language), so a Tamil
-// speaker never downloads Bengali, and Home stays fast for everyone.
+// Each extra language is a bundle of PARTIAL overrides for every string file,
+// lesson pack and story, machine-translated from English by Sarvam through our
+// server (/api/i18n). Anything not (yet) translated falls back to English, never
+// to Gujarati. Bundles load on demand, so a Tamil speaker never downloads Bengali,
+// and Home stays fast for everyone.
 //
-// Every extra language is a DRAFT written without a native reviewer: the UI
-// always labels it so, and it is only offered once its bundle covers the
-// core path (see coreReady below and languages.test.ts).
+// Every extra language is a machine-translated DRAFT that no native speaker has
+// reviewed: the UI always labels it so.
 
 import type { ConceptPack } from "@/content/schema";
 import type { ConceptId, ConceptText } from "@/content/concepts";
@@ -41,18 +40,6 @@ export type LangBundle = {
   misc?: Record<string, unknown>;
 };
 
-const LOADERS: Record<ExtraLang, () => Promise<{ default: LangBundle }>> = {
-  hi: () => import("./hi"),
-  mr: () => import("./mr"),
-  bn: () => import("./bn"),
-  ta: () => import("./ta"),
-  te: () => import("./te"),
-  kn: () => import("./kn"),
-  pa: () => import("./pa"),
-  ml: () => import("./ml"),
-  od: () => import("./od"),
-};
-
 const bundles: Partial<Record<ExtraLang, LangBundle>> = {};
 const listeners = new Set<() => void>();
 let version = 0;
@@ -61,20 +48,54 @@ export function isExtraLang(code: string): code is ExtraLang {
   return (EXTRA_LANGS as readonly string[]).includes(code);
 }
 
-/** Loads a language bundle once. Resolves when its strings can be used. */
-export async function loadLanguage(code: LanguageCode): Promise<void> {
-  if (!isExtraLang(code) || bundles[code]) return;
-  const m = await LOADERS[code]();
-  bundles[code] = m.default;
+const bump = () => {
   version++;
   listeners.forEach((l) => l());
+};
+const loading = new Map<string, Promise<void>>();
+
+/**
+ * Loads a language's text once (machine-translated by Sarvam through our server,
+ * see src/i18n/extra/remote.ts). Rejects if the app text can't be fetched, so the
+ * caller can stay in the current language instead of showing a half-English screen.
+ */
+export function loadLanguage(code: LanguageCode): Promise<void> {
+  if (!isExtraLang(code) || bundles[code]) return Promise.resolve();
+  const key = `core:${code}`;
+  if (!loading.has(key)) {
+    const p = import("./remote")
+      .then((m) => m.fetchCoreBundle(code))
+      .then((b) => {
+        bundles[code] = b;
+        bump();
+      })
+      .finally(() => loading.delete(key));
+    loading.set(key, p);
+  }
+  return loading.get(key)!;
 }
+
+/** Fetches one lesson or story in an extra language in the background (English shows meanwhile). */
+export function requestPart(code: string, part: `pack:${string}` | `story:${string}`): void {
+  if (typeof window === "undefined" || !isExtraLang(code) || !bundles[code]) return;
+  const key = `${code}:${part}`;
+  if (loading.has(key) || requested.has(key)) return;
+  requested.add(key);
+  const p = import("./remote")
+    .then((m) => m.fetchPart(code, part, bundles[code]!))
+    .then(() => bump())
+    .catch(() => {
+      requested.delete(key);
+    })
+    .finally(() => loading.delete(key));
+  loading.set(key, p);
+}
+const requested = new Set<string>();
 
 /** For tests and the server: register a bundle directly. */
 export function registerBundle(code: ExtraLang, bundle: LangBundle): void {
   bundles[code] = bundle;
-  version++;
-  listeners.forEach((l) => l());
+  bump();
 }
 
 export function bundleFor(code: string): LangBundle | undefined {
@@ -140,13 +161,13 @@ export function langTable<T>(prefix: string, gu: T, en: T): Record<LanguageCode,
 }
 
 /** Per-language text of one item (a concept, a story): extra languages read their bundle, else English. */
-export function itemTextTable<T>(text: { gu: T; en: T }, extra: (b: LangBundle) => unknown): Record<LanguageCode, T> {
+export function itemTextTable<T>(text: { gu: T; en: T }, extra: (b: LangBundle, code: ExtraLang) => unknown): Record<LanguageCode, T> {
   return new Proxy(text as Record<string, T>, {
     get: (t, k) => {
       if (k === "gu" || k === "en") return t[k];
       if (typeof k !== "string" || !isExtraLang(k)) return undefined;
       const b = bundleFor(k);
-      return b ? deepMerge(t.en, extra(b)) : t.en;
+      return b ? deepMerge(t.en, extra(b, k)) : t.en;
     },
   }) as Record<LanguageCode, T>;
 }

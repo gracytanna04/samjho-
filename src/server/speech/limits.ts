@@ -13,6 +13,7 @@ const hits = new Map<string, number[]>();
 let day = "";
 let charsToday = 0;
 let sttToday = 0;
+let translateToday = 0;
 
 function rollDay(now: number) {
   const d = new Date(now).toISOString().slice(0, 10);
@@ -20,6 +21,7 @@ function rollDay(now: number) {
     day = d;
     charsToday = 0;
     sttToday = 0;
+    translateToday = 0;
   }
 }
 
@@ -41,6 +43,14 @@ export function spendChars(n: number, limit: number, now = Date.now()): boolean 
   rollDay(now);
   if (charsToday + n > limit) return false;
   charsToday += n;
+  return true;
+}
+
+/** Reserves translator characters from today's budget. */
+export function spendTranslate(n: number, limit: number, now = Date.now()): boolean {
+  rollDay(now);
+  if (translateToday + n > limit) return false;
+  translateToday += n;
   return true;
 }
 

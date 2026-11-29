@@ -4,6 +4,15 @@ Last updated: 29 Nov 2026. Status words: **Not started · In progress · Impleme
 "Tested" means automated tests and/or scripted browser journeys were actually run. Anything needing
 a real Sarvam key is marked **Blocked (needs key)** until it is tried on a real machine with a key.
 
+## 9 more languages, machine translated (30 Nov 2026)
+
+| Area | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| Languages | hi, mr, bn, ta, te, kn, pa, ml, od via Sarvam `mayura:v1` on the server, labelled "Machine translated" | Tested (fake Sarvam) / Blocked (needs key) | languages.mjs 19/19; real translation never run; unreviewed |
+| Languages | Typed/spoken text redacted → English → same English safety rules | Tested (fake Sarvam) | Tamil OTP request → High risk |
+| Cost | Translated once: frozen file → server memory → CDN 1 year; daily budget 400k chars | Tested | route.test.ts; freeze script run against fake Sarvam |
+| Cost | About 72k characters per language, 644k for all 9 (≈ ₹1,300, up to ₹2,000) | Estimate | counted from app text, not a real bill |
+
 ## Elder UX + hardening (29 Nov 2026, night)
 
 | Area | Feature | Status | Notes |

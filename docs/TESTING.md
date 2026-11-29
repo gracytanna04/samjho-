@@ -87,4 +87,8 @@ Last results: journeys 29/29, voice 34/34, family 6/6, M4 20/20, companion 43/43
 | Speed | Lighthouse + applied Slow 4G → [PERFORMANCE.md](PERFORMANCE.md) | first paint 0.73 s; interactive 3.1 s (target 1.8 s not met) | lab, same machine |
 | Real phones | [DEVICE_TEST.md](DEVICE_TEST.md) | not run yet | — |
 
+Machine-translated languages: `scripts/e2e/languages.mjs` 19/19 at 360×640, against a FAKE Sarvam that
+marks text instead of translating it (proves plumbing, switching, caching, the English safety pivot, Tamil
+voice, failure fallback; says nothing about translation quality). Route unit tests: `src/app/api/i18n/route.test.ts`.
+
 The one failing browser check is C8 (Home interactive < 2.5 s: 2.56–2.71 s).

@@ -20,7 +20,8 @@
 import liveStatusFile from "./live-status.json";
 
 export type TtsModel = "bulbul:v4-flash" | "bulbul:v3";
-export type ContentStatus = "none" | "draft" | "native_reviewed";
+/** machine_draft: machine-translated live from English by Sarvam (needs a key), never reviewed. */
+export type ContentStatus = "none" | "machine_draft" | "draft" | "native_reviewed";
 export type LiveStatus = "untested" | "passed" | "failed";
 export type UserFacing = "available" | "coming_soon" | "hidden";
 
@@ -47,15 +48,15 @@ export type MatrixLanguage = {
 const BASE: MatrixLanguage[] = [
   { id: "gu", nativeName: "ગુજરાતી", englishName: "Gujarati", sttCode: "gu-IN", ttsCode: "gu-IN", ttsModel: "bulbul:v4-flash", defaultSpeaker: { "bulbul:v4-flash": "pooja_gu_conversational", "bulbul:v3": "pooja" }, font: "Noto Sans Gujarati", contentStatus: "draft", phase: 1 },
   { id: "en", nativeName: "English", englishName: "English", sttCode: "en-IN", ttsCode: "en-IN", ttsModel: "bulbul:v4-flash", defaultSpeaker: { "bulbul:v4-flash": "sanchita_en_companion", "bulbul:v3": "priya" }, font: "Manrope Variable", contentStatus: "draft", phase: 1 },
-  { id: "hi", nativeName: "हिन्दी", englishName: "Hindi", sttCode: "hi-IN", ttsCode: "hi-IN", ttsModel: "bulbul:v4-flash", defaultSpeaker: { "bulbul:v4-flash": "roopa_hi_companion", "bulbul:v3": "ritu" }, font: "Noto Sans Devanagari", contentStatus: "none", phase: 2 },
-  { id: "mr", nativeName: "मराठी", englishName: "Marathi", sttCode: "mr-IN", ttsCode: "mr-IN", ttsModel: "bulbul:v4-flash", defaultSpeaker: { "bulbul:v4-flash": "ishita_mr_conversational", "bulbul:v3": "ishita" }, font: "Noto Sans Devanagari", contentStatus: "none", phase: 2 },
-  { id: "bn", nativeName: "বাংলা", englishName: "Bengali", sttCode: "bn-IN", ttsCode: "bn-IN", ttsModel: "bulbul:v4-flash", defaultSpeaker: { "bulbul:v4-flash": "roopa_bn_conversational", "bulbul:v3": "roopa" }, font: "Noto Sans Bengali", contentStatus: "none", phase: 3 },
-  { id: "ta", nativeName: "தமிழ்", englishName: "Tamil", sttCode: "ta-IN", ttsCode: "ta-IN", ttsModel: "bulbul:v4-flash", defaultSpeaker: { "bulbul:v4-flash": "gokul_ta_narration", "bulbul:v3": "gokul" }, font: "Noto Sans Tamil", contentStatus: "none", phase: 3 },
-  { id: "te", nativeName: "తెలుగు", englishName: "Telugu", sttCode: "te-IN", ttsCode: "te-IN", ttsModel: "bulbul:v4-flash", defaultSpeaker: { "bulbul:v4-flash": "kavitha_te_conversation", "bulbul:v3": "kavitha" }, font: "Noto Sans Telugu", contentStatus: "none", phase: 3 },
-  { id: "kn", nativeName: "ಕನ್ನಡ", englishName: "Kannada", sttCode: "kn-IN", ttsCode: "kn-IN", ttsModel: "bulbul:v4-flash", defaultSpeaker: { "bulbul:v4-flash": "chaitra_kn_conversation", "bulbul:v3": "shruti" }, font: "Noto Sans Kannada", contentStatus: "none", phase: 3 },
-  { id: "pa", nativeName: "ਪੰਜਾਬੀ", englishName: "Punjabi", sttCode: "pa-IN", ttsCode: "pa-IN", ttsModel: "bulbul:v4-flash", defaultSpeaker: { "bulbul:v4-flash": "anand_pa_conversation", "bulbul:v3": "simran" }, font: "Noto Sans Gurmukhi", contentStatus: "none", phase: 3 },
-  { id: "ml", nativeName: "മലയാളം", englishName: "Malayalam", sttCode: "ml-IN", ttsCode: "ml-IN", ttsModel: "bulbul:v3", defaultSpeaker: { "bulbul:v3": "kavya" }, font: "Noto Sans Malayalam", contentStatus: "none", phase: 3 },
-  { id: "od", nativeName: "ଓଡ଼ିଆ", englishName: "Odia", sttCode: "od-IN", ttsCode: "od-IN", ttsModel: "bulbul:v3", defaultSpeaker: { "bulbul:v3": "shreya" }, font: "Noto Sans Oriya", contentStatus: "none", phase: 3 },
+  { id: "hi", nativeName: "हिन्दी", englishName: "Hindi", sttCode: "hi-IN", ttsCode: "hi-IN", ttsModel: "bulbul:v4-flash", defaultSpeaker: { "bulbul:v4-flash": "roopa_hi_companion", "bulbul:v3": "ritu" }, font: "Noto Sans Devanagari", contentStatus: "machine_draft", phase: 2 },
+  { id: "mr", nativeName: "मराठी", englishName: "Marathi", sttCode: "mr-IN", ttsCode: "mr-IN", ttsModel: "bulbul:v4-flash", defaultSpeaker: { "bulbul:v4-flash": "ishita_mr_conversational", "bulbul:v3": "ishita" }, font: "Noto Sans Devanagari", contentStatus: "machine_draft", phase: 2 },
+  { id: "bn", nativeName: "বাংলা", englishName: "Bengali", sttCode: "bn-IN", ttsCode: "bn-IN", ttsModel: "bulbul:v4-flash", defaultSpeaker: { "bulbul:v4-flash": "roopa_bn_conversational", "bulbul:v3": "roopa" }, font: "Noto Sans Bengali", contentStatus: "machine_draft", phase: 3 },
+  { id: "ta", nativeName: "தமிழ்", englishName: "Tamil", sttCode: "ta-IN", ttsCode: "ta-IN", ttsModel: "bulbul:v4-flash", defaultSpeaker: { "bulbul:v4-flash": "gokul_ta_narration", "bulbul:v3": "gokul" }, font: "Noto Sans Tamil", contentStatus: "machine_draft", phase: 3 },
+  { id: "te", nativeName: "తెలుగు", englishName: "Telugu", sttCode: "te-IN", ttsCode: "te-IN", ttsModel: "bulbul:v4-flash", defaultSpeaker: { "bulbul:v4-flash": "kavitha_te_conversation", "bulbul:v3": "kavitha" }, font: "Noto Sans Telugu", contentStatus: "machine_draft", phase: 3 },
+  { id: "kn", nativeName: "ಕನ್ನಡ", englishName: "Kannada", sttCode: "kn-IN", ttsCode: "kn-IN", ttsModel: "bulbul:v4-flash", defaultSpeaker: { "bulbul:v4-flash": "chaitra_kn_conversation", "bulbul:v3": "shruti" }, font: "Noto Sans Kannada", contentStatus: "machine_draft", phase: 3 },
+  { id: "pa", nativeName: "ਪੰਜਾਬੀ", englishName: "Punjabi", sttCode: "pa-IN", ttsCode: "pa-IN", ttsModel: "bulbul:v4-flash", defaultSpeaker: { "bulbul:v4-flash": "anand_pa_conversation", "bulbul:v3": "simran" }, font: "Noto Sans Gurmukhi", contentStatus: "machine_draft", phase: 3 },
+  { id: "ml", nativeName: "മലയാളം", englishName: "Malayalam", sttCode: "ml-IN", ttsCode: "ml-IN", ttsModel: "bulbul:v3", defaultSpeaker: { "bulbul:v3": "kavya" }, font: "Noto Sans Malayalam", contentStatus: "machine_draft", phase: 3 },
+  { id: "od", nativeName: "ଓଡ଼ିଆ", englishName: "Odia", sttCode: "od-IN", ttsCode: "od-IN", ttsModel: "bulbul:v3", defaultSpeaker: { "bulbul:v3": "shreya" }, font: "Noto Sans Oriya", contentStatus: "machine_draft", phase: 3 },
   // Listen-only: Sarvam can transcribe these but has no voice yet. Hidden for now.
   ...([
     ["as", "অসমীয়া", "Assamese", "as-IN"],

@@ -11,6 +11,7 @@
 //
 // Everything works by typing too (demo mode, or when speaking isn't possible).
 
+import { toEngineText } from "@/lib/engineText";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -167,7 +168,9 @@ export function TalkScreen() {
           !opts.lowConfidence && (ctx.mode === "learning" || ctx.mode === "revision") && ctx.conceptId && !ctx.followUp
             ? await getLlmGrade(text, lang, ctx.conceptId, ctx.question?.pointIds)
             : null;
-        apply(respond(ctx, { text, lowConfidence: opts.lowConfidence, hint, llmGrade }, { dueIds: dueIds() }));
+        const engineText = await toEngineText(text, lang);
+        if (ctxRef.current !== ctx) return;
+        apply(respond(ctx, { text: engineText, lowConfidence: opts.lowConfidence, hint, llmGrade }, { dueIds: dueIds() }));
       })();
     },
     [apply, lang],

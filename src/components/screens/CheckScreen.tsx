@@ -5,6 +5,8 @@
 // result is read aloud (Stop / Pause / Replay available). Typing remains a
 // fallback, and demo mode works fully by text. RUKO is global (GlobalRuko).
 
+import { redactSecrets } from "@/lib/redact";
+import { toEngineText } from "@/lib/engineText";
 import { trackLearning } from "@/lib/learningEvents";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -71,8 +73,10 @@ export function CheckScreen() {
     [s, settings.language],
   );
 
-  function runCheck(description: string, opts: { speak?: boolean } = {}) {
-    const r = analyseSituation(description, lang);
+  async function runCheck(description: string, opts: { speak?: boolean } = {}) {
+    // Extra languages: the English rules read an English translation; the screen shows what was said.
+    const engineText = await toEngineText(description, lang);
+    const r = engineText === description ? analyseSituation(description, lang) : { ...analyseSituation(engineText, lang), redactedText: redactSecrets(description).text };
     setResult(r);
     trackLearning({ type: "safetyCheck", level: r.level });
     if (r.redacted) setText(r.redactedText);

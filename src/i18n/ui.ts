@@ -168,6 +168,10 @@ export type UiStrings = {
   homePrivacy: string;
   draftPill: string;
   draftNote: string;
+  machinePill: string;
+  machineNote: string;
+  langLoading: string;
+  langLoadFailed: string;
   voiceTested: string;
   voiceUntested: string;
   timelineLabel: string;
@@ -330,6 +334,10 @@ const gu: UiStrings = {
   homePrivacy: "સમજો ક્યારેય OTP, PIN કે પાસવર્ડ નહીં માંગે. તમારી માહિતી આ ફોનમાં જ રહે છે.",
   draftPill: "ડ્રાફ્ટ અનુવાદ",
   draftNote: "ગુજરાતી લખાણ હજી ડ્રાફ્ટ છે. મૂળ ગુજરાતી ભાષી અને બેંકિંગ નિષ્ણાત તપાસશે.",
+  machinePill: "મશીન અનુવાદ",
+  machineNote: "આ ભાષા અંગ્રેજીમાંથી મશીનથી અનુવાદિત છે અને કોઈ મૂળ ભાષીએ તપાસી નથી. ભૂલો હોઈ શકે. સલામતીના નિયમો એ જ રહે છે.",
+  langLoading: "ભાષા લાવી રહ્યા છીએ…",
+  langLoadFailed: "આ ભાષા અત્યારે લાવી શકાઈ નહીં. ઇન્ટરનેટ તપાસીને ફરી પ્રયત્ન કરો.",
   voiceTested: "અવાજ ચકાસાયેલ",
   voiceUntested: "અવાજ હજી ચકાસાયો નથી",
   timelineLabel: "યાદ કરવાનો ક્રમ (દિવસ)",
@@ -492,6 +500,10 @@ const en: UiStrings = {
   homePrivacy: "Samjho never asks for your OTP, PIN or password. Your data stays on this phone.",
   draftPill: "Draft translation",
   draftNote: "Gujarati text is still a draft. A native speaker and a banking expert will review it.",
+  machinePill: "Machine translated",
+  machineNote: "This language is machine-translated from English and has not been checked by a native speaker. There may be mistakes. The safety rules stay the same.",
+  langLoading: "Getting the language…",
+  langLoadFailed: "Couldn't get this language right now. Check the internet and try again.",
   voiceTested: "Voice tested",
   voiceUntested: "Voice not tested yet",
   timelineLabel: "Review schedule (days)",

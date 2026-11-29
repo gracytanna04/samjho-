@@ -330,7 +330,7 @@ export const SAFETY_POINT: Record<ConceptId, string> = {
   "digital-arrest": "not-real",
 };
 
-const UNSAFE_CORRECTION: Partial<Record<GradeLang, string>> = {
+export const UNSAFE_CORRECTION: Partial<Record<GradeLang, string>> = {
   en: "One part of that could put your money at risk, so let's fix it gently: this must never be done, not even for someone who says they are from the bank, the police or family.",
   gu: "એક વાત તમારા પૈસા માટે જોખમી છે, તો ચાલો તેને પ્રેમથી સુધારીએ: આ ક્યારેય ન કરવું, ભલે કોઈ બેંક, પોલીસ કે સગાં હોવાનું કહે.",
   hi: "इसमें एक बात आपके पैसों के लिए खतरनाक है, तो चलिए उसे ठीक करें: यह कभी न करें, चाहे कोई बैंक, पुलिस या परिवार से होने की बात कहे।",

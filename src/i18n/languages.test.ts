@@ -5,18 +5,21 @@ import { getLearningStrings } from "./learning";
 import { PACKS } from "@/content/packs";
 
 describe("language rollout", () => {
-  it("only offers languages whose content is ready", () => {
-    expect(availableLanguages().map((l) => l.code)).toEqual(["gu", "en"]);
+  it("offers Gujarati and English as written languages, and 9 machine-translated drafts", () => {
+    expect(availableLanguages().map((l) => l.code)).toEqual(["gu", "en", "hi", "mr", "bn", "ta", "te", "kn", "pa", "ml", "od"]);
+    expect(availableLanguages().filter((l) => l.machine).map((l) => l.code)).toEqual(["hi", "mr", "bn", "ta", "te", "kn", "pa", "ml", "od"]);
+    expect(plannedLanguages()).toEqual([]);
   });
 
-  it("keeps planned languages hidden even though speech supports them", () => {
-    const planned = plannedLanguages();
-    expect(planned.map((l) => l.code)).toEqual(["hi", "mr", "bn", "ta", "te", "kn", "pa", "ml", "od"]);
-    expect(planned.every((l) => l.sttSupported && !l.contentReady)).toBe(true);
+  it("no machine-translated language is ever marked reviewed, and each has a Sarvam voice", () => {
+    for (const l of availableLanguages().filter((x) => x.machine)) {
+      expect(l.nativeReviewed).toBe(false);
+      expect(l.ttsSupported && l.sttSupported).toBe(true);
+    }
   });
 
-  it("every available language has UI strings and all five content packs", () => {
-    for (const lang of availableLanguages()) {
+  it("every written language has UI strings and all content packs", () => {
+    for (const lang of availableLanguages().filter((l) => !l.machine)) {
       expect(getUiStrings(lang.code).appName).toBeTruthy();
       expect(getLearningStrings(lang.code).level1).toBeTruthy();
       for (const pack of Object.values(PACKS)) {

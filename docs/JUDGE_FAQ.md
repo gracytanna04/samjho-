@@ -19,7 +19,9 @@ lesson audio you already heard still plays. Offline, saved lessons still open. T
 **Which languages really work?**
 Today: Gujarati and English content, both marked draft until reviewed. In production only reviewer-approved Gujarati is shown,
 so until reviews are done the live site opens in English while the Gujarati voice can still be heard. Sarvam can speak
-11 Indian languages; none is advertised as "tested" until a real end-to-end probe passes. See
+11 Indian languages; none is advertised as "tested" until a real end-to-end probe passes. With a key, the
+other 9 (Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Punjabi, Malayalam, Odia) can be chosen, clearly
+labelled "Machine translated": Sarvam translates the app's English, and nobody has reviewed those yet. See
 [LANGUAGE_REPORT.md](LANGUAGE_REPORT.md) (currently "not run yet": it needs a real key).
 
 **How do you know it helps?**

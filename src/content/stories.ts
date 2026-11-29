@@ -6,7 +6,7 @@
 // The stories are illustrative examples, not real people or real cases.
 
 import type { LanguageCode } from "@/i18n/languages";
-import { itemTextTable } from "@/i18n/extra/registry";
+import { itemTextTable, requestPart } from "@/i18n/extra/registry";
 import { withReviewed } from "./reviewOverrides";
 import { GU_CLEARANCE, gateMode } from "./contentGate";
 import type { ReviewStatus } from "./schema";
@@ -184,7 +184,11 @@ export const STORIES: Story[] = STORIES_DRAFT.map((st) => ({
   ...st,
   text: itemTextTable(
     { en: st.text.en, gu: gateMode() === "strict" && GU_CLEARANCE.files?.stories !== true ? st.text.en : withReviewed(`stories.${st.id}`, st.text.gu) },
-    (b) => b.stories?.[st.id],
+    (b, code) => {
+      const s = b.stories?.[st.id];
+      if (!s) requestPart(code, `story:${st.id}`);
+      return s;
+    },
   ),
 }));
 
