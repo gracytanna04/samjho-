@@ -8,7 +8,9 @@
 // requires (3). Speech support alone never makes a language ready.
 // Speech support checked against Sarvam docs on 29 Nov 2026.
 
-export type LanguageCode = "gu" | "en" | "hi" | "mr" | "bn" | "ta" | "te" | "kn" | "pa" | "ml" | "or";
+import { LANGUAGE_MATRIX, type LiveStatus, type UserFacing } from "@/config/languages";
+
+export type LanguageCode = "gu" | "en" | "hi" | "mr" | "bn" | "ta" | "te" | "kn" | "pa" | "ml" | "od";
 
 export type LanguageInfo = {
   code: LanguageCode;
@@ -16,7 +18,7 @@ export type LanguageInfo = {
   englishName: string;
   /** Rollout phase from the product plan. */
   phase: 1 | 2 | 3;
-  /** Shown to users in the language selector. */
+  /** Selectable in the app: our text content exists (lessons work by text and demo). */
   available: boolean;
   /** Has a fluent native speaker reviewed the text? */
   nativeReviewed: boolean;
@@ -26,21 +28,33 @@ export type LanguageInfo = {
   ttsSupported: boolean;
   /** BCP-47 code used by the speech provider. */
   speechCode: string;
+  /** Voice status from the language matrix: "available" only after a passed live test. */
+  voice: UserFacing;
+  liveStatus: LiveStatus;
 };
 
-export const LANGUAGES: LanguageInfo[] = [
-  { code: "gu", nativeName: "ગુજરાતી", englishName: "Gujarati", phase: 1, available: true, nativeReviewed: false, contentReady: true, sttSupported: true, ttsSupported: true, speechCode: "gu-IN" },
-  { code: "en", nativeName: "English", englishName: "English", phase: 1, available: true, nativeReviewed: false, contentReady: true, sttSupported: true, ttsSupported: true, speechCode: "en-IN" },
-  { code: "hi", nativeName: "हिन्दी", englishName: "Hindi", phase: 2, available: false, nativeReviewed: false, contentReady: false, sttSupported: true, ttsSupported: true, speechCode: "hi-IN" },
-  { code: "mr", nativeName: "मराठी", englishName: "Marathi", phase: 2, available: false, nativeReviewed: false, contentReady: false, sttSupported: true, ttsSupported: true, speechCode: "mr-IN" },
-  { code: "bn", nativeName: "বাংলা", englishName: "Bengali", phase: 3, available: false, nativeReviewed: false, contentReady: false, sttSupported: true, ttsSupported: true, speechCode: "bn-IN" },
-  { code: "ta", nativeName: "தமிழ்", englishName: "Tamil", phase: 3, available: false, nativeReviewed: false, contentReady: false, sttSupported: true, ttsSupported: true, speechCode: "ta-IN" },
-  { code: "te", nativeName: "తెలుగు", englishName: "Telugu", phase: 3, available: false, nativeReviewed: false, contentReady: false, sttSupported: true, ttsSupported: true, speechCode: "te-IN" },
-  { code: "kn", nativeName: "ಕನ್ನಡ", englishName: "Kannada", phase: 3, available: false, nativeReviewed: false, contentReady: false, sttSupported: true, ttsSupported: true, speechCode: "kn-IN" },
-  { code: "pa", nativeName: "ਪੰਜਾਬੀ", englishName: "Punjabi", phase: 3, available: false, nativeReviewed: false, contentReady: false, sttSupported: true, ttsSupported: true, speechCode: "pa-IN" },
-  { code: "ml", nativeName: "മലയാളം", englishName: "Malayalam", phase: 3, available: false, nativeReviewed: false, contentReady: false, sttSupported: true, ttsSupported: true, speechCode: "ml-IN" },
-  { code: "or", nativeName: "ଓଡ଼ିଆ", englishName: "Odia", phase: 3, available: false, nativeReviewed: false, contentReady: false, sttSupported: true, ttsSupported: true, speechCode: "od-IN" },
-];
+const APP_CODES: LanguageCode[] = ["gu", "en", "hi", "mr", "bn", "ta", "te", "kn", "pa", "ml", "od"];
+
+/** Built from the language matrix (src/config/languages.ts): the single source of truth. */
+export const LANGUAGES: LanguageInfo[] = APP_CODES.map((code) => {
+  const m = LANGUAGE_MATRIX.find((l) => l.id === code);
+  if (!m) throw new Error(`language ${code} missing from the matrix`);
+  const contentReady = m.contentStatus !== "none";
+  return {
+    code,
+    nativeName: m.nativeName,
+    englishName: m.englishName,
+    phase: m.phase,
+    available: contentReady,
+    nativeReviewed: m.contentStatus === "native_reviewed",
+    contentReady,
+    sttSupported: true,
+    ttsSupported: m.ttsCode !== null,
+    speechCode: m.sttCode,
+    voice: m.userFacing,
+    liveStatus: m.liveStatus,
+  };
+});
 
 export const DEFAULT_LANGUAGE: LanguageCode = "gu";
 

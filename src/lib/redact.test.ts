@@ -31,3 +31,22 @@ describe("normaliseDigits", () => {
     expect(normaliseDigits("૧૯૩૦")).toBe("1930");
   });
 });
+
+describe("redactSecrets — multilingual and lesson-safe", () => {
+  it("hides Devanagari, Bengali and Tamil digit OTPs", () => {
+    expect(redactSecrets("ओटीपी ४८२९१३ है").text).toBe("ओटीपी ••• है");
+    expect(redactSecrets("OTP ৪৮২৯১৩").text).toBe("OTP •••");
+    expect(redactSecrets("OTP ௪௮௨௯௧௩").text).toBe("OTP •••");
+  });
+  it("keeps money amounts and dates used in lessons", () => {
+    expect(redactSecrets("₹5,000 and ₹1,00,000 on 2026-11-03")).toEqual({ text: "₹5,000 and ₹1,00,000 on 2026-11-03", redacted: false });
+  });
+  it("hides password-like words that mix letters and digits", () => {
+    const r = redactSecrets("my password is Ram@1985 ok");
+    expect(r.text).toBe("my password is ••• ok");
+    expect(r.redacted).toBe(true);
+  });
+  it("does not touch normal words or the reporting website", () => {
+    expect(redactSecrets("visit cybercrime.gov.in or call 1930").redacted).toBe(false);
+  });
+});

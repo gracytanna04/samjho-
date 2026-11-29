@@ -40,13 +40,13 @@ async function livePage({ lang = "gu", progress, ttsSeconds = 0.8, sttStatus = 2
   await page.setRequestInterception(true);
   page.on("request", (r) => {
     const u = r.url();
-    if (u.endsWith("/api/speech/transcribe")) {
+    if ((u.endsWith("/api/stt") || u.endsWith("/api/speech/transcribe"))) {
       state.stt++;
       if (sttStatus !== 200) return r.respond({ status: sttStatus, contentType: "application/json", body: JSON.stringify({ error: "provider_error" }) });
       const t = state.transcripts.shift() ?? "";
       return r.respond({ status: 200, contentType: "application/json", body: JSON.stringify({ transcript: t, redacted: false }) });
     }
-    if (u.endsWith("/api/speech/synthesize")) {
+    if ((u.endsWith("/api/tts") || u.endsWith("/api/speech/synthesize"))) {
       state.synth.push(JSON.parse(r.postData() || "{}").text ?? "");
       return r.respond({ status: 200, contentType: "audio/wav", body: wav(ttsSeconds) });
     }

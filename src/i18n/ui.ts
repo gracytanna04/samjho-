@@ -93,6 +93,7 @@ export type UiStrings = {
   errPlayback: string;
   errBadRequest: string;
   errNoKey: string;
+  errTooLong: string;
 
   // Learn
   learnTitle: string;
@@ -162,6 +163,8 @@ export type UiStrings = {
   homePrivacy: string;
   draftPill: string;
   draftNote: string;
+  voiceTested: string;
+  voiceUntested: string;
   timelineLabel: string;
   timelineNow: string;
   reviseTodayTitle: string;
@@ -246,14 +249,15 @@ const gu: UiStrings = {
   errMicUnavailable: "આ ઉપકરણ પર માઇક્રોફોન મળ્યો નહીં.",
   errNoSpeech: "બરાબર સંભળાયું નહીં. કૃપા કરીને ફરી પ્રયાસ કરો.",
   errEmptyAudio: "રેકોર્ડિંગ ખૂબ ટૂંકું હતું. થોડું લાંબું બોલો.",
-  errTimeout: "સેવા જવાબ આપવામાં બહુ સમય લે છે. ફરી પ્રયાસ કરો.",
+  errTimeout: "અવાજ હમણાં આરામ કરે છે. તમે લખીને પૂછી શકો છો.",
   errNetwork: "ઇન્ટરનેટ જોડાણમાં તકલીફ છે. ફરી પ્રયાસ કરો.",
-  errAuth: "અવાજ સેવાની API કી માન્ય નથી. સેટઅપ તપાસો.",
+  errAuth: "અવાજ હમણાં આરામ કરે છે. તમે લખીને પૂછી શકો છો.",
   errRateLimited: "હમણાં ઘણી વિનંતીઓ આવી છે. થોડી વાર પછી પ્રયાસ કરો.",
-  errProvider: "અવાજ સેવામાં તકલીફ આવી. ફરી પ્રયાસ કરો.",
+  errProvider: "અવાજ હમણાં આરામ કરે છે. તમે લખીને પૂછી શકો છો.",
   errPlayback: "અવાજ વગાડી શકાયો નહીં. ફોનનો અવાજ ચાલુ છે કે નહીં તે જુઓ અને ફરી સાંભળો.",
   errBadRequest: "આ વિનંતી પ્રક્રિયા કરી શકાઈ નહીં.",
-  errNoKey: "લાઇવ અવાજ સેવા ગોઠવેલી નથી.",
+  errNoKey: "અવાજ હમણાં આરામ કરે છે. તમે લખીને પૂછી શકો છો.",
+  errTooLong: "બહુ લાંબું થઈ ગયું. 30 સેકન્ડથી ટૂંકું બોલો.",
 
   learnTitle: "બેંકિંગ શીખો",
   learnSubtitle: "એક વિષય પસંદ કરો. દરેક પાઠ સરળ ભાષામાં, પગલે પગલે.",
@@ -318,6 +322,8 @@ const gu: UiStrings = {
   homePrivacy: "સમજો ક્યારેય OTP, PIN કે પાસવર્ડ નહીં માંગે. તમારી માહિતી આ ફોનમાં જ રહે છે.",
   draftPill: "ડ્રાફ્ટ અનુવાદ",
   draftNote: "ગુજરાતી લખાણ હજી ડ્રાફ્ટ છે. મૂળ ગુજરાતી ભાષી અને બેંકિંગ નિષ્ણાત તપાસશે.",
+  voiceTested: "અવાજ ચકાસાયેલ",
+  voiceUntested: "અવાજ હજી ચકાસાયો નથી",
   timelineLabel: "યાદ કરવાનો ક્રમ (દિવસ)",
   timelineNow: "હવે",
   reviseTodayTitle: "આજનો 1 મિનિટનો પ્રશ્ન",
@@ -402,14 +408,15 @@ const en: UiStrings = {
   errMicUnavailable: "No microphone was found on this device.",
   errNoSpeech: "Couldn't hear that clearly. Please try again.",
   errEmptyAudio: "The recording was too short. Please speak a little longer.",
-  errTimeout: "The service is taking too long. Please try again.",
+  errTimeout: "Voice is resting. You can type instead.",
   errNetwork: "There's a problem with the internet connection. Please try again.",
-  errAuth: "The voice service API key isn't valid. Check the setup.",
+  errAuth: "Voice is resting. You can type instead.",
   errRateLimited: "Too many requests right now. Please try again shortly.",
-  errProvider: "The voice service had a problem. Please try again.",
+  errProvider: "Voice is resting. You can type instead.",
   errPlayback: "The audio could not be played. Check your phone's volume and press Replay.",
   errBadRequest: "This request couldn't be processed.",
-  errNoKey: "The live voice service isn't configured.",
+  errNoKey: "Voice is resting. You can type instead.",
+  errTooLong: "That was a bit long. Please speak for under 30 seconds.",
 
   learnTitle: "Learn Banking",
   learnSubtitle: "Pick a topic. Every lesson uses simple words, one step at a time.",
@@ -474,6 +481,8 @@ const en: UiStrings = {
   homePrivacy: "Samjho never asks for your OTP, PIN or password. Your data stays on this phone.",
   draftPill: "Draft translation",
   draftNote: "Gujarati text is still a draft. A native speaker and a banking expert will review it.",
+  voiceTested: "Voice tested",
+  voiceUntested: "Voice not tested yet",
   timelineLabel: "Review schedule (days)",
   timelineNow: "Now",
   reviseTodayTitle: "Today's 1-minute question",

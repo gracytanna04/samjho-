@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Probe output (synthetic voices) and simulated reports
+docs/probe/*.wav
+docs/probe/SIMULATED_REPORT.md

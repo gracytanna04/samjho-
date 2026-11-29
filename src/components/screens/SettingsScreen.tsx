@@ -60,6 +60,9 @@ export function SettingsScreen() {
               ) : (
                 <span className="draft-pill" title={t.draftNote}>{t.draftPill}</span>
               )}
+              <span className={`status-pill ${lang.voice === "available" ? "status-pill--learned" : "status-pill--new"}`} data-voice-status={lang.voice}>
+                {lang.voice === "available" ? t.voiceTested : t.voiceUntested}
+              </span>
             </li>
           ))}
         </ul>

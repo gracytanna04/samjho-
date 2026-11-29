@@ -33,17 +33,38 @@ npm run dev
 - `npm run dev` starts the app at http://localhost:3000. Keep that window open.
 - `npm test` (in a second Terminal window) runs the automated tests.
 
-## Turning on real Gujarati voice (live mode)
+## Connect your Sarvam key
 
-Without a key the app runs in a clearly labelled **demo mode** (sample questions, no audio).
+Without a key the app runs in a clearly labelled **demo mode** (sample questions, no real audio).
 
-1. Create a key at https://dashboard.sarvam.ai
-2. Copy the example settings file: `cp .env.example .env.local`
-3. Open `.env.local` and replace `your-sarvam-api-key-here` with your key.
-4. Stop the app (Ctrl+C) and start it again with `npm run dev`.
+**On your computer**
 
-The header chip changes from **Demo** to **Live**. The key stays on the server side: it is never sent
-to the browser, and `.env.local` is ignored by Git.
+1. Go to https://dashboard.sarvam.ai, sign in, open **API Keys** and create a key. Copy it.
+2. In Terminal, inside the project folder: `cp .env.example .env.local`
+3. Open `.env.local` in a text editor. Paste your key right after `SARVAM_API_KEY=` (no spaces, no quotes). Save.
+4. Stop the app (Ctrl+C) and start it again: `npm run dev`. The key is read once at start-up, so a restart is needed.
+5. Check it: open http://localhost:3000/api/health. You want `"keyPresent": true, "mode": "live", "ttsOk": true, "sttOk": true`.
+   (This makes one tiny real call to Sarvam. It never shows your key.)
+6. Optional, recommended: run the language probe, `npm run probe:languages`. It tests every Sarvam voice for real
+   and writes `docs/LANGUAGE_REPORT.md`. It takes about 2 minutes and costs a few rupees.
+
+If the key is missing or wrong, the terminal prints a plain message such as
+`SARVAM_API_KEY is missing — add it to .env.local`, and people using the app see
+"Voice is resting. You can type instead." They never see provider errors.
+
+**On Vercel**
+
+Project → **Settings → Environment Variables** → add `SARVAM_API_KEY` with your key, tick **Production** and
+**Preview**, save, then **Redeploy** (variables only apply to new deployments).
+
+**Keeping the key safe**
+
+- The key lives only in `.env.local` (ignored by Git) or in Vercel's settings. It is read only in `src/server/config.ts`.
+- `npm install` turns on a pre-commit check that blocks any commit containing something key-shaped
+  (`npm run check:secrets` runs it by hand).
+- After `npm run build`, `npm run check:bundle` proves the key is not in the browser files.
+- Never put a key in a variable that starts with `NEXT_PUBLIC_`.
+- If a key ever leaks, delete it in the Sarvam dashboard and make a new one.
 
 The microphone only works on `http://localhost` or an `https://` address. Opening the
 `http://10.x.x.x:3000` network address on your phone will show "no microphone found".
@@ -69,6 +90,12 @@ detects Next.js automatically.
 | `SARVAM_API_KEY` | yes, for voice | your key | Server only. Without it the app runs in clearly labelled demo mode. |
 | `SARVAM_STT_MODEL` | no | `saaras:v4` | Default shown. |
 | `SARVAM_TTS_MODEL` | no | `bulbul:v4-flash` | Default shown. |
+| `SARVAM_TTS_FALLBACK_MODEL` | no | `bulbul:v3` | Used for Malayalam and Odia. |
+| `STT_PROVIDER` | no | `sarvam` | Only `sarvam` today (see docs/STT_PROVIDERS.md). |
+| `VOICE_MODE` | no | unset | `demo` forces demo mode even with a key. |
+| `SARVAM_TTS_DICT_ID` | no | unset | Pronunciation dictionary id (`p_xxxxxxxx`) from the probe. |
+| `SARVAM_DAILY_CHAR_BUDGET` | no | `200000` | Max TTS characters per day per server instance. |
+| `RATE_LIMIT_PER_MINUTE` | no | `30` | Per person, on /api/stt and /api/tts. |
 | `SARVAM_TTS_SPEAKER_GU` | no | `pooja_gu_conversational` | Changing it invalidates cached audio automatically. |
 | `SARVAM_TTS_SPEAKER_EN` | no | `sanchita_en_companion` | |
 | `LLM_PROVIDER` | no | unset | Set to `anthropic` to turn on optional language understanding (see docs/ARCHITECTURE.md). Off by default. |

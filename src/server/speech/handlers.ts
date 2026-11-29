@@ -1,0 +1,87 @@
+import "server-only";
+
+// Request handlers for the speech routes. These are the ONLY places the
+// Sarvam key is used (through sarvam.ts). Old routes /api/speech/transcribe and
+// /api/speech/synthesize are kept as aliases of these.
+//
+//   POST /api/stt  multipart: audio (or file), language (id, BCP-47 or "unknown"), durationMs?
+//                  → { transcript, languageCode, languageProbability?, ms, redacted }
+//   POST /api/tts  JSON: { text, languageCode (or language), speaker? }
+//                  → audio/mpeg, headers x-tts-ms, x-tts-chunks, x-redacted
+//
+// Never stores audio. Never logs transcripts or text (only codes, counts, timings).
+
+import { NextResponse } from "next/server";
+import { SpeechError } from "@/lib/speechErrors";
+import { redactSecrets } from "@/lib/redact";
+import { getServerConfig } from "@/server/config";
+import { createSttProvider, SarvamTtsProvider } from "./sarvam";
+import { errorResponse } from "./respond";
+import { allowRequest, clientKey, spendChars, spendStt } from "./limits";
+import { validateAudio, validateSpeaker, validateSttLanguage, validateText, validateTtsLanguage } from "./validate";
+
+function liveSettings() {
+  const config = getServerConfig();
+  if (!config.sarvam) throw new SpeechError("no_key");
+  return config;
+}
+
+export async function handleStt(request: Request, fetchImpl: typeof fetch = fetch): Promise<Response> {
+  try {
+    const config = liveSettings();
+    if (!allowRequest(`stt:${clientKey(request)}`, config.limits.perMinute)) throw new SpeechError("rate_limited");
+
+    const form = await request.formData().catch(() => {
+      throw new SpeechError("bad_request");
+    });
+    const lang = validateSttLanguage(form.get("language") ?? form.get("language_code"));
+    const audio = await validateAudio(form.get("audio") ?? form.get("file"), form.get("durationMs"));
+    if (!spendStt(config.limits.dailyStt)) throw new SpeechError("rate_limited");
+
+    const result = await createSttProvider(config.sttProvider, config.sarvam!, fetchImpl).transcribe(audio, lang);
+    // Hide anything that looks like an OTP, PIN, CVV, card number or password before it leaves the server.
+    const { text, redacted } = redactSecrets(result.transcript);
+    console.info(`[stt] ok ${result.ms}ms`);
+    return NextResponse.json(
+      {
+        transcript: text,
+        languageCode: result.languageCode,
+        ...(result.languageProbability !== undefined ? { languageProbability: result.languageProbability } : {}),
+        ms: result.ms,
+        redacted,
+      },
+      { headers: { "cache-control": "no-store" } },
+    );
+  } catch (err) {
+    return errorResponse(err, "stt");
+  }
+}
+
+export async function handleTts(request: Request, fetchImpl: typeof fetch = fetch): Promise<Response> {
+  try {
+    const config = liveSettings();
+    if (!allowRequest(`tts:${clientKey(request)}`, config.limits.perMinute)) throw new SpeechError("rate_limited");
+
+    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!body) throw new SpeechError("bad_request");
+    const langId = validateTtsLanguage(body.languageCode ?? body.language);
+    const text = validateText(body.text);
+    const speaker = validateSpeaker(body.speaker);
+    if (!spendChars(text.length, config.limits.dailyChars)) throw new SpeechError("rate_limited");
+
+    const out = await new SarvamTtsProvider(config.sarvam!, fetchImpl).synthesize(text, langId, { speaker });
+    console.info(`[tts] ok chars=${out.chars} chunks=${out.chunks} ${out.ms}ms`);
+    return new Response(out.audio as BodyInit, {
+      headers: {
+        "content-type": out.mime,
+        "cache-control": "no-store",
+        "x-tts-ms": String(out.ms),
+        "x-tts-chunks": String(out.chunks),
+        "x-tts-voice": `${out.voice.model}/${out.voice.speaker}`,
+        "x-redacted": out.redacted ? "1" : "0",
+      },
+    });
+  } catch (err) {
+    return errorResponse(err, "tts");
+  }
+}

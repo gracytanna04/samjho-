@@ -1,0 +1,41 @@
+{
+  "note": "Banking words Samjho must say and hear correctly. 'keyterms' bias Sarvam STT (saaras:v4). 'pronunciations' feed a Sarvam TTS pronunciation dictionary (scripts/probe-languages.mjs --create-dict). Gujarati and Hindi spellings are DRAFT until a native speaker reviews them.",
+  "keyterms": ["OTP", "UPI", "UPI PIN", "KYC", "CVV", "PIN", "ATM", "1930", "cybercrime.gov.in", "RBI", "NPCI"],
+  "pronunciations": {
+    "gu-IN": {
+      "OTP": "ઓ ટી પી",
+      "UPI": "યુ પી આઈ",
+      "KYC": "કે વાય સી",
+      "CVV": "સી વી વી",
+      "PIN": "પિન",
+      "ATM": "એ ટી એમ",
+      "1930": "એક નવ ત્રણ શૂન્ય",
+      "cybercrime.gov.in": "સાયબર ક્રાઇમ ડોટ જી ઓ વી ડોટ ઇન",
+      "RBI": "આર બી આઈ",
+      "NPCI": "એન પી સી આઈ"
+    },
+    "hi-IN": {
+      "OTP": "ओ टी पी",
+      "UPI": "यू पी आई",
+      "KYC": "के वाई सी",
+      "CVV": "सी वी वी",
+      "PIN": "पिन",
+      "ATM": "ए टी एम",
+      "1930": "एक नौ तीन शून्य",
+      "cybercrime.gov.in": "साइबर क्राइम डॉट जी ओ वी डॉट इन",
+      "RBI": "आर बी आई",
+      "NPCI": "एन पी सी आई"
+    },
+    "en-IN": {
+      "OTP": "O T P",
+      "UPI": "U P I",
+      "KYC": "K Y C",
+      "CVV": "C V V",
+      "ATM": "A T M",
+      "1930": "one nine three zero",
+      "cybercrime.gov.in": "cybercrime dot gov dot in",
+      "RBI": "R B I",
+      "NPCI": "N P C I"
+    }
+  }
+}

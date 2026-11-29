@@ -50,3 +50,16 @@ Last results: journeys 29/29, voice 34/34, family 6/6, M4 20/20, companion 43/43
 | Slow 4G timing | Chrome network + 4x CPU throttling against `localhost` | A real Moto-class phone over a real network/CDN |
 | WhatsApp share | Button opens share sheet / `wa.me` link | Not opened in a real WhatsApp |
 | Gujarati copy | Machine-checked for tone rules only | Native-speaker review (all Gujarati is DRAFT) |
+
+## Keys, language matrix and provider safety (29 Nov 2026)
+
+| Check | How | Real or simulated |
+| --- | --- | --- |
+| Config validation, demo fallback, no key in messages | `src/server/config.test.ts` | real code, fake env |
+| Retry (429 / 5xx / timeout), error mapping, redaction before every call, v3 for ml/od, chunking, dict_id, keyterms | `src/server/speech/sarvam.test.ts`, `handlers.test.ts` | real code, mocked fetch |
+| Visibility rule, Gujarati first, matrix fields | `src/config/languages.test.ts` | real |
+| Browser code never imports server code; only config reads the key | `src/server/boundary.test.ts` + ESLint rule | real |
+| Key-shaped strings in tracked/staged files | `scripts/check-secrets.test.ts`, `.githooks/pre-commit` | real |
+| Key not in `.next/static` | `npm run build && SARVAM_API_KEY=… npm run check:bundle` | real build, canary key |
+| Browser: live mode, provider down, key rejected, demo, health, logs | `scripts/e2e/live-keys.mjs` with `scripts/e2e/mock-sarvam.mjs` | our server real, **Sarvam simulated** |
+| Real Sarvam quality per language | `npm run probe:languages` → `docs/LANGUAGE_REPORT.md` | **real, run on your machine** (not run yet) |

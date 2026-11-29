@@ -1,4 +1,4 @@
-// GET /api/speech/status → { live: boolean, voices: { gu: "model/speaker", ... }, llm: boolean }
+// GET /api/speech/status → { live, mode, voices: { gu: "model/speaker", ... }, llm }
 // Tells the browser whether real speech is configured, and which voice is used
 // (so cached audio is never played in the wrong voice). Never returns the key.
 
@@ -10,9 +10,6 @@ export async function GET() {
   await connection(); // always check at request time, never at build time
   const config = getSarvamConfig();
   const llm = getLlmConfig() !== null;
-  if (!config) return NextResponse.json({ live: false, voices: {}, llm });
-  const voices = Object.fromEntries(
-    Object.entries(config.speakers).map(([lang, speaker]) => [lang, `${config.ttsModel}/${speaker}`]),
-  );
-  return NextResponse.json({ live: true, voices, llm });
+  if (!config) return NextResponse.json({ live: false, mode: "demo", voices: {}, llm });
+  return NextResponse.json({ live: true, mode: "live", voices: config.voices, llm });
 }

@@ -135,7 +135,7 @@ self.addEventListener("notificationclick", (event) => {
         await writePrefs({ ...p, enabled: false, offByNotification: true });
         try {
           await self.registration.periodicSync.unregister("samjho-daily-talk");
-        } catch (e) {
+        } catch {
           /* not supported */
         }
         const clients = await self.clients.matchAll({ type: "window" });

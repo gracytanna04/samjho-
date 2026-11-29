@@ -9,6 +9,7 @@ const STATUS: Record<SpeechErrorCode, number> = {
   timeout: 504,
   network: 502,
   empty_audio: 400,
+  too_long: 413,
   no_speech: 422,
   rate_limited: 429,
   bad_request: 400,
@@ -18,10 +19,25 @@ const STATUS: Record<SpeechErrorCode, number> = {
   playback_failed: 500, // browser-only; never sent by the server
 };
 
-/** Turns any thrown error into a safe JSON error response (no details leaked). */
-export function errorResponse(err: unknown): NextResponse {
+/** Developer-only hints. Shown only outside production. Never contain secret values. */
+const DEV_HINT: Partial<Record<SpeechErrorCode, string>> = {
+  no_key: "SARVAM_API_KEY is missing — add it to .env.local and restart (or VOICE_MODE=demo is set).",
+  auth: "Sarvam rejected the key (401/403). Check SARVAM_API_KEY in .env.local, then restart the server.",
+  rate_limited: "Sarvam returned 429 twice, or this server's rate limit / daily budget was reached.",
+  timeout: "Sarvam did not answer within 8 s, twice.",
+  provider_error: "Sarvam returned 5xx (or an unreadable answer), twice.",
+  network: "Could not reach Sarvam (network / DNS / proxy).",
+};
+
+/**
+ * Turns any thrown error into a safe JSON error: { error: code } (+ devHint in development).
+ * Users never see raw provider errors; the browser maps the code to a friendly,
+ * translated sentence ("Voice is resting. You can type instead.").
+ */
+export function errorResponse(err: unknown, route = "speech"): NextResponse {
   const code: SpeechErrorCode = err instanceof SpeechError ? err.code : "provider_error";
-  // Log only the code, never request content.
-  console.warn(`[speech] request failed: ${code}`);
-  return NextResponse.json({ error: code }, { status: STATUS[code] });
+  console.warn(`[${route}] failed: ${code}`); // code only, never request content
+  const body: { error: SpeechErrorCode; devHint?: string } = { error: code };
+  if (process.env.NODE_ENV !== "production" && DEV_HINT[code]) body.devHint = DEV_HINT[code];
+  return NextResponse.json(body, { status: STATUS[code], headers: { "cache-control": "no-store" } });
 }

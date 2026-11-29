@@ -8,7 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "audio:pregenerate": "node scripts/pregenerate-audio.mjs"
+    "audio:pregenerate": "node scripts/pregenerate-audio.mjs",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "probe:languages": "node scripts/probe-languages.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

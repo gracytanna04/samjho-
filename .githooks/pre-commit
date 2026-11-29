@@ -1,0 +1,4 @@
+#!/bin/sh
+# Blocks a commit that contains anything that looks like an API key.
+# Enabled by `npm install` (the "prepare" script runs: git config core.hooksPath .githooks).
+node scripts/check-secrets.mjs --staged || exit 1

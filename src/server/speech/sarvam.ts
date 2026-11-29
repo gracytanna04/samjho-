@@ -1,27 +1,43 @@
 import "server-only";
 
-// Sarvam AI implementations of the speech provider interfaces.
-// Docs checked 2026-11-29:
-//   STT: POST https://api.sarvam.ai/speech-to-text  (multipart: file, model, language_code)
-//   TTS: POST https://api.sarvam.ai/text-to-speech  (JSON: text, language_code, model, speaker)
+// Sarvam AI speech: the ONLY code that sends the API key anywhere.
+// Docs checked 2026-11-29 (docs.sarvam.ai):
+//   STT  POST {base}/speech-to-text   multipart: file, model, mode, language_code, keyterms
+//        → { transcript, language_code, language_probability? }
+//   TTS  POST {base}/text-to-speech   JSON: text (≤2,500), language_code, model, speaker, pace,
+//        output_audio_codec, dict_id → { audios: [base64] }
 //   Auth header: api-subscription-key
-// We never log transcripts, text or audio: only error codes.
+//
+// Safety:
+//   - Text is redacted (OTP / PIN / CVV / card / password-like) BEFORE every TTS call
+//     and keyterms are fixed public words, never user text.
+//   - Nothing here logs text, transcripts, audio or the key: only codes and timings.
+//   - Audio is passed straight through; it is never written to disk.
 
-import type { LanguageCode } from "@/i18n/languages";
-import type { SpeechInputProvider, SpeechOutputProvider, Transcript } from "@/providers/types";
 import { SpeechError } from "@/lib/speechErrors";
-import { SARVAM_LANGUAGE, type SarvamConfig } from "./config";
+import { redactSecrets } from "@/lib/redact";
+import { splitForTts } from "@/lib/textChunks";
+import { matrixEntry } from "@/config/languages";
+import bankingTerms from "@/config/banking-terms.json";
+import type { SarvamSettings } from "@/server/config";
+import { voiceFor, type Voice } from "./config";
 
-const STT_URL = "https://api.sarvam.ai/speech-to-text";
-const TTS_URL = "https://api.sarvam.ai/text-to-speech";
+export const TTS_CHUNK_CHARS = 500; // well under Sarvam's 2,500; smaller pieces start playing sooner
+export const STT_KEYTERMS: readonly string[] = bankingTerms.keyterms;
 
-/** Calls fetch with a timeout, turning failures into SpeechErrors. */
-async function fetchWithTimeout(
-  url: string,
-  init: RequestInit,
-  timeoutMs: number,
-  fetchImpl: typeof fetch,
-): Promise<Response> {
+type Sleep = (ms: number) => Promise<void>;
+const realSleep: Sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Maps a provider HTTP status to one of our error codes. */
+export function errorFromStatus(status: number): SpeechError {
+  if (status === 401 || status === 403) return new SpeechError("auth");
+  if (status === 429) return new SpeechError("rate_limited");
+  if (status === 400 || status === 404 || status === 413 || status === 422) return new SpeechError("bad_request");
+  return new SpeechError("provider_error");
+}
+
+/** fetch with a timeout; failures become SpeechErrors (never raw provider text). */
+async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: number, fetchImpl: typeof fetch): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -34,87 +50,148 @@ async function fetchWithTimeout(
   }
 }
 
-/** Maps a provider HTTP status to one of our error codes. */
-export function errorFromStatus(status: number): SpeechError {
-  if (status === 401 || status === 403) return new SpeechError("auth");
-  if (status === 429) return new SpeechError("rate_limited");
-  if (status === 400 || status === 413 || status === 422) return new SpeechError("bad_request");
-  return new SpeechError("provider_error");
-}
-
-export class SarvamSpeechInput implements SpeechInputProvider {
-  readonly name = "sarvam-saaras";
-  readonly isDemo = false;
-
-  constructor(private config: SarvamConfig, private fetchImpl: typeof fetch = fetch) {}
-
-  supportsLanguage(language: LanguageCode): boolean {
-    return language in SARVAM_LANGUAGE;
-  }
-
-  async transcribe(audio: Blob, language: LanguageCode): Promise<Transcript> {
-    const form = new FormData();
-    form.append("file", audio, "speech" + extensionFor(audio.type));
-    form.append("model", this.config.sttModel);
-    form.append("mode", "transcribe");
-    form.append("language_code", SARVAM_LANGUAGE[language]);
-
-    const res = await fetchWithTimeout(
-      STT_URL,
-      { method: "POST", headers: { "api-subscription-key": this.config.apiKey }, body: form },
-      this.config.timeoutMs,
-      this.fetchImpl,
-    );
-    if (!res.ok) throw errorFromStatus(res.status);
-
-    const data = (await res.json().catch(() => null)) as { transcript?: unknown } | null;
-    const text = typeof data?.transcript === "string" ? data.transcript.trim() : "";
-    if (!text) throw new SpeechError("no_speech");
-    return { text, language };
+/**
+ * Retry policy (one retry at most):
+ *   429            → back off, retry once
+ *   5xx / timeout / network → retry once
+ *   401/403 / 4xx  → no retry (retrying cannot help)
+ */
+export async function withRetry<T>(fn: () => Promise<T>, sleep: Sleep = realSleep): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    if (!(err instanceof SpeechError)) throw err;
+    if (err.code === "rate_limited") {
+      await sleep(1000);
+      return fn();
+    }
+    if (err.code === "provider_error" || err.code === "timeout" || err.code === "network") {
+      await sleep(250);
+      return fn();
+    }
+    throw err;
   }
 }
 
-export class SarvamSpeechOutput implements SpeechOutputProvider {
-  readonly name = "sarvam-bulbul";
-  readonly isDemo = false;
+// ---------------------------------------------------------------- STT
 
-  constructor(private config: SarvamConfig, private fetchImpl: typeof fetch = fetch) {}
+export type SttResult = {
+  transcript: string;
+  /** Language Sarvam heard (BCP-47), or null if it did not say. */
+  languageCode: string | null;
+  /** Only present when we asked Sarvam to detect the language. */
+  languageProbability?: number;
+  ms: number;
+};
 
-  supportsLanguage(language: LanguageCode): boolean {
-    return Boolean(this.config.speakers[language]);
+/** Provider-independent speech-to-text. STT_PROVIDER picks the implementation. */
+export interface SttProvider {
+  readonly name: string;
+  /** `lang` is a Sarvam/BCP-47 code such as "gu-IN", or "unknown" to auto-detect. */
+  transcribe(audio: Blob, lang: string): Promise<SttResult>;
+}
+
+export class SarvamSttProvider implements SttProvider {
+  readonly name = "sarvam";
+  constructor(private config: SarvamSettings, private fetchImpl: typeof fetch = fetch, private sleep: Sleep = realSleep) {}
+
+  async transcribe(audio: Blob, lang: string): Promise<SttResult> {
+    const started = Date.now();
+    const once = async () => {
+      const form = new FormData();
+      form.append("file", audio, "speech" + extensionFor(audio.type));
+      form.append("model", this.config.sttModel);
+      form.append("mode", "transcribe");
+      form.append("language_code", lang);
+      if (this.config.keyterms && this.config.sttModel === "saaras:v4") form.append("keyterms", JSON.stringify(STT_KEYTERMS));
+      const res = await fetchWithTimeout(
+        `${this.config.apiBase}/speech-to-text`,
+        { method: "POST", headers: { "api-subscription-key": this.config.apiKey }, body: form },
+        this.config.timeoutMs,
+        this.fetchImpl,
+      );
+      if (!res.ok) throw errorFromStatus(res.status);
+      return (await res.json().catch(() => null)) as { transcript?: unknown; language_code?: unknown; language_probability?: unknown } | null;
+    };
+    const data = await withRetry(once, this.sleep);
+    const transcript = typeof data?.transcript === "string" ? data.transcript.trim() : "";
+    if (!transcript) throw new SpeechError("no_speech");
+    return {
+      transcript,
+      languageCode: typeof data?.language_code === "string" ? data.language_code : null,
+      ...(typeof data?.language_probability === "number" ? { languageProbability: data.language_probability } : {}),
+      ms: Date.now() - started,
+    };
   }
+}
 
-  async speak(text: string, language: LanguageCode): Promise<Blob> {
-    const speaker = this.config.speakers[language];
-    if (!speaker) throw new SpeechError("bad_request");
+/** Picks the STT implementation named by STT_PROVIDER (only "sarvam" today; see docs/STT_PROVIDERS.md). */
+export function createSttProvider(name: "sarvam", config: SarvamSettings, fetchImpl: typeof fetch = fetch): SttProvider {
+  switch (name) {
+    case "sarvam":
+      return new SarvamSttProvider(config, fetchImpl);
+  }
+}
 
-    const res = await fetchWithTimeout(
-      TTS_URL,
-      {
-        method: "POST",
-        headers: {
-          "api-subscription-key": this.config.apiKey,
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          text,
-          language_code: SARVAM_LANGUAGE[language],
-          model: this.config.ttsModel,
-          speaker,
-          pace: 0.9, // slightly slower: easier for older listeners
-          output_audio_codec: "mp3",
-          enable_preprocessing: true,
-        }),
-      },
-      this.config.timeoutMs,
-      this.fetchImpl,
-    );
-    if (!res.ok) throw errorFromStatus(res.status);
+// ---------------------------------------------------------------- TTS
 
-    const data = (await res.json().catch(() => null)) as { audios?: unknown } | null;
-    const first = Array.isArray(data?.audios) ? data.audios[0] : undefined;
-    if (typeof first !== "string" || !first) throw new SpeechError("provider_error");
-    return new Blob([Buffer.from(first, "base64")], { type: "audio/mpeg" });
+export type TtsResult = { audio: Uint8Array; mime: "audio/mpeg"; voice: Voice; chunks: number; redacted: boolean; ms: number; chars: number };
+
+export class SarvamTtsProvider {
+  readonly name = "sarvam";
+  constructor(private config: SarvamSettings, private fetchImpl: typeof fetch = fetch, private sleep: Sleep = realSleep) {}
+
+  /** `langId` is a matrix id such as "gu" or "ml". Text is redacted here, before anything is sent. */
+  async synthesize(text: string, langId: string, opts: { speaker?: string } = {}): Promise<TtsResult> {
+    const started = Date.now();
+    const entry = matrixEntry(langId);
+    const base = voiceFor(this.config, langId);
+    if (!entry?.ttsCode || !base) throw new SpeechError("bad_request");
+    const voice: Voice = opts.speaker ? { model: base.model, speaker: opts.speaker } : base;
+
+    const safe = redactSecrets(text);
+    const pieces = splitForTts(safe.text, TTS_CHUNK_CHARS);
+    if (pieces.length === 0) throw new SpeechError("bad_request");
+
+    const one = (piece: string) =>
+      withRetry(async () => {
+        const res = await fetchWithTimeout(
+          `${this.config.apiBase}/text-to-speech`,
+          {
+            method: "POST",
+            headers: { "api-subscription-key": this.config.apiKey, "content-type": "application/json" },
+            body: JSON.stringify({
+              text: piece,
+              language_code: entry.ttsCode,
+              model: voice.model,
+              speaker: voice.speaker,
+              pace: 0.9, // slightly slower: easier for older listeners
+              output_audio_codec: "mp3",
+              enable_preprocessing: true,
+              ...(this.config.dictId ? { dict_id: this.config.dictId } : {}),
+            }),
+          },
+          this.config.timeoutMs,
+          this.fetchImpl,
+        );
+        if (!res.ok) throw errorFromStatus(res.status);
+        const data = (await res.json().catch(() => null)) as { audios?: unknown } | null;
+        const first = Array.isArray(data?.audios) ? data.audios[0] : undefined;
+        if (typeof first !== "string" || !first) throw new SpeechError("provider_error");
+        return Buffer.from(first, "base64");
+      }, this.sleep);
+
+    // Pieces are requested in parallel, then joined in order (MP3 frames concatenate cleanly).
+    const buffers = await Promise.all(pieces.map(one));
+    return {
+      audio: new Uint8Array(Buffer.concat(buffers)),
+      mime: "audio/mpeg",
+      voice,
+      chunks: pieces.length,
+      redacted: safe.redacted,
+      chars: pieces.reduce((n, p) => n + p.length, 0),
+      ms: Date.now() - started,
+    };
   }
 }
 

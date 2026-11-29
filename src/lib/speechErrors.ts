@@ -9,6 +9,7 @@ export type SpeechErrorCode =
   | "timeout"
   | "network"
   | "empty_audio" // recording too short / no bytes
+  | "too_long" // recording over 30 s or too many bytes
   | "no_speech" // provider returned an empty transcript
   | "rate_limited"
   | "bad_request"
@@ -23,6 +24,7 @@ export const SPEECH_ERROR_CODES: readonly SpeechErrorCode[] = [
   "timeout",
   "network",
   "empty_audio",
+  "too_long",
   "no_speech",
   "rate_limited",
   "bad_request",
@@ -49,6 +51,7 @@ export function speechErrorMessage(code: SpeechErrorCode, t: UiStrings): string 
     case "mic_unavailable": return t.errMicUnavailable;
     case "no_speech": return t.errNoSpeech;
     case "empty_audio": return t.errEmptyAudio;
+    case "too_long": return t.errTooLong;
     case "timeout": return t.errTimeout;
     case "network": return t.errNetwork;
     case "auth": return t.errAuth;

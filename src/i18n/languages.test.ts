@@ -11,7 +11,7 @@ describe("language rollout", () => {
 
   it("keeps planned languages hidden even though speech supports them", () => {
     const planned = plannedLanguages();
-    expect(planned.map((l) => l.code)).toEqual(["hi", "mr", "bn", "ta", "te", "kn", "pa", "ml", "or"]);
+    expect(planned.map((l) => l.code)).toEqual(["hi", "mr", "bn", "ta", "te", "kn", "pa", "ml", "od"]);
     expect(planned.every((l) => l.sttSupported && !l.contentReady)).toBe(true);
   });
 

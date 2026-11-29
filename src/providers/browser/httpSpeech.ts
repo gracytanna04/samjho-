@@ -1,5 +1,5 @@
 // Browser-side speech providers that call OUR server routes.
-// They never see the API key: the server adds it.
+// They never see the API key: the server adds it (POST /api/stt, POST /api/tts).
 
 import type { LanguageCode } from "@/i18n/languages";
 import { isSpeechErrorCode, SpeechError } from "@/lib/speechErrors";
@@ -19,7 +19,7 @@ async function safeFetch(url: string, init: RequestInit): Promise<Response> {
   }
 }
 
-export type HttpTranscript = Transcript & { redacted: boolean };
+export type HttpTranscript = Transcript & { redacted: boolean; heardLanguage: string | null };
 
 export class HttpSpeechInput implements SpeechInputProvider {
   readonly name = "samjho-server-stt";
@@ -33,10 +33,10 @@ export class HttpSpeechInput implements SpeechInputProvider {
     const form = new FormData();
     form.append("audio", audio, "speech");
     form.append("language", language);
-    const res = await safeFetch("/api/speech/transcribe", { method: "POST", body: form, signal });
+    const res = await safeFetch("/api/stt", { method: "POST", body: form, signal });
     if (!res.ok) throw await readError(res);
-    const data = (await res.json()) as { transcript: string; redacted?: boolean };
-    return { text: data.transcript, language, redacted: Boolean(data.redacted) };
+    const data = (await res.json()) as { transcript: string; redacted?: boolean; languageCode?: string | null };
+    return { text: data.transcript, language, redacted: Boolean(data.redacted), heardLanguage: data.languageCode ?? null };
   }
 }
 
@@ -49,10 +49,10 @@ export class HttpSpeechOutput implements SpeechOutputProvider {
   }
 
   async speak(text: string, language: LanguageCode, signal?: AbortSignal): Promise<Blob> {
-    const res = await safeFetch("/api/speech/synthesize", {
+    const res = await safeFetch("/api/tts", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text, language }),
+      body: JSON.stringify({ text, languageCode: language }),
       signal,
     });
     if (!res.ok) throw await readError(res);
