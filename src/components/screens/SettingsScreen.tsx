@@ -8,6 +8,7 @@ import { LanguageSwitcher } from "../LanguageSwitcher";
 import { ModeChip } from "../ui/ModeChip";
 import { useDevMode } from "../ui/useDevMode";
 import { useLearning } from "../LearningProvider";
+import { BackupCard } from "../BackupCard";
 import { plannedLanguages, availableLanguages } from "@/i18n/languages";
 import { deleteAllFamilyData } from "@/lib/familyStore";
 
@@ -118,6 +119,7 @@ export function SettingsScreen() {
           </button>
         )}
       </section>
+      <BackupCard />
       {(dev || learning.dayOffset > 0) && (
       <section className="card card--dev">
         <div className="settings-row">

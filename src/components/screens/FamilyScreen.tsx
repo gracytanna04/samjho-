@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BadgeCheck, Check, Copy, HeartHandshake, Mic, Play, RefreshCw, Share2, ShieldCheck, Square, Trash2, Users,
+  Link2,
 } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
 import { ScreenHeader } from "../ui/ScreenHeader";
@@ -20,6 +21,8 @@ import {
   type FamilyRecording, type FamilySettings, DEFAULT_FAMILY_SETTINGS,
 } from "@/lib/familyStore";
 import { buildFamilyReport } from "@/lib/familyReport";
+import { buildSummaryLink, LINK_DAYS } from "@/lib/familyLink";
+import { getBackupStrings } from "@/i18n/backup";
 import { summariseProgress } from "@/lib/progress";
 import { useLearning } from "../LearningProvider";
 import { CONCEPTS, contentLanguage } from "@/content/concepts";
@@ -51,6 +54,7 @@ export function FamilyScreen() {
   const { progress, now } = useLearning();
   const f = getFamilyStrings(settings.language);
   const lang = contentLanguage(settings.language);
+  const bk = getBackupStrings(settings.language);
   const recorder = useRecorder({ maxMs: 61_000 });
   const playback = useAudioPlayback();
 
@@ -185,6 +189,18 @@ export function FamilyScreen() {
       setStatus(f.copied);
     } catch {
       setStatus("");
+    }
+  }
+
+  const [link, setLink] = useState("");
+  async function makeLink() {
+    const url = buildSummaryLink(window.location.origin, summary, lang, now());
+    setLink(url);
+    try {
+      await navigator.clipboard.writeText(url);
+      setStatus(bk.linkCopied);
+    } catch {
+      setStatus(bk.linkReady);
     }
   }
 
@@ -402,14 +418,24 @@ export function FamilyScreen() {
                   <Share2 size={18} aria-hidden="true" /> {f.share}
                 </button>
               )}
+              <button type="button" className="btn btn--secondary" onClick={() => void makeLink()} data-testid="family-link">
+                <Link2 size={18} aria-hidden="true" /> {bk.makeLink}
+              </button>
               <button
                 type="button"
                 className="btn btn--danger-outline"
-                onClick={() => { updateFamily({ ...family, reportSharingEnabled: false, revokedAt: new Date().toISOString() }); setStatus(f.revoked); }}
+                onClick={() => { updateFamily({ ...family, reportSharingEnabled: false, revokedAt: new Date().toISOString() }); setLink(""); setStatus(f.revoked); }}
               >
                 {f.stopSharing}
               </button>
             </div>
+            {link && (
+              <div className={styles.linkBox}>
+                <label htmlFor="family-link-url" className="small">{bk.linkReady}</label>
+                <input id="family-link-url" className="text-input" readOnly value={link} onFocus={(e) => e.target.select()} />
+              </div>
+            )}
+            <p className="muted small">{bk.linkLimits(LINK_DAYS)}</p>
           </div>
         )}
       </section>

@@ -21,10 +21,13 @@ import { DemoBanner } from "@/components/DemoBanner";
 import { AppHeader } from "@/components/AppHeader";
 import { GlobalRuko } from "@/components/GlobalRuko";
 import { DevPanel } from "@/components/DevPanel";
+import { OfflineSupport } from "@/components/OfflineSupport";
 
 export const metadata: Metadata = {
   title: "Samjho · સમજો",
   description: "Understand Before You Trust: banking literacy and scam safety.",
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "Samjho", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
@@ -46,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div id="main">{children}</div>
             <GlobalRuko />
             <DevPanel />
+            <OfflineSupport />
           </LearningProvider>
         </SettingsProvider>
       </body>

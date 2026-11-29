@@ -1,5 +1,7 @@
 "use client";
 
+import { SpeechError } from "./speechErrors";
+
 // AudioPlaybackController: one shared player for the whole app, so RUKO can
 // always interrupt whatever is speaking.
 //
@@ -77,11 +79,12 @@ function playOne(blob: Blob, gen: number): Promise<void> {
     };
     el.onerror = () => {
       finishCurrent = null;
-      reject(new Error("playback_failed"));
+      reject(new SpeechError("playback_failed"));
     };
     el.play().catch((err) => {
       finishCurrent = null;
-      reject(err);
+      // Autoplay blocked or unsupported audio: a clear playback error.
+      reject(err instanceof DOMException && err.name === "AbortError" ? err : new SpeechError("playback_failed"));
     });
   });
 }

@@ -90,6 +90,7 @@ export type UiStrings = {
   errAuth: string;
   errRateLimited: string;
   errProvider: string;
+  errPlayback: string;
   errBadRequest: string;
   errNoKey: string;
 
@@ -250,6 +251,7 @@ const gu: UiStrings = {
   errAuth: "અવાજ સેવાની API કી માન્ય નથી. સેટઅપ તપાસો.",
   errRateLimited: "હમણાં ઘણી વિનંતીઓ આવી છે. થોડી વાર પછી પ્રયાસ કરો.",
   errProvider: "અવાજ સેવામાં તકલીફ આવી. ફરી પ્રયાસ કરો.",
+  errPlayback: "અવાજ વગાડી શકાયો નહીં. ફોનનો અવાજ ચાલુ છે કે નહીં તે જુઓ અને ફરી સાંભળો.",
   errBadRequest: "આ વિનંતી પ્રક્રિયા કરી શકાઈ નહીં.",
   errNoKey: "લાઇવ અવાજ સેવા ગોઠવેલી નથી.",
 
@@ -405,6 +407,7 @@ const en: UiStrings = {
   errAuth: "The voice service API key isn't valid. Check the setup.",
   errRateLimited: "Too many requests right now. Please try again shortly.",
   errProvider: "The voice service had a problem. Please try again.",
+  errPlayback: "The audio could not be played. Check your phone's volume and press Replay.",
   errBadRequest: "This request couldn't be processed.",
   errNoKey: "The live voice service isn't configured.",
 

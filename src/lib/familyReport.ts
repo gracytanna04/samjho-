@@ -20,7 +20,7 @@ const TEXT = {
     milestones: "Milestones",
     first: "Completed first lesson",
     three: "Learned 3 concepts",
-    all: "Learned all 5 starting concepts",
+    all: "Learned 5 topics",
     privacy: "This summary contains no conversations, answers or recordings. It was shared by choice.",
   },
   gu: {
@@ -33,7 +33,7 @@ const TEXT = {
     milestones: "સિદ્ધિઓ",
     first: "પહેલો પાઠ પૂરો કર્યો",
     three: "3 વિષયો શીખ્યા",
-    all: "શરૂઆતના બધા 5 વિષયો શીખ્યા",
+    all: "5 વિષયો શીખ્યા",
     privacy: "આ સારાંશમાં કોઈ વાતચીત, જવાબ કે રેકોર્ડિંગ નથી. તે મરજીથી શેર કરવામાં આવ્યો છે.",
   },
 } as const;

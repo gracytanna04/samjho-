@@ -14,7 +14,8 @@ export type SpeechErrorCode =
   | "bad_request"
   | "provider_error"
   | "mic_denied"
-  | "mic_unavailable";
+  | "mic_unavailable"
+  | "playback_failed"; // audio arrived but the device could not play it
 
 export const SPEECH_ERROR_CODES: readonly SpeechErrorCode[] = [
   "no_key",
@@ -28,6 +29,7 @@ export const SPEECH_ERROR_CODES: readonly SpeechErrorCode[] = [
   "provider_error",
   "mic_denied",
   "mic_unavailable",
+  "playback_failed",
 ];
 
 export function isSpeechErrorCode(value: unknown): value is SpeechErrorCode {
@@ -54,5 +56,6 @@ export function speechErrorMessage(code: SpeechErrorCode, t: UiStrings): string 
     case "bad_request": return t.errBadRequest;
     case "no_key": return t.errNoKey;
     case "provider_error": return t.errProvider;
+    case "playback_failed": return t.errPlayback;
   }
 }

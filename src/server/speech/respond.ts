@@ -15,6 +15,7 @@ const STATUS: Record<SpeechErrorCode, number> = {
   provider_error: 502,
   mic_denied: 400,
   mic_unavailable: 400,
+  playback_failed: 500, // browser-only; never sent by the server
 };
 
 /** Turns any thrown error into a safe JSON error response (no details leaked). */
