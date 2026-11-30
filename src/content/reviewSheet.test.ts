@@ -124,9 +124,11 @@ describe("reviewed-only rule", () => {
     expect(localise("family", { a: "ગુજરાતી" }, { a: "English" }, "preview", core).a).toBe("ગુજરાતી");
   });
 
-  it("production defaults to strict; tests/dev to preview; env can override", () => {
-    expect(gateMode({ NODE_ENV: "production" })).toBe("strict");
+  // 30 Nov 2026: the owner chose to open the live site in Gujarati with DRAFT labels
+  // (was: production defaults to strict). "strict" is still one setting away.
+  it("defaults to preview everywhere; env can switch to strict", () => {
+    expect(gateMode({ NODE_ENV: "production" })).toBe("preview");
     expect(gateMode({ NODE_ENV: "test" })).toBe("preview");
-    expect(gateMode({ NODE_ENV: "production", NEXT_PUBLIC_CONTENT_GATE: "preview" })).toBe("preview");
+    expect(gateMode({ NODE_ENV: "production", NEXT_PUBLIC_CONTENT_GATE: "strict" })).toBe("strict");
   });
 });

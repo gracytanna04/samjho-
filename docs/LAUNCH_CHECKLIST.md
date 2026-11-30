@@ -32,7 +32,7 @@ npm run check:launch -- https://YOUR-APP.vercel.app --live   # after deploying
 | `SARVAM_DAILY_CHAR_BUDGET` | e.g. `200000` (≈ ₹400/day max on v4-flash) | YOU |
 | `SARVAM_DAILY_STT_BUDGET` | e.g. `3000` | YOU |
 | `RATE_LIMIT_PER_MINUTE` | `30` | YOU (default is fine) |
-| `NEXT_PUBLIC_CONTENT_GATE` | `strict` (default) or `preview` for a labelled draft demo | **YOU decide**: see "Gujarati review" below |
+| `NEXT_PUBLIC_CONTENT_GATE` | `preview` (default since 30 Nov 2026: opens in Gujarati with DRAFT labels) or `strict` (English until reviewed) | **YOU decide**: see "Gujarati review" below |
 | `SARVAM_TTS_DICT_ID` | from the probe (`--create-dict`) | optional |
 
 Also set a monthly spend limit in the Sarvam dashboard. The server budget is per instance, so it is a safety net, not a hard cap.
