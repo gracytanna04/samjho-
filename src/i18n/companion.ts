@@ -154,8 +154,8 @@ const gu: CompanionStrings = {
   privacyIntro: "હું તમને સાદી ભાષામાં કહું કે સમજો શું રાખે છે અને શું નથી રાખતું.",
   privacyPoints: [
     "તમારી પ્રગતિ, નામ અને સેટિંગ્સ ફક્ત આ ફોનમાં રહે છે. અમારા સર્વર પર કોઈ ખાતું નથી.",
-    "તમે માઇક દબાવો ત્યારે જ અવાજ રેકોર્ડ થાય છે. તે લખાણમાં ફેરવવા માટે બોલવાની સેવા (Sarvam)ને મોકલાય છે અને રાખવામાં આવતો નથી.",
-    "OTP કે PIN જેવા દેખાતા નંબર આપમેળે છુપાવી દેવાય છે.",
+    "તમે માઇક દબાવો ત્યારે જ અવાજ રેકોર્ડ થાય છે. લખાણમાં ફેરવવા માટે મૂળ રેકોર્ડિંગ બોલવાની સેવા (Sarvam)ને મોકલાય છે. સમજો તેને રાખતું નથી; Sarvam ની પોતાની નીતિ લાગુ પડે છે.",
+    "Sarvam પાસેથી લખાણ પાછું આવે પછી OTP કે PIN જેવા દેખાતા નંબર છુપાવાય છે. રેકોર્ડિંગ પહેલાં Sarvam ને પહોંચે છે, એટલે કોઈ કોડ મોટેથી ન બોલો.",
     "કોઈ જાહેરાત નહીં, કોઈ ટ્રેકિંગ નહીં, તમારી માહિતી ક્યારેય વેચાતી નથી.",
     "પરિવારનો અવાજ ફક્ત બોલનારની મંજૂરીથી, અને ફક્ત આ ફોનમાં રહે છે.",
   ],
@@ -294,8 +294,8 @@ const en: CompanionStrings = {
   privacyIntro: "Let me explain in plain words what Samjho keeps and what it doesn't.",
   privacyPoints: [
     "Your progress, name and settings stay only on this phone. There is no account on our server.",
-    "Your voice is recorded only when you tap the mic. It is sent to a speech service (Sarvam) to turn it into text, and is not kept.",
-    "Numbers that look like an OTP or PIN are hidden automatically.",
+    "Your voice is recorded only when you tap the mic. The raw recording is sent to a speech service (Sarvam) to turn it into text. Samjho does not keep it; Sarvam's own data policy applies.",
+    "Numbers that look like an OTP or PIN are hidden in the text after it comes back from Sarvam. The recording itself reaches Sarvam first, so never say a code out loud.",
     "No ads, no tracking, and your data is never sold.",
     "A family voice is kept only with the speaker's consent, and only on this phone.",
   ],

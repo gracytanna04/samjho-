@@ -540,7 +540,7 @@ ui.responseLabel,Samjho's answer,સમજોનો જવાબ,App text,,draft
 ui.demoSampleTitle,Pick a sample question,નમૂનાનો પ્રશ્ન પસંદ કરો,App text,,draft,,bac5696c
 ui.demoSampleNote,Sample transcript: this is not real speech recognition.,નમૂનાનું લખાણ: આ સાચી અવાજ ઓળખ નથી.,App text,,draft,,6e61be1c
 ui.demoNoAudio,Demo: no audio was generated.,ડેમો: કોઈ ઑડિયો બનાવવામાં આવ્યો નથી.,App text,,draft,,ba5044de
-ui.dontSaySecrets,"Never say your OTP, PIN or CVV out loud.","તમારો OTP (ઓટીપી), PIN (પિન) કે CVV (સીવીવી) ક્યારેય મોટેથી ન બોલો.",App text,g,native_reviewed,core review: OK,eec2e66e
+ui.dontSaySecrets,"Never say your OTP, PIN or CVV out loud. Your recording goes to Sarvam to be written down before Samjho can hide any numbers.","તમારો OTP (ઓટીપી), PIN (પિન) કે CVV (સીવીવી) ક્યારેય મોટેથી ન બોલો. સમજો નંબર છુપાવે તે પહેલાં તમારું રેકોર્ડિંગ લખાણ માટે Sarvam ને જાય છે.",App text,,draft,,3c8343bf
 ui.redactedNote,Numbers that looked like a code or card number were hidden.,કોડ કે કાર્ડ નંબર જેવા લાગતા અંકો છુપાવી દીધા છે.,App text,,draft,,d3c5bc5d
 ui.checkingVoice,Checking the voice service...,અવાજ સેવા તપાસી રહ્યા છીએ...,App text,,draft,,1742bd18
 ui.errMicDenied,Microphone permission is off. Allow the microphone in your browser settings.,માઇક્રોફોનની પરવાનગી નથી. બ્રાઉઝરના સેટિંગ્સમાં માઇક્રોફોન ચાલુ કરો.,App text,g,native_reviewed,core review: OK,f6d9ed2f
@@ -598,7 +598,7 @@ ui.voiceModeLive,"Live mode: your voice is sent to Sarvam AI to turn it into tex
 ui.privacyTitle,Your information,તમારી માહિતી,App text,,draft,,594fdbd7
 ui.privacyStored,Your language and learning progress are saved only on this device.,તમારી ભાષા અને શીખવાની પ્રગતિ ફક્ત આ ઉપકરણ પર સચવાય છે.,App text,,draft,,703958d7
 ui.privacyNever,"Samjho never asks for or stores OTPs, UPI PINs, CVVs, passwords or full card numbers.","સમજો ક્યારેય OTP (ઓટીપી), UPI PIN (યુપીઆઈ પિન), CVV (સીવીવી), પાસવર્ડ કે પૂરો કાર્ડ નંબર માંગતું કે સાચવતું નથી.",App text,g,native_reviewed,core review: OK,f09ddf7c
-ui.privacySpeech,Recordings are not saved on this device.,રેકોર્ડિંગ આ ઉપકરણ પર સાચવવામાં આવતું નથી.,App text,,draft,,9916cfce
+ui.privacySpeech,Recordings are not saved on this device or by Samjho. The raw recording is sent to Sarvam to be turned into text; numbers are hidden only in the text that comes back.,રેકોર્ડિંગ આ ઉપકરણ પર કે સમજો પાસે સચવાતું નથી. લખાણ બનાવવા માટે મૂળ રેકોર્ડિંગ Sarvam ને મોકલાય છે; નંબર ફક્ત પાછા આવેલા લખાણમાં છુપાવાય છે.,App text,,draft,,ed13002f
 ui.deleteData,Delete everything (on this phone),બધું ભૂંસી નાખો (આ ફોનમાંથી),App text,,draft,,77d4a7f9
 ui.deleteConfirm,Are you sure? Your language and progress will be deleted.,ખાતરી છે? તમારી ભાષા અને પ્રગતિ કાઢી નાખવામાં આવશે.,App text,,draft,,0d74528b
 ui.deleteYes,"Yes, delete","હા, કાઢી નાખો",App text,,draft,,ca60c122
@@ -640,8 +640,8 @@ companion.trustStrip,Your data stays on this phone,તમારી માહિ�
 companion.privacyTitle,Your data and privacy,તમારી માહિતી અને ગોપનીયતા,Daily companion,,draft,,06fd4464
 companion.privacyIntro,Let me explain in plain words what Samjho keeps and what it doesn't.,હું તમને સાદી ભાષામાં કહું કે સમજો શું રાખે છે અને શું નથી રાખતું.,Daily companion,,draft,,5d00ae43
 companion.privacyPoints.0,"Your progress, name and settings stay only on this phone. There is no account on our server.","તમારી પ્રગતિ, નામ અને સેટિંગ્સ ફક્ત આ ફોનમાં રહે છે. અમારા સર્વર પર કોઈ ખાતું નથી.",Daily companion,,draft,,3475631d
-companion.privacyPoints.1,"Your voice is recorded only when you tap the mic. It is sent to a speech service (Sarvam) to turn it into text, and is not kept.",તમે માઇક દબાવો ત્યારે જ અવાજ રેકોર્ડ થાય છે. તે લખાણમાં ફેરવવા માટે બોલવાની સેવા (Sarvam)ને મોકલાય છે અને રાખવામાં આવતો નથી.,Daily companion,,draft,,8194adc1
-companion.privacyPoints.2,Numbers that look like an OTP or PIN are hidden automatically.,OTP કે PIN જેવા દેખાતા નંબર આપમેળે છુપાવી દેવાય છે.,Daily companion,,draft,,51fd2733
+companion.privacyPoints.1,Your voice is recorded only when you tap the mic. The raw recording is sent to a speech service (Sarvam) to turn it into text. Samjho does not keep it; Sarvam's own data policy applies.,તમે માઇક દબાવો ત્યારે જ અવાજ રેકોર્ડ થાય છે. લખાણમાં ફેરવવા માટે મૂળ રેકોર્ડિંગ બોલવાની સેવા (Sarvam)ને મોકલાય છે. સમજો તેને રાખતું નથી; Sarvam ની પોતાની નીતિ લાગુ પડે છે.,Daily companion,,draft,,024343da
+companion.privacyPoints.2,"Numbers that look like an OTP or PIN are hidden in the text after it comes back from Sarvam. The recording itself reaches Sarvam first, so never say a code out loud.","Sarvam પાસેથી લખાણ પાછું આવે પછી OTP કે PIN જેવા દેખાતા નંબર છુપાવાય છે. રેકોર્ડિંગ પહેલાં Sarvam ને પહોંચે છે, એટલે કોઈ કોડ મોટેથી ન બોલો.",Daily companion,,draft,,1836c869
 companion.privacyPoints.3,"No ads, no tracking, and your data is never sold.","કોઈ જાહેરાત નહીં, કોઈ ટ્રેકિંગ નહીં, તમારી માહિતી ક્યારેય વેચાતી નથી.",Daily companion,,draft,,17f1d29d
 companion.privacyPoints.4,"A family voice is kept only with the speaker's consent, and only on this phone.","પરિવારનો અવાજ ફક્ત બોલનારની મંજૂરીથી, અને ફક્ત આ ફોનમાં રહે છે.",Daily companion,,draft,,e670e746
 companion.privacyAudioTitle,Listen in 30 seconds,30 સેકન્ડમાં સાંભળો,Daily companion,,draft,,5388fbc9

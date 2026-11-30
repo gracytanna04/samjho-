@@ -404,6 +404,7 @@ export function CheckScreen() {
           </p>
           {voiceState === "recording" && <Waveform analyser={recorder.analyser} tone="dark" className={styles.wave} />}
           {live && <MicStatus listening={voiceState === "recording"} tone="dark" />}
+          {live && <p className={styles.voiceNote}>{t.dontSaySecrets}</p>}
           {!live && voiceMode !== "checking" && <p className={styles.voiceNote}>{s.voiceNeedsLive}</p>}
           {voiceError && (
             <p className={styles.voiceNote} role="alert">{speechErrorMessage(voiceError, t)}</p>

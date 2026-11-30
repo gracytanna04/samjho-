@@ -43,7 +43,7 @@ a real Sarvam key is marked **Blocked (needs key)** until it is tried on a real 
 | Voice | Server TTS route → Sarvam `bulbul:v4-flash`, voice `pooja_gu_conversational` | Implemented / Blocked (needs key) | Request format unit-tested |
 | Voice | Transcript edit, typed-question fallback, retry, replay, stop | Tested | Simulated server responses in browser |
 | Voice | Errors: mic denied, no mic, empty audio, timeout, network, auth, rate limit | Tested | Unit + browser |
-| Voice | Secret-number redaction (server and client) | Tested | Not perfect: hides any run of 3+ digits except 1930 |
+| Voice | Secret-number redaction (server and client) | Tested | Not perfect: hides runs of 3+ digits (except 1930) and 4+ digits said as words; keeps amounts after Rs/₹/rupees. Applies to the transcript only: the raw audio reaches Sarvam unredacted |
 | Voice | Keyless demo mode, clearly labelled | Tested | |
 | Learning | 5 concept packs (gu + en): ladder, alternatives, facts, myths, scenario, rubric, misconceptions, recall, safety notes | Tested | 92 pack tests; **native-speaker + banking review pending** |
 | Learning | Explanation ladder + "Explain differently" | Tested | Journey 1 |
@@ -88,7 +88,7 @@ a real Sarvam key is marked **Blocked (needs key)** until it is tried on a real 
 - Keyword rubrics can miss unusual phrasing or be fooled by negation. They were tuned on the
   example answers; real user testing will surface gaps.
 - All Gujarati text is an unreviewed draft. With `NEXT_PUBLIC_CONTENT_GATE=strict` (production default) the site shows English until strings are native_reviewed (safety: banking_reviewed) via `npm run review:import`.
-- At 360 px the header wraps to 3 rows (~175 px).
+- ~~At 360 px the header wraps to 3 rows (~175 px).~~ Out of date: re-measured on 30 Nov 2026 (production build, headless Chromium, 360×640, Gujarati and English, normal/large/huge text, 7 pages): the header is one row, 56 px.
 - Not deployed yet; commands in `docs/DEPLOY.md`.
 - Microphone needs `localhost` or `https`.
 - Progress is per-device (no account sync yet). The v2 format has `updatedAt` per concept so it can be

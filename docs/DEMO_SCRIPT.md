@@ -11,7 +11,7 @@ Total 2:00. Record the app on a real phone in **live mode** (real Sarvam voice);
 | 0:55–1:15 | **Safety check** | Elder: "કોઈ કહે છે ખાતું આજે બંધ થશે, OTP આપો." Samjho reads it back, then: "High risk. Stop. Never share the OTP. Call your bank on the number on your card, or 1930." | Screen recording of /check: read-back, risk level, steps, 1930 button. |
 | 1:15–1:25 | **RUKO** | VO: "Panicking? One button." Elder presses RUKO: audio stops, calm steps appear. | Close-up of the thumb on RUKO. |
 | 1:25–1:45 | **Evidence** | Only real numbers from `docs/USER_TEST_RESULTS.md`, e.g. "With 6 elders in Ahmedabad: 5 explained OTP correctly; 4 of 5 remembered it 3 days later. (n = 6, not statistically significant.)" **If no sessions yet: cut this section, or say "We are testing with elders now."** | Simple text cards. No charts implying scale. |
-| 1:45–2:00 | **What's next** | VO: "Gujarati first, then Hindi and Marathi. Reviewed by native speakers and banking experts. No ads, no tracking, your voice is never stored. Try it: scan the code." | End card: QR from `/demo`, the live link, "Samjho · સમજો". |
+| 1:45–2:00 | **What's next** | VO: "Gujarati first, then Hindi and Marathi. Native-speaker and banking review is next. No ads, no tracking, and Samjho never stores your voice. Try it: scan the code." | End card: QR from `/demo`, the live link, "Samjho · સમજો". |
 
 ## Shot list
 
