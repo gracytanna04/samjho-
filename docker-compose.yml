@@ -1,0 +1,17 @@
+# Start Samjho with one command:   docker compose up --build
+# Then open http://localhost:3000
+# No keys or .env file are needed. Without SARVAM_API_KEY, voice is off and the app
+# says so ("Demo mode"); everything else (lessons, safety check, RUKO) works.
+services:
+  samjho:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # Optional. Leave empty for demo mode. Set in your shell or a .env file next to this one.
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      VOICE_MODE: ${VOICE_MODE:-}
+      # Optional language model (off unless both are set).
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    restart: unless-stopped

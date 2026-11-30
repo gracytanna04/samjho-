@@ -90,6 +90,18 @@ Vitest + headless-Chrome test suites. No database, no accounts, no ads, no track
 
 ## Quick start
 
+**With Docker (one command, no keys, no `.env` needed):**
+
+```
+docker compose up --build    # then open http://localhost:3000
+```
+
+Without `SARVAM_API_KEY` the app starts in clearly labelled demo mode: voice is off, and lessons, the safety check
+and RUKO all work by typing or tapping. To turn voice on, set `SARVAM_API_KEY` in your shell or in a `.env` file next to
+`docker-compose.yml` (see `.env.example`).
+
+**Without Docker:**
+
 ```
 npm install
 npm run dev          # http://localhost:3000, demo mode (no key needed, sample questions instead of speech)
