@@ -1,0 +1,38 @@
+{
+  "note": "The ~60 core strings a native Gujarati speaker checks first (Home, Check, RUKO, the OTP lesson), plus the Hindi and Tamil lines shown in the demo video. Used by scripts/export-core-review.mjs.",
+  "gu": {
+    "Home (/)": [
+      "ui.greeting", "ui.talkCta", "ui.check", "ui.checkShort", "ui.checkShortHint", "ui.homePrivacy", "ui.trustBody", "ui.stateIdle", "ui.stateListening", "ui.dontSaySecrets", "ui.privacyNever", "companion.readWords"
+    ],
+    "Check a call or message (/check)": [
+      "safety.title", "companion.safetyCalm", "safety.verdictWord.high", "safety.verdictWord.suspicious", "safety.verdictWord.unclear", "safety.verdictWord.safe",
+      "safety.levelHigh", "safety.levelSuspicious", "safety.levelUnclear", "safety.levelSafe",
+      "safety.stepsShort.no_secrets", "safety.stepsShort.no_approve", "safety.stepsShort.hang_up", "safety.stepsShort.no_links_apps", "safety.stepsShort.call_bank", "safety.stepsShort.report",
+      "safety.reportTitle", "safety.report1930", "safety.reportPortal", "safety.goldenTitle", "safety.golden.0"
+    ],
+    "RUKO (red button, /ruko)": [
+      "safety.ruko", "safety.rukoSub", "safety.rukoAria", "safety.rukoScreenTitle", "safety.rukoScreenIntro", "safety.rukoStepsTitle", "safety.rukoReportBody", "safety.rukoLimits"
+    ],
+    "OTP lesson (/learn/otp)": [
+      "pack.otp.title", "pack.otp.tagline", "pack.otp.simple", "pack.otp.analogy", "pack.otp.story", "pack.otp.fact_1", "pack.otp.fact_2", "pack.otp.myth_1", "pack.otp.myth_1_truth",
+      "pack.otp.teachback_question", "pack.otp.safety_note_1", "pack.otp.safety_note_2", "pack.otp.safety_note_3", "pack.otp.voice_answer"
+    ],
+    "Errors": [
+      "ui.errMicDenied", "ui.errNetwork", "ui.reviseEmpty"
+    ]
+  },
+  "video": {
+    "langs": ["hi", "ta"],
+    "where": "Demo video: Check result after the OTP scam call",
+    "route": "/check",
+    "lines": [
+      { "part": "str:safety", "path": "verdictWord.high" },
+      { "part": "str:safety", "path": "levelHigh" },
+      { "part": "str:safety", "path": "stepsShort.no_secrets" },
+      { "part": "str:safety", "path": "stepsShort.hang_up" },
+      { "part": "str:safety", "path": "stepsShort.report" },
+      { "part": "str:safety", "path": "report1930" },
+      { "part": "str:safety", "path": "rukoScreenTitle" }
+    ]
+  }
+}

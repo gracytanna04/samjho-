@@ -4,6 +4,7 @@
 // Audio is never started automatically; the person can choose "Read aloud"
 // (live mode only). Samjho does not report, verify callers or reverse money.
 
+import { htmlLang } from "@/i18n/languages";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Ban, Globe, Hand, Home, Link2Off, Loader2, Phone, PhoneOff, ShieldCheck, Square, Volume2, Info } from "lucide-react";
@@ -71,7 +72,7 @@ export function RukoScreen() {
 
   return (
     <div className="safety-zone" data-testid="safety-zone">
-    <main className="page page--narrow" lang={lang}>
+    <main className="page page--narrow" lang={htmlLang(lang)}>
       <section className={styles.hero} aria-labelledby="ruko-title">
         <SafetyArt className={styles.art} />
         <div>

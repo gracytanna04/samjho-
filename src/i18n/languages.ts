@@ -81,3 +81,8 @@ export function getLanguage(code: LanguageCode): LanguageInfo {
   if (!info) throw new Error(`Unknown language: ${code}`);
   return info;
 }
+
+/** BCP 47 tag for lang="" attributes. Odia's app id is "od", but the language tag is "or". */
+export function htmlLang(code: string): string {
+  return code === "od" ? "or" : code;
+}

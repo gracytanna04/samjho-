@@ -21,7 +21,7 @@ A RUKO (stop) button on every screen stops everything and shows calm next steps,
 **Evidence so far (honest).**
 
 - Engineering: 630+ automated unit tests and 190+ browser checks, including forced failures (voice service down, budget used up, offline, microphone denied).
-- Real-user testing: **not started yet.** A ready-to-run kit for 5–8 elders is in `docs/USER_TEST_KIT.md`; results will be reported with sample size ("n = 6, not statistically significant").
+- Real-user testing: **not started yet.** A ready-to-run kit for 5–8 elders is in `docs/USER_TEST_KIT.md`; results will be reported with sample size ("n = 6, not statistically significant"). Every change made because of a user is logged in `docs/CHANGED_BECAUSE_OF_USERS.md`.
 - Live Sarvam language quality: a probe script is ready (`docs/LANGUAGE_REPORT.md`) and has not yet been run on a real key.
 
 **Languages.** Gujarati first (native-speaker review in progress); 9 more languages in preview, machine translated, with the safety lines held back until a person checks them. Never "supports 11 languages" without that qualifier.

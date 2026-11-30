@@ -21,9 +21,31 @@ export type TaskRun = {
   safetyLevel?: string;
 };
 export type RecallRecord = { conceptId: string; daysSinceLearned: number | null; passed: boolean; at: string };
-export type Study = { v: 1; active: boolean; participant: string; runs: TaskRun[]; recalls: RecallRecord[] };
+/** Consent is a yes, recorded with the time only (no name, no signature, no audio). */
+export type Consent = { at: string; quotes: boolean; nextDay: boolean };
+export type Study = { v: 1; active: boolean; participant: string; runs: TaskRun[]; recalls: RecallRecord[]; consent?: Consent; sus?: number[] };
 
 export const emptyStudy = (): Study => ({ v: 1, active: false, participant: "", runs: [], recalls: [] });
+
+/** The 5 smiley questions (docs/USER_TEST_KIT.md §4). All are worded positively, 1 = 😟 … 5 = 😀. */
+export const SUS_QUESTIONS = 5;
+
+/**
+ * Comfort score out of 100 from the 5 smiley answers: the mean of (answer − 1) / 4 × 100.
+ * This is a short SUS-style score, NOT the standard 10-item SUS; label it that way.
+ */
+export function comfortScore(answers: readonly number[]): number | null {
+  if (answers.length !== SUS_QUESTIONS || answers.some((a) => !Number.isInteger(a) || a < 1 || a > 5)) return null;
+  return Math.round((answers.reduce((n, a) => n + (a - 1) / 4, 0) / SUS_QUESTIONS) * 1000) / 10;
+}
+
+export function recordConsent(s: Study, c: { quotes: boolean; nextDay: boolean }, now: Date): Study {
+  return { ...s, consent: { at: now.toISOString(), quotes: c.quotes, nextDay: c.nextDay } };
+}
+
+export function recordSus(s: Study, answers: readonly number[]): Study {
+  return comfortScore(answers) === null ? s : { ...s, sus: [...answers] };
+}
 
 /** Participant codes only (P1…P999): makes it hard to type a name by mistake. */
 export const PARTICIPANT_RE = /^P\d{1,3}$/;
@@ -59,18 +81,20 @@ export function applyStudyEvent(s: Study, e: LearningEvent, now: Date): Study {
   return { ...next, runs: [...next.runs.slice(0, -1), r] };
 }
 
-export const STUDY_CSV_COLUMNS = ["participant", "record", "task", "started_at", "seconds", "outcome", "retries", "dont_understand", "teachback_score", "teachback_passed", "safety_level", "recall_concept", "days_since_learned", "recall_passed"] as const;
+export const STUDY_CSV_COLUMNS = ["participant", "record", "task", "started_at", "seconds", "outcome", "retries", "dont_understand", "teachback_score", "teachback_passed", "safety_level", "recall_concept", "days_since_learned", "recall_passed", "sus_answers", "comfort_score"] as const;
 
 export function studyCsv(s: Study, now: Date): string {
   const rows: string[][] = [];
   for (const r of s.runs) {
     const end = r.endedAt ? new Date(r.endedAt) : now;
     const secs = Math.max(0, Math.round((end.getTime() - new Date(r.startedAt).getTime()) / 1000));
-    rows.push([s.participant, "task", r.task, r.startedAt, String(secs), r.outcome ?? "running", String(r.retries), String(r.dontUnderstand), r.teachBackScore?.toString() ?? "", r.teachBackPassed == null ? "" : String(r.teachBackPassed), r.safetyLevel ?? "", "", "", ""]);
+    rows.push([s.participant, "task", r.task, r.startedAt, String(secs), r.outcome ?? "running", String(r.retries), String(r.dontUnderstand), r.teachBackScore?.toString() ?? "", r.teachBackPassed == null ? "" : String(r.teachBackPassed), r.safetyLevel ?? "", "", "", "", "", ""]);
   }
   for (const c of s.recalls) {
-    rows.push([s.participant, "recall", "", c.at, "", "", "", "", "", "", "", c.conceptId, c.daysSinceLearned == null ? "" : c.daysSinceLearned.toFixed(1), String(c.passed)]);
+    rows.push([s.participant, "recall", "", c.at, "", "", "", "", "", "", "", c.conceptId, c.daysSinceLearned == null ? "" : c.daysSinceLearned.toFixed(1), String(c.passed), "", ""]);
   }
+  if (s.consent) rows.push([s.participant, "consent", "", s.consent.at, "", (s.consent.quotes ? "quotes_ok" : "no_quotes") + (s.consent.nextDay ? " next_day_ok" : " no_next_day"), "", "", "", "", "", "", "", "", "", ""]);
+  if (s.sus) rows.push([s.participant, "sus", "", "", "", "", "", "", "", "", "", "", "", "", s.sus.join(" "), String(comfortScore(s.sus) ?? "")]);
   return [STUDY_CSV_COLUMNS.join(","), ...rows.map((r) => r.map((v) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)).join(","))].join("\n") + "\n";
 }
 

@@ -19,6 +19,13 @@ const rows = files.flatMap((f) => {
   const cols = head.split(",");
   return lines.map((l) => Object.fromEntries(l.split(",").map((v, i) => [cols[i], v])));
 });
+// Only participants whose CSV has a consent row (given on the phone, read aloud) are counted.
+const consented = new Set(rows.filter((r) => r.record === "consent").map((r) => r.participant));
+const dropped = [...new Set(rows.map((r) => r.participant).filter((p) => p && !consented.has(p)))];
+if (dropped.length) console.log(`Left out (no consent row in their CSV): ${dropped.join(", ")}\n`);
+const kept = rows.filter((r) => consented.has(r.participant));
+rows.length = 0;
+rows.push(...kept);
 const participants = [...new Set(rows.map((r) => r.participant).filter(Boolean))].sort();
 const tasks = rows.filter((r) => r.record === "task");
 const recalls = rows.filter((r) => r.record === "recall");
@@ -37,7 +44,11 @@ for (const t of ["lesson", "teachback", "safety", "recall_day3"]) {
   };
 }
 const tb = tasks.filter((r) => r.teachback_passed !== "");
-const day3 = recalls.filter((r) => Number(r.days_since_learned) >= 2 && Number(r.days_since_learned) < 5);
+// "Next day" recall: asked 12 hours to 2.5 days after learning (the session's follow-up visit).
+const day3 = recalls.filter((r) => Number(r.days_since_learned) >= 0.5 && Number(r.days_since_learned) < 2.5);
+// Comfort score: the 5-question smiley survey, 0–100 (a short SUS-style score, not the 10-item SUS).
+const susRows = rows.filter((r) => r.record === "sus" && r.comfort_score !== "" && Number.isFinite(Number(r.comfort_score)));
+const susMean = susRows.length ? Math.round((susRows.reduce((n, r) => n + Number(r.comfort_score), 0) / susRows.length) * 10) / 10 : null;
 const summary = {
   note: "Written by scripts/summarise-study.mjs from CONSENTED study CSVs only. Never edit by hand. Zero sessions = nothing to claim yet.",
   updatedAt: new Date().toISOString().slice(0, 10),
@@ -46,13 +57,15 @@ const summary = {
   teachBackPassRate: pct(tb.filter((r) => r.teachback_passed === "true").length, tb.length),
   recallDay3PassRate: pct(day3.filter((r) => r.recall_passed === "true").length, day3.length),
   recallDay3N: day3.length,
+  susMean,
+  susN: susRows.length,
 };
 
 console.log(`Participants: ${participants.length} (${participants.join(", ")}) · n is small: not statistically significant\n`);
 console.log("| Participant | Task | Done | Seconds | Retries | \"Don't understand\" | Teach-back score |");
 console.log("| --- | --- | --- | --- | --- | --- | --- |");
 for (const r of tasks) console.log(`| ${r.participant} | ${r.task} | ${r.outcome === "completed" ? "yes" : "no"} | ${r.seconds} | ${r.retries} | ${r.dont_understand} | ${r.teachback_score} |`);
-console.log(`\nTeach-back pass rate: ${summary.teachBackPassRate ?? "—"}% · Day-3 recall: ${summary.recallDay3PassRate ?? "—"}% (n = ${day3.length})`);
+console.log(`\nTeach-back pass rate: ${summary.teachBackPassRate ?? "—"}% · Next-day recall: ${summary.recallDay3PassRate ?? "—"}% (n = ${day3.length}) · Comfort score: ${susMean ?? "—"}/100 (n = ${susRows.length})`);
 if (write) {
   const mdUrl = new URL("../docs/USER_TEST_RESULTS.md", import.meta.url);
   const md = readFileSync(mdUrl, "utf8");
@@ -62,15 +75,32 @@ if (write) {
   const core = ["lesson", "teachback", "safety"].map((t) => byTask[t]);
   const coreN = core.reduce((n, t) => n + t.n, 0);
   const block = {
-    ...old, // susMean, susN, quotes and resultsBy come from the paper notes and stay as typed
+    ...old, // quotes and resultsBy come from the paper notes and stay as typed
     participants: participants.length,
     taskSuccessPct: pct(core.reduce((n, t) => n + t.completed, 0), coreN),
     taskSuccessN: coreN,
     recallDay3Pct: summary.recallDay3PassRate,
     recallDay3N: day3.length,
+    ...(susRows.length ? { susMean, susN: susRows.length } : {}),
     updatedAt: summary.updatedAt,
   };
-  writeFileSync(mdUrl, md.replace(m[0], "```json samjho-evidence\n" + JSON.stringify(block, null, 2) + "\n```"));
+  let out = md.replace(m[0], "```json samjho-evidence\n" + JSON.stringify(block, null, 2) + "\n```");
+  // The per-task table, between markers (replaced on every merge).
+  const table = [
+    "<!-- study-table:start (written by scripts/merge-study.mjs; do not edit by hand) -->",
+    `**Small sample: n = ${participants.length}, not statistically significant.** Updated ${summary.updatedAt}.`,
+    "",
+    "| Task | Tried | Finished without help | Median seconds | Median retries | \"Don't understand\" |",
+    "| --- | --- | --- | --- | --- | --- |",
+    ...Object.entries(byTask).map(([t, v]) => `| ${t} | ${v.n} | ${v.completed} | ${v.medianSeconds ?? "—"} | ${v.medianRetries ?? "—"} | ${v.dontUnderstand} |`),
+    "",
+    `Teach-back pass rate: ${summary.teachBackPassRate ?? "—"}% · Next-day recall: ${summary.recallDay3PassRate ?? "—"}% (n = ${day3.length}) · Comfort score (5 smiley questions, 0–100): ${susMean ?? "—"} (n = ${susRows.length})`,
+    "<!-- study-table:end -->",
+  ].join("\n");
+  out = /<!-- study-table:start[\s\S]*?<!-- study-table:end -->/.test(out)
+    ? out.replace(/<!-- study-table:start[\s\S]*?<!-- study-table:end -->/, table)
+    : out.replace("## Participants", table + "\n\n## Participants");
+  writeFileSync(mdUrl, out);
   execFileSync(process.execPath, [new URL("./sync-evidence.mjs", import.meta.url).pathname], { stdio: "inherit" });
   console.log("\nUpdated docs/USER_TEST_RESULTS.md and src/content/evidence.json (rebuild to show it on /demo).");
 }

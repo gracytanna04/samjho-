@@ -493,7 +493,7 @@ ui.talkCta,Talk to Samjho,સમજો સાથે વાત કરો,App text
 ui.talkHint,"No typing needed, just speak","ટાઇપ કરવાની જરૂર નથી, બસ બોલો",App text,,draft,,7d45696a
 ui.learn,Learn Banking,બેંકિંગ શીખો,App text,,draft,,adad472c
 ui.learnHint,"Understand OTP, UPI PIN, KYC and more in simple words.","OTP, UPI PIN, KYC અને વધુ, સરળ શબ્દોમાં.",App text,,draft,,fc7c313c
-ui.check,Check a Suspicious Situation,શંકાસ્પદ સ્થિતિ તપાસો,App text,,draft,,ed996592
+ui.check,Check a Suspicious Situation,કોલ કે મેસેજ તપાસો,App text,,draft,,d3cfe166
 ui.checkHint,"Get guidance when someone asks for money, OTPs or sensitive information.","કોઈ પૈસા, OTP કે ખાનગી માહિતી માંગે ત્યારે માર્ગદર્શન.",App text,,draft,,7eb09623
 ui.revise,Revise What I Learned,શીખેલું ફરી યાદ કરો,App text,,draft,,ef265479
 ui.reviseHint,Revisit concepts and strengthen your understanding.,વિષયો ફરી જુઓ અને સમજ પાકી કરો.,App text,,draft,,5dafb664
@@ -568,7 +568,7 @@ ui.stepTeachBack,Say it in your words,તમારા શબ્દોમાં �
 ui.lessonPlanTitle,What this lesson covers,આ પાઠમાં શું હશે,App text,,draft,,5e4519c6
 ui.lessonComing,"The full lesson arrives in the next phase. For now, you can ask Samjho about this topic.",પૂરો પાઠ આગળના તબક્કામાં આવશે. હમણાં તમે આ વિષય વિશે સમજોને પૂછી શકો છો.,App text,,draft,,3e4003f0
 ui.askAboutThis,Ask about this,આ વિશે પૂછો,App text,,draft,,4ef19f1c
-ui.checkTitle,Check a Suspicious Situation,શંકાસ્પદ સ્થિતિ તપાસો,App text,,draft,,ed996592
+ui.checkTitle,Check a Suspicious Situation,કોલ કે મેસેજ તપાસો,App text,,draft,,d3cfe166
 ui.checkSubtitle,"If someone asks for an OTP, PIN, money or to click a link, do this first.","કોઈ OTP, PIN, પૈસા કે લિંક પર ક્લિક કરવાનું કહે, તો પહેલાં આ કરો.",App text,,draft,,88d3b960
 ui.checkStepsTitle,What to do right now,તરત શું કરવું,App text,,draft,,c2090423
 ui.checkStep1,"Don't share OTPs, UPI PINs, CVVs or passwords.","OTP, UPI PIN, CVV કે પાસવર્ડ કોઈને ન આપો.",App text,,draft,,2a131771
@@ -930,7 +930,7 @@ talk.modeLabels.idle,Conversation,વાતચીત,Talk screen,,draft,,fb23df7
 talk.modeLabels.learning,Lesson,પાઠ,Talk screen,,draft,,c60e081b
 talk.modeLabels.revision,Revision,રિવિઝન,Talk screen,,draft,,bd1af735
 talk.modeLabels.safety,Safety check,સલામતી તપાસ,Talk screen,,draft,,87f7ad19
-safety.title,Check a call or message,શંકાસ્પદ સ્થિતિ તપાસો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,ed996592
+safety.title,Check a call or message,કોલ કે મેસેજ તપાસો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,d3cfe166
 safety.subtitle,Say or type what happened. Samjho will show warning signs and safe next steps.,શું થયું તે બોલો અથવા લખો. સમજો ચેતવણીના સંકેતો અને સલામત પગલાં બતાવશે.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,942506dc
 safety.inputLabel,What happened?,શું થયું?,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,7e37a34c
 safety.placeholder,e.g. Someone called saying they are from my bank and asked for my OTP.,દા.ત. કોઈએ ફોન કરીને બેંકમાંથી બોલું છું કહી OTP માંગ્યો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,bfedda4c
@@ -1221,10 +1221,10 @@ demo.evidenceTitle,Testing with elders,વડીલો સાથેની ચક
 demo.evidencePending,Testing in progress — results by {1}.,ચકાસણી ચાલુ છે. પરિણામો {1} સુધીમાં.,Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,1db31e70
 demo.evidenceSome,Tested with {1} elders (with consent),{1} વડીલો સાથે ચકાસણી (સંમતિ સાથે),Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,648e54eb
 demo.taskSuccess,Finished tasks without help,મદદ વગર કામ પૂરું કર્યું,Judge demo page,,draft,,25b32805
-demo.sus,"Ease of use (SUS, out of 100)","વાપરવામાં સરળતા (SUS, 100 માંથી)",Judge demo page,,draft,,524441ba
+demo.sus,"Comfort score (5 smiley questions, out of 100)","આરામ સ્કોર (5 સ્માઇલી પ્રશ્નો, 100 માંથી)",Judge demo page,,draft,,9e564f0b
 demo.smallSample,small sample,નાનો નમૂનો,Judge demo page,,draft,,ffc3d459
 demo.teachBack,Explained it correctly in their own words,પોતાના શબ્દોમાં સાચું સમજાવ્યું,Judge demo page,,draft,,e69a4ab5
-demo.recall3,Remembered it 3 days later,3 દિવસ પછી યાદ રહ્યું,Judge demo page,,draft,,c949ab9a
+demo.recall3,Remembered it the next day,બીજા દિવસે યાદ રહ્યું,Judge demo page,,draft,,0918a4af
 demo.small,"n = {1}, not statistically significant","n = {1}, આંકડાકીય રીતે નિર્ણાયક નથી",Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,294eae40
 demo.honest,These numbers come only from consented study sessions.,આ સંખ્યાઓ ફક્ત સંમતિ આપેલા સત્રોમાંથી છે.,Judge demo page,,draft,,2aa65742
 elder.close,Close,બંધ કરો,"Comfort controls, menu, Where am I? (core path)",,draft,,74d2f69e
@@ -1257,7 +1257,7 @@ elder.lostClose,Close,બંધ કરો,"Comfort controls, menu, Where am I? (
 elder.pages./,the home page,હોમ પાનું,"Comfort controls, menu, Where am I? (core path)",,draft,,c4adca50
 elder.pages./talk,Talk to Samjho,સમજો સાથે વાત,"Comfort controls, menu, Where am I? (core path)",,draft,,70541b45
 elder.pages./learn,the list of lessons,પાઠની યાદી,"Comfort controls, menu, Where am I? (core path)",,draft,,9a5c1bfe
-elder.pages./check,Check a suspicious situation,શંકાસ્પદ સ્થિતિ તપાસો,"Comfort controls, menu, Where am I? (core path)",,draft,,ed996592
+elder.pages./check,Check a suspicious situation,કોલ કે મેસેજ તપાસો,"Comfort controls, menu, Where am I? (core path)",,draft,,d3cfe166
 elder.pages./ruko,"RUKO, the safety page",રુકો: સલામતી પાનું,"Comfort controls, menu, Where am I? (core path)",,draft,,9c342c7b
 elder.pages./revise,Revision,યાદ કરો,"Comfort controls, menu, Where am I? (core path)",,draft,,050025b4
 elder.pages./today,Today's lesson,આજનો પાઠ,"Comfort controls, menu, Where am I? (core path)",,draft,,ad3476da

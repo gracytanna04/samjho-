@@ -7,6 +7,7 @@
 // Big illustration, Listen / Pause / Replay, answer by voice or by tapping,
 // a small celebration, then a "See you tomorrow" card with an optional reminder.
 
+import { htmlLang } from "@/i18n/languages";
 import { toEngineText } from "@/lib/engineText";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -206,7 +207,7 @@ function StoryTalk({ story }: { story: Story }) {
       <ChaiPassbookScene alt="" className="talk-item__scene" />
       <PlayBar text={`${s.title}. ${s.story} ${s.question}`} autoPlay />
       <WordsReveal open={voiceMode === "demo"} label={c.readWords}>
-        <p className="talk-item__story" lang={lang}>{s.story}</p>
+        <p className="talk-item__story" lang={htmlLang(lang)}>{s.story}</p>
       </WordsReveal>
 
       <section className="talk-item__question" aria-labelledby="q-title">
@@ -318,7 +319,7 @@ function EngineTalk({ mode, conceptId }: { mode: "learn" | "revise"; conceptId: 
       {!finished && <PlayBar text={spoken} autoPlay={tries === 0} />}
       <WordsReveal open={voiceMode === "demo" || finished} label={c.readWords}>
         {explanation.map((t, i) => (
-          <p key={`${i}-${t.text.slice(0, 12)}`} className={`talk-item__story${t.kind === "feedback" ? " talk-item__feedbackline" : ""}`} lang={lang} data-kind={t.kind}>{t.text}</p>
+          <p key={`${i}-${t.text.slice(0, 12)}`} className={`talk-item__story${t.kind === "feedback" ? " talk-item__feedbackline" : ""}`} lang={htmlLang(lang)} data-kind={t.kind}>{t.text}</p>
         ))}
       </WordsReveal>
 

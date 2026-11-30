@@ -1,0 +1,73 @@
+﻿id,language,english,text,where_it_appears,hear_link,ok_or_fix,suggestion,source_hash
+ui.greeting,gu,Namaste,નમસ્તે,Home (/),https://YOUR-APP.vercel.app/,,,9738e39d
+ui.talkCta,gu,Talk to Samjho,સમજો સાથે વાત કરો,Home (/),https://YOUR-APP.vercel.app/,,,de28cd3b
+ui.check,gu,Check a Suspicious Situation,કોલ કે મેસેજ તપાસો,Home (/),https://YOUR-APP.vercel.app/,,,d3cfe166
+ui.checkShort,gu,Check a call or message,ફોન / મેસેજ તપાસો,Home (/),https://YOUR-APP.vercel.app/,,,83ceddcf
+ui.checkShortHint,gu,Tell me if something feels wrong,શંકા હોય તો કહો,Home (/),https://YOUR-APP.vercel.app/,,,95e1914d
+ui.homePrivacy,gu,"Samjho never asks for your OTP, PIN or password. Your data stays on this phone.","સમજો ક્યારેય OTP, PIN કે પાસવર્ડ નહીં માંગે. તમારી માહિતી આ ફોનમાં જ રહે છે.",Home (/),https://YOUR-APP.vercel.app/,,,2550c493
+ui.trustBody,gu,"Samjho will never ask you for your OTP, UPI PIN, CVV or password.","સમજો ક્યારેય તમારો OTP, UPI PIN, CVV કે પાસવર્ડ નહીં માંગે.",Home (/),https://YOUR-APP.vercel.app/,,,30b36c6d
+ui.stateIdle,gu,Tap to speak,બોલવા માટે ટૅપ કરો,Home (/),https://YOUR-APP.vercel.app/,,,27cdd9c5
+ui.stateListening,gu,I'm listening...,સમજો સાંભળી રહ્યું છે...,Home (/),https://YOUR-APP.vercel.app/,,,d3b5c5ac
+ui.dontSaySecrets,gu,"Never say your OTP, PIN or CVV out loud.","તમારો OTP, PIN કે CVV ક્યારેય મોટેથી ન બોલો.",Home (/),https://YOUR-APP.vercel.app/,,,0814f240
+ui.privacyNever,gu,"Samjho never asks for or stores OTPs, UPI PINs, CVVs, passwords or full card numbers.","સમજો ક્યારેય OTP, UPI PIN, CVV, પાસવર્ડ કે પૂરો કાર્ડ નંબર માંગતું કે સાચવતું નથી.",Home (/),https://YOUR-APP.vercel.app/,,,59067182
+companion.readWords,gu,Read the words,શબ્દો વાંચો,Home (/),https://YOUR-APP.vercel.app/,,,9e638e65
+safety.title,gu,Check a call or message,કોલ કે મેસેજ તપાસો,Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,d3cfe166
+companion.safetyCalm,gu,You are not in trouble.,તમે મુશ્કેલીમાં નથી.,Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,2fb7cc75
+safety.verdictWord.high,gu,STOP,રોકો,Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,920ca968
+safety.verdictWord.suspicious,gu,CAREFUL,સાવધાન,Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,98ab7c53
+safety.verdictWord.unclear,gu,UNSURE,ખાતરી નથી,Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,1bdf1ebe
+safety.verdictWord.safe,gu,NORMAL,સામાન્ય,Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,d3d54c3f
+safety.levelHigh,gu,High risk: stop now,ખૂબ જોખમી: હમણાં જ અટકો,Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,81920b86
+safety.levelSuspicious,gu,Looks suspicious,શંકાસ્પદ લાગે છે,Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,dc2b934f
+safety.levelUnclear,gu,I'm not sure. Treat it as risky until you check,મને ખાતરી નથી. તપાસ ન કરો ત્યાં સુધી તેને જોખમી ગણો,Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,b38fad41
+safety.levelSafe,gu,Looks like a normal banking step,સામાન્ય બેંકિંગ પગલું લાગે છે,Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,bc73db1d
+safety.stepsShort.no_secrets,gu,"Never share OTP, PIN, CVV","OTP, PIN, CVV કોઈને ન આપો",Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,1ce42912
+safety.stepsShort.no_approve,gu,Don't approve payment requests,અજાણી પેમેન્ટ રિક્વેસ્ટ મંજૂર ન કરો,Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,df3811bc
+safety.stepsShort.hang_up,gu,Hang up. Don't reply.,"ફોન મૂકી દો, જવાબ ન આપો",Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,b3e3d2ed
+safety.stepsShort.no_links_apps,gu,No unknown links or apps,અજાણી લિંક કે ઍપ નહીં,Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,a73b8065
+safety.stepsShort.call_bank,gu,Call your bank yourself,બેંકને જાતે ફોન કરો,Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,eeb7c3c1
+safety.stepsShort.report,gu,Report: call 1930,ફરિયાદ: 1930 પર ફોન કરો,Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,02ab2347
+safety.reportTitle,gu,Where to report,ફરિયાદ ક્યાં કરવી,Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,0085e579
+safety.report1930,gu,Call the National Cyber Crime Helpline: 1930,રાષ્ટ્રીય સાયબર ક્રાઇમ હેલ્પલાઇન 1930 પર ફોન કરો,Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,881c41ed
+safety.reportPortal,gu,File a complaint at cybercrime.gov.in,cybercrime.gov.in પર ફરિયાદ નોંધાવો,Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,ef00f8ba
+safety.goldenTitle,gu,Always remember,હંમેશા યાદ રાખો,Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,7ae1def7
+safety.golden.0,gu,"Never share an OTP, PIN, CVV or password with anyone.","OTP, PIN, CVV કે પાસવર્ડ ક્યારેય કોઈને ન આપો.",Check a call or message (/check),https://YOUR-APP.vercel.app/check,,,22f4838c
+safety.ruko,gu,RUKO,રુકો,"RUKO (red button, /ruko)",https://YOUR-APP.vercel.app/,,,ecaf9f12
+safety.rukoSub,gu,Stop,રુકો,"RUKO (red button, /ruko)",https://YOUR-APP.vercel.app/,,,ecaf9f12
+safety.rukoAria,gu,RUKO Stop: stop audio and see immediate safety guidance,RUKO રુકો: ઑડિયો બંધ કરો અને તરત સલામતી માર્ગદર્શન જુઓ,"RUKO (red button, /ruko)",https://YOUR-APP.vercel.app/,,,89e73580
+safety.rukoScreenTitle,gu,Stop. You're not in trouble.,રુકો. તમે મુશ્કેલીમાં નથી.,"RUKO (red button, /ruko)",https://YOUR-APP.vercel.app/,,,7c312d26
+safety.rukoScreenIntro,gu,"Take a slow, deep breath.","ધીમો, ઊંડો શ્વાસ લો.","RUKO (red button, /ruko)",https://YOUR-APP.vercel.app/,,,2f2026ec
+safety.rukoStepsTitle,gu,What to do right now,હમણાં શું કરવું,"RUKO (red button, /ruko)",https://YOUR-APP.vercel.app/,,,fa062e7b
+safety.rukoReportBody,gu,"If money was taken or you suspect fraud, these are your reporting options. Samjho does not report for you and cannot reverse transactions.",પૈસા ગયા હોય કે છેતરપિંડીની શંકા હોય તો આ ફરિયાદના વિકલ્પો છે. સમજો તમારા વતી ફરિયાદ કરતું નથી અને પૈસા પાછા લાવી શકતું નથી.,"RUKO (red button, /ruko)",https://YOUR-APP.vercel.app/,,,b415acd2
+safety.rukoLimits,gu,"Samjho can't listen to calls, can't verify callers and is not connected to any bank. If in doubt, call your bank yourself.","સમજો ફોન કૉલ સાંભળી શકતું નથી, કૉલ કરનારને ચકાસી શકતું નથી અને બેંક સાથે જોડાયેલું નથી. શંકા હોય તો બેંકને જાતે ફોન કરો.","RUKO (red button, /ruko)",https://YOUR-APP.vercel.app/,,,8fb67b02
+pack.otp.title,gu,OTP,OTP,OTP lesson (/learn/otp),https://YOUR-APP.vercel.app/learn/otp,,,03f2318a
+pack.otp.tagline,gu,A one-time secret code,એક વખતનો ગુપ્ત કોડ,OTP lesson (/learn/otp),https://YOUR-APP.vercel.app/learn/otp,,,fe9da20b
+pack.otp.simple,gu,"When you make a payment, log in or change your account details, the bank sends a code to your phone. The code says, 'Yes, I am the one doing this.' Read what the message says the code is for, and never share it with anyone.","જ્યારે તમે પોતે પેમેન્ટ કરો, લૉગિન કરો કે ખાતાની વિગત બદલો, ત્યારે બેંક તમારા ફોન પર એક કોડ મોકલે છે. આ કોડ કહે છે કે 'હા, આ કામ હું જ કરું છું.' મેસેજ વાંચો કે કોડ કયા કામ માટે છે, અને તે કોડ ક્યારેય કોઈને ન આપો.",OTP lesson (/learn/otp),https://YOUR-APP.vercel.app/learn/otp,,,460acc86
+pack.otp.analogy,gu,"An OTP is like a key to your house that only works today. While the key is in your hand, the house is safe. If you hand it to a stranger, they can walk in, even if they say they are the watchman.","OTP ઘરના તાળાની એક દિવસની ચાવી જેવો છે. ચાવી તમારા હાથમાં હોય ત્યાં સુધી ઘર સલામત છે. પણ જો તમે કોઈ અજાણ્યાને ચાવી આપી દો, તો તે તમારા ઘરમાં જઈ શકે છે, ભલે તે પોતાને ચોકીદાર કહે.",OTP lesson (/learn/otp),https://YOUR-APP.vercel.app/learn/otp,,,f8896235
+pack.otp.story,gu,"Kantaben got a call: 'I'm from the bank. Tell me the OTP on your phone, or your card will be blocked.' She read the message. It said the OTP was for a ₹20,000 payment. She hung up and called the number on her passbook. Her money stayed safe.","કાંતાબેનને ફોન આવ્યો: 'હું બેંકમાંથી બોલું છું, તમારા ફોન પર આવેલો OTP કહો, નહીં તો કાર્ડ બંધ થશે.' કાંતાબેને મેસેજ વાંચ્યો. તેમાં લખ્યું હતું કે આ OTP ₹20,000ના પેમેન્ટ માટે છે. તેમણે ફોન કાપી નાખ્યો અને પાસબુક પરના નંબર પર બેંકને ફોન કર્યો. તેમના પૈસા સલામત રહ્યા.",OTP lesson (/learn/otp),https://YOUR-APP.vercel.app/learn/otp,,,03ec97f5
+pack.otp.fact_1,gu,An OTP expires within minutes and can be used only once.,OTP થોડી મિનિટમાં જ ખતમ થઈ જાય છે અને એક જ વાર વપરાય છે.,OTP lesson (/learn/otp),https://YOUR-APP.vercel.app/learn/otp,,,62ab1ca1
+pack.otp.fact_2,gu,"The message tells you what the OTP is for: logging in, a payment or changing details.","OTP શેના માટે છે તે મેસેજમાં લખેલું હોય છે: લૉગિન, પેમેન્ટ કે વિગત બદલવા માટે.",OTP lesson (/learn/otp),https://YOUR-APP.vercel.app/learn/otp,,,00a5261e
+pack.otp.myth_1,gu,It's fine to share the OTP if a bank officer asks.,બેંકનો માણસ માંગે તો OTP આપી શકાય.,OTP lesson (/learn/otp),https://YOUR-APP.vercel.app/learn/otp,,,4a6d095b
+pack.otp.myth_1_truth,gu,Banks never ask for OTPs. Anyone who asks may be a fraudster.,બેંક ક્યારેય OTP નથી માંગતી. માંગે તે છેતરપિંડી હોઈ શકે.,OTP lesson (/learn/otp),https://YOUR-APP.vercel.app/learn/otp,,,327c25ae
+pack.otp.teachback_question,gu,"In your own words: what is an OTP, and what should you do with it?",તમારા શબ્દોમાં કહો: OTP શું છે અને તેનું શું કરવું જોઈએ?,OTP lesson (/learn/otp),https://YOUR-APP.vercel.app/learn/otp,,,8a3a70cd
+pack.otp.safety_note_1,gu,"Never share an OTP, PIN or CVV with anyone.","OTP, PIN કે CVV ક્યારેય કોઈને ન આપો.",OTP lesson (/learn/otp),https://YOUR-APP.vercel.app/learn/otp,,,12221da5
+pack.otp.safety_note_2,gu,"If you get an OTP for something you didn't do, call your bank yourself.","તમે કોઈ કામ કર્યું ન હોય અને OTP આવે, તો બેંકને પોતે ફોન કરો.",OTP lesson (/learn/otp),https://YOUR-APP.vercel.app/learn/otp,,,32fe87d9
+pack.otp.safety_note_3,gu,"If you've been defrauded, call 1930 or report at cybercrime.gov.in.",છેતરપિંડી થઈ હોય તો 1930 પર ફોન કરો અથવા cybercrime.gov.in પર ફરિયાદ કરો.,OTP lesson (/learn/otp),https://YOUR-APP.vercel.app/learn/otp,,,548acc09
+pack.otp.voice_answer,gu,"An OTP is a one-time code. Your bank sends it to confirm an action you are doing yourself, like a payment or a login. Never share it with anyone, even if they say they are from the bank.","OTP એટલે એક વખત વાપરવાનો કોડ. તમે પોતે જે કામ કરો છો, જેમ કે પેમેન્ટ કે લૉગિન, તેની ખાતરી માટે બેંક તે મોકલે છે. આ કોડ ક્યારેય કોઈને ન આપો, ભલે તે પોતાને બેંકનો માણસ કહે.",OTP lesson (/learn/otp),https://YOUR-APP.vercel.app/learn/otp,,,59b94bce
+ui.errMicDenied,gu,Microphone permission is off. Allow the microphone in your browser settings.,માઇક્રોફોનની પરવાનગી નથી. બ્રાઉઝરના સેટિંગ્સમાં માઇક્રોફોન ચાલુ કરો.,Errors,https://YOUR-APP.vercel.app/,,,f6d9ed2f
+ui.errNetwork,gu,There's a problem with the internet connection. Please try again.,ઇન્ટરનેટ જોડાણમાં તકલીફ છે. ફરી પ્રયાસ કરો.,Errors,https://YOUR-APP.vercel.app/,,,968be514
+ui.reviseEmpty,gu,Learn a lesson first.,પહેલાં એક પાઠ શીખો.,Errors,https://YOUR-APP.vercel.app/,,,ef074b30
+video.hi.verdictWord.high,hi,STOP,(not translated yet: run the one-time translation first),Demo video: Check result after the OTP scam call,https://YOUR-APP.vercel.app/check,,,2ed1ph
+video.hi.levelHigh,hi,High risk: stop now,(not translated yet: run the one-time translation first),Demo video: Check result after the OTP scam call,https://YOUR-APP.vercel.app/check,,,q9fz7i
+video.hi.stepsShort.no_secrets,hi,"Never share OTP, PIN, CVV",(not translated yet: run the one-time translation first),Demo video: Check result after the OTP scam call,https://YOUR-APP.vercel.app/check,,,9mub13
+video.hi.stepsShort.hang_up,hi,Hang up. Don't reply.,(not translated yet: run the one-time translation first),Demo video: Check result after the OTP scam call,https://YOUR-APP.vercel.app/check,,,5okrk
+video.hi.stepsShort.report,hi,Report: call 1930,(not translated yet: run the one-time translation first),Demo video: Check result after the OTP scam call,https://YOUR-APP.vercel.app/check,,,10q4h76
+video.hi.report1930,hi,Call the National Cyber Crime Helpline: 1930,(not translated yet: run the one-time translation first),Demo video: Check result after the OTP scam call,https://YOUR-APP.vercel.app/check,,,1fmxbif
+video.hi.rukoScreenTitle,hi,Stop. You're not in trouble.,(not translated yet: run the one-time translation first),Demo video: Check result after the OTP scam call,https://YOUR-APP.vercel.app/check,,,1l35z7p
+video.ta.verdictWord.high,ta,STOP,(not translated yet: run the one-time translation first),Demo video: Check result after the OTP scam call,https://YOUR-APP.vercel.app/check,,,2ed1ph
+video.ta.levelHigh,ta,High risk: stop now,(not translated yet: run the one-time translation first),Demo video: Check result after the OTP scam call,https://YOUR-APP.vercel.app/check,,,q9fz7i
+video.ta.stepsShort.no_secrets,ta,"Never share OTP, PIN, CVV",(not translated yet: run the one-time translation first),Demo video: Check result after the OTP scam call,https://YOUR-APP.vercel.app/check,,,9mub13
+video.ta.stepsShort.hang_up,ta,Hang up. Don't reply.,(not translated yet: run the one-time translation first),Demo video: Check result after the OTP scam call,https://YOUR-APP.vercel.app/check,,,5okrk
+video.ta.stepsShort.report,ta,Report: call 1930,(not translated yet: run the one-time translation first),Demo video: Check result after the OTP scam call,https://YOUR-APP.vercel.app/check,,,10q4h76
+video.ta.report1930,ta,Call the National Cyber Crime Helpline: 1930,(not translated yet: run the one-time translation first),Demo video: Check result after the OTP scam call,https://YOUR-APP.vercel.app/check,,,1fmxbif
+video.ta.rukoScreenTitle,ta,Stop. You're not in trouble.,(not translated yet: run the one-time translation first),Demo video: Check result after the OTP scam call,https://YOUR-APP.vercel.app/check,,,1l35z7p

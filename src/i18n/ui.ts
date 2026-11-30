@@ -204,7 +204,7 @@ const gu: UiStrings = {
   talkHint: "ટાઇપ કરવાની જરૂર નથી, બસ બોલો",
   learn: "બેંકિંગ શીખો",
   learnHint: "OTP, UPI PIN, KYC અને વધુ, સરળ શબ્દોમાં.",
-  check: "શંકાસ્પદ સ્થિતિ તપાસો",
+  check: "કોલ કે મેસેજ તપાસો",
   checkHint: "કોઈ પૈસા, OTP કે ખાનગી માહિતી માંગે ત્યારે માર્ગદર્શન.",
   revise: "શીખેલું ફરી યાદ કરો",
   reviseHint: "વિષયો ફરી જુઓ અને સમજ પાકી કરો.",
@@ -283,7 +283,7 @@ const gu: UiStrings = {
   lessonComing: "પૂરો પાઠ આગળના તબક્કામાં આવશે. હમણાં તમે આ વિષય વિશે સમજોને પૂછી શકો છો.",
   askAboutThis: "આ વિશે પૂછો",
 
-  checkTitle: "શંકાસ્પદ સ્થિતિ તપાસો",
+  checkTitle: "કોલ કે મેસેજ તપાસો",
   checkSubtitle: "કોઈ OTP, PIN, પૈસા કે લિંક પર ક્લિક કરવાનું કહે, તો પહેલાં આ કરો.",
   checkStepsTitle: "તરત શું કરવું",
   checkStep1: "OTP, UPI PIN, CVV કે પાસવર્ડ કોઈને ન આપો.",

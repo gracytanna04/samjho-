@@ -6,14 +6,15 @@
 // Researcher-facing, so English only and kept small in a corner.
 
 import { useCallback, useEffect, useState } from "react";
-import { endTask, loadStudy, saveStudy, startTask, studyCsv, currentRun, emptyStudy, PARTICIPANT_RE, STUDY_TASKS, type Study, type StudyTask } from "@/lib/study";
+import { endTask, loadStudy, saveStudy, startTask, studyCsv, currentRun, emptyStudy, comfortScore, recordConsent, recordSus, PARTICIPANT_RE, STUDY_TASKS, type Study, type StudyTask } from "@/lib/study";
+import { StudyConsent, StudySurvey } from "./StudyParticipant";
 import styles from "./StudyPanel.module.css";
 
 const TASK_LABEL: Record<StudyTask, string> = {
   lesson: "1 · Voice lesson",
   teachback: "2 · Teach-back",
   safety: "3 · Suspicious call check",
-  recall_day3: "Day 3 · Recall",
+  recall_day3: "Next day · Recall",
 };
 
 export function StudyPanel() {
@@ -21,6 +22,7 @@ export function StudyPanel() {
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
   const [nowMs, setNowMs] = useState(0);
+  const [survey, setSurvey] = useState(false);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("study");
@@ -53,6 +55,19 @@ export function StudyPanel() {
     a.download = `samjho-study-${study!.participant || "P"}-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // The participant agrees (read aloud) before any task can start.
+  if (study.participant && !study.consent) {
+    return (
+      <StudyConsent
+        onAgree={(c) => change(recordConsent(study, c, new Date()))}
+        onDecline={() => change(emptyStudy())}
+      />
+    );
+  }
+  if (survey) {
+    return <StudySurvey onDone={(a) => change(recordSus(study, a))} onClose={() => setSurvey(false)} />;
   }
 
   return (
@@ -92,7 +107,11 @@ export function StudyPanel() {
                   <button type="button" className={styles.btn} data-testid="study-gaveup" onClick={() => change(endTask(study, "gave_up", new Date()))}>Gave up / helped</button>
                 </div>
               )}
+              <button type="button" className={styles.btn} data-testid="study-survey-start" onClick={() => setSurvey(true)}>
+                Comfort survey (5 faces){study.sus ? ` · done: ${comfortScore(study.sus)}/100` : ""}
+              </button>
               <p className={styles.note}>
+                Consent given{study.consent?.quotes ? " · quotes OK" : " · no quotes"}{study.consent?.nextDay ? " · next-day visit OK" : ""}.{" "}
                 {study.runs.length} task(s), {study.recalls.length} recall(s) recorded.
                 {run ? ` Running: ${run.retries} retries, ${run.dontUnderstand} "don't understand".` : ""}
               </p>

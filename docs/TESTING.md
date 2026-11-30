@@ -92,3 +92,22 @@ marks text instead of translating it (proves plumbing, switching, caching, the E
 voice, failure fallback; says nothing about translation quality). Route unit tests: `src/app/api/i18n/route.test.ts`.
 
 The one failing browser check is C8 (Home interactive < 2.5 s: 2.56–2.71 s).
+
+## Round 2: preview languages, "read nothing", budget phone, consistency (30 Nov 2026)
+
+All run against our real production build with a **fake Sarvam** (`scripts/e2e/mock-sarvam.mjs`). None of this proves the real voice or real translation.
+
+| What | Command (from the folder that has puppeteer) | Result today |
+| --- | --- | --- |
+| Preview languages: menu groups, spoken note, frozen-only serving, safety fallback "English / Hindi", Sarvam never called by visitors | `scripts/e2e/languages.mjs` | 21/21 |
+| "Read nothing": ≤ 25 words above the fold, speaker on every block over 6 words, result readable from icon + colour + one word (gu, en) | `scripts/e2e/readnothing.mjs` | 30/30 |
+| Budget phone: Android Go agent, 4× CPU, Slow 4G, mic blocked, PWA + offline lesson, storage full, gu/hi/ta at Huge text on 14 screens | `scripts/e2e/budget.mjs` | 20/20 |
+| Consistency: never two primary buttons, same icons, red only for danger, empty/error/offline states with one action | `scripts/e2e/consistency.mjs` | 9/9 |
+| Lighthouse mobile on 5 screens | `lighthouse <url> --preset=mobile` (see PERFORMANCE.md) | Accessibility 100, Performance 91–96 |
+
+**Hindi and Tamil text in the budget test is pseudo-localised**: the fake Sarvam's `script` mode returns real Devanagari or
+Tamil letters at a realistic length, not real words. To reproduce: `POST /__mock/translate-flaw {"flaw":"script"}`, run
+`freeze-translations.mjs` against the build with the admin token, rebuild, run `budget.mjs`. **Then restore
+`frozen.json`, `locked.json` and `safety-candidates.json` to `{}` before committing** (never commit test translations).
+
+Manual only (can't be emulated): audio after the screen locks, a real install prompt, a real microphone. See `DEVICE_TEST.md`.

@@ -23,13 +23,17 @@ English + checked Hindi until a native reader locks them) (see [DEPLOY.md](docs/
 
 Screenshots at 360 px from the local build (Gujarati text is a draft until reviewed).
 
-## Status (29 Nov 2026)
+## Status (30 Nov 2026)
 
 - Built and tested: voice lessons with teach-back and spaced revision, the suspicious-call checker, RUKO, Family Voice,
   the daily companion, "My learning", researcher study mode, and the judge demo page.
 - **Not yet done, and not claimed:** a run against the real Sarvam API (needs your key), native-speaker and banking review
   of the Gujarati text, and testing with real elders. Kits for all three are ready:
-  [LANGUAGE_REPORT](docs/LANGUAGE_REPORT.md) · [REVIEW_SHEET](docs/REVIEW_SHEET.csv) · [USER_TEST_KIT](docs/USER_TEST_KIT.md).
+  [REAL_VOICE_15MIN](docs/REAL_VOICE_15MIN.md) · [CORE_REVIEW.csv](docs/CORE_REVIEW.csv) (60 core lines) · [USER_TEST_KIT](docs/USER_TEST_KIT.md)
+  (guided `?study=1` session with spoken consent and a 5-face survey) · [WHO_TO_ASK](docs/WHO_TO_ASK.md).
+- What users changed: [docs/CHANGED_BECAUSE_OF_USERS.md](docs/CHANGED_BECAUSE_OF_USERS.md) (empty until the first real session).
+- UI checks: [HEURISTIC_REVIEW](docs/HEURISTIC_REVIEW.md) · Lighthouse mobile Accessibility 100 and Performance 91–96 on 5 core screens
+  (local production build, simulated phone; see [PERFORMANCE](docs/PERFORMANCE.md)).
 - Launch readiness: [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md). Judges: [docs/JUDGE_FAQ.md](docs/JUDGE_FAQ.md) · [docs/PITCH.md](docs/PITCH.md).
 
 ## Privacy in short

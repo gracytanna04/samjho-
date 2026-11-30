@@ -135,12 +135,20 @@ async function typeTalk(p, s) {
   for (let i = 0; i < 12; i++) await p.keyboard.press("Backspace");
   await p.type('[data-testid="study-code"]', "P1");
   await p.keyboard.press("Enter");
+  await p.waitForSelector('[data-testid="study-consent"]');
+  check("S6 consent screen comes first; tasks are locked until the participant agrees", !(await p.$('[data-testid="study-start-teachback"]')));
+  await p.click('[data-testid="study-quotes-yes"]');
+  await p.click('[data-testid="study-agree"]');
   await p.waitForSelector('[data-testid="study-start-teachback"]');
   await p.click('[data-testid="study-start-teachback"]');
   await typeTalk(p, "I don't understand");
   await typeTalk(p, "It is a code from the bank.");
   await typeTalk(p, GOOD_EN);
   await p.click('[data-testid="study-done"]');
+  await p.click('[data-testid="study-survey-start"]');
+  for (const f of [4, 5, 4, 5, 3]) { await p.waitForSelector(`[data-testid="study-face-${f}"]`); await p.click(`[data-testid="study-face-${f}"]`); }
+  await p.click('[data-testid="study-survey-close"]');
+  await p.waitForSelector('[data-testid="study-export"]');
   const dl = mkdtempSync(join(tmpdir(), "study-"));
   const cdp = await p.createCDPSession();
   await cdp.send("Page.setDownloadBehavior", { behavior: "allow", downloadPath: dl });
@@ -152,6 +160,7 @@ async function typeTalk(p, s) {
   check("S2 one-tap CSV export downloaded", files.length === 1 && files[0].startsWith("samjho-study-P1-"), files[0]);
   check("S3 CSV has time, retries, 'don't understand', teach-back score", /^P1,task,teachback,[^,]+,\d+,completed,[1-9],[1-9],1,true/.test(row), row);
   const store = await p.evaluate(() => localStorage.getItem("samjho.study.v1"));
+  check("S7 CSV has the consent row (yes/no only) and the 5-face survey (score 80)", /P1,consent,,[^,]+,,quotes_ok no_next_day/.test(csv) && /P1,sus,(,){12}4 5 4 5 3,80/.test(csv), csv.split("\n").filter((l) => /consent|sus/.test(l)).join(" | "));
   check("S4 study log holds no words, audio or names", !/code from the bank|OTP is|Meenaben|blob:|data:audio/i.test(store + csv));
   check("S5 study data never leaves the device", !seen.api.some((a) => /study|metric/.test(a)));
   await ctx.close();

@@ -1,6 +1,6 @@
 # User test kit: 5–8 Gujarati-speaking elders (55+)
 
-Everything a facilitator needs for one 40-minute session, plus a short day-3 visit.
+Everything a facilitator needs for one 40-minute session, plus a short next-day visit.
 Gujarati wording is a **DRAFT**: have a native speaker read it aloud once before the first session and adjust it.
 
 ## Before the session
@@ -9,8 +9,11 @@ Gujarati wording is a **DRAFT**: have a native speaker read it aloud once before
 - [ ] `/settings` says **Live mode**. Volume up.
 - [ ] Facilitator opens **`/today?study=1`** on the participant's phone. A small dashed **Study** chip appears bottom-left.
       Tap it, enter a participant **code** (`P1`, `P2`… never a name). Researcher mode records on this phone only:
-      task completion, time, retries, "I don't understand" count, teach-back score, day-3 recall.
+      task completion, time, retries, "I don't understand" count, teach-back score, next-day recall, consent (yes/no only) and the 5-face survey.
       **No audio, no words, no names.**
+- [ ] After the code is saved, the phone shows the **consent screen**. Tap the speaker so it is read aloud (or read it yourself),
+      then let the participant answer the two yes/no questions and tap **Yes, let's start**. Tasks stay locked until then.
+      "No, not today" clears the study from the phone.
 - [ ] Printed copy of this kit, a pen, the comfort survey sheet (below), ₹300 recharge as thanks (given whatever happens).
 - [ ] Two people: a facilitator who speaks Gujarati, and a note-taker.
 
@@ -24,7 +27,7 @@ Gujarati wording is a **DRAFT**: have a native speaker read it aloud once before
 > એપ તમારો અવાજ સાચવતી નથી. અમે પણ તમારો અવાજ રેકોર્ડ નહીં કરીએ.
 > મહેરબાની કરીને કોઈ સાચો OTP, PIN, પાસવર્ડ કે ખાતા નંબર ન બોલશો. જરૂર હોય તો અમે નકલી ઉદાહરણ આપીશું.
 > તમે ગમે ત્યારે, કારણ આપ્યા વગર, અટકી શકો છો. તમને આભારરૂપે ₹300નો રિચાર્જ મળશે, ભલે તમે વચ્ચે અટકો.
-> ત્રણ દિવસ પછી અમે 5 મિનિટ માટે ફરી મળવા માંગીએ છીએ, એક જ પ્રશ્ન પૂછવા. એ પણ તમારી મરજી.
+> કાલે અમે 5 મિનિટ માટે ફરી મળવા માંગીએ છીએ, એક જ પ્રશ્ન પૂછવા. એ પણ તમારી મરજી.
 > તમે જે કહો તેમાંથી કોઈ વાક્ય, નામ વગર, અમારી રિપોર્ટમાં લખી શકીએ? હા કે ના, બંને બરાબર.
 > શું આગળ વધીએ?"
 
@@ -36,11 +39,11 @@ Gujarati wording is a **DRAFT**: have a native speaker read it aloud once before
 > The app does not save your voice, and we will not record you either.
 > Please do not say any real OTP, PIN, password or account number. We will give you pretend examples if needed.
 > You can stop at any time without giving a reason. You get a ₹300 recharge as thanks, even if you stop.
-> We would like to visit again in three days, for 5 minutes, to ask one question. That is also your choice.
+> We would like to visit again tomorrow, for 5 minutes, to ask one question. That is also your choice.
 > May we quote something you say in our report, without your name? Yes or no are both fine.
 > Shall we begin?"
 
-Record on the sheet: consent yes/no · day-3 visit yes/no · quotes yes/no. No signature with a name is needed; the facilitator signs that consent was given.
+Record on the sheet: consent yes/no · next-day visit yes/no · quotes yes/no. No signature with a name is needed; the facilitator signs that consent was given.
 
 ## 2. Three tasks (say them; don't show the screen; don't help unless stuck for 60 s or upset)
 
@@ -66,7 +69,7 @@ Optional: "તરત અટકવું હોય તો શું દબાવ�
 
 ## 4. Comfort survey (5 questions, point to a face)
 
-Read each question. The participant points to a face. Circle it.
+In the Study panel tap **Comfort survey (5 faces)**. The phone shows one question at a time with a speaker button and five big faces; the participant taps a face. (Paper fallback: read each question, circle the face.) The score is 0–100, a short SUS-style score, **not** the standard 10-item SUS: say so wherever it is shown.
 
 | # | Question (Gujarati / English) | 😟 | 🙁 | 😐 | 🙂 | 😀 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -78,15 +81,18 @@ Read each question. The participant points to a face. Circle it.
 
 Then ask openly: "શું સૌથી સહેલું લાગ્યું? શું અઘરું? કોઈ શબ્દ ન સમજાયો?" / "What was easiest? What was hard? Any word you didn't understand?"
 
-## 5. Day-3 follow-up (5 minutes, same phone)
+## 5. Next-day follow-up (5 minutes, same phone)
 
 1. Open `/revise?study=1` (the Study chip shows the same participant code).
-2. Tap **Start Day 3 · Recall**.
+2. Tap **Start Next day · Recall**.
 3. Let Samjho ask its revision question, or ask: "OTP વિશે તમને શું યાદ છે? કોઈ માંગે તો શું કરશો?" / "What do you remember about OTP? What would you do if someone asked for it?"
 4. Samjho scores the answer; tap **Task done**.
 5. Tap **Export CSV** and save the file (e.g. to the researcher's Drive). Then **End and clear** removes the log from the participant's phone.
 
 ## 6. After all sessions
+
+Put every exported CSV in one folder and run `node scripts/merge-study.mjs study/*.csv`. It leaves out anyone without a consent row, writes the table into `USER_TEST_RESULTS.md`, and updates `/demo` (labelled "small sample"). Then log each fix in `CHANGED_BECAUSE_OF_USERS.md`.
+
 
 ```
 npm run study:summary -- study/*.csv            # see the table

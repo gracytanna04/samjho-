@@ -5,6 +5,7 @@
 //  - the voice mode: "live" if the server has a speech API key, else "demo"
 
 import { clearAudioCache } from "@/voice/audioCache";
+import { htmlLang } from "@/i18n/languages";
 import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { bundlesVersion, loadLanguage, subscribeBundles } from "@/i18n/extra/registry";
 import { getUiStrings, type UiStrings } from "@/i18n/ui";
@@ -65,7 +66,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   // Keep <html lang="..."> correct so screen readers use the right voice.
   useEffect(() => {
-    document.documentElement.lang = settings.language;
+    document.documentElement.lang = htmlLang(settings.language);
   }, [settings.language]);
 
   // Extra languages (Hindi, Tamil, …) load their text on demand.

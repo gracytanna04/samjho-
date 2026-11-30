@@ -11,6 +11,7 @@
 //
 // Everything works by typing too (demo mode, or when speaking isn't possible).
 
+import { htmlLang } from "@/i18n/languages";
 import { toEngineText } from "@/lib/engineText";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import Link from "next/link";
@@ -354,7 +355,7 @@ export function TalkScreen() {
           m.role === "you" ? (
             <div key={m.id} className={`${styles.bubble} ${styles.you}`} data-role="you">
               <span className={styles.who}>{s.you}</span>
-              <p lang={language}>{m.text}</p>
+              <p lang={htmlLang(language)}>{m.text}</p>
               {m.redacted && <p className={styles.hidden}>{s.hiddenNumbers}</p>}
             </div>
           ) : (
@@ -377,11 +378,11 @@ export function TalkScreen() {
                   aria-label={`${m.turn.text}. ${playback.state === "playing" ? elder.bubbleTapStop : elder.bubbleTapReplay}`}
                   data-testid="bubble-tap"
                 >
-                  <span lang={lang} className={`${styles.turnText} bubble-tap__text`}>{m.turn.text}</span>
+                  <span lang={htmlLang(lang)} className={`${styles.turnText} bubble-tap__text`}>{m.turn.text}</span>
                   <span className="bubble-tap__hint" aria-hidden="true">{playback.state === "playing" ? elder.bubbleTapStop : elder.bubbleTapReplay}</span>
                 </button>
               ) : (
-                <p lang={lang} className={styles.turnText}>{m.turn.text}</p>
+                <p lang={htmlLang(lang)} className={styles.turnText}>{m.turn.text}</p>
               )}
               {m.turn.safety?.showReporting && (
                 <div className={styles.report}>
@@ -409,7 +410,7 @@ export function TalkScreen() {
                       }}
                     >
                       <label htmlFor="readback-edit" className={styles.smallTitle}>{s.fixLabel}</label>
-                      <textarea id="readback-edit" className={styles.heardEdit} value={fixing} onChange={(e) => setFixing(e.target.value)} maxLength={500} lang={language} />
+                      <textarea id="readback-edit" className={styles.heardEdit} value={fixing} onChange={(e) => setFixing(e.target.value)} maxLength={500} lang={htmlLang(language)} />
                       <button type="submit" className={styles.yesBtn} disabled={!fixing.trim()}>{s.saveFix}</button>
                       <button type="button" className={styles.fixBtn} onClick={() => setFixing(null)}>{s.cancel}</button>
                     </form>
@@ -541,7 +542,7 @@ export function TalkScreen() {
             onKeyDown={(e) => e.key === "Enter" && onTyped()}
             placeholder={s.typePlaceholder}
             maxLength={400}
-            lang={language}
+            lang={htmlLang(language)}
             disabled={busy || voice === "LISTENING"}
           />
           <button type="button" className="btn btn--primary" onClick={onTyped} disabled={busy || !typed.trim()} aria-label={s.send}>

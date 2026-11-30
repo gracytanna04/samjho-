@@ -11,9 +11,17 @@
 
 .panelHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 0.9rem;
 }
+
+/* The title takes the row; if it can't fit beside the speaker, the speaker drops below. */
+.panelTitle { flex: 1 1 10em; min-width: 0; }
+
+/* Words never break in the middle (elders read whole words); at Huge text the icon gives way. */
+.panelHead h1 { overflow-wrap: break-word; word-break: normal; }
+:global(html[data-text-size="huge"]) .panelIcon { display: none; }
 
 .panelIcon {
   flex-shrink: 0;
@@ -30,6 +38,10 @@
   font-size: 1.6rem;
   line-height: 1.25;
 }
+
+/* At Huge text the title stays big but leaves room for the mic above the fold. */
+:global(html[data-text-size="huge"]) .panel h1 { font-size: 1.25rem; }
+:global(html[data-text-size="huge"]) .panel { padding: 1.1rem 1rem; }
 
 .panelSub {
   margin-top: 0.3rem;

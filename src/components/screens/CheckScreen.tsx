@@ -6,6 +6,7 @@
 // fallback, and demo mode works fully by text. RUKO is global (GlobalRuko).
 
 import { redactSecrets } from "@/lib/redact";
+import { htmlLang } from "@/i18n/languages";
 import { toEngineText } from "@/lib/engineText";
 import { trackLearning } from "@/lib/learningEvents";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -304,7 +305,7 @@ export function CheckScreen() {
               <section className="card golden-rules" data-testid="golden-rules">
                 <h2 className={styles.sectionTitle}>{s.goldenTitle}</h2>
                 <ol className="golden-rules__list">
-                  {result.goldenRules.map((g) => <li key={g} lang={lang}>{g}</li>)}
+                  {result.goldenRules.map((g) => <li key={g} lang={htmlLang(lang)}>{g}</li>)}
                 </ol>
               </section>
 
@@ -326,7 +327,7 @@ export function CheckScreen() {
             </p>
             <details className="miss-answer" data-testid="miss-answer">
               <summary>{s.missQuestion}</summary>
-              <p lang={lang}>{s.missAnswer}</p>
+              <p lang={htmlLang(lang)}>{s.missAnswer}</p>
             </details>
     </div>
   );
@@ -334,7 +335,7 @@ export function CheckScreen() {
   const readback = heard !== null && (
     <section className={styles.readback} aria-labelledby="readback-title" data-testid="check-readback">
       <h2 id="readback-title" className={styles.sectionTitle}>{ts.heardYou}</h2>
-      <p className={styles.readbackText} lang={lang}>“{heard}”</p>
+      <p className={styles.readbackText} lang={htmlLang(lang)}>“{heard}”</p>
       <div className={styles.actions}>
         <button type="button" className={styles.checkBtn} onClick={confirmHeard} data-testid="check-readback-yes">
           <CheckCircle2 size={20} aria-hidden="true" /> {ts.yes}
@@ -373,7 +374,7 @@ export function CheckScreen() {
           <span className={styles.panelIcon}>
             <ShieldAlert size={30} aria-hidden="true" />
           </span>
-          <div>
+          <div className={styles.panelTitle}>
             <h1 id="check-title">{s.title}</h1>
             <p className={`${styles.panelSub} sr-only`}>{s.subtitle}</p>
           </div>
@@ -418,7 +419,7 @@ export function CheckScreen() {
           onChange={(e) => setText(e.target.value)}
           placeholder={s.placeholder}
           maxLength={800}
-          lang={lang}
+          lang={htmlLang(lang)}
         />
 
         <div className={styles.actions}>

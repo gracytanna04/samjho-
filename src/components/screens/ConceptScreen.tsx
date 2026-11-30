@@ -2,6 +2,7 @@
 
 // A full lesson: explanation ladder → teach-back → adaptive re-explanation → saved progress.
 
+import { htmlLang } from "@/i18n/languages";
 import { toEngineText } from "@/lib/engineText";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -165,7 +166,7 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
           </ol>
           <p className="muted small">{l.stepOf(step + 1, 4)}</p>
           <h2 className="lesson-card__title">{ladder[step].label}</h2>
-          <p className="lesson-card__text" lang={lang}>{ladder[step].text}</p>
+          <p className="lesson-card__text" lang={htmlLang(lang)}>{ladder[step].text}</p>
           <div className="row">
             <ListenButton text={ladder[step].text} />
             <button type="button" className="btn btn--ghost" onClick={explainDifferently}>
@@ -176,7 +177,7 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
           {altIndex !== null && (
             <div className="alt-explanation" aria-live="polite">
               <p className="alt-explanation__label"><Sparkles size={16} aria-hidden="true" /> {l.anotherWay}</p>
-              <p lang={lang}>{pack.alternatives[altIndex]}</p>
+              <p lang={htmlLang(lang)}>{pack.alternatives[altIndex]}</p>
               <ListenButton text={pack.alternatives[altIndex]} compact />
             </div>
           )}
@@ -204,7 +205,7 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
           <p className="muted small">{l.stepOf(4, 4)}</p>
           <h2 className="lesson-card__title">{l.teachBackTitle}</h2>
           <p className="muted">{l.teachBackIntro}</p>
-          <p className="teachback__question" lang={lang}>{question.text}</p>
+          <p className="teachback__question" lang={htmlLang(lang)}>{question.text}</p>
           <ListenButton text={question.text} compact />
 
           {!evaluation && (
@@ -225,7 +226,7 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
               {evaluation.misconceptions.length > 0 && (
                 <div className="feedback__block feedback__block--warn">
                   <h3><CircleAlert size={18} aria-hidden="true" /> {l.letsFix}</h3>
-                  {evaluation.misconceptions.map((m) => <p key={m.id} lang={lang}>{m.correction}</p>)}
+                  {evaluation.misconceptions.map((m) => <p key={m.id} lang={htmlLang(lang)}>{m.correction}</p>)}
                 </div>
               )}
               {evaluation.missing.filter((p) => p.required).length > 0 && (
@@ -236,7 +237,7 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
                     .map((p) => (
                       <div key={p.id} className="feedback__missing">
                         <strong>{p.label}</strong>
-                        <p lang={lang}>{p.explainIfMissing}</p>
+                        <p lang={htmlLang(lang)}>{p.explainIfMissing}</p>
                         <ListenButton text={p.explainIfMissing} compact />
                       </div>
                     ))}
@@ -244,11 +245,11 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
               )}
               <div className="alt-explanation">
                 <p className="alt-explanation__label"><Sparkles size={16} aria-hidden="true" /> {l.anotherWay}</p>
-                <p lang={lang}>{pack.alternatives[attempt % pack.alternatives.length]}</p>
+                <p lang={htmlLang(lang)}>{pack.alternatives[attempt % pack.alternatives.length]}</p>
               </div>
               {gaveUp ? (
                 <>
-                  <p lang={lang}>{gaveUp}</p>
+                  <p lang={htmlLang(lang)}>{gaveUp}</p>
                   <Link href="/learn" className="btn btn--primary">{l.backToTopics}</Link>
                 </>
               ) : (
@@ -280,29 +281,29 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
       <section className="lesson-extras">
         <details className="disclosure">
           <summary>{l.keyFacts}<ChevronDown size={20} aria-hidden="true" /></summary>
-          <ul>{pack.facts.map((f) => <li key={f} lang={lang}>{f}</li>)}</ul>
+          <ul>{pack.facts.map((f) => <li key={f} lang={htmlLang(lang)}>{f}</li>)}</ul>
         </details>
         <details className="disclosure">
           <summary>{l.myths}<ChevronDown size={20} aria-hidden="true" /></summary>
           {pack.misunderstandings.map((m) => (
             <div key={m.myth} className="myth">
-              <p lang={lang}><span className="myth__tag myth__tag--myth">{l.myth}</span> {m.myth}</p>
-              <p lang={lang}><span className="myth__tag myth__tag--truth">{l.truth}</span> {m.truth}</p>
+              <p lang={htmlLang(lang)}><span className="myth__tag myth__tag--myth">{l.myth}</span> {m.myth}</p>
+              <p lang={htmlLang(lang)}><span className="myth__tag myth__tag--truth">{l.truth}</span> {m.truth}</p>
             </div>
           ))}
         </details>
         <details className="disclosure">
           <summary>{l.scenario}<ChevronDown size={20} aria-hidden="true" /></summary>
-          <p lang={lang}>{pack.scenario.situation}</p>
-          <p lang={lang}><strong>{pack.scenario.question}</strong></p>
+          <p lang={htmlLang(lang)}>{pack.scenario.situation}</p>
+          <p lang={htmlLang(lang)}><strong>{pack.scenario.question}</strong></p>
           <details className="reveal">
             <summary>{l.showSafeAnswer}</summary>
-            <p lang={lang}>{pack.scenario.safeAnswer}</p>
+            <p lang={htmlLang(lang)}>{pack.scenario.safeAnswer}</p>
           </details>
         </details>
         <details className="disclosure">
           <summary><span><ShieldCheck size={18} aria-hidden="true" /> {l.safetyNotes}</span><ChevronDown size={20} aria-hidden="true" /></summary>
-          <ul>{pack.safetyNotes.map((n) => <li key={n} lang={lang}>{n}</li>)}</ul>
+          <ul>{pack.safetyNotes.map((n) => <li key={n} lang={htmlLang(lang)}>{n}</li>)}</ul>
           <SourcesList sources={sourcesFor(CONCEPT_SOURCES[pack.id])} />
         </details>
         {!pack.reviewed && <p className="note small">{l.reviewedDraft}</p>}

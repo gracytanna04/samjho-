@@ -37,6 +37,12 @@ browser, network, and date on every row. Never tick a row you didn't see yoursel
 | Works after closing and reopening the browser (settings kept) | | | | |
 | Phone screen reader (TalkBack / VoiceOver) reads every button | | | | |
 | Page load on mobile data feels under 2–3 s (stopwatch) | | | | |
+| Play a lesson, then lock the screen: audio keeps going to the end of the line (can't be tested headless) | | | | |
+| Unlock: the Play/Stop button shows the right state | | | | |
+| Add to Home screen: opens full-screen with the Samjho icon | | | | |
+| Airplane mode after one visit: the OTP lesson still opens and plays its words | | | | |
+| Mic blocked in site settings: says "માઇક્રોફોનની પરવાનગી નથી…" and offers typing | | | | |
+| Hindi and Tamil text show in their own script (no empty boxes) | | | | |
 
 ## Problems found
 

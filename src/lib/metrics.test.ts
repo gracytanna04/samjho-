@@ -39,8 +39,8 @@ describe("study mode", () => {
     const csv = studyCsv(s, t(70));
     const [head, task, , recall] = csv.trim().split("\n");
     expect(head).toBe(STUDY_CSV_COLUMNS.join(","));
-    expect(task).toBe("P3,task,teachback,2026-12-01T10:00:00.000Z,45,completed,1,1,1,true,,,,");
-    expect(recall).toBe("P3,recall,,2026-12-01T10:01:00.000Z,,,,,,,,otp,3.0,true");
+    expect(task).toBe("P3,task,teachback,2026-12-01T10:00:00.000Z,45,completed,1,1,1,true,,,,,,");
+    expect(recall).toBe("P3,recall,,2026-12-01T10:01:00.000Z,,,,,,,,otp,3.0,true,,");
   });
   it("does nothing while inactive; starting a new task closes the old one as gave_up", () => {
     const off = applyStudyEvent(emptyStudy(), { type: "safetyCheck", level: "high" }, t(0));

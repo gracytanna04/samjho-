@@ -48,7 +48,7 @@ export function GlobalRuko() {
     >
       <Hand size={24} aria-hidden="true" />
       <span className={styles.text}>
-        <span className={styles.main}>RUKO</span>
+        <span className={styles.main}>RUKO</span>{" "}
         <span className={styles.sub}>{s.rukoSub}</span>
       </span>
     </button>

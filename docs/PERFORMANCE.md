@@ -1,5 +1,22 @@
 # Performance (Part 5)
 
+## Round 2 update (30 Nov 2026, same sandbox, same caveats)
+
+Lighthouse 12.8.2 mobile preset, 3 runs per screen, local production build (Gujarati, simulated voice):
+
+| Screen | Performance (3 runs) | Accessibility | LCP range | Blocking time range |
+| --- | --- | --- | --- | --- |
+| Home `/` | 94, 91, 95 | **100** | 2.8–3.0 s | 105–212 ms |
+| Check `/check` | 95, 92, 92 | **100** | 2.3–2.9 s | 143–258 ms |
+| RUKO `/ruko` | 96, 92, 94 | **100** | 2.3–2.8 s | 169–201 ms |
+| Learn `/learn` | 94, 93, 93 | **100** | 2.5–3.0 s | 46–244 ms |
+| Settings `/settings` | 92, 93, 95 (one earlier outlier: 59) | **100** (was 96: Odia `lang="od"` fixed to `or`) | 2.4–2.9 s | 167–237 ms |
+
+Budget-phone emulation (`scripts/e2e/budget.mjs`: Android Go user agent, 360×640, 4× CPU, Slow 4G), Home usable in Gujarati:
+**≈ 2.2 s** (2.1–2.6 s across runs). First-load JavaScript ≈ 300 KB → 286 KB (round 1 → round 2).
+**The 1.5 s target is NOT met.** What's left is CPU time to parse and run the JavaScript (≈ 0.9 s at 4× throttle);
+the next step is still shipping only the chosen language's strings.
+
 Measured 29 Nov 2026 on this sandbox, home page, **first visit** (empty storage), production builds in
 strict content mode. "Before" = commit 5216103 (launch build). "After" = this build. These are lab numbers
 from a server on the same machine, not from a real phone on a real network: see [DEVICE_TEST.md](DEVICE_TEST.md).

@@ -6,6 +6,7 @@
 // No microphone permission is requested here: it is only explained.
 
 import { useEffect, useRef, useState } from "react";
+import { htmlLang } from "@/i18n/languages";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Mic } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
@@ -93,7 +94,7 @@ export function WelcomeScreen() {
                   next();
                 }}
                 data-testid={`welcome-lang-${l.code}`}
-                lang={l.code}
+                lang={htmlLang(l.code)}
               >
                 <span>{l.nativeName}</span>
                 {settings.language === l.code && <Check size={22} aria-hidden="true" />}

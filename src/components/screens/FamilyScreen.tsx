@@ -3,6 +3,7 @@
 // Family Voice (genuine, consented, local-only recording) and the optional,
 // user-controlled Family Learning Report.
 
+import { htmlLang } from "@/i18n/languages";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BadgeCheck, Check, Copy, HeartHandshake, Mic, Play, RefreshCw, Share2, ShieldCheck, Square, Trash2, Users,
@@ -430,7 +431,7 @@ export function FamilyScreen() {
         ) : (
           <div className={styles.report}>
             <p className="label-safe small">{f.reportEnabledNote}</p>
-            <pre className={styles.reportText} lang={lang}>{summary}</pre>
+            <pre className={styles.reportText} lang={htmlLang(lang)}>{summary}</pre>
             <div className="row">
               <button type="button" className="btn btn--primary" onClick={() => void copyReport()}>
                 <Copy size={18} aria-hidden="true" /> {f.copy}

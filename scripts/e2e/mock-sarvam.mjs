@@ -14,6 +14,25 @@ const EXPECT_KEY = process.env.MOCK_EXPECT_KEY ?? "";
 const state = { mode: "ok", transcript: "OTP એટલે શું?", stt: 0, tts: 0, keyOk: null, lastTtsText: "", ttsModels: [], dicts: 0, translate: 0, translateChars: 0, lastTranslate: null, translateLog: [] };
 // Simulated translation: English → a language gets a native-script marker word in front;
 // a language → English removes it. Real wording is NOT produced (this is a fake).
+const pseudoBack = new Map();
+const SCRIPT_LETTERS = {
+  "hi-IN": ["कखगघचछजझटठडढणतथदधनपफबभमयरलवशसह", "ािीुूेैोौ"],
+  "mr-IN": ["कखगघचछजझटठडढणतथदधनपफबभमयरलवशसह", "ािीुूेैोौ"],
+  "ta-IN": ["கஙசஞடணதநபமயரலவழளறன", "ாிீுூெேைொோ"],
+};
+/** Latin letters → consonants/vowel signs of the script; keeps glossary terms, digits, {placeholders}. */
+function pseudo(text, lang) {
+  const [cons, signs] = (SCRIPT_LETTERS[lang] ?? SCRIPT_LETTERS["hi-IN"]).map((x) => [...x]);
+  return text.replace(/\{[^}]*\}|OTP|UPI|PIN|CVV|KYC|ATM|RUKO|Samjho|cybercrime\.gov\.in|[A-Za-z]+/g, (w) => {
+    if (!/^[A-Za-z]+$/.test(w) || /^(OTP|UPI|PIN|CVV|KYC|ATM|RUKO|Samjho)$/.test(w)) return w;
+    let out = "";
+    for (const ch of w.toLowerCase()) {
+      const c = ch.charCodeAt(0) - 97;
+      out += "aeiou".includes(ch) ? (out ? signs[c % signs.length] : cons[c % cons.length] + signs[c % signs.length]) : cons[(c * 7) % cons.length];
+    }
+    return out + (w.length > 5 ? signs[w.length % signs.length] : "");
+  });
+}
 const MARK = { "hi-IN": "हि", "mr-IN": "म", "bn-IN": "বা", "ta-IN": "த", "te-IN": "తె", "kn-IN": "ಕ", "pa-IN": "ਪੰ", "ml-IN": "മ", "od-IN": "ଓ" };
 
 function wavWith(meta, seconds = 0.6) {
@@ -83,8 +102,12 @@ http.createServer(async (req, res) => {
     if (j.source_language_code === "en-IN") {
       out = `${MARK[j.target_language_code] ?? "?"} ${j.input}`;
       // "lossy": a bad translator that drops "never"/"don't" and spells OTP out (tests the QA and glossary checks)
+      // "script": PSEUDO-LOCALISATION. Real letters of the target script at a realistic length
+      // (for font and overflow checks), not a translation. Back-translation returns the original.
+      if (state.translateFlaw === "script") { out = pseudo(j.input, j.target_language_code); pseudoBack.set(out, j.input); }
       if (state.translateFlaw === "lossy") out = out.replace(/\b(never|Never|don't|Don't) /g, "").replace(/\bOTP\b/g, "ஓடிபி");
     }
+    else if (j.target_language_code === "en-IN" && pseudoBack.has(j.input)) out = pseudoBack.get(j.input);
     else if (j.target_language_code === "en-IN") out = j.input.replace(new RegExp(`^${MARK[j.source_language_code] ?? "\\0"}\\s*`), "");
     return send(res, 200, { request_id: "sim", translated_text: out, source_language_code: j.source_language_code });
   }

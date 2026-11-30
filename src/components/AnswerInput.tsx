@@ -5,6 +5,7 @@
 // read and correct the text before submitting. Secret-looking numbers are hidden.
 
 import { useState } from "react";
+import { htmlLang } from "@/i18n/languages";
 import { AlertCircle, Loader2, Mic, Send, Square } from "lucide-react";
 import { useSettings } from "./SettingsProvider";
 import { MicStatus } from "./companion/MicStatus";
@@ -83,7 +84,7 @@ export function AnswerInput({
         value={value}
         placeholder={l.answerPlaceholder}
         onChange={(e) => setValue(e.target.value)}
-        lang={settings.language}
+        lang={htmlLang(settings.language)}
         disabled={disabled}
       />
       {voiceMode === "live" && <MicStatus listening={recorder.recording} analyser={recorder.analyser} />}

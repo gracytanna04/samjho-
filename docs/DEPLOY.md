@@ -66,27 +66,37 @@ node scripts/e2e/live-smoke.mjs https://samjho-xxxx.vercel.app        # judge pa
 
 No custom domain is set up. Changing the domain is your call. The `*.vercel.app` address works and has HTTPS, which phones need for the microphone.
 
-## Languages: what translation costs, and how to pay only once
+## Languages: one-time translation, then free (round 2)
 
-Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Punjabi, Malayalam and Odia are **machine translated** by
-Sarvam (`mayura:v1`) on the server, from the app's English. They show "Machine translated" in the menu and
-appear only when the site has a key. Nobody has reviewed them; do not call them tested.
+**Visitors never cause a Sarvam translation call.** The site serves only (1) lines frozen into the code,
+(2) safety lines locked by hand, otherwise (3) English. Safety lines (OTP/PIN/CVV warnings, 1930, cybercrime.gov.in,
+RUKO, the verdict and steps) are never machine-translated for display: until a person locks them, they show
+"English / Hindi" with the Gujarati/Hindi voice. Glossary words (OTP, UPI, PIN, CVV, KYC, ATM, 1930,
+cybercrime.gov.in, RUKO, Samjho) are never changed.
 
-- **Size:** about 72,000 English characters per language (32,000 for the screens, the rest lessons and
-  stories), about 644,000 for all 9. Measured by counting the app's own text, not from a Sarvam bill.
-- **Cost estimate:** roughly ₹1,300 for all 9, up to about ₹2,000 with retries. An estimate from public
-  pricing, not a real invoice: check your Sarvam dashboard after the first day.
-- **When it is spent:** a language is translated the first time someone opens it, and a lesson the first
-  time someone opens it in that language. Then the CDN keeps it for a year, so other visitors cost nothing.
-- **But a new deploy clears the CDN.** To avoid paying again, freeze the translations into the code once:
+The menu shows Gujarati first, English second, then a **"Preview languages (machine translated)"** group, only
+for languages that have been frozen. Choosing one plays: "This language is new. Ask a family member if anything is unclear."
 
-```
-node scripts/freeze-translations.mjs https://samjho-xxxx.vercel.app     # all 9; or: ... hi,ta
-git add src/i18n/extra/frozen.json && git commit -m "Freeze machine translations"   # then push (ask first)
-```
+### Run it once (asks for credit: get g's yes first)
 
-  Frozen lines cost nothing on later deploys. If an English line changes, only that line is translated again.
-- **Safety:** what a person types or says in these languages is redacted (OTP, PIN, card numbers removed),
-  translated to English, and judged by the same English safety rules.
-- **Tested here only with a fake Sarvam** (`scripts/e2e/languages.mjs`, 19/19). The real translation has not
-  been run yet; its quality is unknown until a native speaker checks it.
+1. In Vercel add `SAMJHO_ADMIN_TOKEN` (any random text, 16+ characters; never share it). Redeploy.
+2. See the size and price first (no spending): `node scripts/freeze-translations.mjs https://<site> hi,mr,ta --estimate`
+3. Run in order, with a hard stop (default ₹1,500). It stops **before** a step that could pass the limit, and resumes from
+   where it stopped if you run it again:
+   ```
+   SAMJHO_ADMIN_TOKEN=... node scripts/freeze-translations.mjs https://<site> hi,mr,ta --budget 1500
+   ```
+   The rest (bn, te, kn, pa, ml, od) only after a second yes.
+4. It writes `src/i18n/extra/frozen.json`, `docs/TRANSLATION_QA.md` (back-translation check: lines that lose a "never",
+   change a number or a glossary word fall back to English + Hindi), and a lock sheet per language in `docs/safety-lock/`.
+5. A person who reads that language ticks the safety lines that are right, then:
+   `node scripts/lock-safety.mjs hi --checked-by "Initials"`
+6. Commit frozen.json and locked.json, push (ask first), redeploy. Later deploys cost nothing; only changed English lines need a new run.
+
+**Estimate:** about 117,000–120,000 characters per language including the back-translation check
+(measured with the fake Sarvam in this sandbox), at ₹20 per 10,000 characters + 18% GST: **about ₹280–320 per language**,
+so about ₹900–1,000 for Hindi + Marathi + Tamil. An estimate from public pricing, not an invoice: check the Sarvam dashboard.
+Voice: Malayalam and Odia use `bulbul:v3`; the others `bulbul:v4-flash`.
+
+**Tested here only with a fake Sarvam** (`languages.mjs` 21/21, `budget.mjs` with pseudo-localised text). Real translation
+quality is unknown until the run above and a native speaker's check (`docs/CORE_REVIEW.csv`, Hindi/Tamil rows).

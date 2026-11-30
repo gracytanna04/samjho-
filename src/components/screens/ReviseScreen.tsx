@@ -3,6 +3,7 @@
 // Spaced repetition: due concepts come back on day 1, 3, 7 and 21.
 // Pass → next interval. Fail → short re-explanation, another question, review tomorrow.
 
+import { htmlLang } from "@/i18n/languages";
 import { toEngineText } from "@/lib/engineText";
 import { useState } from "react";
 import Link from "next/link";
@@ -57,7 +58,7 @@ function RecallSession({ conceptId, onClose }: { conceptId: ConceptId; onClose: 
     <section className="lesson-card recall" aria-live="polite">
       <p className="muted small">{l.recallTitle}</p>
       <h2 className="lesson-card__title">{pack.title}</h2>
-      <p className="teachback__question" lang={lang}>{q.question}</p>
+      <p className="teachback__question" lang={htmlLang(lang)}>{q.question}</p>
       <ListenButton text={q.question} compact />
 
       {(phase === "ask" || phase === "retry") && (
@@ -77,9 +78,9 @@ function RecallSession({ conceptId, onClose }: { conceptId: ConceptId; onClose: 
           <p className="feedback__headline feedback__headline--partial">{l.recallFailed}</p>
           <div className="feedback__block">
             <h3><Lightbulb size={18} aria-hidden="true" /> {l.recallReexplain}</h3>
-            <p lang={lang}>{pack.simple}</p>
-            {evaluation.misconceptions.map((m) => <p key={m.id} lang={lang}>{m.correction}</p>)}
-            {evaluation.missing.map((p) => <p key={p.id} lang={lang}><strong>{p.label}:</strong> {p.explainIfMissing}</p>)}
+            <p lang={htmlLang(lang)}>{pack.simple}</p>
+            {evaluation.misconceptions.map((m) => <p key={m.id} lang={htmlLang(lang)}>{m.correction}</p>)}
+            {evaluation.missing.map((p) => <p key={p.id} lang={htmlLang(lang)}><strong>{p.label}:</strong> {p.explainIfMissing}</p>)}
           </div>
           {daysToNext && <p className="next-review">{l.nextReviewIn(daysToNext)}</p>}
           <button
@@ -102,7 +103,7 @@ function RecallSession({ conceptId, onClose }: { conceptId: ConceptId; onClose: 
             {evaluation.verdict === "understood" ? l.resultUnderstood : l.resultPartial}
           </p>
           {evaluation.verdict !== "understood" &&
-            evaluation.missing.map((p) => <p key={p.id} lang={lang}><strong>{p.label}:</strong> {p.explainIfMissing}</p>)}
+            evaluation.missing.map((p) => <p key={p.id} lang={htmlLang(lang)}><strong>{p.label}:</strong> {p.explainIfMissing}</p>)}
           <button type="button" className="btn btn--primary" onClick={onClose}>{l.next}</button>
         </div>
       )}

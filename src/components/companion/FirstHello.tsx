@@ -7,6 +7,7 @@
 // be done later, also by voice.
 
 import Link from "next/link";
+import { htmlLang } from "@/i18n/languages";
 import { useEffect, useState } from "react";
 import { Mic, Play, Square } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
@@ -54,7 +55,7 @@ export function FirstHello() {
         <span>{playing ? e.helloPlaying : e.helloListen}</span>
       </button>
       {/* Always on screen (no jump when the voice check finishes); reading is optional. */}
-      <p className="hello-line" lang={settings.language}>{e.helloLine}</p>
+      <p className="hello-line" lang={htmlLang(settings.language)}>{e.helloLine}</p>
       {heard && voiceMode !== "live" && <p className="muted small">{e.helloDemoNote}</p>}
       <Link
         href="/talk"

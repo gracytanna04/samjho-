@@ -4,6 +4,7 @@
 // Keyboard: Enter/Space/ArrowDown opens, arrows move, Enter picks, Escape closes.
 
 import { useEffect, useId, useRef, useState } from "react";
+import { htmlLang } from "@/i18n/languages";
 import { Check, ChevronDown, Languages } from "lucide-react";
 import { availableLanguages, getLanguage, type LanguageCode } from "@/i18n/languages";
 import { getUiStrings } from "@/i18n/ui";
@@ -125,7 +126,7 @@ export function LanguageSwitcher() {
                 onClick={() => choose(lang.code)}
               >
                 <span className="lang__names">
-                  <span lang={lang.code}>{lang.nativeName}</span>
+                  <span lang={htmlLang(lang.code)}>{lang.nativeName}</span>
                   <span className="lang__english">{lang.englishName}</span>
                 </span>
                 {!lang.machine && !lang.nativeReviewed && lang.code !== "en" && (
@@ -138,7 +139,7 @@ export function LanguageSwitcher() {
         </ul>
       )}
       {note && note.code === settings.language && (
-        <p className="lang__note" role="status" lang={note.code}>
+        <p className="lang__note" role="status" lang={htmlLang(note.code)}>
           {note.text}
           <button type="button" className="lang__note-close" onClick={() => setNote(null)} aria-label={ELDER_STRINGS[settings.language].close}>
             ×

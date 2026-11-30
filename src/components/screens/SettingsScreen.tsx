@@ -9,7 +9,7 @@ import { ModeChip } from "../ui/ModeChip";
 import { useDevMode } from "../ui/useDevMode";
 import { useLearning } from "../LearningProvider";
 import { BackupCard } from "../BackupCard";
-import { plannedLanguages, availableLanguages } from "@/i18n/languages";
+import { plannedLanguages, availableLanguages, htmlLang } from "@/i18n/languages";
 import { deleteAllFamilyData } from "@/lib/familyStore";
 import Link from "next/link";
 import { BarChart3, Info, ShieldCheck } from "lucide-react";
@@ -59,7 +59,7 @@ export function SettingsScreen() {
           {availableLanguages().map((lang) => (
             <li key={lang.code}>
               <span className="lang-status__name">
-                <span lang={lang.code}>{lang.nativeName}</span>
+                <span lang={htmlLang(lang.code)}>{lang.nativeName}</span>
                 <span className="muted small">{lang.englishName}</span>
               </span>
               {lang.machine ? (
@@ -82,7 +82,7 @@ export function SettingsScreen() {
           {plannedLanguages().map((lang) => (
             <li key={lang.code}>
               <span className="lang-status__name">
-                <span lang={lang.code}>{lang.nativeName}</span>
+                <span lang={htmlLang(lang.code)}>{lang.nativeName}</span>
                 <span className="muted small">{lang.englishName}</span>
               </span>
               <span className="status-pill status-pill--new">{lang.phase}</span>

@@ -80,8 +80,13 @@
 
   .ruko {
     position: static;
+    flex: none; /* RUKO never shrinks or leaves the screen */
+    max-width: 52vw;
     box-shadow: 0 6px 16px rgba(16, 36, 58, 0.22);
   }
+
+  /* Long words at Huge text (any language) wrap inside the button instead of pushing RUKO off-screen. */
+  .sub { max-width: 7.5em; overflow-wrap: anywhere; line-height: 1.15; }
 }
 
 @media (prefers-reduced-motion: reduce) {

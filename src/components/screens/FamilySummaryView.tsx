@@ -3,6 +3,7 @@
 // Shows a family summary from the link's "#" part (never sent to a server).
 
 import { useEffect, useState } from "react";
+import { htmlLang } from "@/i18n/languages";
 import Link from "next/link";
 import { Users } from "lucide-react";
 import { readSummaryHash, type SummaryView } from "@/lib/familyLink";
@@ -23,7 +24,7 @@ export function FamilySummaryView() {
         <h1 className="card__title"><Users size={22} aria-hidden="true" /> {b.summaryTitle}</h1>
         {view === null ? null : view.ok ? (
           <>
-            <pre className="summary-text" lang={view.lang}>{view.text}</pre>
+            <pre className="summary-text" lang={htmlLang(view.lang)}>{view.text}</pre>
             <p className="muted small">{b.summaryExpires(new Date(view.expiresAt).toLocaleDateString(view.lang === "gu" ? "gu-IN" : "en-IN", { day: "numeric", month: "long" }))}</p>
             <p className="muted small">{b.summaryAbout}</p>
           </>

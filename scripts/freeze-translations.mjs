@@ -3,6 +3,7 @@
 // languages with Sarvam, checks every lesson and safety line by translating it back to English,
 // and saves the result into the code so later deploys pay ₹0 for translation.
 //
+//   node scripts/freeze-translations.mjs <url> [hi,mr,ta] --estimate      # free: characters and ₹ per language, no token
 //   SAMJHO_ADMIN_TOKEN=... node scripts/freeze-translations.mjs <url> [hi,mr,ta] [--budget 1500]
 //
 // - Stops BEFORE a part that could take spending past the ₹ budget (default ₹1,500), and prints
@@ -18,10 +19,29 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 const args = process.argv.slice(2);
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args.splice(i, 2)[1] : d; };
 const BUDGET = Number(flag("--budget", "1500"));
+const ESTIMATE = args.includes("--estimate");
+if (ESTIMATE) args.splice(args.indexOf("--estimate"), 1);
 const [base, only] = args;
 const TOKEN = process.env.SAMJHO_ADMIN_TOKEN ?? "";
+if (ESTIMATE && base) {
+  // Free: reads the English text from the site and prices it. Nothing is sent to Sarvam.
+  const rpc = (20 / 10_000) * 1.18;
+  const get0 = async (p) => (await fetch(new URL(p, base))).json();
+  const { parts } = await get0("/api/i18n/en?part=list");
+  let en = 0;
+  for (const part of parts) en += Object.values((await get0(`/api/i18n/en?part=${encodeURIComponent(part)}`)).leaves).join("").length;
+  // Typical ≈ 1.65 × English (forward + back-translation of lessons and safety lines; measured with the fake Sarvam).
+  // Worst case 3.3 × (every line also needs the glossary retry). The run stops before the --budget limit either way.
+  const langs = (only ?? "hi,mr,ta").split(",");
+  console.log(`English text: ${en.toLocaleString("en-IN")} characters.\n`);
+  console.log("| Language | Characters (typical) | ₹ typical | ₹ worst case |\n| --- | --- | --- | --- |");
+  for (const l of langs) console.log(`| ${l} | ${Math.round(en * 1.65).toLocaleString("en-IN")} | ₹${Math.round(en * 1.65 * rpc)} | ₹${Math.round(en * 3.3 * rpc)} |`);
+  console.log(`| **All ${langs.length}** | ${Math.round(en * 1.65 * langs.length).toLocaleString("en-IN")} | ₹${Math.round(en * 1.65 * rpc * langs.length)} | ₹${Math.round(en * 3.3 * rpc * langs.length)} |`);
+  console.log("\nAn estimate from public pricing (₹20 per 10,000 characters + 18% GST), not an invoice.");
+  process.exit(0);
+}
 if (!base || !TOKEN) {
-  console.error("Usage: SAMJHO_ADMIN_TOKEN=... node scripts/freeze-translations.mjs <url> [hi,mr,ta] [--budget 1500]");
+  console.error("Usage: SAMJHO_ADMIN_TOKEN=... node scripts/freeze-translations.mjs <url> [hi,mr,ta] [--budget 1500]   (or --estimate, free)");
   process.exit(2);
 }
 const RUPEES_PER_CHAR = (20 / 10_000) * 1.18;

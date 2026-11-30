@@ -122,7 +122,7 @@ export type SafetyStrings = {
 };
 
 const gu: SafetyStrings = {
-  title: "શંકાસ્પદ સ્થિતિ તપાસો",
+  title: "કોલ કે મેસેજ તપાસો",
   subtitle: "શું થયું તે બોલો અથવા લખો. સમજો ચેતવણીના સંકેતો અને સલામત પગલાં બતાવશે.",
   inputLabel: "શું થયું?",
   placeholder: "દા.ત. કોઈએ ફોન કરીને બેંકમાંથી બોલું છું કહી OTP માંગ્યો.",

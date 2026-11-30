@@ -4,6 +4,7 @@
 // toggle, a button to hear the Gujarati voice, and ONLY real evidence
 // (from consented study sessions; src/content/evidence.json).
 
+import { htmlLang } from "@/i18n/languages";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
@@ -54,7 +55,7 @@ export function DemoScreen() {
 
       <div className="demo__langs" role="group" aria-label={d.langTitle}>
         {demoLangs.map((l) => (
-          <button key={l.code} type="button" className={`demo__lang${settings.language === l.code ? " is-on" : ""}`} aria-pressed={settings.language === l.code} onClick={() => setLanguage(l.code)} lang={l.code}>
+          <button key={l.code} type="button" className={`demo__lang${settings.language === l.code ? " is-on" : ""}`} aria-pressed={settings.language === l.code} onClick={() => setLanguage(l.code)} lang={htmlLang(l.code)}>
             {l.nativeName}
           </button>
         ))}
