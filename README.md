@@ -1,6 +1,6 @@
 # Samjho: Understand Before You Trust
 
-**A voice-first app that teaches elders in India how digital banking works, and what to do when a call or message feels like a scam. Gujarati first.**
+**A voice-first app that teaches elders in India how digital banking works, and what to do when a call or message feels like a scam.
 
 Live link: being deployed (Vercel). Once it's live, open **`/demo`** on the site for a QR code and three guided 1-minute paths for judges.
 
