@@ -925,6 +925,9 @@ talk.send,Send,મોકલો,Talk screen,,draft,,84b984ee
 talk.heardYou,"This is what I heard. If it's wrong, say it again.",મેં આ સાંભળ્યું. ખોટું હોય તો ફરી બોલો.,Talk screen,,draft,,51f88c47
 talk.yes,"Yes, that's right","હા, બરાબર",Talk screen,,draft,,cf7ea036
 talk.yesWord,yes,હા,Talk screen,,draft,,58d68452
+talk.yesChip,Yes,હા,Talk screen,,draft,,58d68452
+talk.noChip,No,ના,Talk screen,,draft,,18e2ee03
+talk.noWord,no,ના,Talk screen,,draft,,18e2ee03
 talk.fix,Fix,સુધારો,Talk screen,,draft,,7343bd2e
 talk.fixLabel,Correct what happened,શું થયું તે સુધારીને લખો,Talk screen,,draft,,7edbc9fe
 talk.saveFix,Send correction,સુધારેલું મોકલો,Talk screen,,draft,,c3665804
