@@ -174,6 +174,9 @@ const MONEY_OFFER: Rule = [
   ["by mistake", "money"], ["by mistake", "credited"], ["by mistake", "transferred"], ["by mistake", "rupees"],
   ["ભૂલથી", "પૈસા"], ["ભૂલથી", "મોકલ્યા"], ["galti se", "paise"], ["galti se", "paisa"], ["bhool thi", "paisa"], ["bhulthi", "paisa"],
   ["investment", "double"], ["investment", "guaranteed"], ["investment", "profit"], ["investment", "telegram"], ["investment", "whatsapp"], ["રોકાણ", "ડબલ"],
+  // Investment "doubling" schemes (jury review): invest + double / get more back / a social-media tip.
+  ["invest*", "doubl*"], ["money", "doubl*"], ["invest*", "get", "back"], ["invest*", "facebook"], ["invest*", "telegram"],
+  ["invest*", "whatsapp"], ["invest*", "instagram"], ["રોકાણ", "વધારે"], ["પૈસા", "ડબલ"],
 ];
 const VIDEO_AUTHORITY: Rule = [
   ["video", "court"], ["video", "judge"], ["video", "cbi"], ["video", "officer"], ["video", "customs"],
@@ -205,6 +208,11 @@ const ROUTINE = w(
   "salary", "balance", "interest", "nominee", "locker", "statement", "payment", "loan", "savings", "withdrew", "withdraw", "deposited",
   "premium", "life certificate", "demand draft", "ifsc", "debit card",
   "હપ્તો", "હપ્તા", "પાસબુક", "ચેક", "એટીએમ", "પેન્શન", "પગાર", "બેલેન્સ", "વ્યાજ", "નોમિની", "લૉકર", "લોકર", "ફિક્સ્ડ ડિપોઝિટ", "લોન",
+);
+/** Family members: money a relative sent, that the person simply received, is ordinary (jury review). */
+const KIN = w(
+  "son", "daughter", "brother", "sister", "wife", "husband", "grandson", "granddaughter", "nephew", "niece", "son-in-law", "daughter-in-law",
+  "દીકરો", "દીકરા", "દીકરાએ", "દીકરી", "દીકરીએ", "ભાઈ", "ભાઈએ", "બહેન", "બહેને", "પતિ", "પત્ની", "પૌત્ર", "પૌત્રી", "beta", "beti", "bhai", "dikro", "dikri",
 );
 /** Words that show it was the person's own, planned banking. */
 const ROUTINE_SELF = w("my", "i", "મારો", "મારી", "મારું", "મારા", "મેં", "mera", "meri", "maru", "mari");
@@ -287,6 +295,18 @@ function handedOver(t: string[], verbs: Rule, softOk: boolean): boolean {
   }
   return false;
 }
+/** "Google Pay" is an app name, not "pay money" (jury review): join it into one token before the rules run. */
+function joinAppNames(t: string[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] === "google" && t[i + 1] === "pay") {
+      out.push("gpay");
+      i++;
+    } else out.push(t[i]);
+  }
+  return out;
+}
+
 const entryLen = (entry: string) => tokenize(entry).length || 1;
 
 /** Money already gone, or a secret already handed over. Deterministic; see the lexicons above. */
@@ -308,7 +328,7 @@ const SECRET_SIGNALS: SignalId[] = ["share_otp", "share_pin", "share_cvv_card", 
 export function analyseSituation(input: string, lang: SafetyLang): SafetyAssessment {
   const s = SAFETY_STRINGS[lang];
   const { text: redactedText, redacted } = redactSecrets(input);
-  const t = tokenize(redactedText);
+  const t = joinAppNames(tokenize(redactedText));
 
   const detected = new Set<SignalId>();
   const receiving = has(t, RECEIVING);
@@ -403,7 +423,10 @@ export function analyseSituation(input: string, lang: SafetyLang): SafetyAssessm
       detected.has(x as SignalId),
     );
   /** The person's own, ordinary banking, with no warning sign and nobody contacting them. */
-  const benignRoutine = !redFlag && !d("kyc_update") && !asking && !has(t, CHANNEL) && (has(t, BENIGN_PLACE) || (has(t, ROUTINE) && has(t, ROUTINE_SELF)));
+  const familyReceived = has(t, KIN) && receiving && has(t, ROUTINE_SELF);
+  const benignRoutine =
+    !redFlag && !d("kyc_update") && !asking && !has(t, CHANNEL) &&
+    (has(t, BENIGN_PLACE) || (has(t, ROUTINE) && has(t, ROUTINE_SELF)) || familyReceived);
 
   let level: SafetyLevel;
   if (

@@ -64,7 +64,7 @@ describe("safety rules: unknown is never low", () => {
     L.push("> `datasets/benign-regression.json`) was written by the team with Claude, in the style of real complaints, and the rules were");
     L.push("> checked and adjusted against it. That includes the 20 \"unseen\" scripts: the team has seen their results, and during the 30 Nov 2026");
     L.push("> audit fixes rules were added after seeing them (TRAI for `unseen-trai`; \"website\", \"pension office\" and \"court case will be filed\"");
-    L.push("> for `unseen-pension` and `unseen-traffic`). So these numbers show the rules do what we meant; they are **not** evidence");
+    L.push("> for `unseen-pension` and `unseen-traffic`; after the jury review, an \"invest + money doubles\" rule for `unseen-crypto`). So these numbers show the rules do what we meant; they are **not** evidence");
     L.push("> of how many real scams Samjho catches. The *held-out set* (`datasets/heldout/`) is written by outsiders and never used for tuning.", "");
     L.push("## Summary", "");
     const scamRows = rows.filter((r) => r.c.label === "scam");
