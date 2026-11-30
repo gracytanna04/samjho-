@@ -1,27 +1,51 @@
 # Samjho · સમજો: Understand Before You Trust
 
-A Gujarati-first, voice-first banking literacy and scam-safety companion for elders in India.
+**A voice-first app that teaches elders in India how digital banking works, and what to do when a call or message feels like a scam. Gujarati first.**
 
-**Live link:** not deployed yet (waiting for the owner's go-ahead; see [docs/DEPLOY.md](docs/DEPLOY.md)).
-Once live, open **`/demo`** on the site: it shows a QR code and three guided 1-minute paths for judges.
+Live link: being deployed (Vercel). Once it's live, open **`/demo`** on the site for a QR code and three guided 1-minute paths for judges.
 
-## In 30 seconds
+## Why
 
-You press one big button and ask, in Gujarati, "OTP એટલે શું?". Samjho explains it aloud in simple words, asks you to
-explain it back, and checks again after 3, 7 and 21 days so you remember. Got a strange call? Tell Samjho what happened and
-it gives calm, clear steps (hang up, never share the OTP, call your bank or 1930). A **RUKO** (stop) button on every screen
-stops everything. Whether something is risky is decided by fixed, tested rules, never by an AI guess. Your voice is never
-stored, progress stays on your phone, and there are no ads or trackers.
+Phone and UPI scams hit people who were never taught how OTPs, UPI PINs or KYC work: older people, and workers new to
+smartphones and digital payments. Most help is written in English and assumes you can read it. Samjho talks, in your language, and never asks you to read.
+
+## What it does
+
+- **Ask out loud.** Press one big button and ask "OTP એટલે શું?". Samjho explains it aloud in simple words.
+- **Teach-back.** It asks you to explain the idea in your own words, then checks again after 1, 3, 7 and 21 days.
+- **Check a call or message.** Describe what happened. You get one clear word (STOP / CAREFUL / UNSURE / NORMAL),
+  an icon and a colour, plus calm steps: hang up, never share the OTP, call your bank yourself, or 1930.
+  Risk is decided by fixed, tested rules, never by an AI guess.
+- **RUKO (stop).** A red button on every screen stops the audio and shows what to do right now.
+- **Family Voice.** A family member can record an encouraging message in their own voice. Real recordings only, never voice cloning.
+- **Works on cheap phones.** Large text up to "Huge", installs like an app, and saved lessons work offline.
 
 | Home | Voice lesson | Safety check | RUKO | My learning | Judge demo |
 | --- | --- | --- | --- | --- | --- |
 | ![Home](docs/screens/launch/home-360-gu.png) | ![Talk](docs/screens/launch/talk-360-gu.png) | ![Check](docs/screens/launch/check-360-en.png) | ![RUKO](docs/screens/launch/ruko-360-gu.png) | ![My learning](docs/screens/launch/my-learning-360-en.png) | ![Demo](docs/screens/launch/demo-360-en.png) |
 
-**Languages:** Gujarati first (native-speaker review in progress); English; 9 more languages in preview
-(machine translated, unreviewed; offered only after their one-time translation is frozen; safety lines stay in
-English + checked Hindi until a native reader locks them) (see [DEPLOY.md](docs/DEPLOY.md#languages-what-translation-costs-and-how-to-pay-only-once)).
-
 Screenshots at 360 px from the local build (Gujarati text is a draft until reviewed).
+
+## Languages
+
+Gujarati first (native-speaker review in progress, so it is still marked *draft*), English, and up to 9 more
+languages in **preview** (machine translated by Sarvam once, then frozen into the code). Safety lines (OTP/PIN warnings, 1930,
+the verdict and steps) are never shown machine-translated: until a native reader locks them, they appear in English plus
+checked Hindi. Voice comes from Sarvam (`bulbul`); Malayalam and Odia use `bulbul:v3`. See [DEPLOY.md](docs/DEPLOY.md).
+
+## Built with
+
+Next.js 16 (App Router) · React 19 · TypeScript · Sarvam AI (speech-to-text, text-to-speech, translation; key kept on the server only) ·
+Vitest + headless-Chrome test suites. No database, no accounts, no ads, no trackers.
+
+## Quick start
+
+```
+npm install
+npm run dev          # http://localhost:3000, demo mode (no key needed, sample questions instead of speech)
+```
+
+For the real voice, put `SARVAM_API_KEY=...` in `.env.local` (never commit it) and restart. Details below and in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Status (30 Nov 2026)
 
