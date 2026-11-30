@@ -163,7 +163,7 @@ for (const lang of ["gu", "en"]) {
   const p = await page({ lang: "en" });
   await p.goto(BASE + "/demo", { waitUntil: "networkidle0" });
   const ev = await p.$eval("[data-testid=demo-evidence]", (e) => e.innerText);
-  ok("E7 /demo with no sessions says testing is in progress, shows no numbers", ev.includes("Testing in progress") && !/\d+%/.test(ev), ev.replace(/\s+/g, " ").slice(0, 90));
+  ok("E7 /demo with no sessions says it is not tested with elders yet, shows no numbers", ev.includes("Not tested with elders yet") && !/\d+%/.test(ev), ev.replace(/\s+/g, " ").slice(0, 90));
   await p.ctx.close();
 }
 

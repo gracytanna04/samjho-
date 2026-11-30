@@ -1231,7 +1231,7 @@ demo.hearDemo,Demo mode: voice is off.,ડેમો મોડ: અવાજ બ�
 demo.langTitle,Language,ભાષા,Judge demo page,,draft,,92cacf4f
 demo.langStatus,Gujarati reviewed by native speakers; {2} more languages in preview (machine translated).,ગુજરાતી મૂળ ભાષીઓએ તપાસેલું; બીજી {2} ભાષાઓ પ્રિવ્યૂમાં (મશીન અનુવાદ).,Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,23cbaf55
 demo.evidenceTitle,Testing with elders,વડીલો સાથેની ચકાસણી,Judge demo page,,draft,,c797283c
-demo.evidencePending,Testing in progress — results by {1}.,ચકાસણી ચાલુ છે. પરિણામો {1} સુધીમાં.,Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,1db31e70
+demo.evidencePending,Not tested with elders yet. Planned by {1}.,હજી વડીલો સાથે ચકાસણી થઈ નથી. {1} સુધીમાં કરવાનું આયોજન છે.,Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,7e8a0571
 demo.evidenceSome,Tested with {1} elders (with consent),{1} વડીલો સાથે ચકાસણી (સંમતિ સાથે),Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,648e54eb
 demo.taskSuccess,Finished tasks without help,મદદ વગર કામ પૂરું કર્યું,Judge demo page,,draft,,25b32805
 demo.sus,"Comfort score (5 smiley questions, out of 100)","આરામ સ્કોર (5 સ્માઇલી પ્રશ્નો, 100 માંથી)",Judge demo page,,draft,,9e564f0b

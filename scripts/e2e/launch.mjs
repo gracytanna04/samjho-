@@ -78,7 +78,7 @@ async function typeTalk(p, s) {
   const btn = await p.$$eval(".demo__lang", (b) => b.map((x) => x.textContent));
   check("D5 language toggle offers English and Gujarati", btn.includes("English") && btn.includes("ગુજરાતી"), btn.join(" / "));
   const ev = await p.$eval('[data-testid="demo-evidence"]', (e) => e.innerText);
-  check("D6 evidence block makes no claims without real sessions", /Testing in progress/.test(ev) && !/\d+%/.test(ev), ev.replace(/\s+/g, " ").slice(0, 80));
+  check("D6 evidence block makes no claims without real sessions", /Not tested with elders yet/.test(ev) && !/\d+%/.test(ev), ev.replace(/\s+/g, " ").slice(0, 80));
   check("D7 no page errors", seen.errors.length === 0, seen.errors.join("; "));
   await ctx.close();
 }
