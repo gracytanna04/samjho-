@@ -127,7 +127,8 @@ export function CheckScreen() {
     runCheck(heard, { speak: true });
   }
 
-  const recorder = useRecorder({ onAutoStop: (blob) => void handleAudio(blob) });
+  // Sends by itself shortly after you stop talking (tapping the button still works).
+  const recorder = useRecorder({ endOfSpeech: true, onAutoStop: (blob) => void handleAudio(blob) });
 
   const stopEverything = useCallback(() => {
     abortRef.current?.abort();

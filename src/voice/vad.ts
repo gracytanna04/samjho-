@@ -14,6 +14,8 @@ export type VadOptions = {
   minThreshold?: number;
 };
 
+const MAX_THRESHOLD = 0.08;
+
 export type VadState = { speaking: boolean; speechMs: number; threshold: number };
 
 export function createSilenceDetector(opts: VadOptions = {}) {
@@ -44,8 +46,12 @@ export function createSilenceDetector(opts: VadOptions = {}) {
         return false;
       }
       if (noise.length) {
-        const avg = noise.reduce((a, b) => a + b, 0) / noise.length;
-        threshold = Math.max(minThreshold, avg * 2.5);
+        // Use the quietest readings (people often start talking straight away, and that
+        // speech must not be mistaken for background noise), and cap the threshold so
+        // normal speech always counts as speech, even in a noisy room.
+        const sorted = [...noise].sort((a, b) => a - b);
+        const quiet = sorted[Math.floor(sorted.length * 0.25)] ?? sorted[0];
+        threshold = Math.min(MAX_THRESHOLD, Math.max(minThreshold, quiet * 2.5));
         noise = [];
       }
       if (rms >= threshold) {

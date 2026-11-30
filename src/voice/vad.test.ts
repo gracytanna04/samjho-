@@ -54,3 +54,15 @@ describe("end-of-speech detection", () => {
     expect(rmsOf(wave)).toBeGreaterThan(0.9);
   });
 });
+
+describe("talking straight away", () => {
+  it("still stops when speech starts during the noise check", async () => {
+    const { createSilenceDetector } = await import("./vad");
+    const d = createSilenceDetector();
+    let t = 0, stopped: number | null = null;
+    const feed = (rms: number, ms: number) => { for (let i = 0; i < ms; i += 50) { t += 50; if (d.update(rms, t) && stopped === null) stopped = t; } };
+    feed(0.25, 1500); // speaking from the very first moment
+    feed(0.005, 2000);
+    expect(stopped).not.toBeNull();
+  });
+});
