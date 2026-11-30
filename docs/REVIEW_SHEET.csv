@@ -1302,6 +1302,12 @@ elder.familyPhoneSaved,Number saved.,નંબર સચવાઈ ગયો.,"Co
 elder.familyPhoneRemove,Remove number,નંબર કાઢો,"Comfort controls, menu, Where am I? (core path)",,draft,,1aa32dbf
 elder.familyPhoneInvalid,Please type a 10-digit mobile number.,કૃપા કરીને 10 આંકડાનો મોબાઇલ નંબર લખો.,"Comfort controls, menu, Where am I? (core path)",,draft,,2433d900
 elder.familyNameLabel,"Who to call (for example, son)",કોને ફોન કરવો (જેમ કે દીકરો),"Comfort controls, menu, Where am I? (core path)",,draft,,f45e1ea5
+elder.bankPhone,Bank helpline number,બેંકનો હેલ્પલાઇન નંબર,"Comfort controls, menu, Where am I? (core path)",,draft,,86c7fae6
+elder.bankPhoneHint,Copy it from your passbook or the back of your card. Never use a number from a message or a caller.,તમારી પાસબુક કે કાર્ડની પાછળથી નંબર જોઈને લખો. કોઈ મેસેજ કે ફોનમાં આપેલો નંબર ન લખો.,"Comfort controls, menu, Where am I? (core path)",,draft,,9720d247
+elder.bankPhoneInvalid,Please type the number from your passbook or card (8 to 13 digits).,પાસબુક કે કાર્ડ પરનો નંબર લખો (8 થી 13 આંકડા).,"Comfort controls, menu, Where am I? (core path)",,draft,,ebe6d6d2
+elder.callBank,Call my bank,મારી બેંકને ફોન કરો,"Comfort controls, menu, Where am I? (core path)",,draft,,25d5fa56
+elder.addBank,Add your bank's number,બેંકનો નંબર ઉમેરો,"Comfort controls, menu, Where am I? (core path)",,draft,,e6dd4de5
+elder.addFamily,Add a family number,પરિવારનો નંબર ઉમેરો,"Comfort controls, menu, Where am I? (core path)",,draft,,475c4363
 elder.saidSlower,"Okay, I'll speak more slowly now.","બરાબર, હવે હું ધીમે બોલીશ.","Comfort controls, menu, Where am I? (core path)",,draft,,5a638ca3
 elder.saidNormal,"Okay, I'll speak at normal speed now.","બરાબર, હવે હું સામાન્ય ઝડપે બોલીશ.","Comfort controls, menu, Where am I? (core path)",,draft,,5cb3b68e
 elder.saidBigger,"Okay, I made the text bigger.","બરાબર, અક્ષર મોટા કર્યા.","Comfort controls, menu, Where am I? (core path)",,draft,,25854b38

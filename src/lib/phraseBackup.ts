@@ -47,9 +47,10 @@ async function keyFrom(phrase: string, salt: Uint8Array): Promise<CryptoKey> {
 }
 
 export async function encryptBackup(settings: Settings, progress: Progress, now: Date, phrase: string): Promise<string> {
-  const { familyPhone: _p, familyName: _n, ...safeSettings } = settings;
+  const { familyPhone: _p, familyName: _n, bankPhone: _b, ...safeSettings } = settings;
   void _p;
   void _n;
+  void _b;
   const plain = new TextEncoder().encode(buildBackup(safeSettings as Settings, progress, now));
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));

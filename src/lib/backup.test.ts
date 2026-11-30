@@ -85,12 +85,14 @@ describe("6-word recovery phrase backup", () => {
   it("round-trips with the right phrase, fails with the wrong one, and never includes the family number", async () => {
     const p = recordTeachBack(emptyProgress(), "otp", { verdict: "understood", missingPointIds: [], misconceptionIds: [] }, now);
     const phrase = "apple banana basket bell bicycle bird";
-    const text = await encryptBackup({ ...DEFAULT_SETTINGS, language: "en", familyPhone: "9876543210", familyName: "Son" }, p, now, phrase);
+    const text = await encryptBackup({ ...DEFAULT_SETTINGS, language: "en", familyPhone: "9876543210", familyName: "Son", bankPhone: "18001234567" }, p, now, phrase);
     expect(text.startsWith("SAMJHO1:")).toBe(true);
     expect(text).not.toContain("9876543210");
     const ok = await decryptBackup(`Here is my backup: ${text}`, "Apple Banana Basket Bell Bicycle Bird");
     expect(ok && typeof ok === "object" && ok.learned).toBe(1);
     expect(ok && typeof ok === "object" && ok.settings.familyPhone).toBeUndefined();
+    expect(text).not.toContain("18001234567");
+    expect(ok && typeof ok === "object" && ok.settings.bankPhone).toBeUndefined();
     expect(await decryptBackup(text, "apple banana basket bell bicycle bread")).toBe("bad_phrase");
     expect(await decryptBackup("hello", phrase)).toBe("bad_text");
   });

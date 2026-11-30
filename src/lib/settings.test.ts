@@ -9,6 +9,7 @@ import {
   type KeyValueStorage,
   SPEECH_RATE_VALUE,
   cleanPhone,
+  cleanBankPhone,
 } from "./settings";
 
 /** A fake localStorage that lives in memory, just for tests. */
@@ -85,5 +86,16 @@ describe("elder comfort settings", () => {
     expect(cleanPhone("1234567890")).toBeNull();
     expect(parseSettings(JSON.stringify({ familyPhone: "abc" })).familyPhone).toBeUndefined();
     expect(parseSettings(JSON.stringify({ familyPhone: "9876543210", familyName: "Beta 123" })).familyName).toBe("Beta");
+  });
+  it("accepts a bank helpline (toll-free, landline or mobile) for Call my bank (P1.7)", () => {
+    expect(cleanBankPhone("1800 1234 567")).toBe("18001234567");
+    expect(cleanBankPhone("1860-500-1234")).toBe("18605001234");
+    expect(cleanBankPhone("022 2345 6789")).toBe("02223456789");
+    expect(cleanBankPhone("+91 98765 43210")).toBe("9876543210");
+    expect(cleanBankPhone("1930")).toBeNull(); // too short to be a bank number
+    expect(cleanBankPhone("call me")).toBeNull();
+    expect(cleanBankPhone("1800 123 456 789 012")).toBeNull();
+    expect(parseSettings(JSON.stringify({ bankPhone: "1800 1234 567" })).bankPhone).toBe("18001234567");
+    expect(parseSettings(JSON.stringify({ bankPhone: "abc" })).bankPhone).toBeUndefined();
   });
 });

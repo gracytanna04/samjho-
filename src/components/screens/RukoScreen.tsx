@@ -7,7 +7,8 @@
 import { htmlLang } from "@/i18n/languages";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Ban, Globe, Hand, Home, Link2Off, Loader2, Phone, PhoneOff, ShieldCheck, Square, Volume2, Info } from "lucide-react";
+import { Ban, Globe, Hand, Home, Landmark, Link2Off, Loader2, Phone, PhoneOff, ShieldCheck, Square, Users, Volume2, Info } from "lucide-react";
+import { getElderStrings } from "@/i18n/elder";
 import { useSettings } from "../SettingsProvider";
 import { SafetyArt } from "../illustrations";
 import { SAFETY_STRINGS, type SafetyLang } from "@/i18n/safety";
@@ -23,6 +24,7 @@ export function RukoScreen() {
   const { t, settings, voiceMode } = useSettings();
   const lang: SafetyLang = settings.language;
   const s = SAFETY_STRINGS[lang];
+  const e = getElderStrings(lang);
   const playback = useAudioPlayback();
   const [error, setError] = useState<SpeechErrorCode | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -111,6 +113,27 @@ export function RukoScreen() {
             </li>
           ))}
         </ol>
+        {/* One tap to the numbers the person saved themselves. Samjho never dials by itself. */}
+        <div className={styles.calls}>
+          {settings.bankPhone ? (
+            <a href={`tel:${settings.bankPhone}`} className={styles.callBtn} data-testid="ruko-call-bank">
+              <Landmark size={22} aria-hidden="true" /> {e.callBank}
+            </a>
+          ) : (
+            <Link href="/settings#comfort" className={styles.callAdd} data-testid="ruko-add-bank">
+              <Landmark size={22} aria-hidden="true" /> {e.addBank}
+            </Link>
+          )}
+          {settings.familyPhone ? (
+            <a href={`tel:${settings.familyPhone}`} className={styles.callBtn} data-testid="ruko-call-family">
+              <Users size={22} aria-hidden="true" /> {e.lostCallFamily(settings.familyName || e.familyWord)}
+            </a>
+          ) : (
+            <Link href="/settings#comfort" className={styles.callAdd} data-testid="ruko-add-family">
+              <Users size={22} aria-hidden="true" /> {e.addFamily}
+            </Link>
+          )}
+        </div>
         <SourcesList sources={stepSources(["no_secrets", "no_approve", "hang_up", "no_links_apps", "call_bank"])} />
       </section>
 

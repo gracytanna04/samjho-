@@ -207,3 +207,40 @@
 :global(.safety-zone) .limits {
   color: #d6dee8;
 }
+
+.calls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.6rem;
+}
+
+.callBtn,
+.callAdd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 56px;
+  padding: 0.5rem 1rem;
+  border-radius: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+}
+
+.callBtn {
+  background: #10243a;
+  color: #fff;
+}
+
+.callAdd {
+  border: 1.5px dashed #9aa8b6;
+  color: #10243a;
+  background: #fff;
+}
+
+.callBtn:focus-visible,
+.callAdd:focus-visible {
+  outline: 3px solid var(--marigold);
+  outline-offset: 3px;
+}
