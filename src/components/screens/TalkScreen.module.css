@@ -222,3 +222,17 @@
   .orbTalking::after, .orbListening::after, .orbTalking .orbCore, .bubble,
   .mic_LISTENING::before, .mic_LISTENING::after, .mic_SPEAKING::before, .hearHello { animation: none; }
 }
+
+/* ---------- High-risk alert: the screen turns red ---------- */
+.alertZone { background: radial-gradient(140% 90% at 50% 0%, #8f1f1f 0%, #5e1414 55%, #3d0d0d 100%) !important; }
+.alertRuko {
+  display: flex; align-items: center; gap: 0.9rem; padding: 1rem 1.2rem; border-radius: 22px;
+  background: #fff; color: #8f1f1f; text-decoration: none; font-size: 1.15rem; line-height: 1.3;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.25), 0 16px 40px rgba(0, 0, 0, 0.35);
+  animation: alertPulse 1.6s ease-in-out infinite;
+}
+.alertRuko strong { display: block; font-size: 1.25rem; }
+.alertSub { display: block; font-weight: 700; color: #5e1414; }
+@keyframes alertPulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(255,255,255,0.25), 0 16px 40px rgba(0,0,0,0.35); } 50% { box-shadow: 0 0 0 12px rgba(255,255,255,0.1), 0 16px 40px rgba(0,0,0,0.35); } }
+@media (prefers-reduced-motion: reduce) { .alertRuko { animation: none; } }
+:global(.safety-zone) .title, :global(.safety-zone) .intro { color: #fff; }

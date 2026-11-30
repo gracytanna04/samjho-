@@ -304,11 +304,14 @@ export function startLesson(ctx: ConvContext, conceptId: ConceptId): Result {
     [
       { role: "samjho", text: pack.simple, kind: "explanation", level: "simple" },
       { role: "samjho", text: `${s.analogyIntro} ${pack.analogy}`, kind: "explanation", level: "analogy" },
+      // A real-life example (a short story about someone like the listener), so it never feels generic.
+      ...(pack.story ? [{ role: "samjho" as const, text: `${s.storyIntro} ${pack.story}`, kind: "explanation" as const, level: "story" as const }] : []),
       { role: "samjho", text: `${s.teachBackIntro} ${question.text}`, kind: "question", level: "teachback" },
     ],
     [
       { type: "levelSeen", conceptId, style: "simple" },
       { type: "levelSeen", conceptId, style: "analogy" },
+      ...(pack.story ? [{ type: "levelSeen" as const, conceptId, style: "story" as const }] : []),
     ],
   );
 }

@@ -17,8 +17,9 @@ export type VadOptions = {
 export type VadState = { speaking: boolean; speechMs: number; threshold: number };
 
 export function createSilenceDetector(opts: VadOptions = {}) {
-  // 2.5 s of quiet before stopping: older speakers often pause to think mid-sentence.
-  const silenceMs = opts.silenceMs ?? 2500;
+  // 1.5 s of quiet before stopping: quick replies, yet room for a short pause to think.
+  // (Was 2.5 s, which made every answer feel slow.) Tapping the mic still stops at once.
+  const silenceMs = opts.silenceMs ?? 1500;
   const minSpeechMs = opts.minSpeechMs ?? 400;
   const calibrationMs = opts.calibrationMs ?? 300;
   const minThreshold = opts.minThreshold ?? 0.02;

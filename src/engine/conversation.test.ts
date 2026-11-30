@@ -58,16 +58,18 @@ describe("detectCommand", () => {
 describe("Gujarati OTP lesson", () => {
   const pack = getPack("otp", "gu");
 
-  it("starts with simple, analogy and a teach-back question", () => {
+  it("starts with simple, analogy, a real-life story and a teach-back question", () => {
     const r = respond(gu(), { text: "મને OTP સમજાવો" }, noDue);
-    expect(r.turns).toHaveLength(3);
+    expect(r.turns).toHaveLength(4);
     expect(r.turns[0].text).toBe(pack.simple);
     expect(r.turns[1].text).toContain(pack.analogy);
-    expect(r.turns[2].kind).toBe("question");
-    expect(r.turns[2].text).toContain(pack.teachBack.question);
+    expect(r.turns[2].text).toContain(pack.story);
+    expect(r.turns[3].kind).toBe("question");
+    expect(r.turns[3].text).toContain(pack.teachBack.question);
     expect(r.effects).toEqual([
       { type: "levelSeen", conceptId: "otp", style: "simple" },
       { type: "levelSeen", conceptId: "otp", style: "analogy" },
+      { type: "levelSeen", conceptId: "otp", style: "story" },
     ]);
     expect(r.ctx.mode).toBe("learning");
     expect(r.ctx.step).toBe("teachback");

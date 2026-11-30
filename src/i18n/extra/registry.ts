@@ -68,6 +68,12 @@ export function loadLanguage(code: LanguageCode): Promise<void> {
       .then((b) => {
         bundles[code] = b;
         bump();
+        // Fetch every lesson and story right away (they are frozen on the server, so this is
+        // free and fast), so a lesson never starts in English while its translation is on the way.
+        void import("./sources").then((m) => {
+          for (const id of m.PACK_IDS) requestPart(code, `pack:${id}`);
+          for (const id of m.STORY_IDS) requestPart(code, `story:${id}`);
+        });
       })
       .finally(() => loading.delete(key));
     loading.set(key, p);

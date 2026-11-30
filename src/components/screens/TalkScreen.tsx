@@ -25,7 +25,8 @@ import { useCompanion } from "../CompanionProvider";
 import { Waveform } from "../ui/Waveform";
 import { MicStatus } from "../companion/MicStatus";
 import { getCompanionStrings } from "@/i18n/companion";
-import { RUKO_EVENT } from "../GlobalRuko";
+import { RUKO_EVENT, triggerRuko } from "../GlobalRuko";
+import { isLoaded } from "@/i18n/extra/registry";
 import { useRecorder } from "@/hooks/useRecorder";
 import { useConversationEffects } from "@/hooks/useConversationEffects";
 import { useAudioPlayback } from "@/hooks/useAudioPlayback";
@@ -72,6 +73,8 @@ export function TalkScreen() {
   const cs = getCompanionStrings(lang);
   const safetyStrings = SAFETY_STRINGS[lang];
   const live = voiceMode === "live";
+  // Hindi (and other extra languages) load their text first; start talking only once it's here.
+  const langReady = isLoaded(language);
 
   const [voice, dispatch] = useReducer(nextVoiceState, "IDLE" as VoiceState);
   const [errorCode, setErrorCode] = useState<SpeechErrorCode | null>(null);
@@ -250,13 +253,13 @@ export function TalkScreen() {
   // Start once progress is loaded; restart when the language changes.
   // Deep links: /talk?learn=otp, /talk?mode=revise, /talk?mode=safety
   useEffect(() => {
-    if (!learning.loaded || !companionLoaded) return;
+    if (!learning.loaded || !companionLoaded || !langReady) return;
     const q = new URLSearchParams(window.location.search);
     const learn = q.get("learn");
     // eslint-disable-next-line react-hooks/set-state-in-effect -- starts the conversation once data is ready
     begin({ learn: learn && getConcept(learn) ? (learn as ConceptId) : undefined, mode: q.get("mode") ?? undefined });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run on load and on language change only
-  }, [learning.loaded, companionLoaded, lang]);
+  }, [learning.loaded, companionLoaded, lang, langReady]);
 
   // Global RUKO: cancel recording, requests and speech.
   useEffect(() => {
@@ -381,12 +384,25 @@ export function TalkScreen() {
   const analyser = voice === "LISTENING" ? recorder.analyser : voice === "SPEAKING" ? playback.analyser : null;
   const statusText = voice === "ERROR" && errorCode ? speechErrorMessage(errorCode, t) : s.states[voice];
   const lastSamjhoId = [...messages].reverse().find((m) => m.role === "samjho")?.id;
+  // Samjho just judged what you described as HIGH RISK: the whole screen turns red with a big RUKO.
+  // Stays red until you say something new (or start a new conversation).
+  const lastYouIdx = messages.map((m) => m.role).lastIndexOf("you");
+  const highRisk = messages.slice(lastYouIdx + 1).some((m) => m.role === "samjho" && m.turn.safety?.level === "high_risk");
   const due = learning.loaded ? summariseProgress(learning.progress, learning.now()).dueIds : [];
 
   return (
-    <div className={mode === "safety" ? "safety-zone safety-zone--talk" : undefined} data-mode={mode}>
+    <div className={mode === "safety" || highRisk ? `safety-zone safety-zone--talk${highRisk ? ` ${styles.alertZone}` : ""}` : undefined} data-mode={mode} data-alert={highRisk ? "high" : undefined}>
     <main className={`page page--narrow ${styles.page}`}>
-      {mode === "safety" && <p className="safety-calm" data-testid="safety-calm">{cs.safetyCalm}</p>}
+      {(mode === "safety" || highRisk) && <p className="safety-calm" data-testid="safety-calm">{cs.safetyCalm}</p>}
+      {highRisk && (
+        <Link href="/ruko" className={styles.alertRuko} data-testid="talk-alert-ruko" onClick={() => triggerRuko()}>
+          <ShieldAlert size={30} aria-hidden="true" />
+          <span>
+            <strong>{safetyStrings.levelHigh}</strong>
+            <span className={styles.alertSub}>{safetyStrings.ruko} · {safetyStrings.rukoTitle}</span>
+          </span>
+        </Link>
+      )}
       <header className={styles.head}>
         <div className={styles.hero}>
           <span className={`${styles.orb} ${speaking ? styles.orbTalking : ""} ${voice === "LISTENING" ? styles.orbListening : ""}`} aria-hidden="true">

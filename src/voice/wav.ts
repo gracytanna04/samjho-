@@ -1,5 +1,4 @@
-// Turn any recording the browser makes (Safari: mp4/aac, Chrome: webm/opus)
-// into a small 16 kHz mono WAV before upload. Sarvam reads WAV everywhere,
+// Turn Safari's recordings (mp4/aac) into a small 16 kHz mono WAV before upload. Sarvam reads WAV everywhere,
 // so a browser's odd container can no longer break speech-to-text.
 // Runs only in the browser, in memory. Nothing is stored.
 
@@ -52,7 +51,9 @@ export function toMono16k(channels: Float32Array[], rate: number): Float32Array 
 
 /** Best effort: returns a WAV, or the original blob if this browser can't decode it. */
 export async function recordingToWav(blob: Blob): Promise<Blob> {
-  if (blob.type.startsWith("audio/wav")) return blob;
+  // Chrome/Android record WebM/Ogg Opus, which Sarvam reads fine and which is ~10x smaller
+  // than WAV (faster upload on mobile data). Only Safari's MP4/AAC gets converted.
+  if (blob.type.startsWith("audio/wav") || /webm|ogg/.test(blob.type)) return blob;
   const w = typeof window === "undefined" ? undefined : (window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext });
   const Ctx = w?.AudioContext ?? w?.webkitAudioContext;
   if (!Ctx) return blob;
