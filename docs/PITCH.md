@@ -14,7 +14,7 @@ A RUKO (stop) button on every screen stops everything and shows calm next steps,
 **What's unique**
 
 - **Gujarati-first voice.** Built for Gujarati speech, with Sarvam's Indian-language voices, not English with translation.
-- **Deterministic safety rules.** Whether something is risky is decided by fixed, tested rules, never by an AI guess. AI only helps with listening and speaking.
+- **Deterministic safety rules.** Whether something is risky is decided by fixed rules (tested on sets the team wrote; an outside test set is being prepared), never by an AI guess. AI only helps with listening and speaking.
 - **Teach-back and spaced revision.** People explain each idea in their own words, and Samjho checks again after 3, 7 and 21 days. That builds memory, not just exposure.
 - **Privacy by design.** Voice is never stored. Progress stays on the phone. No ads, no trackers, no accounts. OTP/PIN/card digits are hidden before anything leaves the phone.
 

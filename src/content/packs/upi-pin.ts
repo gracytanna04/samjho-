@@ -39,7 +39,10 @@ export const upiPinPack: Record<"gu" | "en", ConceptPack> = {
           id: "pays",
           label: "PIN પૈસા મોકલવાની મંજૂરી આપે છે",
           required: true,
-          keywords: [["પૈસા મોકલ"], ["ચૂકવ"], ["પેમેન્ટ"], ["મંજૂરી"], ["ખાતામાંથી"], ["પૈસા જાય"], ["પૈસા જવા"], ["payment"], ["paisa moklva"], ["paisa mokal"]],
+          keywords: [
+            ["પૈસા મોકલ"], ["પૈસા ચૂકવ"], ["પેમેન્ટ થાય"], ["ચૂકવવા"], ["ચૂકવતી"], ["પેમેન્ટ કર"], ["પેમેન્ટ માટે"], ["મંજૂરી", "પૈસા"], ["ખાતામાંથી", "જાય"],
+            ["ખાતામાંથી", "નીકળ"], ["પૈસા જાય"], ["પૈસા જવા"], ["payment માટે"], ["paisa moklva"], ["paisa mokal"],
+          ],
           explainIfMissing:
             "PIN નાખતાં જ પૈસા તમારા ખાતામાંથી નીકળી જાય છે. એટલે PIN એ 'પૈસા મોકલો' બટન છે.",
         },
@@ -58,7 +61,7 @@ export const upiPinPack: Record<"gu" | "en", ConceptPack> = {
           id: "secret",
           label: "PIN ગુપ્ત રાખવો",
           required: false,
-          keywords: [["ગુપ્ત"], ["કોઈને ન"], ["કોઈને નહીં"], ["કોઈને પણ નહીં"], ["ન કહ"], ["નહીં કહ"], ["gupt"], ["koi ne na"]],
+          keywords: [["ગુપ્ત રાખ"], ["ગુપ્ત છે"], ["કોઈને ન"], ["કોઈને નહીં"], ["કોઈને પણ નહીં"], ["ન કહ"], ["નહીં કહ"], ["gupt rakh"], ["koi ne na"]],
           explainIfMissing: "PIN તમારા ATM કાર્ડના PIN જેવો જ ગુપ્ત છે. ફક્ત તમને ખબર હોવી જોઈએ.",
         },
       ],
@@ -107,6 +110,7 @@ export const upiPinPack: Record<"gu" | "en", ConceptPack> = {
     ],
     voiceAnswer:
       "UPI PIN તમારા ખાતામાંથી પૈસા મોકલવાની મંજૂરી આપે છે. પૈસા મેળવવા માટે PIN ક્યારેય જરૂરી નથી. તમારો PIN ગુપ્ત રાખો, અને કોઈના કહેવાથી ક્યારેય દાખલ ન કરો.",
+    lastChecked: null,
     reviewed: false,
     reviewStatus: "draft",
   },
@@ -146,7 +150,12 @@ export const upiPinPack: Record<"gu" | "en", ConceptPack> = {
           id: "pays",
           label: "The PIN approves sending money",
           required: true,
-          keywords: [["send"], ["pay"], ["approve"], ["authoris"], ["authoriz"], ["leav"], ["going out"], ["goes out"], ["money out"]],
+          // Verb-object pairs or phrases only (audit Task 4).
+          keywords: [
+            ["send money"], ["sending money"], ["to send"], ["when i pay"], ["when you pay"], ["pay someone"], ["pay money"], ["to pay"],
+            ["for paying"], ["approve", "payment"], ["approve", "sending"], ["authoris", "payment"], ["authoriz", "payment"], ["money leaves"],
+            ["leaves my account"], ["leaves the account"], ["approve", "sent"], ["money being sent"], ["sent from my account"], ["going out"], ["goes out"], ["money out"], ["i pay"], ["paying someone"], ["paisa send"], ["pay karne"], ["pay karva"], ["send karva"],
+          ],
           explainIfMissing: "The moment you enter your PIN, money leaves your account. The PIN is your 'send money' button.",
         },
         {
@@ -156,6 +165,7 @@ export const upiPinPack: Record<"gu" | "en", ConceptPack> = {
           keywords: [
             ["receiv", "never"], ["receiv", "don't need"], ["receiv", "do not need"], ["receiv", "no pin"], ["receiv", "not need"],
             ["receiv", "not required"], ["receiv", "doesn't need"], ["receiv", "isn't needed"], ["get money", "never"], ["get paid", "never"],
+            ["coming to you", "no pin"], ["money is coming", "no pin"], ["money comes", "no pin"], ["get money", "no pin"], ["receiv", "no need"],
           ],
           explainIfMissing:
             "When money comes to you, you don't have to do anything. Anyone saying 'enter your PIN to receive money' is lying.",
@@ -164,7 +174,7 @@ export const upiPinPack: Record<"gu" | "en", ConceptPack> = {
           id: "secret",
           label: "Keep the PIN secret",
           required: false,
-          keywords: [["secret"], ["never share"], ["don't share"], ["never tell"], ["don't tell"], ["only i"], ["only me"]],
+          keywords: [["keep", "secret"], ["it secret"], ["is secret"], ["never share"], ["don't share"], ["never tell"], ["don't tell"], ["only i"], ["only me"]],
           explainIfMissing: "Your UPI PIN is as private as your ATM PIN. Only you should know it.",
         },
       ],
@@ -213,6 +223,7 @@ export const upiPinPack: Record<"gu" | "en", ConceptPack> = {
     ],
     voiceAnswer:
       "Your UPI PIN approves money leaving your account. You never need it to receive money. Keep it secret, and never enter it just because someone asked you to.",
+    lastChecked: null,
     reviewed: false,
     reviewStatus: "draft",
   },

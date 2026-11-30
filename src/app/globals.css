@@ -1226,7 +1226,7 @@ html[data-text-size="huge"] .screen-header__icon { display: none; }
 
 /* Calm safety colour shift: cream → navy. "This is serious now", but calm. */
 .safety-zone { background: var(--navy); color: var(--white); min-height: 100vh; }
-.safety-zone .page > .back-link { background: rgba(255,255,255,0.08); color: var(--white); border-color: rgba(255,255,255,0.25); }
+.safety-zone .page > .back-link, .safety-zone .page > div > .back-link { background: rgba(255,255,255,0.08); color: var(--white); border-color: rgba(255,255,255,0.25); }
 .safety-zone .card, .safety-zone .disclosure { color: var(--ink-warm); }
 .safety-zone .note { color: #d6dee8; }
 .safety-zone .card .note { color: var(--muted); }

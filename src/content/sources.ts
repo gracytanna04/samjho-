@@ -47,6 +47,8 @@ export const STEP_SOURCES: Record<StepId, SourceId[]> = {
   no_agency_money: ["cybercrime"],
   official_number: ["rbi_kehta_hai"],
   loan_registered: ["sachet", "rbi"],
+  keep_evidence: ["cybercrime"],
+  change_secret: ["rbi_kehta_hai"],
 };
 
 /** Sources for each lesson's safety notes. */

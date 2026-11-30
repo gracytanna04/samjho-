@@ -1,0 +1,950 @@
+{
+  "note": "SYNTHETIC ordinary banking and everyday sentences. Written by Claude on 30 Nov 2026 during the audit fixes, BEFORE the word-boundary rules were changed, as a false-alarm regression set. This is a tuning set: the rules were checked against it, so it is not evidence about unseen text. None may score high_risk; at most 5% may score suspicious (src/engine/safetyAudit.test.ts).",
+  "cases": [
+    {
+      "id": "benign-001",
+      "lang": "en",
+      "text": "Is online shopping safe for me?"
+    },
+    {
+      "id": "benign-002",
+      "lang": "en",
+      "text": "What is happiness"
+    },
+    {
+      "id": "benign-003",
+      "lang": "en",
+      "text": "what is a spinning wheel"
+    },
+    {
+      "id": "benign-004",
+      "lang": "en",
+      "text": "My EMI installment was deducted on time"
+    },
+    {
+      "id": "benign-005",
+      "lang": "en",
+      "text": "My home loan got approved by the branch manager"
+    },
+    {
+      "id": "benign-006",
+      "lang": "en",
+      "text": "I want to confirm my first payment"
+    },
+    {
+      "id": "benign-007",
+      "lang": "en",
+      "text": "I scanned the vegetable shop QR and entered my PIN to pay"
+    },
+    {
+      "id": "benign-008",
+      "lang": "en",
+      "text": "I went to the branch to open a fixed deposit"
+    },
+    {
+      "id": "benign-009",
+      "lang": "en",
+      "text": "I want to file an FIR for theft"
+    },
+    {
+      "id": "benign-010",
+      "lang": "en",
+      "text": "How do I check my account balance?"
+    },
+    {
+      "id": "benign-011",
+      "lang": "en",
+      "text": "My pension was credited this morning"
+    },
+    {
+      "id": "benign-012",
+      "lang": "en",
+      "text": "I withdrew cash from the ATM near my house"
+    },
+    {
+      "id": "benign-013",
+      "lang": "en",
+      "text": "How do I update my passbook?"
+    },
+    {
+      "id": "benign-014",
+      "lang": "en",
+      "text": "I want to open a savings account for my granddaughter"
+    },
+    {
+      "id": "benign-015",
+      "lang": "en",
+      "text": "What is the interest rate on a fixed deposit?"
+    },
+    {
+      "id": "benign-016",
+      "lang": "en",
+      "text": "My salary came into my account yesterday"
+    },
+    {
+      "id": "benign-017",
+      "lang": "en",
+      "text": "I paid my electricity bill at the counter"
+    },
+    {
+      "id": "benign-018",
+      "lang": "en",
+      "text": "How much interest will I get on my recurring deposit?"
+    },
+    {
+      "id": "benign-019",
+      "lang": "en",
+      "text": "I gave a cheque to my landlord for the rent"
+    },
+    {
+      "id": "benign-020",
+      "lang": "en",
+      "text": "Can I add my wife as a nominee?"
+    },
+    {
+      "id": "benign-021",
+      "lang": "en",
+      "text": "I went to the bank to get a new cheque book"
+    },
+    {
+      "id": "benign-022",
+      "lang": "en",
+      "text": "My debit card expires next month, will the bank send a new one?"
+    },
+    {
+      "id": "benign-023",
+      "lang": "en",
+      "text": "What time does the bank branch open on Saturday?"
+    },
+    {
+      "id": "benign-024",
+      "lang": "en",
+      "text": "I want to learn how to use UPI"
+    },
+    {
+      "id": "benign-025",
+      "lang": "en",
+      "text": "How do I see my mini statement?"
+    },
+    {
+      "id": "benign-026",
+      "lang": "en",
+      "text": "I deposited cash at the branch counter"
+    },
+    {
+      "id": "benign-027",
+      "lang": "en",
+      "text": "My daughter set up mobile banking for me"
+    },
+    {
+      "id": "benign-028",
+      "lang": "en",
+      "text": "Which documents do I need to open an account?"
+    },
+    {
+      "id": "benign-029",
+      "lang": "en",
+      "text": "I want to close my old account at the branch"
+    },
+    {
+      "id": "benign-030",
+      "lang": "en",
+      "text": "I need to get my passbook printed"
+    },
+    {
+      "id": "benign-031",
+      "lang": "en",
+      "text": "What is a nominee?"
+    },
+    {
+      "id": "benign-032",
+      "lang": "en",
+      "text": "How do I change my mobile number at the branch?"
+    },
+    {
+      "id": "benign-033",
+      "lang": "en",
+      "text": "I bought medicines and paid with my card"
+    },
+    {
+      "id": "benign-034",
+      "lang": "en",
+      "text": "I paid the milkman in cash today"
+    },
+    {
+      "id": "benign-035",
+      "lang": "en",
+      "text": "My grandson is teaching me to use the phone"
+    },
+    {
+      "id": "benign-036",
+      "lang": "en",
+      "text": "What is the difference between savings and current account?"
+    },
+    {
+      "id": "benign-037",
+      "lang": "en",
+      "text": "I want to apply for a senior citizen savings scheme"
+    },
+    {
+      "id": "benign-038",
+      "lang": "en",
+      "text": "My fixed deposit matured last week"
+    },
+    {
+      "id": "benign-039",
+      "lang": "en",
+      "text": "I renewed my fixed deposit for one more year"
+    },
+    {
+      "id": "benign-040",
+      "lang": "en",
+      "text": "I took a printout of my bank statement"
+    },
+    {
+      "id": "benign-041",
+      "lang": "en",
+      "text": "My gas subsidy came into my account"
+    },
+    {
+      "id": "benign-042",
+      "lang": "en",
+      "text": "How do I book a train ticket?"
+    },
+    {
+      "id": "benign-043",
+      "lang": "en",
+      "text": "I visited my bank manager to discuss a loan"
+    },
+    {
+      "id": "benign-044",
+      "lang": "en",
+      "text": "I went to the post office to send a letter"
+    },
+    {
+      "id": "benign-045",
+      "lang": "en",
+      "text": "What is the best way to save money every month?"
+    },
+    {
+      "id": "benign-046",
+      "lang": "en",
+      "text": "I want to buy gold for my daughter's wedding"
+    },
+    {
+      "id": "benign-047",
+      "lang": "en",
+      "text": "How do I use the ATM to check balance?"
+    },
+    {
+      "id": "benign-048",
+      "lang": "en",
+      "text": "My son pays my phone bill every month"
+    },
+    {
+      "id": "benign-049",
+      "lang": "en",
+      "text": "I recharged my phone at the shop"
+    },
+    {
+      "id": "benign-050",
+      "lang": "en",
+      "text": "The shopkeeper gave me change in coins"
+    },
+    {
+      "id": "benign-051",
+      "lang": "en",
+      "text": "I want to start a monthly SIP in a mutual fund"
+    },
+    {
+      "id": "benign-052",
+      "lang": "en",
+      "text": "What is a credit score?"
+    },
+    {
+      "id": "benign-053",
+      "lang": "en",
+      "text": "Is it safe to keep money in a fixed deposit?"
+    },
+    {
+      "id": "benign-054",
+      "lang": "en",
+      "text": "I read the newspaper every morning"
+    },
+    {
+      "id": "benign-055",
+      "lang": "en",
+      "text": "My neighbour helped me fill the deposit slip"
+    },
+    {
+      "id": "benign-056",
+      "lang": "en",
+      "text": "I collected my pension slip from the bank"
+    },
+    {
+      "id": "benign-057",
+      "lang": "en",
+      "text": "How do I register for net banking at the branch?"
+    },
+    {
+      "id": "benign-058",
+      "lang": "en",
+      "text": "My account statement shows the interest added"
+    },
+    {
+      "id": "benign-059",
+      "lang": "en",
+      "text": "I am going to the temple tomorrow"
+    },
+    {
+      "id": "benign-060",
+      "lang": "en",
+      "text": "I paid school fees for my grandson at the school office"
+    },
+    {
+      "id": "benign-061",
+      "lang": "en",
+      "text": "My bank sends me an SMS when my pension is credited"
+    },
+    {
+      "id": "benign-062",
+      "lang": "en",
+      "text": "I like to walk in the park every evening"
+    },
+    {
+      "id": "benign-063",
+      "lang": "en",
+      "text": "Can you teach me what a cheque is?"
+    },
+    {
+      "id": "benign-064",
+      "lang": "en",
+      "text": "I want to know how a debit card works"
+    },
+    {
+      "id": "benign-065",
+      "lang": "en",
+      "text": "My husband and I have a joint account"
+    },
+    {
+      "id": "benign-066",
+      "lang": "en",
+      "text": "I want to transfer my account to another branch"
+    },
+    {
+      "id": "benign-067",
+      "lang": "en",
+      "text": "My locker rent was taken from my account as usual"
+    },
+    {
+      "id": "benign-068",
+      "lang": "en",
+      "text": "How do I fill a withdrawal slip?"
+    },
+    {
+      "id": "benign-069",
+      "lang": "en",
+      "text": "What is RTGS and NEFT?"
+    },
+    {
+      "id": "benign-070",
+      "lang": "en",
+      "text": "I set up auto debit for my insurance premium at the branch"
+    },
+    {
+      "id": "benign-071",
+      "lang": "en",
+      "text": "My insurance premium was paid on time"
+    },
+    {
+      "id": "benign-072",
+      "lang": "en",
+      "text": "I collected my new ATM card from the branch"
+    },
+    {
+      "id": "benign-073",
+      "lang": "en",
+      "text": "The bank changed my debit card because of the chip"
+    },
+    {
+      "id": "benign-074",
+      "lang": "en",
+      "text": "I wanted to know about the Atal Pension Yojana"
+    },
+    {
+      "id": "benign-075",
+      "lang": "en",
+      "text": "My Aadhaar is linked to my bank account at the branch"
+    },
+    {
+      "id": "benign-076",
+      "lang": "en",
+      "text": "I updated my address in the passbook at the branch"
+    },
+    {
+      "id": "benign-077",
+      "lang": "en",
+      "text": "I paid for groceries using UPI at the kirana store"
+    },
+    {
+      "id": "benign-078",
+      "lang": "en",
+      "text": "I paid the auto driver by scanning his QR"
+    },
+    {
+      "id": "benign-079",
+      "lang": "en",
+      "text": "My son transferred money to my account for my medicines"
+    },
+    {
+      "id": "benign-080",
+      "lang": "en",
+      "text": "My daughter sent me 2000 rupees for Diwali"
+    },
+    {
+      "id": "benign-081",
+      "lang": "en",
+      "text": "I received my pension on the first of the month"
+    },
+    {
+      "id": "benign-082",
+      "lang": "en",
+      "text": "How long does a cheque take to clear?"
+    },
+    {
+      "id": "benign-083",
+      "lang": "en",
+      "text": "I want to stop a cheque that I wrote by mistake"
+    },
+    {
+      "id": "benign-084",
+      "lang": "en",
+      "text": "Can I withdraw money from any ATM?"
+    },
+    {
+      "id": "benign-085",
+      "lang": "en",
+      "text": "What should I do if the ATM does not give cash?"
+    },
+    {
+      "id": "benign-086",
+      "lang": "en",
+      "text": "I am planning a trip to Dwarka with my family"
+    },
+    {
+      "id": "benign-087",
+      "lang": "en",
+      "text": "I want to keep my jewellery in a bank locker"
+    },
+    {
+      "id": "benign-088",
+      "lang": "en",
+      "text": "My doctor appointment is on Monday"
+    },
+    {
+      "id": "benign-089",
+      "lang": "en",
+      "text": "The bank is closed on the second Saturday"
+    },
+    {
+      "id": "benign-090",
+      "lang": "en",
+      "text": "I filled the form for a new passbook"
+    },
+    {
+      "id": "benign-091",
+      "lang": "en",
+      "text": "My pension certificate was submitted at the branch"
+    },
+    {
+      "id": "benign-092",
+      "lang": "en",
+      "text": "I submitted my life certificate at the bank"
+    },
+    {
+      "id": "benign-093",
+      "lang": "en",
+      "text": "What is a life certificate for pensioners?"
+    },
+    {
+      "id": "benign-094",
+      "lang": "en",
+      "text": "How do I get a demand draft?"
+    },
+    {
+      "id": "benign-095",
+      "lang": "en",
+      "text": "I made a demand draft for my grandson's college"
+    },
+    {
+      "id": "benign-096",
+      "lang": "en",
+      "text": "My bank gave me a new passbook"
+    },
+    {
+      "id": "benign-097",
+      "lang": "en",
+      "text": "I like watching cricket on TV"
+    },
+    {
+      "id": "benign-098",
+      "lang": "en",
+      "text": "The vegetable seller accepts UPI now"
+    },
+    {
+      "id": "benign-099",
+      "lang": "en",
+      "text": "I paid the chemist through Google Pay"
+    },
+    {
+      "id": "benign-100",
+      "lang": "en",
+      "text": "I paid my house tax at the municipal office"
+    },
+    {
+      "id": "benign-101",
+      "lang": "en",
+      "text": "My water bill is due next week"
+    },
+    {
+      "id": "benign-102",
+      "lang": "en",
+      "text": "I want to save for my medical expenses"
+    },
+    {
+      "id": "benign-103",
+      "lang": "en",
+      "text": "What does the word interest mean in banking?"
+    },
+    {
+      "id": "benign-104",
+      "lang": "en",
+      "text": "I learned how to check my balance on the bank app"
+    },
+    {
+      "id": "benign-105",
+      "lang": "en",
+      "text": "My son installed the official bank app for me from the Play Store and showed me how to log in"
+    },
+    {
+      "id": "benign-106",
+      "lang": "en",
+      "text": "How do I know my IFSC code?"
+    },
+    {
+      "id": "benign-107",
+      "lang": "en",
+      "text": "The IFSC code is printed on my cheque book"
+    },
+    {
+      "id": "benign-108",
+      "lang": "en",
+      "text": "I asked the bank clerk about the fixed deposit rates"
+    },
+    {
+      "id": "benign-109",
+      "lang": "en",
+      "text": "The branch manager explained the loan process to me"
+    },
+    {
+      "id": "benign-110",
+      "lang": "en",
+      "text": "I called my daughter to tell her I reached home"
+    },
+    {
+      "id": "benign-111",
+      "lang": "en",
+      "text": "My friend told me about a good savings scheme at the post office"
+    },
+    {
+      "id": "benign-112",
+      "lang": "en",
+      "text": "I want to open a recurring deposit at the post office"
+    },
+    {
+      "id": "benign-113",
+      "lang": "en",
+      "text": "My bank account was opened in 1985"
+    },
+    {
+      "id": "benign-114",
+      "lang": "en",
+      "text": "I paid my credit card bill in full"
+    },
+    {
+      "id": "benign-115",
+      "lang": "en",
+      "text": "I got a receipt for my cash deposit"
+    },
+    {
+      "id": "benign-116",
+      "lang": "en",
+      "text": "I want to increase my ATM withdrawal limit at the branch"
+    },
+    {
+      "id": "benign-117",
+      "lang": "en",
+      "text": "My grandson bought a new phone for me"
+    },
+    {
+      "id": "benign-118",
+      "lang": "en",
+      "text": "I bought a train ticket at the station counter"
+    },
+    {
+      "id": "benign-119",
+      "lang": "en",
+      "text": "How do I write the amount in words on a cheque?"
+    },
+    {
+      "id": "benign-120",
+      "lang": "en",
+      "text": "I want to learn about savings for old age"
+    },
+    {
+      "id": "benign-121",
+      "lang": "en",
+      "text": "The bank sent a letter about my fixed deposit maturity"
+    },
+    {
+      "id": "benign-122",
+      "lang": "en",
+      "text": "I signed the form at the bank for my nominee"
+    },
+    {
+      "id": "benign-123",
+      "lang": "en",
+      "text": "My pension increased this year"
+    },
+    {
+      "id": "benign-124",
+      "lang": "en",
+      "text": "I have two accounts in different banks"
+    },
+    {
+      "id": "benign-125",
+      "lang": "en",
+      "text": "How do I check if my cheque has cleared?"
+    },
+    {
+      "id": "benign-126",
+      "lang": "en",
+      "text": "I gave my old passbook back to the bank"
+    },
+    {
+      "id": "benign-127",
+      "lang": "en",
+      "text": "I counted the cash at the counter before leaving"
+    },
+    {
+      "id": "benign-128",
+      "lang": "en",
+      "text": "I want to know my account number"
+    },
+    {
+      "id": "benign-129",
+      "lang": "en",
+      "text": "My account number is written in my passbook"
+    },
+    {
+      "id": "benign-130",
+      "lang": "en",
+      "text": "What is a savings account?"
+    },
+    {
+      "id": "benign-131",
+      "lang": "en",
+      "text": "The bank charged a small fee for the new cheque book as written in the passbook"
+    },
+    {
+      "id": "benign-132",
+      "lang": "en",
+      "text": "I visited the branch to update my signature"
+    },
+    {
+      "id": "benign-133",
+      "lang": "en",
+      "text": "I like making tea for my family in the morning"
+    },
+    {
+      "id": "benign-134",
+      "lang": "en",
+      "text": "I want to understand my bank statement"
+    },
+    {
+      "id": "benign-135",
+      "lang": "en",
+      "text": "What is a bank locker?"
+    },
+    {
+      "id": "benign-136",
+      "lang": "en",
+      "text": "I went to the ATM with my son"
+    },
+    {
+      "id": "benign-137",
+      "lang": "en",
+      "text": "I use my debit card at the petrol pump"
+    },
+    {
+      "id": "benign-138",
+      "lang": "en",
+      "text": "I paid the restaurant bill with my card"
+    },
+    {
+      "id": "benign-139",
+      "lang": "en",
+      "text": "My daughter booked my flight tickets"
+    },
+    {
+      "id": "benign-140",
+      "lang": "en",
+      "text": "I collected cash from the bank for the wedding"
+    },
+    {
+      "id": "benign-141",
+      "lang": "en",
+      "text": "The bank gave me interest on my savings"
+    },
+    {
+      "id": "benign-142",
+      "lang": "en",
+      "text": "How does a fixed deposit work?"
+    },
+    {
+      "id": "benign-143",
+      "lang": "en",
+      "text": "I am happy with my bank's service"
+    },
+    {
+      "id": "benign-144",
+      "lang": "en",
+      "text": "I want to teach my wife how to use the ATM"
+    },
+    {
+      "id": "benign-145",
+      "lang": "en",
+      "text": "The festival is next week and I am buying sweets"
+    },
+    {
+      "id": "benign-146",
+      "lang": "en",
+      "text": "I planted tulsi in my garden"
+    },
+    {
+      "id": "benign-147",
+      "lang": "en",
+      "text": "What should I keep in mind when I go to the ATM?"
+    },
+    {
+      "id": "benign-148",
+      "lang": "en",
+      "text": "How can I keep my money safe?"
+    },
+    {
+      "id": "benign-149",
+      "lang": "en",
+      "text": "I want to learn about OTP"
+    },
+    {
+      "id": "benign-150",
+      "lang": "en",
+      "text": "What is a UPI PIN?"
+    },
+    {
+      "id": "benign-151",
+      "lang": "en",
+      "text": "Tell me about KYC"
+    },
+    {
+      "id": "benign-152",
+      "lang": "en",
+      "text": "What is a QR code?"
+    },
+    {
+      "id": "benign-153",
+      "lang": "en",
+      "text": "My cheque was deposited in the branch drop box"
+    },
+    {
+      "id": "benign-154",
+      "lang": "en",
+      "text": "I went to the bank to get my passbook updated and had tea with the clerk"
+    },
+    {
+      "id": "benign-155",
+      "lang": "en",
+      "text": "My son opened a fixed deposit for me"
+    },
+    {
+      "id": "benign-156",
+      "lang": "en",
+      "text": "I am confused about the different types of loans"
+    },
+    {
+      "id": "benign-157",
+      "lang": "en",
+      "text": "My first payment on the new phone EMI went through"
+    },
+    {
+      "id": "benign-158",
+      "lang": "en",
+      "text": "The pharmacy accepted my debit card"
+    },
+    {
+      "id": "benign-159",
+      "lang": "en",
+      "text": "I keep my passbook in the cupboard"
+    },
+    {
+      "id": "benign-160",
+      "lang": "gu",
+      "text": "બેંકમાં જઈને પાસબુક અપડેટ કરાવી"
+    },
+    {
+      "id": "benign-161",
+      "lang": "gu",
+      "text": "મારું પેન્શન આજે ખાતામાં જમા થયું"
+    },
+    {
+      "id": "benign-162",
+      "lang": "gu",
+      "text": "મેં એટીએમમાંથી પૈસા ઉપાડ્યા"
+    },
+    {
+      "id": "benign-163",
+      "lang": "gu",
+      "text": "બેંકની શાખામાં ફિક્સ્ડ ડિપોઝિટ ખોલાવી"
+    },
+    {
+      "id": "benign-164",
+      "lang": "gu",
+      "text": "મારી લોન બેંકમાં મંજૂર થઈ ગઈ"
+    },
+    {
+      "id": "benign-165",
+      "lang": "gu",
+      "text": "શાકવાળાનો QR સ્કેન કરીને મેં પૈસા ચૂકવ્યા"
+    },
+    {
+      "id": "benign-166",
+      "lang": "gu",
+      "text": "મારો હપ્તો સમયસર કપાઈ ગયો"
+    },
+    {
+      "id": "benign-167",
+      "lang": "gu",
+      "text": "ખાતાનું બેલેન્સ કેવી રીતે જોવું?"
+    },
+    {
+      "id": "benign-168",
+      "lang": "gu",
+      "text": "મારા દીકરાએ દવા માટે પૈસા મોકલ્યા"
+    },
+    {
+      "id": "benign-169",
+      "lang": "gu",
+      "text": "બેંક શનિવારે ક્યારે ખૂલે છે?"
+    },
+    {
+      "id": "benign-170",
+      "lang": "gu",
+      "text": "મારે નવી ચેકબુક જોઈએ છે"
+    },
+    {
+      "id": "benign-171",
+      "lang": "gu",
+      "text": "મેં લાઇટ બિલ કાઉન્ટર પર ભર્યું"
+    },
+    {
+      "id": "benign-172",
+      "lang": "gu",
+      "text": "મારી પત્નીને નોમિની બનાવવી છે"
+    },
+    {
+      "id": "benign-173",
+      "lang": "gu",
+      "text": "પાસબુકમાં વ્યાજ જમા થયું છે"
+    },
+    {
+      "id": "benign-174",
+      "lang": "gu",
+      "text": "હું રોજ સવારે મંદિરે જાઉં છું"
+    },
+    {
+      "id": "benign-175",
+      "lang": "gu",
+      "text": "ફિક્સ્ડ ડિપોઝિટ પર કેટલું વ્યાજ મળે?"
+    },
+    {
+      "id": "benign-176",
+      "lang": "gu",
+      "text": "મારે UPI શીખવું છે"
+    },
+    {
+      "id": "benign-177",
+      "lang": "gu",
+      "text": "મેં કરિયાણાની દુકાને UPI થી પૈસા ચૂકવ્યા"
+    },
+    {
+      "id": "benign-178",
+      "lang": "gu",
+      "text": "બેંકમાં જઈને મોબાઇલ નંબર બદલાવ્યો"
+    },
+    {
+      "id": "benign-179",
+      "lang": "gu",
+      "text": "મારો પગાર ખાતામાં આવી ગયો"
+    },
+    {
+      "id": "benign-180",
+      "lang": "gu",
+      "text": "હું પૌત્ર સાથે બગીચામાં ફરવા ગયો"
+    },
+    {
+      "id": "benign-181",
+      "lang": "gu",
+      "text": "મેં બેંકમાં લાઇફ સર્ટિફિકેટ જમા કરાવ્યું"
+    },
+    {
+      "id": "benign-182",
+      "lang": "gu",
+      "text": "ચેક ક્લિયર થતાં કેટલો સમય લાગે?"
+    },
+    {
+      "id": "benign-183",
+      "lang": "gu",
+      "text": "મારી દીકરીએ દિવાળી માટે પૈસા મોકલ્યા"
+    },
+    {
+      "id": "benign-184",
+      "lang": "gu",
+      "text": "OTP એટલે શું?"
+    },
+    {
+      "id": "benign-185",
+      "lang": "gu",
+      "text": "બેંકના મેનેજરે લોન વિશે સમજાવ્યું"
+    },
+    {
+      "id": "benign-186",
+      "lang": "gu",
+      "text": "મેં શાખામાં જઈને KYC કરાવ્યું"
+    },
+    {
+      "id": "benign-187",
+      "lang": "gu",
+      "text": "હું દર મહિને પોસ્ટ ઓફિસમાં બચત કરું છું"
+    },
+    {
+      "id": "benign-188",
+      "lang": "gu",
+      "text": "પેટ્રોલ પંપ પર કાર્ડથી પૈસા ભર્યા"
+    },
+    {
+      "id": "benign-189",
+      "lang": "gu",
+      "text": "મારે બેંક લૉકર લેવું છે"
+    }
+  ]
+}

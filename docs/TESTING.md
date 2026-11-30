@@ -80,8 +80,8 @@ Last results: journeys 29/29, voice 34/34, family 6/6, M4 20/20, companion 43/43
 | What | How | Result | Real or simulated |
 | --- | --- | --- | --- |
 | Unit tests | `npx vitest run` | 688 passed, 3 skipped | real code, no network |
-| Layered grader | `WRITE_REPORTS=1 npx vitest run src/engine/grader.test.ts` → [GRADER_REPORT.md](GRADER_REPORT.md) | 780 answers, 0 unsafe passes, recall 93.5% | **synthetic answers we wrote** |
-| Safety check | `WRITE_REPORTS=1 npx vitest run src/engine/safetySet.test.ts` → [SAFETY_REPORT.md](SAFETY_REPORT.md) | 80 scripts, 0 scams rated safe or low, 0 false alarms | **synthetic scripts we wrote** |
+| Layered grader | `WRITE_REPORTS=1 npx vitest run src/engine/grader.test.ts` → [GRADER_REPORT.md](GRADER_REPORT.md) | 780 answers, 0 unsafe passes, recall 93.5% (tuning set: written alongside the rules) | **synthetic answers we wrote** |
+| Safety check | `WRITE_REPORTS=1 npx vitest run src/engine/safetySet.test.ts` → [SAFETY_REPORT.md](SAFETY_REPORT.md) | 80 scripts, 0 scams rated safe or low, 0 false alarms (tuning set: written alongside the rules; no held-out result yet) | **synthetic scripts we wrote** |
 | Elder UX at 360×640 | `node scripts/e2e/elder.mjs` (preview build, port 3101) | 34/34: header ≤ 56 px on 7 pages at Large and Huge, first open Listen + mic above the fold, comfort settings, Where am I?, Undo after 12 s, golden rules, /demo honesty | headless Chrome, Sarvam simulated |
 | Journeys, voice, family, m4, companion, live-keys, launch, qa, live-smoke | `scripts/e2e/*.mjs` | 29/29, 34/34, 6/6, 20/20, 44/45, 25/25, 31/31, 69 combos 0 issues, 9/9 | headless Chrome, Sarvam simulated |
 | Speed | Lighthouse + applied Slow 4G → [PERFORMANCE.md](PERFORMANCE.md) | first paint 0.73 s; interactive 3.1 s (target 1.8 s not met) | lab, same machine |
@@ -111,3 +111,19 @@ Tamil letters at a realistic length, not real words. To reproduce: `POST /__mock
 `frozen.json`, `locked.json` and `safety-candidates.json` to `{}` before committing** (never commit test translations).
 
 Manual only (can't be emulated): audio after the screen locks, a real install prompt, a real microphone. See `DEVICE_TEST.md`.
+
+## Audit fixes (30 Nov 2026)
+
+The 30 Nov jury-style audit found that the safety check and the grader failed simple adversarial inputs. Fixes and their
+regression tests: `src/engine/safetyAudit.test.ts`, `src/engine/graderAudit.test.ts`, the Task 2 cases at the end of
+`src/engine/conversation.test.ts`, and the Task 7 cases at the end of `src/lib/redact.test.ts`.
+
+| What | How | Result | Real or simulated |
+| --- | --- | --- | --- |
+| Ordinary sentences (false alarms) | `src/engine/safetyAudit.test.ts` on `datasets/benign-regression.json` | 189 sentences: 0 high risk, 0 suspicious | **tuning set** (written by Claude with the fix) |
+| Grader | `WRITE_REPORTS=1 npx vitest run src/engine/grader.test.ts` | 780 answers, 0 unsafe passes, recall 92.9% | **tuning set** |
+| Safety check | `WRITE_REPORTS=1 npx vitest run src/engine/safetySet.test.ts` | 59/60 scams at least suspicious, 0 rated normal | **tuning set** |
+| Held-out sets | `npm run eval:heldout` | **not run: no outsider-written cases yet** | — |
+
+Before/after outputs for every audit acceptance input: `scripts/audit/*.probe.ts`
+(`PROBE_OUT=out.txt npx vitest run --config scripts/audit/vitest.audit.mts scripts/audit/probe-safety.probe.ts`).

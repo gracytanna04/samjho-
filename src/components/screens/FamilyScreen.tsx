@@ -177,18 +177,19 @@ export function FamilyScreen() {
   }
 
   // ----- Report -----
-  const summary = family.reportSharingEnabled
+  const reportInput = family.reportSharingEnabled
     ? (() => {
         const s = summariseProgress(progress, now());
         // Only concepts that are fully learned go in the report.
         const learned = CONCEPTS.flatMap((c) => {
           const e = progress.concepts[c.id];
           if (!e || e.status !== "learned" || !e.learnedAt || !e.nextReviewAt) return [];
-          return [{ id: c.id, title: c.text[lang].title, learnedAt: e.learnedAt, nextReviewAt: e.nextReviewAt }];
+          return [{ id: c.id, title: c.text[reportLang].title, learnedAt: e.learnedAt, nextReviewAt: e.nextReviewAt }];
         });
-        return buildFamilyReport({ learned, dueCount: s.due }, reportLang, now());
+        return { learned, dueCount: s.due };
       })()
-    : "";
+    : null;
+  const summary = reportInput ? buildFamilyReport(reportInput, reportLang, now()) : "";
 
   async function copyReport() {
     try {
@@ -201,7 +202,8 @@ export function FamilyScreen() {
 
   const [link, setLink] = useState("");
   async function makeLink() {
-    const url = buildSummaryLink(window.location.origin, summary, reportLang, now());
+    if (!reportInput) return;
+    const url = buildSummaryLink(window.location.origin, reportInput, reportLang, now());
     setLink(url);
     try {
       await navigator.clipboard.writeText(url);

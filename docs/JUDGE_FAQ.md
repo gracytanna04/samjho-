@@ -23,7 +23,7 @@ so until reviews are done the live site opens in English while the Gujarati voic
 "Gujarati first (native-speaker review in progress); 9 more languages in preview." The preview languages (Hindi,
 Marathi, Bengali, Tamil, Telugu, Kannada, Punjabi, Malayalam, Odia) are machine translated by Sarvam once, checked
 automatically by translating back to English, and frozen. The safety lines (promise, RUKO, verdicts, steps, 1930,
-golden rules) are never machine-translated for display: they stay in English (+ checked Hindi) until a person who
+golden rules) are never machine-translated for display: they stay in English until a person who
 reads the language signs them off. See
 [LANGUAGE_REPORT.md](LANGUAGE_REPORT.md) (currently "not run yet": it needs a real key).
 
@@ -54,5 +54,5 @@ scripts we wrote, not real calls.
 **How does it grade an explanation without saying "correct" to a dangerous answer?**
 A layered grader ([GRADER_REPORT.md](GRADER_REPORT.md)): it normalises the text, checks for "not / never / don't", spots answers that
 contradict themselves, and always fails an answer that says it's fine to share a code or PIN. When unsure it asks one short yes/no
-follow-up instead of guessing. On 780 synthetic answers (60 per concept), 0 unsafe answers passed. An optional AI check (off by
+follow-up instead of guessing. On 780 synthetic answers (60 per concept) that the team wrote alongside the rules (a tuning set, not an independent test), 0 unsafe answers passed. There is no held-out result yet ([datasets/heldout](../datasets/heldout/README.md)). An optional AI check (off by
 default) can only trigger a follow-up, never a pass.

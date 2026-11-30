@@ -1,7 +1,11 @@
 {
+  "TODO": "TEAM: fill in your real name, a photo and why you built Samjho (English and Gujarati). Leave a field empty rather than inventing anything. Nobody has been filled in yet.",
   "note": "Fill these in yourself. Empty fields show a clear 'not added yet' line, never made-up details. Photo: put a square JPG at public/maker.jpg and set photo to \"/maker.jpg\".",
   "name": "",
   "photo": "",
   "email": "",
-  "why": { "en": "", "gu": "" }
+  "why": {
+    "en": "",
+    "gu": ""
+  }
 }

@@ -106,6 +106,7 @@ export const accountBlockedPack: Record<"gu" | "en", ConceptPack> = {
     ],
     voiceAnswer:
       "ખાતું જુદાં જુદાં કારણોસર બ્લૉક થઈ શકે છે, જેમ કે KYC બાકી હોય કે અજાણી પ્રવૃત્તિ થઈ હોય. કોઈ ફોન કરીને કહે કે તમારું ખાતું બ્લૉક થશે, તો ગભરાશો નહીં. પાસબુક કે કાર્ડ પરના નંબર પર તમે પોતે બેંકને ફોન કરો.",
+    lastChecked: null,
     reviewed: false,
     reviewStatus: "draft",
   },
@@ -116,7 +117,7 @@ export const accountBlockedPack: Record<"gu" | "en", ConceptPack> = {
     definition:
       "A blocked or frozen account temporarily can't be used for transactions. There can be several causes, and the fix depends on the cause.",
     simple:
-      "An account can be blocked because KYC is pending, there was unusual activity, a wrong PIN was entered many times, it wasn't used for a long time, or a court or tax order. Scammers also threaten 'your account will be blocked' to scare people. So call your bank yourself, using the number on your passbook or card.",
+      "An account can be blocked for pending KYC, unusual activity, many wrong PINs, no use for a long time, or a court or tax order. Scammers also say 'your account will be blocked' to scare you. So call your bank yourself, on the number on your passbook or card.",
     analogy:
       "A blocked account is like a gas connection being stopped: a bill is due, papers are missing, or something looks wrong. If a stranger at the door says 'pay me or your gas stops', you call the gas agency directly.",
     story:
@@ -211,6 +212,7 @@ export const accountBlockedPack: Record<"gu" | "en", ConceptPack> = {
     ],
     voiceAnswer:
       "An account can be blocked for different reasons, such as pending KYC or unusual activity. If someone calls saying your account will be blocked, don't panic. Call your bank yourself, using the number on your passbook or card.",
+    lastChecked: null,
     reviewed: false,
     reviewStatus: "draft",
   },

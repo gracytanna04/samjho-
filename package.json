@@ -19,7 +19,8 @@
     "study:summary": "node scripts/summarise-study.mjs",
     "evidence:sync": "node scripts/sync-evidence.mjs",
     "prebuild": "node scripts/sync-evidence.mjs",
-    "verify": "npm run lint && next typegen && tsc --noEmit && npm test && npm run check:secrets && npm run build"
+    "verify": "npm run lint && next typegen && tsc --noEmit && npm test && npm run check:secrets && npm run build",
+    "eval:heldout": "vitest run --config scripts/heldout/vitest.heldout.mts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

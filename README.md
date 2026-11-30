@@ -33,7 +33,8 @@ It **teaches** how OTPs, UPI PINs and KYC actually work, **checks** that you und
 - **Teach-back.** It asks you to explain the idea in your own words, then checks again after 1, 3, 7 and 21 days.
 - **Check a call or message.** Describe what happened. You get one clear word (STOP / CAREFUL / UNSURE / NORMAL),
   an icon and a colour, plus calm steps: hang up, never share the OTP, call your bank yourself, or 1930.
-  Risk is decided by fixed, tested rules, never by an AI guess.
+  Risk is decided by fixed rules, never by an AI guess. The rules are tested on sets the team wrote; there is no outside test yet
+  ([SAFETY_REPORT](docs/SAFETY_REPORT.md)).
 - **RUKO (stop).** A red button on every screen stops the audio and shows what to do right now.
 - **Family Voice.** A family member can record an encouraging message in their own voice. Real recordings only, never voice cloning.
 - **Works on cheap phones.** Large text up to "Huge", installs like an app, and saved lessons work offline.
@@ -42,24 +43,30 @@ It **teaches** how OTPs, UPI PINs and KYC actually work, **checks** that you und
 | --- | --- | --- | --- | --- | --- |
 | ![Home](docs/screens/launch/home-360-gu.png) | ![Talk](docs/screens/launch/talk-360-gu.png) | ![Check](docs/screens/launch/check-360-en.png) | ![RUKO](docs/screens/launch/ruko-360-gu.png) | ![My learning](docs/screens/launch/my-learning-360-en.png) | ![Demo](docs/screens/launch/demo-360-en.png) |
 
-Screenshots at 360 px from the local build (Gujarati text is a draft until reviewed).
+Screenshots at 360 px from the local build, with a **simulated voice server** (a local fake of Sarvam, `scripts/e2e/mock-sarvam.mjs`):
+where a screenshot shows "Live voice", the voice was simulated, not the real Sarvam service. Gujarati text is a draft until reviewed.
 
-## Languages: tested deep in one, ready for many
+## Languages: deep in one, ready for many
 
 We built Samjho **Gujarati first** on purpose. A safety app that says the wrong thing is worse than no app, so we went deep
-in one language before going wide: every Gujarati line is hand-written, and goes to native speakers and a banking reviewer
-for checking. Until they sign off, the app marks it *draft*.
+in one language before going wide: every Gujarati line is written directly in Gujarati (drafted by the team with Claude, not
+machine-translated), and goes to native speakers and a banking reviewer for checking. Until they sign off, the app marks it *draft*.
+As of 30 Nov 2026, 58 core lines were marked native-reviewed by one team member (`src/content/review-ledger.json`); 15 of
+those still match the current text (`src/content/review-clearance.json`). No banking reviewer has signed off yet.
 
 The other **9 Indian languages** (Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Punjabi, Malayalam, Odia) are switched on
 with one translation run and appear in the menu under **"Preview languages (machine translated)"**. "Preview" is an honest label,
 not a missing feature: they work, with voice, but no native speaker has checked them yet. So:
 
 - **Safety lines are never machine-translated.** "Never share your OTP", 1930, the STOP verdict and the steps show in English
-  plus checked Hindi until a native reader locks the translation. Words like OTP, UPI, PIN, KYC and 1930 are never changed.
-- **Each translation is checked by translating it back to English.** A line that loses a "never" or changes a number falls back to English + Hindi.
+  until a named person who reads the language checks and locks each line (`docs/safety-lock/*.md`, then
+  `node scripts/lock-safety.mjs <lang> --checked-by "Name"`). **As of 30 Nov 2026 no line is locked for any language, Hindi
+  included** (`src/i18n/extra/locked.json` is empty), so in every preview language the safety lines show in English. The Hindi
+  drafts in `docs/safety-lock/hi.md` were written by Claude and are not checked. Words like OTP, UPI, PIN, KYC and 1930 are never changed.
+- **Each translation is checked by translating it back to English.** A line that loses a "never" or changes a number falls back to English.
 - **A language graduates from preview** once a native speaker has checked its core lines (the same sheet as Gujarati: [docs/CORE_REVIEW.csv](docs/CORE_REVIEW.csv)).
 
-**How to say it in one line:** "Tested in Gujarati first, built for 11 Indian languages, with 9 more in preview."
+**How to say it in one line:** "Built in Gujarati first (review in progress), with 9 more Indian languages in preview."
 
 Voice comes from Sarvam (`bulbul`); Malayalam and Odia use `bulbul:v3`. Cost and the one-time translation run: [DEPLOY.md](docs/DEPLOY.md).
 
@@ -92,8 +99,11 @@ For the real voice, put `SARVAM_API_KEY=...` in `.env.local` (never commit it) a
 
 ## Privacy in short
 
-- Voice goes to our server, then to Sarvam to be transcribed, and is **never stored**. Server logs hold only error codes and timings.
-- Digits that look like an OTP, PIN, CVV or card number are hidden before any text leaves the server.
+- **Your raw recording is sent to Sarvam before it is transcribed.** It passes through our server to Sarvam; Samjho does not store it,
+  and Sarvam's own data policy applies. Server logs hold only error codes and timings.
+- Digits that look like an OTP, PIN, CVV or card number (also said as words, like "four eight two nine") are hidden in the
+  **transcript, after** it comes back from Sarvam, before it is shown or used. The audio itself is not redacted, so the mic
+  screens say: never say a code out loud.
 - Progress, settings and "My learning" live only in your browser. Settings → "Delete everything" removes all of it.
 - No accounts, no ads, no analytics, no third-party scripts (the Content-Security-Policy blocks them).
 - Researcher mode (`?study=1`) records counts and timings on the device only: no audio, no words, no names.
@@ -126,7 +136,8 @@ flowchart LR
 
 | What | Command | Notes |
 | --- | --- | --- |
-| Unit tests | `npm test` | 630+ tests: engines, safety rules, redaction, config, routes, review gate, metrics, study CSV |
+| Unit tests | `npm test` | 800+ tests: engines, safety rules, redaction, config, routes, review gate, metrics, study CSV |
+| Held-out evaluation | `npm run eval:heldout` | sets written by outsiders, never used to tune rules; **empty until outsiders write them** ([datasets/heldout](datasets/heldout/README.md)) |
 | Type check and lint | `npx tsc --noEmit` · `npm run lint` | |
 | Key safety | `npm run check:secrets` · `npm run build && npm run check:bundle` | also runs as a pre-commit hook |
 | Launch checklist (automated part) | `npm start` then `npm run check:launch` | headers, manifest, icons, health hidden, bundle |

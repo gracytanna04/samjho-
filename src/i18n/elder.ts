@@ -56,6 +56,12 @@ export type ElderStrings = {
   familyPhoneRemove: string;
   familyPhoneInvalid: string;
   familyNameLabel: string;
+  bankPhone: string;
+  bankPhoneHint: string;
+  bankPhoneInvalid: string;
+  callBank: string;
+  addBank: string;
+  addFamily: string;
   // Voice-set settings (spoken confirmations)
   saidSlower: string;
   saidNormal: string;
@@ -138,6 +144,12 @@ const gu: ElderStrings = {
   familyPhoneRemove: "નંબર કાઢો",
   familyPhoneInvalid: "કૃપા કરીને 10 આંકડાનો મોબાઇલ નંબર લખો.",
   familyNameLabel: "કોને ફોન કરવો (જેમ કે દીકરો)",
+  bankPhone: "બેંકનો હેલ્પલાઇન નંબર",
+  bankPhoneHint: "તમારી પાસબુક કે કાર્ડની પાછળથી નંબર જોઈને લખો. કોઈ મેસેજ કે ફોનમાં આપેલો નંબર ન લખો.",
+  bankPhoneInvalid: "પાસબુક કે કાર્ડ પરનો નંબર લખો (8 થી 13 આંકડા).",
+  callBank: "મારી બેંકને ફોન કરો",
+  addBank: "બેંકનો નંબર ઉમેરો",
+  addFamily: "પરિવારનો નંબર ઉમેરો",
   saidSlower: "બરાબર, હવે હું ધીમે બોલીશ.",
   saidNormal: "બરાબર, હવે હું સામાન્ય ઝડપે બોલીશ.",
   saidBigger: "બરાબર, અક્ષર મોટા કર્યા.",
@@ -217,6 +229,12 @@ const en: ElderStrings = {
   familyPhoneRemove: "Remove number",
   familyPhoneInvalid: "Please type a 10-digit mobile number.",
   familyNameLabel: "Who to call (for example, son)",
+  bankPhone: "Bank helpline number",
+  bankPhoneHint: "Copy it from your passbook or the back of your card. Never use a number from a message or a caller.",
+  bankPhoneInvalid: "Please type the number from your passbook or card (8 to 13 digits).",
+  callBank: "Call my bank",
+  addBank: "Add your bank's number",
+  addFamily: "Add a family number",
   saidSlower: "Okay, I'll speak more slowly now.",
   saidNormal: "Okay, I'll speak at normal speed now.",
   saidBigger: "Okay, I made the text bigger.",

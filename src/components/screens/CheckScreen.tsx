@@ -15,7 +15,7 @@ import { ListenButton } from "../ListenButton";
 import {
   AlertTriangle, ArrowLeft, Ban, CheckCircle2, Globe, HelpCircle, Info, Loader2, Mic, Pause, Phone,
   PhoneOff, Play, RotateCcw, ShieldAlert, ShieldCheck, Square, Hand, ChevronDown, MessageSquareText,
-  Link2Off, CreditCard, Building2, Smartphone,
+  Link2Off, CreditCard, Building2, Smartphone, Camera, KeyRound,
 } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
 import styles from "./CheckScreen.module.css";
@@ -360,12 +360,14 @@ export function CheckScreen() {
   return (
     <div className={`safety-zone${result?.level === "high_risk" ? " safety-zone--alert" : ""}`} data-testid="safety-zone" data-alert={result?.level === "high_risk" ? "high" : undefined}>
     <main className="page page--narrow">
-      <Link href="/" className="back-link">
-        <ArrowLeft size={20} aria-hidden="true" />
-        {t.back}
-      </Link>
-
-      <p className="safety-calm" data-testid="safety-calm">{c.safetyCalm}</p>
+      {/* Back and the calm line share one row so the mic and the text box fit above the fold at 360 px. */}
+      <div className={styles.topRow}>
+        <Link href="/" className="back-link">
+          <ArrowLeft size={20} aria-hidden="true" />
+          {t.back}
+        </Link>
+        <p className={`safety-calm ${styles.topCalm}`} data-testid="safety-calm">{c.safetyCalm}</p>
+      </div>
 
       {readback}
       {resultBlock}
@@ -404,6 +406,7 @@ export function CheckScreen() {
           </p>
           {voiceState === "recording" && <Waveform analyser={recorder.analyser} tone="dark" className={styles.wave} />}
           {live && <MicStatus listening={voiceState === "recording"} tone="dark" />}
+          {live && <p className={styles.voiceNote}>{t.dontSaySecrets}</p>}
           {!live && voiceMode !== "checking" && <p className={styles.voiceNote}>{s.voiceNeedsLive}</p>}
           {voiceError && (
             <p className={styles.voiceNote} role="alert">{speechErrorMessage(voiceError, t)}</p>
@@ -502,6 +505,8 @@ const STEP_ICON: Partial<Record<StepId, ReactNode>> = {
   lost_block: <CreditCard size={22} />,
   verify_official: <Building2 size={22} />,
   receive_no_pin: <Hand size={22} />,
+  keep_evidence: <Camera size={22} />,
+  change_secret: <KeyRound size={22} />,
   call_operator: <Smartphone size={22} />,
   no_agency_money: <ShieldAlert size={22} />,
   official_number: <CreditCard size={22} />,

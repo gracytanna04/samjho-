@@ -84,8 +84,8 @@ export function BackupCard() {
 
   function onConfirm() {
     if (!pending) return;
-    // Keep this phone's family number: backups never carry it.
-    saveSettings(window.localStorage, { ...pending.settings, familyPhone: settings.familyPhone, familyName: settings.familyName });
+    // Keep this phone's family and bank numbers: backups never carry them.
+    saveSettings(window.localStorage, { ...pending.settings, familyPhone: settings.familyPhone, familyName: settings.familyName, bankPhone: settings.bankPhone });
     saveProgress(window.localStorage, pending.progress);
     window.location.reload(); // reload so every screen reads the restored data
   }

@@ -423,3 +423,27 @@
 .cardHead { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .shortStep { display: flex; align-items: center; gap: 0.75rem; font-size: 1.15rem; font-weight: 700; }
 .stepIcon { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--teal-soft, #e3f1ef); color: var(--teal, #1b7f79); }
+
+/* 360 px phones: Back + calm line on one row, a slightly smaller mic and tighter gaps,
+   so the mic and the text box both start above the fold (measured at 360×640). */
+.topRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.topCalm {
+  flex: 1 1 10em;
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .topCalm { padding: 8px 12px; font-size: 1.05rem; }
+  .panel { gap: 0.7rem; padding: 1.1rem 1rem; }
+  .panel h1 { font-size: 1.4rem; }
+  .micArea { gap: 0.4rem; padding: 0.25rem 0 0; }
+  .micBtn { width: 84px; height: 84px; }
+  /* "or type it" already says what the box is for; the label stays for screen readers. */
+  .label[for="situation"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}

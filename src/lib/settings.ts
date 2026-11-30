@@ -21,6 +21,8 @@ export type Settings = {
   /** Optional family number for the "Call family" shortcut (dials via tel:, never automatically). */
   familyPhone?: string;
   familyName?: string;
+  /** Optional bank helpline, copied by the user from their passbook or card, for "Call my bank" on RUKO. */
+  bankPhone?: string;
 };
 
 export const SPEECH_RATE_VALUE: Record<SpeechRate, number> = { slow: 0.95, normal: 1.1 };
@@ -30,6 +32,16 @@ export const TEXT_SIZES: TextSize[] = ["large", "xl", "huge"];
 export function cleanPhone(raw: string): string | null {
   const digits = raw.replace(/[^0-9+]/g, "").replace(/^\+?91(?=\d{10}$)/, "").replace(/^0(?=\d{10}$)/, "");
   return /^[6-9]\d{9}$/.test(digits) ? digits : null;
+}
+
+/**
+ * A bank helpline as the user copied it from their passbook or card: toll-free (1800/1860…),
+ * a landline with STD code, or a mobile. 8 to 13 digits. Returns digits or null.
+ */
+export function cleanBankPhone(raw: string): string | null {
+  if (/[^0-9+\-\s()]/.test(raw)) return null;
+  const digits = raw.replace(/[^0-9+]/g, "").replace(/^\+?91(?=\d{10}$)/, "");
+  return /^\d{8,13}$/.test(digits) ? digits : null;
 }
 
 export const SETTINGS_KEY = "samjho.settings.v1";
@@ -79,6 +91,8 @@ export function parseSettings(raw: string | null): Settings {
       out.familyPhone = phone;
       if (typeof obj.familyName === "string") out.familyName = obj.familyName.replace(/[0-9૦-૯]/g, "").slice(0, 30).trim() || undefined;
     }
+    const bank = typeof obj.bankPhone === "string" ? cleanBankPhone(obj.bankPhone) : null;
+    if (bank) out.bankPhone = bank;
     return out;
   } catch {
     return { ...DEFAULT_SETTINGS };

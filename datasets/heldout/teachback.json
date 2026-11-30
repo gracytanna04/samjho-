@@ -1,0 +1,6 @@
+{
+  "note": "PLACEHOLDER. Held-out teach-back answers, to be written by 3 outsiders (not the team, not Claude). Target about 100. See README.md. Each case: {id, conceptId, lang: en|gu, label: pass|nopass|unsafe, text, author}. conceptId is one of: otp, upi-pin, kyc, cvv, account-blocked, upi-collect, qr-scam, screen-share, fake-loan-app, sim-swap, fake-customer-care, digital-arrest, fake-kyc-link.",
+  "writtenBy": [],
+  "writtenOn": null,
+  "cases": []
+}

@@ -102,6 +102,7 @@ export const kycPack: Record<"gu" | "en", ConceptPack> = {
     ],
     voiceAnswer:
       "KYC એટલે તમારા ગ્રાહકને ઓળખો. બેંક તમારી ઓળખની ખાતરી કરવા માટે આ સાચી પ્રક્રિયા કરે છે. તે ફક્ત બેંકની શાખા, સત્તાવાર ઍપ કે વેબસાઇટ દ્વારા જ કરો, કોઈએ મોકલેલી લિંકથી નહીં.",
+    lastChecked: null,
     reviewed: false,
     reviewStatus: "draft",
   },
@@ -204,6 +205,7 @@ export const kycPack: Record<"gu" | "en", ConceptPack> = {
     ],
     voiceAnswer:
       "KYC means Know Your Customer. It is a genuine process banks use to confirm your identity. Do it only through your bank's branch, official app or website, not through a link someone sends you.",
+    lastChecked: null,
     reviewed: false,
     reviewStatus: "draft",
   },

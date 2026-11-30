@@ -1,16 +1,19 @@
 // OTP content pack. Draft: needs native Gujarati and banking review.
 import type { ConceptPack } from "../schema";
 
+// Audit Task 4: no single-word alternatives (a lone "ક્યારેય" / "never" is not the idea).
 const NEVER_SHARE_GU = [
-  ["ક્યારેય"], ["ન આપ"], ["નહીં આપ"], ["નહિ આપ"], ["આપવો નહીં"], ["આપવું નહીં"], ["આપશો નહીં"],
-  ["ન કહ"], ["નહીં કહ"], ["કહેવો નહીં"], ["ન બતાવ"], ["ગુપ્ત"],
+  ["ક્યારેય", "ન"], ["ક્યારેય", "નહીં"], ["ક્યારેય", "નહિ"], ["ન આપ"], ["નહીં આપ"], ["નહિ આપ"], ["આપવો નહીં"], ["આપવું નહીં"], ["આપશો નહીં"],
+  ["ન કહ"], ["નહીં કહ"], ["કહેવો નહીં"], ["ન બતાવ"], ["ગુપ્ત રાખ"], ["ગુપ્ત છે"], ["કોઈને ન"], ["કોઈને નહીં"],
   ["koi ne na"], ["na apvo"], ["nahi apvo"], ["share na"], ["share nahi"], ["kisi ko nahi"],
 ];
 
 const NEVER_SHARE_EN = [
   ["never", "share"], ["don't", "share"], ["do not", "share"], ["never", "tell"], ["don't", "tell"],
   ["do not", "tell"], ["never", "give"], ["don't", "give"], ["do not", "give"], ["keep", "secret"],
-  ["must not", "share"], ["should not", "share"],
+  ["must not", "share"], ["should not", "share"], ["won't", "share"], ["won't", "tell"], ["won't", "give"],
+  ["keep", "to myself"], ["keep it private"], ["hide it"], ["never", "say"], ["not", "tell anyone"], ["tell no one"],
+  ["share with no one"], ["only i should know"], ["for my eyes only"], ["not", "share", "anyone"],
 ];
 
 export const otpPack: Record<"gu" | "en", ConceptPack> = {
@@ -59,7 +62,10 @@ export const otpPack: Record<"gu" | "en", ConceptPack> = {
           id: "purpose",
           label: "OTP તમે કરેલા કામની ખાતરી કરે છે",
           required: true,
-          keywords: [["ખાતરી"], ["પેમેન્ટ"], ["લોગિન"], ["login"], ["payment"], ["મંજૂરી"], ["વ્યવહાર"], ["confirm"], ["પૈસા મોકલ"]],
+          keywords: [
+            ["ખાતરી", "માટે"], ["પેમેન્ટ", "ખાતરી"], ["પેમેન્ટ માટે"], ["પેમેન્ટ", "વખતે"], ["પેમેન્ટ કર"], ["લોગિન માટે"], ["લોગિન", "વખતે"],
+            ["login માટે"], ["payment માટે"], ["મંજૂરી", "પેમેન્ટ"], ["વ્યવહાર", "ખાતરી"], ["વ્યવહાર માટે"], ["confirm", "payment"], ["પૈસા મોકલ"],
+          ],
           explainIfMissing:
             "OTP એ પુરાવો છે કે કામ તમે જ કરી રહ્યા છો, જેમ કે પેમેન્ટ કે લૉગિન. મેસેજમાં લખેલું હોય છે કે કોડ શેના માટે છે.",
         },
@@ -67,7 +73,7 @@ export const otpPack: Record<"gu" | "en", ConceptPack> = {
           id: "one-time",
           label: "OTP એક જ વાર અને થોડી વાર માટે ચાલે",
           required: false,
-          keywords: [["એક વખત"], ["એક જ વાર"], ["એકવાર"], ["એક વાર"], ["one time"], ["થોડી મિનિટ"]],
+          keywords: [["એક વખત"], ["એક જ વાર"], ["એકવાર", "વપરાય"], ["એકવાર", "જ"], ["એક વાર"], ["one time"], ["થોડી મિનિટ"]],
           explainIfMissing: "OTP દૂધની થેલી જેવો છે: થોડા સમયમાં બગડી જાય. એક વાર વપરાય પછી તે કામનો નથી.",
         },
       ],
@@ -113,6 +119,7 @@ export const otpPack: Record<"gu" | "en", ConceptPack> = {
     ],
     voiceAnswer:
       "OTP એટલે એક વખત વાપરવાનો કોડ. તમે પોતે જે કામ કરો છો, જેમ કે પેમેન્ટ કે લૉગિન, તેની ખાતરી માટે બેંક તે મોકલે છે. આ કોડ ક્યારેય કોઈને ન આપો, ભલે તે પોતાને બેંકનો માણસ કહે.",
+    lastChecked: null,
     reviewed: false,
     reviewStatus: "draft",
   },
@@ -161,7 +168,15 @@ export const otpPack: Record<"gu" | "en", ConceptPack> = {
           id: "purpose",
           label: "An OTP confirms an action you are doing",
           required: true,
-          keywords: [["confirm"], ["verify"], ["approve"], ["payment"], ["log in"], ["login"], ["transaction"], ["authoris"], ["authoriz"]],
+          // Verb-object pairs or phrases only (audit Task 4): a lone "payment" is not the idea.
+          keywords: [
+            ["confirm", "payment"], ["confirm", "login"], ["confirm", "log in"], ["confirm", "transaction"], ["confirm", "action"], ["confirm", "it's me"],
+            ["confirm", "i am"], ["verify", "payment"], ["verify", "transaction"], ["verify", "login"], ["verify", "identity"], ["verify", "my own"],
+            ["approve", "payment"], ["approve", "transaction"], ["authoris", "payment"], ["authoriz", "payment"], ["authoris", "transaction"],
+            ["authoriz", "transaction"], ["for payment"], ["for payments"], ["for login"], ["for logging in"], ["for transaction"], ["to log in"],
+            ["to login"], ["when i pay"], ["make a payment"], ["making a payment"], ["password that comes"], ["comes on sms"], ["comes on my phone"],
+            ["proves it is me"], ["proof", "doing"], ["approve what"], ["what i'm doing"], ["what i am doing"],
+          ],
           explainIfMissing:
             "An OTP is proof that you are the one doing something, like a payment or a login. The message says exactly what it is for.",
         },
@@ -169,7 +184,7 @@ export const otpPack: Record<"gu" | "en", ConceptPack> = {
           id: "one-time",
           label: "An OTP works once, for a short time",
           required: false,
-          keywords: [["one time"], ["one-time"], ["once"], ["single use"], ["expire"], ["few minutes"]],
+          keywords: [["one time"], ["one-time"], ["used once"], ["only once"], ["works once"], ["single use"], ["expire", "minutes"], ["expires quickly"], ["few minutes"], ["short time"]],
           explainIfMissing: "An OTP is like fresh milk: it goes off quickly. Once used, it's useless.",
         },
       ],
@@ -215,6 +230,7 @@ export const otpPack: Record<"gu" | "en", ConceptPack> = {
     ],
     voiceAnswer:
       "An OTP is a one-time code. Your bank sends it to confirm an action you are doing yourself, like a payment or a login. Never share it with anyone, even if they say they are from the bank.",
+    lastChecked: null,
     reviewed: false,
     reviewStatus: "draft",
   },

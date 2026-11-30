@@ -5,10 +5,10 @@
 // voice on the Talk screen ("speak slowly", "bigger text").
 
 import { useState } from "react";
-import { Gauge, Phone, Sun, Type, Volume2 } from "lucide-react";
+import { Gauge, Landmark, Phone, Sun, Type, Volume2 } from "lucide-react";
 import { useSettings } from "./SettingsProvider";
 import { getElderStrings } from "@/i18n/elder";
-import { cleanPhone, type SpeechRate, type TextSize } from "@/lib/settings";
+import { cleanBankPhone, cleanPhone, type SpeechRate, type TextSize } from "@/lib/settings";
 import { speakText } from "@/voice/speak";
 
 function Choice<T extends string>({ label, value, options, onChange, testid }: {
@@ -43,6 +43,16 @@ export function ComfortSettings() {
   const [phone, setPhone] = useState(settings.familyPhone ?? "");
   const [name, setName] = useState(settings.familyName ?? "");
   const [phoneMsg, setPhoneMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [bank, setBank] = useState(settings.bankPhone ?? "");
+  const [bankMsg, setBankMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  function saveBank() {
+    const clean = cleanBankPhone(bank);
+    if (!clean) return setBankMsg({ ok: false, text: e.bankPhoneInvalid });
+    updateSettings({ bankPhone: clean });
+    setBank(clean);
+    setBankMsg({ ok: true, text: e.familyPhoneSaved });
+  }
 
   function setRate(rate: SpeechRate) {
     updateSettings({ speechRate: rate });
@@ -108,6 +118,20 @@ export function ComfortSettings() {
         )}
       </div>
       {phoneMsg && <p className={phoneMsg.ok ? "label-safe" : "label-error"} role="status">{phoneMsg.text}</p>}
+
+      <h3 className="comfort__label"><Landmark size={22} aria-hidden="true" /> {e.bankPhone}</h3>
+      <p className="muted small">{e.bankPhoneHint}</p>
+      <label className="field-label" htmlFor="bank-phone">{e.bankPhone}</label>
+      <input id="bank-phone" className="text-input" inputMode="tel" value={bank} onChange={(ev) => setBank(ev.target.value)} autoComplete="off" data-testid="bank-phone" />
+      <div className="row">
+        <button type="button" className="btn btn--secondary" onClick={saveBank} data-testid="bank-phone-save">{e.familyPhoneSave}</button>
+        {settings.bankPhone && (
+          <button type="button" className="btn btn--ghost" onClick={() => { updateSettings({ bankPhone: undefined }); setBank(""); setBankMsg(null); }}>
+            {e.familyPhoneRemove}
+          </button>
+        )}
+      </div>
+      {bankMsg && <p className={bankMsg.ok ? "label-safe" : "label-error"} role="status">{bankMsg.text}</p>}
     </section>
   );
 }

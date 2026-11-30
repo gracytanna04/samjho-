@@ -20,6 +20,11 @@ describe.each(CONCEPTS.map((c) => c.id))("pack %s", (id) => {
       expect(pack.reviewed).toBe(false);
     });
 
+    it("says when its facts were last checked (null = not checked yet)", () => {
+      expect("lastChecked" in pack).toBe(true);
+      if (pack.lastChecked !== null) expect(pack.lastChecked).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    });
+
     it("meets minimum content counts", () => {
       expect(pack.alternatives.length).toBeGreaterThanOrEqual(2);
       expect(pack.facts.length).toBeGreaterThanOrEqual(3);
@@ -74,5 +79,21 @@ describe("PACKS", () => {
       const en = PACKS[c.id].en.teachBack.rubric.map((p) => p.id);
       expect(gu).toEqual(en);
     }
+  });
+});
+
+describe("UPI collect lesson reflects NPCI's 1 October 2025 change (P1.3)", () => {
+  const en = getPack("upi-collect", "en");
+  it("says person-to-person collect requests stopped, and what is still a risk", () => {
+    const all = [en.definition, en.simple, ...en.facts].join(" ");
+    expect(all).toMatch(/1 October 2025/);
+    expect(all).toMatch(/person-to-person/i);
+    expect(all).toMatch(/business/i);
+    expect(all).toMatch(/fake 'Pay' screen/i);
+    expect(en.lastChecked).toMatch(/^2026-/);
+  });
+  it("Gujarati draft mentions the change too", () => {
+    const gu = getPack("upi-collect", "gu");
+    expect([gu.definition, gu.simple, ...gu.facts].join(" ")).toMatch(/2025/);
   });
 });

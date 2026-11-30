@@ -17,8 +17,9 @@ import { ListenButton } from "../ListenButton";
 import { CONCEPT_ICONS } from "./LearnScreen";
 import { contentLanguage, type ConceptId } from "@/content/concepts";
 import { getPack } from "@/content/packs";
-import { evaluateAnswer, type Evaluation } from "@/engine/evaluate";
-import { daysSinceLearned, recordRecall, summariseProgress, REVIEW_INTERVAL_DAYS } from "@/lib/progress";
+import { type Evaluation } from "@/engine/evaluate";
+import { gradeAnswer } from "@/engine/grader";
+import { daysSinceLearned, recallPassed, recordRecall, summariseProgress, REVIEW_INTERVAL_DAYS } from "@/lib/progress";
 import { trackLearning } from "@/lib/learningEvents";
 import { getLearningStrings } from "@/i18n/learning";
 import { daysBetween, formatDate } from "@/lib/format";
@@ -38,14 +39,20 @@ function RecallSession({ conceptId, onClose }: { conceptId: ConceptId; onClose: 
 
   async function onAnswer(raw: string) {
     const answer = await toEngineText(raw, lang);
-    const result = evaluateAnswer(answer, pack.teachBack.rubric, pack.teachBack.misconceptions, q.rubricPointIds);
+    // The full grader (unsafe statements, trusted-party exceptions), not the bare keyword rubric.
+    const result = gradeAnswer(answer, pack.teachBack.rubric, pack.teachBack.misconceptions, {
+      conceptId,
+      lang,
+      onlyPointIds: q.rubricPointIds,
+      isFollowUp: true,
+    });
     setEvaluation(result);
     if (phase === "retry") {
       // The schedule was already moved earlier; this is extra practice.
       setPhase("retry_done");
       return;
     }
-    const passed = result.verdict === "understood";
+    const passed = recallPassed(result);
     trackLearning({ type: "recall", conceptId, passed, intervalDays: REVIEW_INTERVAL_DAYS[progress.concepts[conceptId]?.intervalIndex ?? 0] ?? 1, daysSinceLearned: daysSinceLearned(progress, conceptId, now()) });
     update((p, at) => recordRecall(p, conceptId, passed, at));
     setPhase(passed ? "passed" : "failed");
