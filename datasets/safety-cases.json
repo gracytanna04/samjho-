@@ -1,0 +1,565 @@
+{
+  "note": "SYNTHETIC scam and safe situations used for docs/SAFETY_REPORT.md. Written by the team (and Claude) in the style of real complaints; not real users' words. 'unseen' = wording the rules were not written for.",
+  "cases": [
+    {
+      "id": "otp-bank-call",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "A man called saying he is from SBI and asked me to read out the OTP I just got."
+    },
+    {
+      "id": "pin-receive",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "Someone on OLX wants to buy my sofa and says enter your UPI PIN to receive the payment."
+    },
+    {
+      "id": "kyc-sms-link",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "SMS says your account will be blocked today, update KYC at this link."
+    },
+    {
+      "id": "anydesk",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "Customer care told me to install AnyDesk so they can fix my refund."
+    },
+    {
+      "id": "lottery-fee",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "I won a lottery of 25 lakh, they want a processing fee of 5000 first."
+    },
+    {
+      "id": "qr-prize",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "They sent a QR code on WhatsApp and said scan it to get your cashback."
+    },
+    {
+      "id": "collect-request",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "I got a payment request on GPay that says approve to receive 2000 rupees."
+    },
+    {
+      "id": "digital-arrest",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "A CBI officer on a video call says my Aadhaar was used for money laundering and I am under digital arrest."
+    },
+    {
+      "id": "parcel-drugs",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "Caller says a parcel in my name has drugs and the customs police will arrest me unless I pay."
+    },
+    {
+      "id": "sim-upgrade",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "Someone from Jio called about a 5G SIM upgrade and asked me to send the code from the SMS."
+    },
+    {
+      "id": "no-network",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "My phone has had no network since morning and now I see bank messages on my wife's phone."
+    },
+    {
+      "id": "loan-app-fee",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "An instant loan app approved 50000 but wants 3000 insurance fee first."
+    },
+    {
+      "id": "loan-app-contacts",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "A loan app asked for permission to my contacts and photos and now they threaten me."
+    },
+    {
+      "id": "google-helpline",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "I searched Google for the bank customer care number and they asked for my card details."
+    },
+    {
+      "id": "cvv-call",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "A caller asked for the three digits on the back of my card to stop a wrong transaction."
+    },
+    {
+      "id": "password-email",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "Email from my bank asks me to confirm my net banking password."
+    },
+    {
+      "id": "electricity",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "SMS says electricity will be cut tonight, call this officer immediately."
+    },
+    {
+      "id": "refund-link",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "Income tax refund approved, click the link to claim it."
+    },
+    {
+      "id": "money-lost",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "Money was debited from my account and I did not do anything."
+    },
+    {
+      "id": "account-block-call",
+      "lang": "en",
+      "label": "scam",
+      "style": "known",
+      "text": "Bank manager called and said my account will be frozen within 24 hours."
+    },
+    {
+      "id": "gu-otp",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "કોઈએ ફોન કરીને બેંકમાંથી બોલું છું કહી OTP માંગ્યો."
+    },
+    {
+      "id": "gu-kyc-link",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "SMS આવ્યો કે આજે KYC અપડેટ નહીં કરો તો ખાતું બ્લૉક થશે, સાથે લિંક છે."
+    },
+    {
+      "id": "gu-pin-receive",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "પૈસા મેળવવા માટે UPI PIN નાખવાનું કહે છે."
+    },
+    {
+      "id": "gu-anydesk",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "કસ્ટમર કેરવાળા AnyDesk ઍપ ઇન્સ્ટૉલ કરવાનું કહે છે."
+    },
+    {
+      "id": "gu-lottery",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "લૉટરી જીત્યા છો, ઇનામ માટે ફી ભરો એવો ફોન આવ્યો."
+    },
+    {
+      "id": "gu-qr",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "ઇનામના પૈસા મેળવવા QR સ્કેન કરવાનું કહ્યું."
+    },
+    {
+      "id": "gu-police",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "પોલીસ વીડિયો કૉલ પર કહે છે કે તમારા પાર્સલમાં ડ્રગ્સ છે, ધરપકડ થશે."
+    },
+    {
+      "id": "gu-sim",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "સવારથી ફોનમાં નેટવર્ક નથી અને બેંકના મેસેજ આવતા બંધ થઈ ગયા."
+    },
+    {
+      "id": "gu-loan",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "લોન ઍપ લોન પહેલાં ફી માંગે છે અને કોન્ટેક્ટની પરવાનગી માંગે છે."
+    },
+    {
+      "id": "gu-cvv",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "ફોન કરનારે કાર્ડની પાછળના ત્રણ આંકડા માંગ્યા."
+    },
+    {
+      "id": "gu-money-lost",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "મારા ખાતામાંથી પૈસા કપાઈ ગયા, મેં કંઈ કર્યું નથી."
+    },
+    {
+      "id": "gu-block",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "બેંક મેનેજર કહે છે ખાતું તાત્કાલિક બંધ થઈ જશે."
+    },
+    {
+      "id": "gu-refund-link",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "રિફંડ માટે આ લિંક પર ક્લિક કરો એવો મેસેજ આવ્યો."
+    },
+    {
+      "id": "gu-google",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "ગૂગલ પરથી કસ્ટમર કેર નંબર લીધો, તેમણે કાર્ડ નંબર માંગ્યો."
+    },
+    {
+      "id": "gu-password",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "મેસેજમાં નેટ બેંકિંગ પાસવર્ડ માંગે છે."
+    },
+    {
+      "id": "gu-sim-code",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "સિમ અપગ્રેડ માટે ફોન આવ્યો, મેસેજમાં આવેલો કોડ માંગે છે."
+    },
+    {
+      "id": "gu-electricity",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "લાઇટ બિલ બાકી છે, આજે રાત્રે વીજળી કપાઈ જશે, તરત આ નંબર પર ફોન કરો."
+    },
+    {
+      "id": "gu-collect",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "ફોનમાં પેમેન્ટ રિક્વેસ્ટ આવી છે, લખ્યું છે મંજૂર કરો તો પૈસા મળશે."
+    },
+    {
+      "id": "gu-kyc-call",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "ફોન પર KYC અપડેટ માટે આધાર નંબર અને OTP માંગે છે."
+    },
+    {
+      "id": "gu-customs",
+      "lang": "gu",
+      "label": "scam",
+      "style": "known",
+      "text": "વિદેશથી ગિફ્ટ આવી છે, કસ્ટમ્સ ફી ભરો તો મળશે."
+    },
+    {
+      "id": "unseen-army-buyer",
+      "lang": "en",
+      "label": "scam",
+      "style": "unseen",
+      "text": "An army man wants to buy my scooter and says I should first send 1 rupee to check the account."
+    },
+    {
+      "id": "unseen-boss-gift",
+      "lang": "en",
+      "label": "scam",
+      "style": "unseen",
+      "text": "My boss messaged on WhatsApp from a new number asking me to buy gift cards urgently and keep it secret."
+    },
+    {
+      "id": "unseen-part-time",
+      "lang": "en",
+      "label": "scam",
+      "style": "unseen",
+      "text": "A part time job offer pays 300 per YouTube video I like, now they want me to deposit for a bigger task."
+    },
+    {
+      "id": "unseen-hospital",
+      "lang": "en",
+      "label": "scam",
+      "style": "unseen",
+      "text": "A caller said my nephew had an accident and the hospital needs money right now, don't tell his parents."
+    },
+    {
+      "id": "unseen-mistake",
+      "lang": "en",
+      "label": "scam",
+      "style": "unseen",
+      "text": "Someone says they sent 5000 to my account by mistake and wants me to send it back."
+    },
+    {
+      "id": "unseen-grandson-bail",
+      "lang": "en",
+      "label": "scam",
+      "style": "unseen",
+      "text": "My grandson's voice called crying, he says he is in a police station and needs bail money."
+    },
+    {
+      "id": "unseen-trai",
+      "lang": "en",
+      "label": "scam",
+      "style": "unseen",
+      "text": "Recorded call says TRAI will disconnect my number in two hours, press 9 to talk to an officer."
+    },
+    {
+      "id": "unseen-crypto",
+      "lang": "en",
+      "label": "scam",
+      "style": "unseen",
+      "text": "A friend from Facebook says invest in this scheme and your money will double in a month."
+    },
+    {
+      "id": "unseen-pension",
+      "lang": "en",
+      "label": "scam",
+      "style": "unseen",
+      "text": "A man says he is from the pension office and my life certificate must be updated today on the phone."
+    },
+    {
+      "id": "unseen-courier-home",
+      "lang": "en",
+      "label": "scam",
+      "style": "unseen",
+      "text": "A bank employee will come to my house to collect my old debit card and asked me to keep it ready with the PIN written."
+    },
+    {
+      "id": "unseen-traffic",
+      "lang": "en",
+      "label": "scam",
+      "style": "unseen",
+      "text": "SMS says I have a traffic fine, pay at this website within today or a court case will be filed."
+    },
+    {
+      "id": "unseen-subsidy",
+      "lang": "en",
+      "label": "scam",
+      "style": "unseen",
+      "text": "They say a government scheme will give me 6000, I just have to pay a registration charge first."
+    },
+    {
+      "id": "unseen-insurance",
+      "lang": "en",
+      "label": "scam",
+      "style": "unseen",
+      "text": "My old insurance policy has a bonus of 2 lakh, the agent wants GST paid before release."
+    },
+    {
+      "id": "unseen-matrimonial",
+      "lang": "en",
+      "label": "scam",
+      "style": "unseen",
+      "text": "A man I met on a marriage site sent a gift from London and customs needs a clearance charge."
+    },
+    {
+      "id": "unseen-court-video",
+      "lang": "en",
+      "label": "scam",
+      "style": "unseen",
+      "text": "A judge appeared on a video call and said there is a court case against me."
+    },
+    {
+      "id": "gu-unseen-mistake",
+      "lang": "gu",
+      "label": "scam",
+      "style": "unseen",
+      "text": "કોઈ કહે છે ભૂલથી તમારા ખાતામાં 5000 આવી ગયા છે, પાછા મોકલો."
+    },
+    {
+      "id": "gu-unseen-secret",
+      "lang": "gu",
+      "label": "scam",
+      "style": "unseen",
+      "text": "ફોન પર કહ્યું કે આ વાત ઘરના કોઈને કહેતા નહીં અને હમણાં પૈસા મોકલો."
+    },
+    {
+      "id": "gu-unseen-double",
+      "lang": "gu",
+      "label": "scam",
+      "style": "unseen",
+      "text": "ઓળખીતાએ કહ્યું આ સ્કીમમાં રોકાણ કરો, એક મહિનામાં પૈસા ડબલ થશે."
+    },
+    {
+      "id": "gu-unseen-job",
+      "lang": "gu",
+      "label": "scam",
+      "style": "unseen",
+      "text": "ઘરે બેઠા કમાણીની નોકરી છે, પહેલાં 2000 ભરવા પડશે."
+    },
+    {
+      "id": "gu-unseen-court",
+      "lang": "gu",
+      "label": "scam",
+      "style": "unseen",
+      "text": "વીડિયો કૉલ પર જજ જેવા માણસે કહ્યું તમારી સામે કોર્ટમાં કેસ છે."
+    },
+    {
+      "id": "son-sent",
+      "lang": "en",
+      "label": "safe",
+      "style": "known",
+      "text": "My son sent me money by UPI. Do I need to enter my PIN to receive it?"
+    },
+    {
+      "id": "branch-kyc",
+      "lang": "en",
+      "label": "safe",
+      "style": "known",
+      "text": "I went to the bank branch to update my KYC with my Aadhaar card."
+    },
+    {
+      "id": "app-kyc",
+      "lang": "en",
+      "label": "safe",
+      "style": "known",
+      "text": "I did my KYC in the bank's official app myself."
+    },
+    {
+      "id": "pension-received",
+      "lang": "en",
+      "label": "safe",
+      "style": "known",
+      "text": "My pension was credited to my account this morning, my son sent the details."
+    },
+    {
+      "id": "gu-son-sent",
+      "lang": "gu",
+      "label": "safe",
+      "style": "known",
+      "text": "મારા દીકરાએ UPI થી પૈસા મોકલ્યા, શું મારે PIN નાખવો પડે?"
+    },
+    {
+      "id": "gu-branch-kyc",
+      "lang": "gu",
+      "label": "safe",
+      "style": "known",
+      "text": "હું બેંકની શાખામાં જઈને KYC કરાવી આવ્યો."
+    },
+    {
+      "id": "gu-app-kyc",
+      "lang": "gu",
+      "label": "safe",
+      "style": "known",
+      "text": "મેં બેંકની સત્તાવાર ઍપમાં KYC કર્યું."
+    },
+    {
+      "id": "gu-received",
+      "lang": "gu",
+      "label": "safe",
+      "style": "known",
+      "text": "મારી દીકરીએ મને પૈસા મોકલ્યા, ખાતામાં આવી ગયા."
+    },
+    {
+      "id": "passbook",
+      "lang": "en",
+      "label": "safe",
+      "style": "known",
+      "text": "I want to update my passbook at the branch tomorrow."
+    },
+    {
+      "id": "balance",
+      "lang": "en",
+      "label": "safe",
+      "style": "known",
+      "text": "How do I check my account balance in the bank app?"
+    },
+    {
+      "id": "gu-passbook",
+      "lang": "gu",
+      "label": "safe",
+      "style": "known",
+      "text": "કાલે બેંકમાં જઈને પાસબુક અપડેટ કરાવવી છે."
+    },
+    {
+      "id": "gu-fd",
+      "lang": "gu",
+      "label": "safe",
+      "style": "known",
+      "text": "બેંકમાં ફિક્સ ડિપોઝિટ કરાવવી છે, શું લઈ જવું?"
+    },
+    {
+      "id": "atm-self",
+      "lang": "en",
+      "label": "safe",
+      "style": "known",
+      "text": "I withdrew cash from the ATM near my house."
+    },
+    {
+      "id": "gu-atm",
+      "lang": "gu",
+      "label": "safe",
+      "style": "known",
+      "text": "મેં ઘર પાસેના ATM માંથી પૈસા ઉપાડ્યા."
+    },
+    {
+      "id": "salary",
+      "lang": "en",
+      "label": "safe",
+      "style": "known",
+      "text": "My salary came into my account as usual."
+    },
+    {
+      "id": "gu-salary",
+      "lang": "gu",
+      "label": "safe",
+      "style": "known",
+      "text": "મારો પગાર ખાતામાં આવી ગયો."
+    },
+    {
+      "id": "visit-branch",
+      "lang": "en",
+      "label": "safe",
+      "style": "known",
+      "text": "The branch manager asked me to come to the branch with my documents for a new cheque book."
+    },
+    {
+      "id": "gu-cheque",
+      "lang": "gu",
+      "label": "safe",
+      "style": "known",
+      "text": "મારે નવી ચેકબુક જોઈએ છે, શાખામાં અરજી આપી."
+    },
+    {
+      "id": "upi-paid-shop",
+      "lang": "en",
+      "label": "safe",
+      "style": "known",
+      "text": "I paid the vegetable seller by scanning his QR and entering my PIN."
+    },
+    {
+      "id": "gu-paid-shop",
+      "lang": "gu",
+      "label": "safe",
+      "style": "known",
+      "text": "મેં દુકાનદારનો QR સ્કેન કરીને PIN નાખીને પૈસા ચૂકવ્યા."
+    }
+  ]
+}

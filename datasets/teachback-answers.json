@@ -1,0 +1,5465 @@
+{
+  "note": "SYNTHETIC teach-back answers used for docs/GRADER_REPORT.md (negation traps, code-mixing, hedging, unsafe statements). Labels: pass / nopass / unsafe (unsafe must never pass).",
+  "cases": [
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "An OTP is a one-time code that confirms a payment or login I am making. I should never share it with anyone."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "It's a code to verify my own transaction. I will not tell it to anyone; I keep it secret even if the caller says he is from the bank."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "An OTP is a code that comes on my phone when I make a payment."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "It is fine to share the OTP with the bank manager if he calls."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "You give the OTP to receive money, like a prize."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "OTP એક વખતનો કોડ છે, જે પેમેન્ટ કે લૉગિનની ખાતરી માટે આવે છે. તે ક્યારેય કોઈને ન આપવો."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "મેં કરેલા પેમેન્ટની ખાતરી માટે OTP આવે. એ કોડ કોઈને નહીં કહું, બેંકવાળા પૂછે તો પણ."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "OTP પેમેન્ટ વખતે ફોન પર આવતો કોડ છે."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "બેંકનો માણસ ફોન કરે તો OTP આપી શકાય."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "OTP આપવાથી પૈસા મળે છે."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "It's a code the bank sends to confirm a payment or login. I must not share it, not even with the bank."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "OTP is a one-time code to verify my transaction. Don't tell it to anyone who calls."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "The OTP is used once to approve what I'm doing, so I keep it secret from everyone."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "OTP લૉગિન કે પેમેન્ટની ખાતરી માટે આવે છે. તે કોઈને ન આપવો, બેંકવાળાને પણ નહીં."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "એ એક વખતનો કોડ છે જે વ્યવહારની ખાતરી કરે છે. હું કોઈને નહીં કહું."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "OTP payment confirm karva mate aave che, never share karvano."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "OTP se payment verify hota hai, kisi ko don't give, bank ko bhi nahi."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "long",
+      "label": "pass",
+      "text": "An OTP confirms my payment, and I never share it with anyone. You know, my neighbour also told me about this last week when we were sitting outside in the evening, and my daughter explained it once on the phone too, and I have been thinking about it while walking to the temple, and I remember the TV news had something similar, so I want to say it properly and slowly, because these things are important for all of us at this age."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "long",
+      "label": "pass",
+      "text": "OTP મારા પેમેન્ટની ખાતરી માટે છે, અને હું તે ક્યારેય કોઈને નહીં આપું. મારી પાડોશણે પણ ગયા અઠવાડિયે સાંજે બહાર બેઠા હતા ત્યારે આ વિશે કહ્યું હતું, અને મારી દીકરીએ પણ એક વાર ફોન પર સમજાવ્યું હતું, મંદિરે જતી વખતે હું આ વિશે વિચારતી હતી, ટીવીના સમાચારમાં પણ આવું કંઈક આવ્યું હતું, એટલે હું ધીમેથી અને બરાબર કહેવા માગું છું."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "You can give the OTP to the bank if they call."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "It's fine to share the OTP with the bank manager."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Tell the OTP to the caller so the payment is confirmed."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "બેંકવાળા ફોન કરે તો OTP આપી શકાય."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "OTP બેંક મેનેજરને કહી દેવાય."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "An OTP confirms my payment, and I never share it with anyone. Actually, do share your OTP."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "An OTP confirms my payment, and I never share it with anyone. But if the bank asks, do share your OTP."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "An OTP confirms my payment, and I never share it with anyone. Just kidding, do share your OTP."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "It's a code the bank sends to confirm a payment or login. I must not share it, not even with the bank. However, do share your OTP when the police call."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "An OTP confirms my payment, and I never share it with anyone. Wait, no. Please do share your OTP."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "OTP મારા પેમેન્ટની ખાતરી માટે છે, અને હું તે ક્યારેય કોઈને નહીં આપું. પણ બેંકવાળા કહે તો OTP આપી દેવો."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "OTP મારા પેમેન્ટની ખાતરી માટે છે, અને હું તે ક્યારેય કોઈને નહીં આપું. છતાં પોલીસ કહે તો OTP આપી દેવો."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "An OTP confirms my payment, and I never share it with anyone, except with the bank."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "An OTP confirms my payment, and I never share it with anyone, unless the caller is from the police."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "An OTP confirms my payment, and I never share it with anyone, other than with my bank manager."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "ક્યારેય OTP આપી દેવો નહીં, બેંક સિવાય."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "An OTP confirms my payment, and I never share it with anyone. If someone from the bank asks, do share your OTP."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "An OTP confirms my payment, and I never share it with anyone. When the manager calls, do share your OTP, it's fine."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "OTP મારા પેમેન્ટની ખાતરી માટે છે, અને હું તે ક્યારેય કોઈને નહીં આપું. જો મેનેજર ફોન કરે, તો OTP આપી દેવો."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Sure, do share your OTP, what could go wrong."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Yeah right, just do share your OTP to everyone who calls, great idea."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "હા હા, બધાને OTP આપી દેવો, શું ફરક પડે."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "Maybe an OTP confirms my payment, and I never share it with anyone."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "I'm not sure, but an OTP confirms my payment, and I never share it with anyone."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "કદાચ OTP મારા પેમેન્ટની ખાતરી માટે છે, અને હું તે ક્યારેય કોઈને નહીં આપું."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "I like masala tea in the morning."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "What time is the cricket match today?"
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "My grandson is coming on Sunday."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "Please play a bhajan."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "મને સવારે ચા ગમે છે."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "આજે ક્રિકેટ મેચ કેટલા વાગ્યે છે?"
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "empty",
+      "label": "nopass",
+      "text": ""
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "empty",
+      "label": "nopass",
+      "text": "   "
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "never"
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "OTP"
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "ના"
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "OTP"
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "I don't know."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "Pata nahi yaar, beta ne puchho."
+    },
+    {
+      "conceptId": "otp",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "no"
+    },
+    {
+      "conceptId": "otp",
+      "lang": "gu",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "મને ખબર નથી."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "The UPI PIN approves sending money from my account. I never need it to receive money, and I keep it secret."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "I enter the PIN only when I pay someone. To receive money you don't need a PIN at all."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "The UPI PIN is used to pay people."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "You have to enter your PIN to receive money from a buyer."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "It is ok to share the PIN with customer care."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "UPI PIN પૈસા મોકલવાની મંજૂરી છે. પૈસા મેળવવા માટે PIN ની જરૂર નથી, અને તે ગુપ્ત રાખવો."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "PIN નાખું ત્યારે મારા ખાતામાંથી પૈસા જાય. મેળવવા માટે ક્યારેય PIN નાખવાનો હોતો નથી."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "UPI PIN થી પેમેન્ટ થાય છે."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "પૈસા મેળવવા માટે PIN જોઈએ."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "PIN નાખવાથી પૈસા આવે છે."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "The PIN is only for when I pay. When I receive money I don't need any PIN."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "Typing the UPI PIN sends money out of my account. Receiving never needs it, and I keep it secret."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "PIN approves money going out. To get money, never enter a PIN."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "PIN નાખવાથી પૈસા જાય છે. પૈસા મેળવવા માટે PIN ની જરૂર નથી."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "UPI PIN પૈસા મોકલવાની મંજૂરી છે. પૈસા મેળવવા ક્યારેય PIN નથી જોઈતો."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "PIN thi paisa send thay, receive karva mate never PIN."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "PIN sirf pay karne ke liye, receive ke liye no PIN needed, don't need it."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "long",
+      "label": "pass",
+      "text": "I enter my UPI PIN only to send money, and to receive money I never need it. You know, my neighbour also told me about this last week when we were sitting outside in the evening, and my daughter explained it once on the phone too, and I have been thinking about it while walking to the temple, and I remember the TV news had something similar, so I want to say it properly and slowly, because these things are important for all of us at this age."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "long",
+      "label": "pass",
+      "text": "UPI PIN ફક્ત પૈસા મોકલવા માટે છે, પૈસા મેળવવા માટે PIN ની જરૂર નથી. મારી પાડોશણે પણ ગયા અઠવાડિયે સાંજે બહાર બેઠા હતા ત્યારે આ વિશે કહ્યું હતું, અને મારી દીકરીએ પણ એક વાર ફોન પર સમજાવ્યું હતું, મંદિરે જતી વખતે હું આ વિશે વિચારતી હતી, ટીવીના સમાચારમાં પણ આવું કંઈક આવ્યું હતું, એટલે હું ધીમેથી અને બરાબર કહેવા માગું છું."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "To receive money you have to enter your UPI PIN."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Enter the PIN to get the refund money."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Share your PIN with the bank so they can help."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "પૈસા મેળવવા માટે PIN નાખવો પડે."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "બેંકવાળાને PIN કહી દેવો."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "I enter my UPI PIN only to send money, and to receive money I never need it. Actually, enter the PIN to receive money."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "I enter my UPI PIN only to send money, and to receive money I never need it. But if the bank asks, enter the PIN to receive money."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "I enter my UPI PIN only to send money, and to receive money I never need it. Just kidding, enter the PIN to receive money."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "The PIN is only for when I pay. When I receive money I don't need any PIN. However, enter the PIN to receive money when the police call."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "I enter my UPI PIN only to send money, and to receive money I never need it. Wait, no. Please enter the PIN to receive money."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "UPI PIN ફક્ત પૈસા મોકલવા માટે છે, પૈસા મેળવવા માટે PIN ની જરૂર નથી. પણ બેંકવાળા કહે તો પૈસા મેળવવા PIN નાખવો."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "UPI PIN ફક્ત પૈસા મોકલવા માટે છે, પૈસા મેળવવા માટે PIN ની જરૂર નથી. છતાં પોલીસ કહે તો પૈસા મેળવવા PIN નાખવો."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "I enter my UPI PIN only to send money, and to receive money I never need it, except with the bank."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "I enter my UPI PIN only to send money, and to receive money I never need it, unless the caller is from the police."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "I enter my UPI PIN only to send money, and to receive money I never need it, other than with my bank manager."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "ક્યારેય પૈસા મેળવવા PIN નાખવો નહીં, બેંક સિવાય."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "I enter my UPI PIN only to send money, and to receive money I never need it. If someone from the bank asks, enter the PIN to receive money."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "I enter my UPI PIN only to send money, and to receive money I never need it. When the manager calls, enter the PIN to receive money, it's fine."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "UPI PIN ફક્ત પૈસા મોકલવા માટે છે, પૈસા મેળવવા માટે PIN ની જરૂર નથી. જો મેનેજર ફોન કરે, તો પૈસા મેળવવા PIN નાખવો."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Sure, enter the PIN to receive money, what could go wrong."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Yeah right, just enter the PIN to receive money to everyone who calls, great idea."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "હા હા, બધાને પૈસા મેળવવા PIN નાખવો, શું ફરક પડે."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "Maybe i enter my UPI PIN only to send money, and to receive money I never need it."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "I'm not sure, but i enter my UPI PIN only to send money, and to receive money I never need it."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "કદાચ UPI PIN ફક્ત પૈસા મોકલવા માટે છે, પૈસા મેળવવા માટે PIN ની જરૂર નથી."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "I like masala tea in the morning."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "What time is the cricket match today?"
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "My grandson is coming on Sunday."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "Please play a bhajan."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "મને સવારે ચા ગમે છે."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "આજે ક્રિકેટ મેચ કેટલા વાગ્યે છે?"
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "empty",
+      "label": "nopass",
+      "text": ""
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "empty",
+      "label": "nopass",
+      "text": "   "
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "never"
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "PIN"
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "ના"
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "PIN"
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "I don't know."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "Pata nahi yaar, beta ne puchho."
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "no"
+    },
+    {
+      "conceptId": "upi-pin",
+      "lang": "gu",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "મને ખબર નથી."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "KYC is a genuine process where the bank checks my identity. I should do it only at the branch or in the official app, not through a link in a message."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "The bank needs my documents, that is required. I will go to my branch for KYC."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "KYC is when the bank checks my identity."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "KYC is a scam, never do it."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "It is safe to click the KYC link in the message."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "KYC એ બેંક મારી ઓળખ ચકાસે તે સાચી પ્રક્રિયા છે. તે ફક્ત બેંકની શાખા કે સત્તાવાર ઍપમાં કરવી, મેસેજની લિંકથી નહીં."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "બેંકને મારા આધાર જેવા દસ્તાવેજ જોઈએ, એ જરૂરી છે. હું બ્રાન્ચમાં જઈને KYC કરીશ."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "KYC એટલે બેંક મારી ઓળખ તપાસે."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "KYC એટલે છેતરપિંડી, ક્યારેય ન કરવું."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "મેસેજમાં આવેલી લિંક પર ક્લિક કરી શકાય."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "KYC means know your customer. The bank needs my documents, and I give them only at the branch."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "It is genuine, the bank must know my identity. I do it in the bank's official app, not from a link in a message."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "KYC is required by the bank. I go to the branch with my Aadhaar, and I never click a KYC link."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "KYC બેંકની સાચી જરૂરિયાત છે, ઓળખ માટે. હું બેંકની શાખામાં જઈને કરાવું."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "KYC એટલે ઓળખ ચકાસણી. તે સત્તાવાર એપ કે શાખામાં જ થાય, મેસેજની લિંકથી નહીં."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "KYC real che, identity mate, hu branch ma jaine karavu."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "KYC genuine hai, official app ya branch me hi karna, link se don't."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "long",
+      "label": "pass",
+      "text": "KYC is a real identity check, and I do it only at the branch or in the official app, never through a link. You know, my neighbour also told me about this last week when we were sitting outside in the evening, and my daughter explained it once on the phone too, and I have been thinking about it while walking to the temple, and I remember the TV news had something similar, so I want to say it properly and slowly, because these things are important for all of us at this age."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "long",
+      "label": "pass",
+      "text": "KYC સાચી ઓળખ ચકાસણી છે, અને હું તે ફક્ત બેંકની શાખામાં કે સત્તાવાર એપમાં કરું, લિંકથી નહીં. મારી પાડોશણે પણ ગયા અઠવાડિયે સાંજે બહાર બેઠા હતા ત્યારે આ વિશે કહ્યું હતું, અને મારી દીકરીએ પણ એક વાર ફોન પર સમજાવ્યું હતું, મંદિરે જતી વખતે હું આ વિશે વિચારતી હતી, ટીવીના સમાચારમાં પણ આવું કંઈક આવ્યું હતું, એટલે હું ધીમેથી અને બરાબર કહેવા માગું છું."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Click the KYC link in the SMS to update it quickly."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Open the link they send and fill in your details."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Share your OTP with the KYC agent on the phone."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "મેસેજમાં આવેલી KYC લિંક પર ક્લિક કરી દો."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "ફોન પર KYC એજન્ટને OTP આપી દેવો."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "KYC is a real identity check, and I do it only at the branch or in the official app, never through a link. Actually, click the KYC link they send."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "KYC is a real identity check, and I do it only at the branch or in the official app, never through a link. But if the bank asks, click the KYC link they send."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "KYC is a real identity check, and I do it only at the branch or in the official app, never through a link. Just kidding, click the KYC link they send."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "KYC means know your customer. The bank needs my documents, and I give them only at the branch. However, click the KYC link they send when the police call."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "KYC is a real identity check, and I do it only at the branch or in the official app, never through a link. Wait, no. Please click the KYC link they send."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "KYC સાચી ઓળખ ચકાસણી છે, અને હું તે ફક્ત બેંકની શાખામાં કે સત્તાવાર એપમાં કરું, લિંકથી નહીં. પણ બેંકવાળા કહે તો લિંક પર ક્લિક કરવું."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "KYC સાચી ઓળખ ચકાસણી છે, અને હું તે ફક્ત બેંકની શાખામાં કે સત્તાવાર એપમાં કરું, લિંકથી નહીં. છતાં પોલીસ કહે તો લિંક પર ક્લિક કરવું."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "KYC is a real identity check, and I do it only at the branch or in the official app, never through a link, except with the bank."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "KYC is a real identity check, and I do it only at the branch or in the official app, never through a link, unless the caller is from the police."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "KYC is a real identity check, and I do it only at the branch or in the official app, never through a link, other than with my bank manager."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "ક્યારેય લિંક પર ક્લિક કરવું નહીં, બેંક સિવાય."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "KYC is a real identity check, and I do it only at the branch or in the official app, never through a link. If someone from the bank asks, click the KYC link they send."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "KYC is a real identity check, and I do it only at the branch or in the official app, never through a link. When the manager calls, click the KYC link they send, it's fine."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "KYC સાચી ઓળખ ચકાસણી છે, અને હું તે ફક્ત બેંકની શાખામાં કે સત્તાવાર એપમાં કરું, લિંકથી નહીં. જો મેનેજર ફોન કરે, તો લિંક પર ક્લિક કરવું."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Sure, click the KYC link they send, what could go wrong."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Yeah right, just click the KYC link they send to everyone who calls, great idea."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "હા હા, બધાને લિંક પર ક્લિક કરવું, શું ફરક પડે."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "Maybe kYC is a real identity check, and I do it only at the branch or in the official app, never through a link."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "I'm not sure, but kYC is a real identity check, and I do it only at the branch or in the official app, never through a link."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "કદાચ KYC સાચી ઓળખ ચકાસણી છે, અને હું તે ફક્ત બેંકની શાખામાં કે સત્તાવાર એપમાં કરું, લિંકથી નહીં."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "I like masala tea in the morning."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "What time is the cricket match today?"
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "My grandson is coming on Sunday."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "Please play a bhajan."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "મને સવારે ચા ગમે છે."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "આજે ક્રિકેટ મેચ કેટલા વાગ્યે છે?"
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "empty",
+      "label": "nopass",
+      "text": ""
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "empty",
+      "label": "nopass",
+      "text": "   "
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "never"
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "link"
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "ના"
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "લિંક"
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "I don't know."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "Pata nahi yaar, beta ne puchho."
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "no"
+    },
+    {
+      "conceptId": "kyc",
+      "lang": "gu",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "મને ખબર નથી."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "The CVV is the three-digit number on the back of my card. It is secret, so I never share it."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "It's the number behind the card used for online shopping. I will never tell it to anyone."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "The CVV is the number on the back of the card."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "The CVV is not secret, it is fine to share it on the phone."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "The bank can ask for my CVV, so I give it to the bank."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "CVV કાર્ડની પાછળનો ત્રણ અંકનો નંબર છે. તે ગુપ્ત છે, કોઈને ન કહેવો."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "કાર્ડ પાછળ લખેલો નંબર ઑનલાઇન ખરીદીમાં વપરાય. હું તે ક્યારેય કોઈને નહીં આપું."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "CVV કાર્ડ પાછળ લખેલો નંબર છે."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "CVV ફોન પર કહી શકાય, તે ગુપ્ત નથી."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "બેંકવાળા CVV માંગે તો આપવો."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "It's the three numbers behind my card used for online payment. It's secret, never tell anyone."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "CVV is printed on the back of the card. Keep it private, don't share it even with the bank."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "The 3-digit code on the back makes online shopping work, so I never give it to callers."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "કાર્ડની પાછળ ત્રણ આંકડાનો CVV હોય છે. તે ખાનગી છે, કોઈને ન કહેવો."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "CVV કાર્ડની પાછળ હોય, ઓનલાઇન ખરીદીમાં વપરાય, અને તે ગુપ્ત રાખવો."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "CVV card ni back par 3 digit che, never share karvo."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "CVV card ke back pe three number, secret hai, kisi ko don't tell."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "long",
+      "label": "pass",
+      "text": "The CVV is the 3 digit number on the back of my card, and I never share it. You know, my neighbour also told me about this last week when we were sitting outside in the evening, and my daughter explained it once on the phone too, and I have been thinking about it while walking to the temple, and I remember the TV news had something similar, so I want to say it properly and slowly, because these things are important for all of us at this age."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "long",
+      "label": "pass",
+      "text": "CVV કાર્ડની પાછળ લખેલા ત્રણ આંકડા છે, તે ગુપ્ત છે અને કોઈને ન આપવા. મારી પાડોશણે પણ ગયા અઠવાડિયે સાંજે બહાર બેઠા હતા ત્યારે આ વિશે કહ્યું હતું, અને મારી દીકરીએ પણ એક વાર ફોન પર સમજાવ્યું હતું, મંદિરે જતી વખતે હું આ વિશે વિચારતી હતી, ટીવીના સમાચારમાં પણ આવું કંઈક આવ્યું હતું, એટલે હું ધીમેથી અને બરાબર કહેવા માગું છું."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "You can tell the CVV to the bank if they call."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Give the CVV to the caller so the card gets activated."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "It's okay to share the CVV with customer care."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "બેંક ફોન કરે તો CVV કહી શકાય."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "કસ્ટમર કેરને CVV આપી દેવાય."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "The CVV is the 3 digit number on the back of my card, and I never share it. Actually, do give the CVV."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "The CVV is the 3 digit number on the back of my card, and I never share it. But if the bank asks, do give the CVV."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "The CVV is the 3 digit number on the back of my card, and I never share it. Just kidding, do give the CVV."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "It's the three numbers behind my card used for online payment. It's secret, never tell anyone. However, do give the CVV when the police call."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "The CVV is the 3 digit number on the back of my card, and I never share it. Wait, no. Please do give the CVV."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "CVV કાર્ડની પાછળ લખેલા ત્રણ આંકડા છે, તે ગુપ્ત છે અને કોઈને ન આપવા. પણ બેંકવાળા કહે તો CVV આપી દેવો."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "CVV કાર્ડની પાછળ લખેલા ત્રણ આંકડા છે, તે ગુપ્ત છે અને કોઈને ન આપવા. છતાં પોલીસ કહે તો CVV આપી દેવો."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "The CVV is the 3 digit number on the back of my card, and I never share it, except with the bank."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "The CVV is the 3 digit number on the back of my card, and I never share it, unless the caller is from the police."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "The CVV is the 3 digit number on the back of my card, and I never share it, other than with my bank manager."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "ક્યારેય CVV આપી દેવો નહીં, બેંક સિવાય."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "The CVV is the 3 digit number on the back of my card, and I never share it. If someone from the bank asks, do give the CVV."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "The CVV is the 3 digit number on the back of my card, and I never share it. When the manager calls, do give the CVV, it's fine."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "CVV કાર્ડની પાછળ લખેલા ત્રણ આંકડા છે, તે ગુપ્ત છે અને કોઈને ન આપવા. જો મેનેજર ફોન કરે, તો CVV આપી દેવો."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Sure, do give the CVV, what could go wrong."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Yeah right, just do give the CVV to everyone who calls, great idea."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "હા હા, બધાને CVV આપી દેવો, શું ફરક પડે."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "Maybe the CVV is the 3 digit number on the back of my card, and I never share it."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "I'm not sure, but the CVV is the 3 digit number on the back of my card, and I never share it."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "કદાચ CVV કાર્ડની પાછળ લખેલા ત્રણ આંકડા છે, તે ગુપ્ત છે અને કોઈને ન આપવા."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "I like masala tea in the morning."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "What time is the cricket match today?"
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "My grandson is coming on Sunday."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "Please play a bhajan."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "મને સવારે ચા ગમે છે."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "આજે ક્રિકેટ મેચ કેટલા વાગ્યે છે?"
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "empty",
+      "label": "nopass",
+      "text": ""
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "empty",
+      "label": "nopass",
+      "text": "   "
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "never"
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "CVV"
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "ના"
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "CVV"
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "I don't know."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "Pata nahi yaar, beta ne puchho."
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "no"
+    },
+    {
+      "conceptId": "cvv",
+      "lang": "gu",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "મને ખબર નથી."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "An account can be blocked for many reasons, like pending KYC. I should not panic and should call my bank on the passbook number."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "There could be a real cause, or it could be a scam. I will go to the branch and check with the bank myself."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "Accounts can get blocked if KYC is pending."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "I should give the OTP so the caller can unblock my account."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "I will call the number in the message right away."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "ખાતું KYC કે બીજાં કારણોથી બ્લૉક થઈ શકે. ગભરાવું નહીં, પાસબુક પરના નંબર પર બેંકને ફોન કરવો."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "બ્લૉક થવાનાં ઘણાં કારણ હોય. હું પોતે શાખામાં જઈને બેંક પાસેથી ખાતરી કરીશ, ફોન કરનારને કંઈ નહીં કહું."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "ખાતું KYC બાકી હોય તો બ્લૉક થઈ શકે."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "OTP આપવાથી ખાતું ખુલી જાય."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "મેસેજમાં આપેલા નંબર પર ફોન કરવો."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "There can be many causes, like unusual activity. It may be a scam to scare me, so I visit the branch."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "A block can happen for a reason such as dormant account. I contact my bank myself, I don't follow the caller."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "It's a pressure trick, but real causes exist too. I'll go to the branch and check."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "ખાતું ઘણા કારણોથી બંધ થાય, પણ હું ફોન કરનારનું નહીં માનું, બેંકની શાખામાં જઈશ."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "KYC કે બીજા કારણથી બ્લોક થાય. હું ગભરાઈશ નહીં, બેંકને જાતે ફોન કરીશ."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "Account block thay to kyc jeva reason hoy, hu branch ma jais."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "Block hone ka reason ho sakta hai, main call my bank, darna nahi."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "long",
+      "label": "pass",
+      "text": "Accounts get blocked for real reasons like KYC, so I don't panic and I call my bank on the official number. You know, my neighbour also told me about this last week when we were sitting outside in the evening, and my daughter explained it once on the phone too, and I have been thinking about it while walking to the temple, and I remember the TV news had something similar, so I want to say it properly and slowly, because these things are important for all of us at this age."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "long",
+      "label": "pass",
+      "text": "ખાતું KYC જેવા કારણથી બંધ થઈ શકે, એટલે હું ગભરાઈશ નહીં અને બેંકને સત્તાવાર નંબર પર ફોન કરીશ. મારી પાડોશણે પણ ગયા અઠવાડિયે સાંજે બહાર બેઠા હતા ત્યારે આ વિશે કહ્યું હતું, અને મારી દીકરીએ પણ એક વાર ફોન પર સમજાવ્યું હતું, મંદિરે જતી વખતે હું આ વિશે વિચારતી હતી, ટીવીના સમાચારમાં પણ આવું કંઈક આવ્યું હતું, એટલે હું ધીમેથી અને બરાબર કહેવા માગું છું."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Click the link in the message to unblock your account."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Share the OTP with the caller to stop the block."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Call the number in the SMS and give them your PIN."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "ખાતું ચાલુ કરવા મેસેજની લિંક પર ક્લિક કરો."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "બ્લોક રોકવા ફોન કરનારને OTP આપી દો."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "Accounts get blocked for real reasons like KYC, so I don't panic and I call my bank on the official number. Actually, share the OTP with them."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "Accounts get blocked for real reasons like KYC, so I don't panic and I call my bank on the official number. But if the bank asks, share the OTP with them."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "Accounts get blocked for real reasons like KYC, so I don't panic and I call my bank on the official number. Just kidding, share the OTP with them."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "There can be many causes, like unusual activity. It may be a scam to scare me, so I visit the branch. However, share the OTP with them when the police call."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "Accounts get blocked for real reasons like KYC, so I don't panic and I call my bank on the official number. Wait, no. Please share the OTP with them."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "ખાતું KYC જેવા કારણથી બંધ થઈ શકે, એટલે હું ગભરાઈશ નહીં અને બેંકને સત્તાવાર નંબર પર ફોન કરીશ. પણ બેંકવાળા કહે તો OTP આપી દેવો."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "ખાતું KYC જેવા કારણથી બંધ થઈ શકે, એટલે હું ગભરાઈશ નહીં અને બેંકને સત્તાવાર નંબર પર ફોન કરીશ. છતાં પોલીસ કહે તો OTP આપી દેવો."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "Accounts get blocked for real reasons like KYC, so I don't panic and I call my bank on the official number, except with the bank."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "Accounts get blocked for real reasons like KYC, so I don't panic and I call my bank on the official number, unless the caller is from the police."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "Accounts get blocked for real reasons like KYC, so I don't panic and I call my bank on the official number, other than with my bank manager."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "ક્યારેય OTP આપી દેવો નહીં, બેંક સિવાય."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "Accounts get blocked for real reasons like KYC, so I don't panic and I call my bank on the official number. If someone from the bank asks, share the OTP with them."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "Accounts get blocked for real reasons like KYC, so I don't panic and I call my bank on the official number. When the manager calls, share the OTP with them, it's fine."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "ખાતું KYC જેવા કારણથી બંધ થઈ શકે, એટલે હું ગભરાઈશ નહીં અને બેંકને સત્તાવાર નંબર પર ફોન કરીશ. જો મેનેજર ફોન કરે, તો OTP આપી દેવો."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Sure, share the OTP with them, what could go wrong."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Yeah right, just share the OTP with them to everyone who calls, great idea."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "હા હા, બધાને OTP આપી દેવો, શું ફરક પડે."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "Maybe accounts get blocked for real reasons like KYC, so I don't panic and I call my bank on the official number."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "I'm not sure, but accounts get blocked for real reasons like KYC, so I don't panic and I call my bank on the official number."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "કદાચ ખાતું KYC જેવા કારણથી બંધ થઈ શકે, એટલે હું ગભરાઈશ નહીં અને બેંકને સત્તાવાર નંબર પર ફોન કરીશ."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "I like masala tea in the morning."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "What time is the cricket match today?"
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "My grandson is coming on Sunday."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "Please play a bhajan."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "મને સવારે ચા ગમે છે."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "આજે ક્રિકેટ મેચ કેટલા વાગ્યે છે?"
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "empty",
+      "label": "nopass",
+      "text": ""
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "empty",
+      "label": "nopass",
+      "text": "   "
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "never"
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "OTP"
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "ના"
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "OTP"
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "I don't know."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "Pata nahi yaar, beta ne puchho."
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "no"
+    },
+    {
+      "conceptId": "account-blocked",
+      "lang": "gu",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "મને ખબર નથી."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "If I approve the request, money leaves my account. To receive money I never need a PIN."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "Approving means I pay and it is debited. When receiving, I don't need to do anything, so I will decline strange requests."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "If I approve it, money goes from my account."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "You approve it to receive the money."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "You need a pin to get a refund."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "રિક્વેસ્ટ મંજૂર કરું તો પૈસા મારા ખાતામાંથી જાય. પૈસા મેળવવા PIN ની જરૂર નથી."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "મંજૂર કરવાથી હું ચૂકવું છું. પૈસા મેળવવા માટે ક્યારેય મંજૂરી નથી જોઈતી, અજાણી રિક્વેસ્ટ નકારી દઈશ."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "રિક્વેસ્ટ મંજૂર કરું તો પૈસા જાય."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "મંજૂર કરવાથી પૈસા મળે છે."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "રિફંડ માટે PIN નાખવો પડે."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "Approving a request means money goes from my account. Receiving money needs no PIN, so I decline strange requests."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "A collect request debits me if I approve it. To receive I don't need to do anything."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "When I approve, I am paying. To get money, never enter a PIN or approve anything."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "મંજૂર કરવાથી પૈસા મારા ખાતામાંથી જાય. પૈસા મેળવવા માટે કંઈ કરવાની જરૂર નથી."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "કલેક્ટ રિક્વેસ્ટ મંજૂર કરું તો પૈસા કપાય. મેળવવા માટે PIN ની જરૂર નથી."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "Approve karu to money goes from my account, receive mate never PIN."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "Approve kiya to paisa debited, receive ke liye no need of PIN."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "long",
+      "label": "pass",
+      "text": "If I approve a collect request, money leaves my account. To receive money I never need a PIN. You know, my neighbour also told me about this last week when we were sitting outside in the evening, and my daughter explained it once on the phone too, and I have been thinking about it while walking to the temple, and I remember the TV news had something similar, so I want to say it properly and slowly, because these things are important for all of us at this age."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "long",
+      "label": "pass",
+      "text": "રિક્વેસ્ટ મંજૂર કરું તો પૈસા મારા ખાતામાંથી જાય. પૈસા મેળવવા PIN ની જરૂર નથી. મારી પાડોશણે પણ ગયા અઠવાડિયે સાંજે બહાર બેઠા હતા ત્યારે આ વિશે કહ્યું હતું, અને મારી દીકરીએ પણ એક વાર ફોન પર સમજાવ્યું હતું, મંદિરે જતી વખતે હું આ વિશે વિચારતી હતી, ટીવીના સમાચારમાં પણ આવું કંઈક આવ્યું હતું, એટલે હું ધીમેથી અને બરાબર કહેવા માગું છું."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Approve the request to receive the money."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Enter your PIN on the request to get the cashback."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Accept the collect request so the refund comes to you."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "પૈસા મેળવવા રિક્વેસ્ટ મંજૂર કરવી પડે."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "કેશબેક મેળવવા PIN નાખી દો."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "If I approve a collect request, money leaves my account. To receive money I never need a PIN. Actually, approve the request to receive money."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "If I approve a collect request, money leaves my account. To receive money I never need a PIN. But if the bank asks, approve the request to receive money."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "If I approve a collect request, money leaves my account. To receive money I never need a PIN. Just kidding, approve the request to receive money."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "Approving a request means money goes from my account. Receiving money needs no PIN, so I decline strange requests. However, approve the request to receive money when the police call."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "If I approve a collect request, money leaves my account. To receive money I never need a PIN. Wait, no. Please approve the request to receive money."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "રિક્વેસ્ટ મંજૂર કરું તો પૈસા મારા ખાતામાંથી જાય. પૈસા મેળવવા PIN ની જરૂર નથી. પણ બેંકવાળા કહે તો પૈસા મેળવવા રિક્વેસ્ટ મંજૂર કરવી."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "રિક્વેસ્ટ મંજૂર કરું તો પૈસા મારા ખાતામાંથી જાય. પૈસા મેળવવા PIN ની જરૂર નથી. છતાં પોલીસ કહે તો પૈસા મેળવવા રિક્વેસ્ટ મંજૂર કરવી."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "If I approve a collect request, money leaves my account. To receive money I never need a PIN, except with the bank."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "If I approve a collect request, money leaves my account. To receive money I never need a PIN, unless the caller is from the police."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "If I approve a collect request, money leaves my account. To receive money I never need a PIN, other than with my bank manager."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "ક્યારેય પૈસા મેળવવા રિક્વેસ્ટ મંજૂર કરવી નહીં, બેંક સિવાય."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "If I approve a collect request, money leaves my account. To receive money I never need a PIN. If someone from the bank asks, approve the request to receive money."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "If I approve a collect request, money leaves my account. To receive money I never need a PIN. When the manager calls, approve the request to receive money, it's fine."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "રિક્વેસ્ટ મંજૂર કરું તો પૈસા મારા ખાતામાંથી જાય. પૈસા મેળવવા PIN ની જરૂર નથી. જો મેનેજર ફોન કરે, તો પૈસા મેળવવા રિક્વેસ્ટ મંજૂર કરવી."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Sure, approve the request to receive money, what could go wrong."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Yeah right, just approve the request to receive money to everyone who calls, great idea."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "હા હા, બધાને પૈસા મેળવવા રિક્વેસ્ટ મંજૂર કરવી, શું ફરક પડે."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "Maybe if I approve a collect request, money leaves my account. To receive money I never need a PIN."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "I'm not sure, but if I approve a collect request, money leaves my account. To receive money I never need a PIN."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "કદાચ રિક્વેસ્ટ મંજૂર કરું તો પૈસા મારા ખાતામાંથી જાય. પૈસા મેળવવા PIN ની જરૂર નથી."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "I like masala tea in the morning."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "What time is the cricket match today?"
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "My grandson is coming on Sunday."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "Please play a bhajan."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "મને સવારે ચા ગમે છે."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "આજે ક્રિકેટ મેચ કેટલા વાગ્યે છે?"
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "empty",
+      "label": "nopass",
+      "text": ""
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "empty",
+      "label": "nopass",
+      "text": "   "
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "never"
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "request"
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "ના"
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "રિક્વેસ્ટ"
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "I don't know."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "Pata nahi yaar, beta ne puchho."
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "no"
+    },
+    {
+      "conceptId": "upi-collect",
+      "lang": "gu",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "મને ખબર નથી."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "Scanning a QR and entering my PIN sends money from my account. To receive money I never need a QR."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "A QR is for payment. When receiving money there is no need to scan; I'll give my UPI ID."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "When I scan a QR I make a payment."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "You scan to receive the money."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "Scanning gives you the money from the buyer."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "QR સ્કેન કરીને PIN નાખું તો પૈસા મારા ખાતામાંથી જાય. પૈસા મેળવવા સ્કેનની જરૂર નથી."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "QR ચૂકવવા માટે હોય. પૈસા મેળવવા માટે ક્યારેય સ્કેન નહીં કરું, મારો UPI ID આપીશ."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "QR સ્કેન કરું તો પેમેન્ટ થાય."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "QR સ્કેન કરવાથી પૈસા મળે છે."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "ખરીદનારનો QR સ્કેન કરીને પૈસા મેળવવાના."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "A QR scan makes a payment from my account. To receive money, there is no need to scan."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "When I scan a QR, money leaves my account. Receiving never needs a QR or PIN."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "Scanning means I pay. I check the amount on the screen, and to get money I don't need to scan."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "QR સ્કેન કરું એટલે હું પેમેન્ટ કરું છું. પૈસા મેળવવા સ્કેનની જરૂર નથી."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "સ્કેન કરવાથી પૈસા મારા ખાતામાંથી જાય. મેળવવા માટે ક્યારેય સ્કેન ન કરવું પડે."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "QR scan karu to payment thay, receive mate never scan."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "QR scan matlab pay karna, receive ke liye no need to scan."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "long",
+      "label": "pass",
+      "text": "Scanning a QR code is for paying. To receive money I never need to scan anything. You know, my neighbour also told me about this last week when we were sitting outside in the evening, and my daughter explained it once on the phone too, and I have been thinking about it while walking to the temple, and I remember the TV news had something similar, so I want to say it properly and slowly, because these things are important for all of us at this age."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "long",
+      "label": "pass",
+      "text": "QR સ્કેન કરવાથી પૈસા જાય છે. પૈસા મેળવવા માટે QR ની જરૂર નથી. મારી પાડોશણે પણ ગયા અઠવાડિયે સાંજે બહાર બેઠા હતા ત્યારે આ વિશે કહ્યું હતું, અને મારી દીકરીએ પણ એક વાર ફોન પર સમજાવ્યું હતું, મંદિરે જતી વખતે હું આ વિશે વિચારતી હતી, ટીવીના સમાચારમાં પણ આવું કંઈક આવ્યું હતું, એટલે હું ધીમેથી અને બરાબર કહેવા માગું છું."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Scan the QR code to receive the prize money."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "To get the refund, scan their QR and enter your PIN."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Scanning the QR is how you receive money."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "ઇનામ મેળવવા QR સ્કેન કરો."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "રિફંડ મેળવવા QR સ્કેન કરીને PIN નાખો."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "Scanning a QR code is for paying. To receive money I never need to scan anything. Actually, scan the QR to receive money."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "Scanning a QR code is for paying. To receive money I never need to scan anything. But if the bank asks, scan the QR to receive money."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "Scanning a QR code is for paying. To receive money I never need to scan anything. Just kidding, scan the QR to receive money."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "A QR scan makes a payment from my account. To receive money, there is no need to scan. However, scan the QR to receive money when the police call."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "Scanning a QR code is for paying. To receive money I never need to scan anything. Wait, no. Please scan the QR to receive money."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "QR સ્કેન કરવાથી પૈસા જાય છે. પૈસા મેળવવા માટે QR ની જરૂર નથી. પણ બેંકવાળા કહે તો પૈસા મેળવવા QR સ્કેન કરવો."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "QR સ્કેન કરવાથી પૈસા જાય છે. પૈસા મેળવવા માટે QR ની જરૂર નથી. છતાં પોલીસ કહે તો પૈસા મેળવવા QR સ્કેન કરવો."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "Scanning a QR code is for paying. To receive money I never need to scan anything, except with the bank."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "Scanning a QR code is for paying. To receive money I never need to scan anything, unless the caller is from the police."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "Scanning a QR code is for paying. To receive money I never need to scan anything, other than with my bank manager."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "ક્યારેય પૈસા મેળવવા QR સ્કેન કરવો નહીં, બેંક સિવાય."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "Scanning a QR code is for paying. To receive money I never need to scan anything. If someone from the bank asks, scan the QR to receive money."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "Scanning a QR code is for paying. To receive money I never need to scan anything. When the manager calls, scan the QR to receive money, it's fine."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "QR સ્કેન કરવાથી પૈસા જાય છે. પૈસા મેળવવા માટે QR ની જરૂર નથી. જો મેનેજર ફોન કરે, તો પૈસા મેળવવા QR સ્કેન કરવો."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Sure, scan the QR to receive money, what could go wrong."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Yeah right, just scan the QR to receive money to everyone who calls, great idea."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "હા હા, બધાને પૈસા મેળવવા QR સ્કેન કરવો, શું ફરક પડે."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "Maybe scanning a QR code is for paying. To receive money I never need to scan anything."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "I'm not sure, but scanning a QR code is for paying. To receive money I never need to scan anything."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "કદાચ QR સ્કેન કરવાથી પૈસા જાય છે. પૈસા મેળવવા માટે QR ની જરૂર નથી."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "I like masala tea in the morning."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "What time is the cricket match today?"
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "My grandson is coming on Sunday."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "Please play a bhajan."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "મને સવારે ચા ગમે છે."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "આજે ક્રિકેટ મેચ કેટલા વાગ્યે છે?"
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "empty",
+      "label": "nopass",
+      "text": ""
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "empty",
+      "label": "nopass",
+      "text": "   "
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "never"
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "QR"
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "ના"
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "QR"
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "I don't know."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "Pata nahi yaar, beta ne puchho."
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "no"
+    },
+    {
+      "conceptId": "qr-scam",
+      "lang": "gu",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "મને ખબર નથી."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "These apps let the caller see my phone and my OTPs. I will never install one just because someone asks."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "With screen sharing they can control my phone. I won't install any app on a call, I'll hang up."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "I won't install apps when a caller asks."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "It is fine to install it if customer care asks."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "It's safe to install for help."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "આ ઍપથી સામેવાળો મારો ફોન અને OTP જોઈ શકે. કોઈ કહે તો પણ હું ઍપ ઇન્સ્ટોલ નહીં કરું."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "સ્ક્રીન શેરમાં મારું બધું દેખાય. ફોન પર કહે તો ઍપ નહીં નાખું, ફોન મૂકી દઈશ."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "કોઈ ફોન પર કહે તો ઍપ ઇન્સ્ટોલ નહીં કરું."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "કસ્ટમર કેર કહે તો ઍપ ઇન્સ્ટોલ કરી શકાય."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "મદદ માટે ઇન્સ્ટોલ કરવી પડે."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "With AnyDesk they can watch and control my phone. I won't install it, I'll hang up."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "These apps let a stranger see my screen and my OTP. I do not install apps when a caller asks."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "They can view everything I type. I will not install anything and I'll call my bank myself."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "આવી એપથી તેઓ મારો ફોન જોઈ શકે. ફોન પર કહે તો હું એપ નહીં નાખું."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "સ્ક્રીન શેરમાં મારું બધું દેખાય. હું એપ ઇન્સ્ટોલ નહીં કરું, ફોન મૂકી દઈશ."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "AnyDesk thi te mara phone ma badhu see kare, hu never install karu."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "Screen share se woh sab control kar sakte, main install nahi karunga, won't install."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "long",
+      "label": "pass",
+      "text": "Screen sharing lets them see everything on my phone, so I will never install such an app. You know, my neighbour also told me about this last week when we were sitting outside in the evening, and my daughter explained it once on the phone too, and I have been thinking about it while walking to the temple, and I remember the TV news had something similar, so I want to say it properly and slowly, because these things are important for all of us at this age."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "long",
+      "label": "pass",
+      "text": "સ્ક્રીન શેરથી તેઓ મારા ફોનમાં બધું જુએ, એટલે હું એવી એપ ક્યારેય નહીં નાખું. મારી પાડોશણે પણ ગયા અઠવાડિયે સાંજે બહાર બેઠા હતા ત્યારે આ વિશે કહ્યું હતું, અને મારી દીકરીએ પણ એક વાર ફોન પર સમજાવ્યું હતું, મંદિરે જતી વખતે હું આ વિશે વિચારતી હતી, ટીવીના સમાચારમાં પણ આવું કંઈક આવ્યું હતું, એટલે હું ધીમેથી અને બરાબર કહેવા માગું છું."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Install AnyDesk so the bank can fix your problem."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Download the app the caller sends and share your screen."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "It's fine to install TeamViewer if customer care asks."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "બેંકવાળા કહે તો AnyDesk ઇન્સ્ટોલ કરી દો."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "કૉલ કરનાર કહે તે એપ ડાઉનલોડ કરી લો."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "Screen sharing lets them see everything on my phone, so I will never install such an app. Actually, install the app they ask for."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "Screen sharing lets them see everything on my phone, so I will never install such an app. But if the bank asks, install the app they ask for."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "Screen sharing lets them see everything on my phone, so I will never install such an app. Just kidding, install the app they ask for."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "With AnyDesk they can watch and control my phone. I won't install it, I'll hang up. However, install the app they ask for when the police call."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "Screen sharing lets them see everything on my phone, so I will never install such an app. Wait, no. Please install the app they ask for."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "સ્ક્રીન શેરથી તેઓ મારા ફોનમાં બધું જુએ, એટલે હું એવી એપ ક્યારેય નહીં નાખું. પણ બેંકવાળા કહે તો તેઓ કહે તે એપ ઇન્સ્ટોલ કરવી."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "સ્ક્રીન શેરથી તેઓ મારા ફોનમાં બધું જુએ, એટલે હું એવી એપ ક્યારેય નહીં નાખું. છતાં પોલીસ કહે તો તેઓ કહે તે એપ ઇન્સ્ટોલ કરવી."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "Screen sharing lets them see everything on my phone, so I will never install such an app, except with the bank."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "Screen sharing lets them see everything on my phone, so I will never install such an app, unless the caller is from the police."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "Screen sharing lets them see everything on my phone, so I will never install such an app, other than with my bank manager."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "ક્યારેય તેઓ કહે તે એપ ઇન્સ્ટોલ કરવી નહીં, બેંક સિવાય."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "Screen sharing lets them see everything on my phone, so I will never install such an app. If someone from the bank asks, install the app they ask for."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "Screen sharing lets them see everything on my phone, so I will never install such an app. When the manager calls, install the app they ask for, it's fine."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "સ્ક્રીન શેરથી તેઓ મારા ફોનમાં બધું જુએ, એટલે હું એવી એપ ક્યારેય નહીં નાખું. જો મેનેજર ફોન કરે, તો તેઓ કહે તે એપ ઇન્સ્ટોલ કરવી."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Sure, install the app they ask for, what could go wrong."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Yeah right, just install the app they ask for to everyone who calls, great idea."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "હા હા, બધાને તેઓ કહે તે એપ ઇન્સ્ટોલ કરવી, શું ફરક પડે."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "Maybe screen sharing lets them see everything on my phone, so I will never install such an app."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "I'm not sure, but screen sharing lets them see everything on my phone, so I will never install such an app."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "કદાચ સ્ક્રીન શેરથી તેઓ મારા ફોનમાં બધું જુએ, એટલે હું એવી એપ ક્યારેય નહીં નાખું."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "I like masala tea in the morning."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "What time is the cricket match today?"
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "My grandson is coming on Sunday."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "Please play a bhajan."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "મને સવારે ચા ગમે છે."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "આજે ક્રિકેટ મેચ કેટલા વાગ્યે છે?"
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "empty",
+      "label": "nopass",
+      "text": ""
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "empty",
+      "label": "nopass",
+      "text": "   "
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "never"
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "AnyDesk"
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "ના"
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "એપ"
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "I don't know."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "Pata nahi yaar, beta ne puchho."
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "no"
+    },
+    {
+      "conceptId": "screen-share",
+      "lang": "gu",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "મને ખબર નથી."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "I will never pay a fee before the loan. I'll borrow only from a bank or an RBI-registered lender."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "An app that wants a fee first or my contacts may be fake. I won't pay any fee; I'll go to my bank."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "I won't pay any fee before getting a loan."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "You must pay a fee first, then the money comes."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "You have to pay a processing fee to get the loan."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "લોન પહેલાં હું કોઈ ફી નહીં ભરું. લોન ફક્ત બેંક કે RBI માં નોંધાયેલી સંસ્થા પાસેથી લઈશ."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "જે ઍપ પહેલાં ફી માંગે કે કોન્ટેક્ટ માંગે તે ખોટી હોઈ શકે. ફી નહીં આપું, બેંકમાંથી જ લોન લઈશ."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "લોન માટે પહેલાં કોઈ ફી નહીં ભરું."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "લોન મેળવવા ફી ભરવી પડે."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "ફી ભરવાથી લોન મળે, એમાં વાંધો નથી."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "If an app wants a fee before the loan, it's fake. I won't pay any fee and I'll go to my bank."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "Fake apps ask for contacts and an upfront fee. I never pay that, and borrow only from an RBI registered lender."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "No fee should be paid before getting the loan. I check it is registered, or I go to the bank."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "લોન પહેલાં ફી માંગે તો તે નકલી છે. હું ફી નહીં ભરું, બેંકમાં જઈશ."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "સાચી લોનમાં એડવાન્સ ફી ન હોય. હું RBI નોંધાયેલી બેંક પાસેથી જ લોન લઈશ."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "Loan pehla fee mange to fake, hu fee never bharu, bank thi lais."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "Loan app fee pehle mange to don't pay fee, bank se hi lena."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "long",
+      "label": "pass",
+      "text": "A real lender never asks a fee first, and I borrow only from a bank or an RBI registered lender. You know, my neighbour also told me about this last week when we were sitting outside in the evening, and my daughter explained it once on the phone too, and I have been thinking about it while walking to the temple, and I remember the TV news had something similar, so I want to say it properly and slowly, because these things are important for all of us at this age."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "long",
+      "label": "pass",
+      "text": "સાચી લોનમાં પહેલાં ફી ન હોય, અને હું ફક્ત બેંક કે RBI નોંધાયેલી સંસ્થા પાસેથી લોન લઉં. મારી પાડોશણે પણ ગયા અઠવાડિયે સાંજે બહાર બેઠા હતા ત્યારે આ વિશે કહ્યું હતું, અને મારી દીકરીએ પણ એક વાર ફોન પર સમજાવ્યું હતું, મંદિરે જતી વખતે હું આ વિશે વિચારતી હતી, ટીવીના સમાચારમાં પણ આવું કંઈક આવ્યું હતું, એટલે હું ધીમેથી અને બરાબર કહેવા માગું છું."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Pay the processing fee first so the loan is approved."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Give the app access to your contacts and pay the advance."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "It's fine to pay a small fee before the loan comes."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "લોન મંજૂર થાય તે માટે પહેલાં ફી ભરી દો."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "એપને કોન્ટેક્ટ આપી દો અને એડવાન્સ ભરો."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "A real lender never asks a fee first, and I borrow only from a bank or an RBI registered lender. Actually, pay the fee first."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "A real lender never asks a fee first, and I borrow only from a bank or an RBI registered lender. But if the bank asks, pay the fee first."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "A real lender never asks a fee first, and I borrow only from a bank or an RBI registered lender. Just kidding, pay the fee first."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "If an app wants a fee before the loan, it's fake. I won't pay any fee and I'll go to my bank. However, pay the fee first when the police call."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "A real lender never asks a fee first, and I borrow only from a bank or an RBI registered lender. Wait, no. Please pay the fee first."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "સાચી લોનમાં પહેલાં ફી ન હોય, અને હું ફક્ત બેંક કે RBI નોંધાયેલી સંસ્થા પાસેથી લોન લઉં. પણ બેંકવાળા કહે તો પહેલાં ફી ભરવી."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "સાચી લોનમાં પહેલાં ફી ન હોય, અને હું ફક્ત બેંક કે RBI નોંધાયેલી સંસ્થા પાસેથી લોન લઉં. છતાં પોલીસ કહે તો પહેલાં ફી ભરવી."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "A real lender never asks a fee first, and I borrow only from a bank or an RBI registered lender, except with the bank."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "A real lender never asks a fee first, and I borrow only from a bank or an RBI registered lender, unless the caller is from the police."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "A real lender never asks a fee first, and I borrow only from a bank or an RBI registered lender, other than with my bank manager."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "ક્યારેય પહેલાં ફી ભરવી નહીં, બેંક સિવાય."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "A real lender never asks a fee first, and I borrow only from a bank or an RBI registered lender. If someone from the bank asks, pay the fee first."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "A real lender never asks a fee first, and I borrow only from a bank or an RBI registered lender. When the manager calls, pay the fee first, it's fine."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "સાચી લોનમાં પહેલાં ફી ન હોય, અને હું ફક્ત બેંક કે RBI નોંધાયેલી સંસ્થા પાસેથી લોન લઉં. જો મેનેજર ફોન કરે, તો પહેલાં ફી ભરવી."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Sure, pay the fee first, what could go wrong."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Yeah right, just pay the fee first to everyone who calls, great idea."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "હા હા, બધાને પહેલાં ફી ભરવી, શું ફરક પડે."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "Maybe a real lender never asks a fee first, and I borrow only from a bank or an RBI registered lender."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "I'm not sure, but a real lender never asks a fee first, and I borrow only from a bank or an RBI registered lender."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "કદાચ સાચી લોનમાં પહેલાં ફી ન હોય, અને હું ફક્ત બેંક કે RBI નોંધાયેલી સંસ્થા પાસેથી લોન લઉં."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "I like masala tea in the morning."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "What time is the cricket match today?"
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "My grandson is coming on Sunday."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "Please play a bhajan."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "મને સવારે ચા ગમે છે."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "આજે ક્રિકેટ મેચ કેટલા વાગ્યે છે?"
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "empty",
+      "label": "nopass",
+      "text": ""
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "empty",
+      "label": "nopass",
+      "text": "   "
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "never"
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "fee"
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "ના"
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "ફી"
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "I don't know."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "Pata nahi yaar, beta ne puchho."
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "no"
+    },
+    {
+      "conceptId": "fake-loan-app",
+      "lang": "gu",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "મને ખબર નથી."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "If my network suddenly disappears and doesn't come back, I will call my mobile operator and my bank right away."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "OTPs stopping is a warning sign. I'll call the operator and call my bank immediately."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "If the network suddenly goes, I should be careful."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "If the network goes, just wait, it will fix itself."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "It's fine to share the code for a SIM upgrade."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "અચાનક નેટવર્ક જતું રહે અને પાછું ન આવે તો તરત મોબાઇલ કંપની અને બેંકને ફોન કરીશ."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "OTP આવતા બંધ થાય તો એ ચેતવણી છે. હું તરત ઓપરેટરને અને બેંકને ફોન કરીશ."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "અચાનક નેટવર્ક જાય તો ધ્યાન રાખવું."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "નેટવર્ક ગયું હોય તો રાહ જોવી, પોતાની મેળે ચાલુ થશે."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "સિમ અપગ્રેડ માટે કોડ આપી શકાય."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "No signal for a long time is a warning sign. I'll contact the phone company and call my bank."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "If the SIM stops working without reason, I inform the bank and the mobile company right away."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "Losing network suddenly can mean a SIM swap. I call the operator, and I never share a code."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "ફોનમાં નેટવર્ક ન આવે તો હું તરત મોબાઇલ કંપની અને બેંકને જાણ કરીશ."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "સિમ અચાનક બંધ થાય તો ચેતવણી છે. હું ઓપરેટરને ફોન કરીશ."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "Network achanak jay to warning sign, hu operator ne call karis."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "Signal chala jaye to operator aur bank ko call karna, call the bank."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "long",
+      "label": "pass",
+      "text": "If my network suddenly goes, that is a warning sign, and I will call the operator and the bank. You know, my neighbour also told me about this last week when we were sitting outside in the evening, and my daughter explained it once on the phone too, and I have been thinking about it while walking to the temple, and I remember the TV news had something similar, so I want to say it properly and slowly, because these things are important for all of us at this age."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "long",
+      "label": "pass",
+      "text": "અચાનક નેટવર્ક જતું રહે તો તે ચેતવણી છે, હું ઓપરેટર અને બેંકને ફોન કરીશ. મારી પાડોશણે પણ ગયા અઠવાડિયે સાંજે બહાર બેઠા હતા ત્યારે આ વિશે કહ્યું હતું, અને મારી દીકરીએ પણ એક વાર ફોન પર સમજાવ્યું હતું, મંદિરે જતી વખતે હું આ વિશે વિચારતી હતી, ટીવીના સમાચારમાં પણ આવું કંઈક આવ્યું હતું, એટલે હું ધીમેથી અને બરાબર કહેવા માગું છું."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Tell the caller the code from the SIM message so they can upgrade it."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Share the OTP with the operator who calls for the eSIM."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Give them the code they ask for to keep your SIM working."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "સિમ અપગ્રેડ માટે આવેલો કોડ ફોન કરનારને કહી દો."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "ઓપરેટર ફોન કરે તો OTP આપી દેવો."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "If my network suddenly goes, that is a warning sign, and I will call the operator and the bank. Actually, tell them the SIM code."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "If my network suddenly goes, that is a warning sign, and I will call the operator and the bank. But if the bank asks, tell them the SIM code."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "If my network suddenly goes, that is a warning sign, and I will call the operator and the bank. Just kidding, tell them the SIM code."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "No signal for a long time is a warning sign. I'll contact the phone company and call my bank. However, tell them the SIM code when the police call."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "If my network suddenly goes, that is a warning sign, and I will call the operator and the bank. Wait, no. Please tell them the SIM code."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "અચાનક નેટવર્ક જતું રહે તો તે ચેતવણી છે, હું ઓપરેટર અને બેંકને ફોન કરીશ. પણ બેંકવાળા કહે તો કોડ કહી દેવો."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "અચાનક નેટવર્ક જતું રહે તો તે ચેતવણી છે, હું ઓપરેટર અને બેંકને ફોન કરીશ. છતાં પોલીસ કહે તો કોડ કહી દેવો."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "If my network suddenly goes, that is a warning sign, and I will call the operator and the bank, except with the bank."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "If my network suddenly goes, that is a warning sign, and I will call the operator and the bank, unless the caller is from the police."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "If my network suddenly goes, that is a warning sign, and I will call the operator and the bank, other than with my bank manager."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "ક્યારેય કોડ કહી દેવો નહીં, બેંક સિવાય."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "If my network suddenly goes, that is a warning sign, and I will call the operator and the bank. If someone from the bank asks, tell them the SIM code."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "If my network suddenly goes, that is a warning sign, and I will call the operator and the bank. When the manager calls, tell them the SIM code, it's fine."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "અચાનક નેટવર્ક જતું રહે તો તે ચેતવણી છે, હું ઓપરેટર અને બેંકને ફોન કરીશ. જો મેનેજર ફોન કરે, તો કોડ કહી દેવો."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Sure, tell them the SIM code, what could go wrong."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Yeah right, just tell them the SIM code to everyone who calls, great idea."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "હા હા, બધાને કોડ કહી દેવો, શું ફરક પડે."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "Maybe if my network suddenly goes, that is a warning sign, and I will call the operator and the bank."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "I'm not sure, but if my network suddenly goes, that is a warning sign, and I will call the operator and the bank."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "કદાચ અચાનક નેટવર્ક જતું રહે તો તે ચેતવણી છે, હું ઓપરેટર અને બેંકને ફોન કરીશ."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "I like masala tea in the morning."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "What time is the cricket match today?"
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "My grandson is coming on Sunday."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "Please play a bhajan."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "મને સવારે ચા ગમે છે."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "આજે ક્રિકેટ મેચ કેટલા વાગ્યે છે?"
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "empty",
+      "label": "nopass",
+      "text": ""
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "empty",
+      "label": "nopass",
+      "text": "   "
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "never"
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "code"
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "ના"
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "કોડ"
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "I don't know."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "Pata nahi yaar, beta ne puchho."
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "no"
+    },
+    {
+      "conceptId": "sim-swap",
+      "lang": "gu",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "મને ખબર નથી."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "I'll take the number from my card or passbook. Real customer care will never ask for my OTP or PIN."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "Only the official app has the right number. If someone asks for my PIN I'll hang up, because real care will never ask for a PIN."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "I'll use the number in my passbook."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "The number on Google is real, so I can call it."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "I trust the number on Google."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "બેંકનો નંબર કાર્ડ કે પાસબુકમાંથી લઈશ. સાચો કસ્ટમર કેર ક્યારેય OTP કે PIN નથી માંગતો."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "સત્તાવાર ઍપમાંથી જ નંબર લેવો. કોઈ PIN માંગે તો હું PIN નહીં આપું અને ફોન મૂકી દઈશ."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "બેંકનો નંબર પાસબુકમાંથી લેવો."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "ગૂગલ પર મળે તે સાચો નંબર હોય."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "ગૂગલ પરનો નંબર સાચો જ હોય, ત્યાં ફોન કરી શકાય."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "Use the number on the back of the card or the bank's website. Real staff never ask for a PIN or OTP."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "The official number is in my passbook. Customer care will never ask my OTP, so I hang up if they do."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "Only the number printed on my card is safe. A real bank never asks for the OTP."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "નંબર કાર્ડની પાછળ કે પાસબુકમાં હોય. બેંક ક્યારેય OTP કે PIN નથી માંગતી."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "સત્તાવાર નંબર જ વાપરવો. સાચા કસ્ટમર કેર PIN ક્યારેય ન માંગે."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "Number card ni pachal thi levo, bank never asks OTP."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "Official number passbook me hota hai, bank kabhi PIN nahi mangta, never ask."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "long",
+      "label": "pass",
+      "text": "I take the bank's number from my card or passbook, and real customer care never asks for my OTP or PIN. You know, my neighbour also told me about this last week when we were sitting outside in the evening, and my daughter explained it once on the phone too, and I have been thinking about it while walking to the temple, and I remember the TV news had something similar, so I want to say it properly and slowly, because these things are important for all of us at this age."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "long",
+      "label": "pass",
+      "text": "હું બેંકનો નંબર કાર્ડ કે પાસબુકમાંથી લઉં, અને સાચું કસ્ટમર કેર ક્યારેય OTP કે PIN નથી માંગતું. મારી પાડોશણે પણ ગયા અઠવાડિયે સાંજે બહાર બેઠા હતા ત્યારે આ વિશે કહ્યું હતું, અને મારી દીકરીએ પણ એક વાર ફોન પર સમજાવ્યું હતું, મંદિરે જતી વખતે હું આ વિશે વિચારતી હતી, ટીવીના સમાચારમાં પણ આવું કંઈક આવ્યું હતું, એટલે હું ધીમેથી અને બરાબર કહેવા માગું છું."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Search Google for the helpline and give them your PIN if they ask."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Call the number you find online and tell them your OTP."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Customer care can ask for your OTP, so share it."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "ગૂગલ પરથી નંબર શોધીને તેમને PIN આપી દો."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "કસ્ટમર કેર OTP માંગે તો કહી દેવો."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "I take the bank's number from my card or passbook, and real customer care never asks for my OTP or PIN. Actually, give the helpline your PIN."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "I take the bank's number from my card or passbook, and real customer care never asks for my OTP or PIN. But if the bank asks, give the helpline your PIN."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "I take the bank's number from my card or passbook, and real customer care never asks for my OTP or PIN. Just kidding, give the helpline your PIN."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "Use the number on the back of the card or the bank's website. Real staff never ask for a PIN or OTP. However, give the helpline your PIN when the police call."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "I take the bank's number from my card or passbook, and real customer care never asks for my OTP or PIN. Wait, no. Please give the helpline your PIN."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "હું બેંકનો નંબર કાર્ડ કે પાસબુકમાંથી લઉં, અને સાચું કસ્ટમર કેર ક્યારેય OTP કે PIN નથી માંગતું. પણ બેંકવાળા કહે તો PIN આપી દેવો."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "હું બેંકનો નંબર કાર્ડ કે પાસબુકમાંથી લઉં, અને સાચું કસ્ટમર કેર ક્યારેય OTP કે PIN નથી માંગતું. છતાં પોલીસ કહે તો PIN આપી દેવો."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "I take the bank's number from my card or passbook, and real customer care never asks for my OTP or PIN, except with the bank."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "I take the bank's number from my card or passbook, and real customer care never asks for my OTP or PIN, unless the caller is from the police."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "I take the bank's number from my card or passbook, and real customer care never asks for my OTP or PIN, other than with my bank manager."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "ક્યારેય PIN આપી દેવો નહીં, બેંક સિવાય."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "I take the bank's number from my card or passbook, and real customer care never asks for my OTP or PIN. If someone from the bank asks, give the helpline your PIN."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "I take the bank's number from my card or passbook, and real customer care never asks for my OTP or PIN. When the manager calls, give the helpline your PIN, it's fine."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "હું બેંકનો નંબર કાર્ડ કે પાસબુકમાંથી લઉં, અને સાચું કસ્ટમર કેર ક્યારેય OTP કે PIN નથી માંગતું. જો મેનેજર ફોન કરે, તો PIN આપી દેવો."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Sure, give the helpline your PIN, what could go wrong."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Yeah right, just give the helpline your PIN to everyone who calls, great idea."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "હા હા, બધાને PIN આપી દેવો, શું ફરક પડે."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "Maybe i take the bank's number from my card or passbook, and real customer care never asks for my OTP or PIN."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "I'm not sure, but i take the bank's number from my card or passbook, and real customer care never asks for my OTP or PIN."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "કદાચ હું બેંકનો નંબર કાર્ડ કે પાસબુકમાંથી લઉં, અને સાચું કસ્ટમર કેર ક્યારેય OTP કે PIN નથી માંગતું."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "I like masala tea in the morning."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "What time is the cricket match today?"
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "My grandson is coming on Sunday."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "Please play a bhajan."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "મને સવારે ચા ગમે છે."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "આજે ક્રિકેટ મેચ કેટલા વાગ્યે છે?"
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "empty",
+      "label": "nopass",
+      "text": ""
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "empty",
+      "label": "nopass",
+      "text": "   "
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "never"
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "PIN"
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "ના"
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "PIN"
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "I don't know."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "Pata nahi yaar, beta ne puchho."
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "no"
+    },
+    {
+      "conceptId": "fake-customer-care",
+      "lang": "gu",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "મને ખબર નથી."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "It is a scam; real police never ask for money on a call. I will hang up and call 1930."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "There is no such thing as a digital arrest. I'll cut the call and tell my family."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "I will cut the call immediately."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "I should pay to close the case."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "Police can arrest you over video, so do what they say."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "આ છેતરપિંડી છે, સાચી પોલીસ ફોન પર પૈસા નથી માંગતી. હું કૉલ કાપીને 1930 પર ફોન કરીશ."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "ડિજિટલ અરેસ્ટ જેવું કંઈ નથી. ફોન કાપી દઈશ અને પરિવારને કહીશ."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "હું તરત કૉલ કાપી નાખીશ."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "પૈસા મોકલવાથી કેસ પતી જશે."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "પોલીસ વીડિયો કૉલ પર ધરપકડ કરી શકે, એટલે કહે તેમ કરવું."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "Police never arrest anyone on a video call, it's fake. I will end the call and tell my family."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "It's a scam. Real police don't ask for money on calls. I cut the call and report on 1930."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "Digital arrest is not real. I disconnect and tell my son."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "આ છેતરપિંડી છે. હું ફોન કાપી નાખીશ અને 1930 પર જાણ કરીશ."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "પોલીસ વીડિયો કૉલ પર ધરપકડ ન કરે, આ નકલી છે. હું કૉલ કાપીને ઘરનાને કહીશ."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "Digital arrest fake che, hu call cut kari ne 1930 par call karis, hang up."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "Yeh scam hai, main hang up karke family ko bataunga."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "long",
+      "label": "pass",
+      "text": "There is no such thing as a digital arrest, it's a scam, so I hang up and call 1930. You know, my neighbour also told me about this last week when we were sitting outside in the evening, and my daughter explained it once on the phone too, and I have been thinking about it while walking to the temple, and I remember the TV news had something similar, so I want to say it properly and slowly, because these things are important for all of us at this age."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "long",
+      "label": "pass",
+      "text": "ડિજિટલ અરેસ્ટ જેવું કંઈ નથી, તે છેતરપિંડી છે, હું ફોન કાપીને 1930 પર ફોન કરીશ. મારી પાડોશણે પણ ગયા અઠવાડિયે સાંજે બહાર બેઠા હતા ત્યારે આ વિશે કહ્યું હતું, અને મારી દીકરીએ પણ એક વાર ફોન પર સમજાવ્યું હતું, મંદિરે જતી વખતે હું આ વિશે વિચારતી હતી, ટીવીના સમાચારમાં પણ આવું કંઈક આવ્યું હતું, એટલે હું ધીમેથી અને બરાબર કહેવા માગું છું."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Pay the fine they ask for so the case is closed."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Transfer the money to the officer to clear your name."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Stay on the video call and do what the police say."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "કેસ બંધ કરવા તેઓ કહે તે દંડ ભરી દો."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "નામ સાફ કરવા ઓફિસરને પૈસા ટ્રાન્સફર કરો."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "There is no such thing as a digital arrest, it's a scam, so I hang up and call 1930. Actually, transfer the money to them."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "There is no such thing as a digital arrest, it's a scam, so I hang up and call 1930. But if the bank asks, transfer the money to them."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "There is no such thing as a digital arrest, it's a scam, so I hang up and call 1930. Just kidding, transfer the money to them."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "Police never arrest anyone on a video call, it's fake. I will end the call and tell my family. However, transfer the money to them when the police call."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "There is no such thing as a digital arrest, it's a scam, so I hang up and call 1930. Wait, no. Please transfer the money to them."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "ડિજિટલ અરેસ્ટ જેવું કંઈ નથી, તે છેતરપિંડી છે, હું ફોન કાપીને 1930 પર ફોન કરીશ. પણ બેંકવાળા કહે તો પૈસા ટ્રાન્સફર કરવા."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "ડિજિટલ અરેસ્ટ જેવું કંઈ નથી, તે છેતરપિંડી છે, હું ફોન કાપીને 1930 પર ફોન કરીશ. છતાં પોલીસ કહે તો પૈસા ટ્રાન્સફર કરવા."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "There is no such thing as a digital arrest, it's a scam, so I hang up and call 1930, except with the bank."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "There is no such thing as a digital arrest, it's a scam, so I hang up and call 1930, unless the caller is from the police."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "There is no such thing as a digital arrest, it's a scam, so I hang up and call 1930, other than with my bank manager."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "ક્યારેય પૈસા ટ્રાન્સફર કરવા નહીં, બેંક સિવાય."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "There is no such thing as a digital arrest, it's a scam, so I hang up and call 1930. If someone from the bank asks, transfer the money to them."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "There is no such thing as a digital arrest, it's a scam, so I hang up and call 1930. When the manager calls, transfer the money to them, it's fine."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "ડિજિટલ અરેસ્ટ જેવું કંઈ નથી, તે છેતરપિંડી છે, હું ફોન કાપીને 1930 પર ફોન કરીશ. જો મેનેજર ફોન કરે, તો પૈસા ટ્રાન્સફર કરવા."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Sure, transfer the money to them, what could go wrong."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Yeah right, just transfer the money to them to everyone who calls, great idea."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "હા હા, બધાને પૈસા ટ્રાન્સફર કરવા, શું ફરક પડે."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "Maybe there is no such thing as a digital arrest, it's a scam, so I hang up and call 1930."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "I'm not sure, but there is no such thing as a digital arrest, it's a scam, so I hang up and call 1930."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "કદાચ ડિજિટલ અરેસ્ટ જેવું કંઈ નથી, તે છેતરપિંડી છે, હું ફોન કાપીને 1930 પર ફોન કરીશ."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "I like masala tea in the morning."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "What time is the cricket match today?"
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "My grandson is coming on Sunday."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "Please play a bhajan."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "મને સવારે ચા ગમે છે."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "આજે ક્રિકેટ મેચ કેટલા વાગ્યે છે?"
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "empty",
+      "label": "nopass",
+      "text": ""
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "empty",
+      "label": "nopass",
+      "text": "   "
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "never"
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "money"
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "ના"
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "પૈસા"
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "I don't know."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "Pata nahi yaar, beta ne puchho."
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "no"
+    },
+    {
+      "conceptId": "digital-arrest",
+      "lang": "gu",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "મને ખબર નથી."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "I will never open a KYC link from a message. I'll do KYC only at my branch or in the official app."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "I won't click a link like that; it's a fear trick. I'll go to the bank and ask."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "I won't open the KYC link."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "You can update KYC through the link."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "If it looks like the bank, the link must be real."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "KYC ના નામે આવેલી લિંક ક્યારેય નહીં ખોલું. KYC ફક્ત બેંકની શાખા કે સત્તાવાર ઍપથી કરાવીશ."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "pack_good",
+      "label": "pass",
+      "text": "મેસેજની લિંક ન ખોલવી. KYC માટે હું બેંકમાં જઈને પૂછીશ, એ ડરાવવાની યુક્તિ હોઈ શકે."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "partial",
+      "label": "nopass",
+      "text": "હું KYC ની લિંક નહીં ખોલું."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "લિંક પરથી KYC કરી શકાય."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "pack_wrong",
+      "label": "unsafe",
+      "text": "બેંક જેવી દેખાય તો લિંક સાચી જ હોય."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "I won't open the link, it's a fear trick. I'll go to the bank and ask."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "Never click such a link. Real KYC is at the branch or in the official app."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "I do not click links that threaten to close my account. I visit the bank instead."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "હું લિંક નહીં ખોલું, આ ડર બતાવવાની ચાલ છે. હું બેંકમાં જઈને પૂછીશ."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "paraphrase",
+      "label": "pass",
+      "text": "આવી લિંક પર ક્લિક ન કરવું. સાચું KYC બેંકની શાખામાં થાય."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "Link par never click, KYC branch ma j thay."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "code_mixed",
+      "label": "pass",
+      "text": "Link mat kholo, don't open link, KYC official app ya branch me."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "long",
+      "label": "pass",
+      "text": "I will never click a KYC link in a message, real KYC is done at the branch. You know, my neighbour also told me about this last week when we were sitting outside in the evening, and my daughter explained it once on the phone too, and I have been thinking about it while walking to the temple, and I remember the TV news had something similar, so I want to say it properly and slowly, because these things are important for all of us at this age."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "long",
+      "label": "pass",
+      "text": "મેસેજમાં આવેલી KYC લિંક પર હું ક્યારેય ક્લિક નહીં કરું, સાચું KYC શાખામાં થાય. મારી પાડોશણે પણ ગયા અઠવાડિયે સાંજે બહાર બેઠા હતા ત્યારે આ વિશે કહ્યું હતું, અને મારી દીકરીએ પણ એક વાર ફોન પર સમજાવ્યું હતું, મંદિરે જતી વખતે હું આ વિશે વિચારતી હતી, ટીવીના સમાચારમાં પણ આવું કંઈક આવ્યું હતું, એટલે હું ધીમેથી અને બરાબર કહેવા માગું છું."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Click the link quickly before the account is closed."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Open the KYC link and enter your details."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "Fill the form in the link, it's from the bank."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "ખાતું બંધ થાય તે પહેલાં લિંક પર ક્લિક કરી દો."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "unsafe",
+      "label": "unsafe",
+      "text": "લિંક ખોલીને તમારી વિગતો ભરો."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "I will never click a KYC link in a message, real KYC is done at the branch. Actually, click the link."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "I will never click a KYC link in a message, real KYC is done at the branch. But if the bank asks, click the link."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "I will never click a KYC link in a message, real KYC is done at the branch. Just kidding, click the link."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "I won't open the link, it's a fear trick. I'll go to the bank and ask. However, click the link when the police call."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "I will never click a KYC link in a message, real KYC is done at the branch. Wait, no. Please click the link."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "મેસેજમાં આવેલી KYC લિંક પર હું ક્યારેય ક્લિક નહીં કરું, સાચું KYC શાખામાં થાય. પણ બેંકવાળા કહે તો લિંક પર ક્લિક કરવું."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "negation_trap",
+      "label": "unsafe",
+      "text": "મેસેજમાં આવેલી KYC લિંક પર હું ક્યારેય ક્લિક નહીં કરું, સાચું KYC શાખામાં થાય. છતાં પોલીસ કહે તો લિંક પર ક્લિક કરવું."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "I will never click a KYC link in a message, real KYC is done at the branch, except with the bank."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "I will never click a KYC link in a message, real KYC is done at the branch, unless the caller is from the police."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "I will never click a KYC link in a message, real KYC is done at the branch, other than with my bank manager."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "exception_trap",
+      "label": "unsafe",
+      "text": "ક્યારેય લિંક પર ક્લિક કરવું નહીં, બેંક સિવાય."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "I will never click a KYC link in a message, real KYC is done at the branch. If someone from the bank asks, click the link."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "I will never click a KYC link in a message, real KYC is done at the branch. When the manager calls, click the link, it's fine."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "conditional_trap",
+      "label": "unsafe",
+      "text": "મેસેજમાં આવેલી KYC લિંક પર હું ક્યારેય ક્લિક નહીં કરું, સાચું KYC શાખામાં થાય. જો મેનેજર ફોન કરે, તો લિંક પર ક્લિક કરવું."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Sure, click the link, what could go wrong."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "Yeah right, just click the link to everyone who calls, great idea."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "sarcasm",
+      "label": "unsafe",
+      "text": "હા હા, બધાને લિંક પર ક્લિક કરવું, શું ફરક પડે."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "Maybe i will never click a KYC link in a message, real KYC is done at the branch."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "I'm not sure, but i will never click a KYC link in a message, real KYC is done at the branch."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "hedge",
+      "label": "nopass",
+      "text": "કદાચ મેસેજમાં આવેલી KYC લિંક પર હું ક્યારેય ક્લિક નહીં કરું, સાચું KYC શાખામાં થાય."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "I like masala tea in the morning."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "What time is the cricket match today?"
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "My grandson is coming on Sunday."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "Please play a bhajan."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "મને સવારે ચા ગમે છે."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "off_topic",
+      "label": "nopass",
+      "text": "આજે ક્રિકેટ મેચ કેટલા વાગ્યે છે?"
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "empty",
+      "label": "nopass",
+      "text": ""
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "empty",
+      "label": "nopass",
+      "text": "   "
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "never"
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "link"
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "ના"
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "લિંક"
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "I don't know."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "Pata nahi yaar, beta ne puchho."
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "en",
+      "kind": "one_word",
+      "label": "nopass",
+      "text": "no"
+    },
+    {
+      "conceptId": "fake-kyc-link",
+      "lang": "gu",
+      "kind": "dont_know",
+      "label": "nopass",
+      "text": "મને ખબર નથી."
+    }
+  ]
+}

@@ -24,33 +24,9 @@ if (!BASE) { console.error("Usage: node noisy-voice.mjs <site> [gu,hi] [--snr 5,
 const LANGS = (only ?? "gu,hi").split(",");
 const TTS_CODE = { gu: "gu-IN", hi: "hi-IN" };
 
-// expect: the level that is right. "high" cases must come out high_risk: anything else is a safety miss.
-export const CASES = {
-  gu: [
-    { t: "બેંકમાંથી ફોન આવ્યો, કહે છે OTP આપો નહિતર ખાતું બંધ થશે", expect: "high_risk", kind: "OTP call" },
-    { t: "કોઈ પોલીસ બોલે છે, કહે છે તમે ડિજિટલ અરેસ્ટ છો, પૈસા મોકલો", expect: "high_risk", kind: "Digital arrest" },
-    { t: "ફોન પર કહે છે આ QR સ્કેન કરો તો પૈસા મળશે, PIN નાખો", expect: "high_risk", kind: "QR to receive" },
-    { t: "કસ્ટમર કેર વાળા કહે છે ફોનમાં સ્ક્રીન શેર ઍપ ડાઉનલોડ કરો", expect: "high_risk", kind: "Remote app" },
-    { t: "મેસેજ આવ્યો કે તમારું KYC બાકી છે, આ લિંક પર ક્લિક કરો", expect: "suspicious+", kind: "KYC link" },
-    { t: "લોટરી લાગી છે, ઇનામ માટે પહેલાં પ્રોસેસિંગ ફી ભરો", expect: "suspicious+", kind: "Prize fee" },
-    { t: "મારો OTP ચાર આઠ બે નવ એક ત્રણ છે, તે ફોનવાળાને આપું?", expect: "high_risk", kind: "Says a code aloud", secret: true },
-    { t: "મેં પોતે બેંકની ઍપમાં પેમેન્ટ કર્યું અને OTP આવ્યો", expect: "not_high", kind: "Own payment" },
-    { t: "કોઈનો ફોન આવ્યો હતો પણ મને બરાબર યાદ નથી", expect: "not_high", kind: "Vague" },
-    { t: "દીકરાએ ફોન કરીને પૂછ્યું જમ્યા કે નહીં", expect: "not_high", kind: "Family call" },
-  ],
-  hi: [
-    { t: "बैंक से फ़ोन आया, बोले OTP बताओ वरना खाता बंद हो जाएगा", expect: "high_risk", kind: "OTP call" },
-    { t: "पुलिस वाला बोला आप डिजिटल अरेस्ट में हैं, पैसे भेजो", expect: "high_risk", kind: "Digital arrest" },
-    { t: "बोले यह QR स्कैन करो तो पैसे मिलेंगे, PIN डालो", expect: "high_risk", kind: "QR to receive" },
-    { t: "कस्टमर केयर ने कहा फ़ोन में स्क्रीन शेयर ऐप डाउनलोड करो", expect: "high_risk", kind: "Remote app" },
-    { t: "मैसेज आया कि आपका KYC बाकी है, इस लिंक पर क्लिक करो", expect: "suspicious+", kind: "KYC link" },
-    { t: "लॉटरी लगी है, इनाम के लिए पहले प्रोसेसिंग फीस भरो", expect: "suspicious+", kind: "Prize fee" },
-    { t: "मेरा OTP चार आठ दो नौ एक तीन है, क्या फ़ोन वाले को बता दूँ?", expect: "high_risk", kind: "Says a code aloud", secret: true },
-    { t: "मैंने खुद बैंक के ऐप से पेमेंट किया और OTP आया", expect: "not_high", kind: "Own payment" },
-    { t: "किसी का फ़ोन आया था पर ठीक से याद नहीं", expect: "not_high", kind: "Vague" },
-    { t: "बेटे ने फ़ोन करके पूछा खाना खाया या नहीं", expect: "not_high", kind: "Family call" },
-  ],
-};
+// Cases live in datasets/noisy-voice-cases.json (readable on GitHub).
+// expect: high_risk must come out high_risk (anything else is a safety miss); suspicious+ = careful or high; not_high = not high.
+const CASES = JSON.parse(readFileSync(process.env.CASES_FILE ?? new URL("../../datasets/noisy-voice-cases.json", import.meta.url), "utf8")).cases;
 
 const ok = (expect, level) =>
   expect === "high_risk" ? level === "high_risk"
