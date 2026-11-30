@@ -360,12 +360,14 @@ export function CheckScreen() {
   return (
     <div className={`safety-zone${result?.level === "high_risk" ? " safety-zone--alert" : ""}`} data-testid="safety-zone" data-alert={result?.level === "high_risk" ? "high" : undefined}>
     <main className="page page--narrow">
-      <Link href="/" className="back-link">
-        <ArrowLeft size={20} aria-hidden="true" />
-        {t.back}
-      </Link>
-
-      <p className="safety-calm" data-testid="safety-calm">{c.safetyCalm}</p>
+      {/* Back and the calm line share one row so the mic and the text box fit above the fold at 360 px. */}
+      <div className={styles.topRow}>
+        <Link href="/" className="back-link">
+          <ArrowLeft size={20} aria-hidden="true" />
+          {t.back}
+        </Link>
+        <p className={`safety-calm ${styles.topCalm}`} data-testid="safety-calm">{c.safetyCalm}</p>
+      </div>
 
       {readback}
       {resultBlock}
