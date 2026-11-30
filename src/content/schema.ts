@@ -65,6 +65,11 @@ export type ConceptPack = {
   safetyNotes: string[];
   /** Short answer used by Talk to Samjho. Must match what is displayed. */
   voiceAnswer: string;
+  /**
+   * Date (YYYY-MM-DD) the facts were last checked against an official or news source,
+   * or null if nobody has checked them yet. Shown on the lesson page.
+   */
+  lastChecked: string | null;
   /** Has a fluent native speaker reviewed this pack? (true once reviewStatus is past "draft") */
   reviewed: boolean;
   /** Review workflow: draft → native_reviewed (language) → banking_reviewed (facts). */

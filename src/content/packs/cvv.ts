@@ -100,6 +100,7 @@ export const cvvPack: Record<"gu" | "en", ConceptPack> = {
     ],
     voiceAnswer:
       "CVV એ તમારા કાર્ડની પાછળ લખેલો ત્રણ અંકનો નંબર છે. આ ગુપ્ત માહિતી છે. ફોન કે મેસેજ પર તે ક્યારેય કોઈને ન કહો.",
+    lastChecked: null,
     reviewed: false,
     reviewStatus: "draft",
   },
@@ -200,6 +201,7 @@ export const cvvPack: Record<"gu" | "en", ConceptPack> = {
     ],
     voiceAnswer:
       "The CVV is the three-digit number on the back of your card. It is secret card information. Never tell it to anyone on a call or in a message.",
+    lastChecked: null,
     reviewed: false,
     reviewStatus: "draft",
   },

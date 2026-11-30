@@ -1,4 +1,5 @@
 // UPI collect request pack. Draft: needs native Gujarati and banking review.
+// lastChecked 2026-11-30: NPCI stopped P2P collect requests from 1 Oct 2025 (news reports of the NPCI circular, Aug 2025).
 import type { ConceptPack } from "../schema";
 import { RECEIVE_NEEDS_NOTHING_EN, RECEIVE_NEEDS_NOTHING_GU } from "./keywords";
 
@@ -10,9 +11,9 @@ export const upiCollectPack: Record<"gu" | "en", ConceptPack> = {
     id: "upi-collect",
     title: "UPI કલેક્ટ રિક્વેસ્ટ",
     tagline: "મંજૂર કરો એટલે પૈસા જાય",
-    definition: "કલેક્ટ રિક્વેસ્ટ એ UPI પર પૈસાની માંગણી છે. તમે મંજૂર કરો તો પૈસા તમારા ખાતામાંથી સામેવાળાને જાય છે.",
+    definition: "કલેક્ટ રિક્વેસ્ટ એ UPI પર પૈસાની માંગણી છે. તમે મંજૂર કરો તો પૈસા તમારા ખાતામાંથી જાય છે. 1 ઓક્ટોબર 2025 થી NPCI એ વ્યક્તિથી વ્યક્તિની કલેક્ટ રિક્વેસ્ટ બંધ કરી છે, પણ વેપારીઓ હજી મોકલી શકે છે.",
     simple:
-      "UPI ઍપમાં ક્યારેક 'પેમેન્ટ રિક્વેસ્ટ' આવે છે. તેનો અર્થ છે કે કોઈ તમારી પાસે પૈસા માંગે છે. તમે 'મંજૂર' દબાવો અને PIN નાખો, તો પૈસા તમારા ખાતામાંથી જાય છે. પૈસા મેળવવા માટે કંઈ દબાવવાની કે PIN નાખવાની જરૂર નથી.",
+      "UPI ઍપમાં 'પેમેન્ટ રિક્વેસ્ટ' એટલે કોઈ તમારી પાસે પૈસા માંગે છે. 1 ઓક્ટોબર 2025 થી કોઈ વ્યક્તિ આવી રિક્વેસ્ટ મોકલી શકતી નથી, પણ વેપારી મોકલી શકે છે, અને ઠગ વેપારી ખાતાં, QR કોડ અને ખોટી 'Pay' સ્ક્રીન વાપરે છે. તમે 'મંજૂર' કે 'Pay' દબાવો અને PIN નાખો, તો પૈસા તમારા ખાતામાંથી જાય છે. પૈસા મેળવવા કંઈ કરવાની જરૂર નથી.",
     analogy:
       "કલેક્ટ રિક્વેસ્ટ દુકાનદારે આપેલા બિલ જેવી છે. બિલ પર સહી કરો એટલે તમે પૈસા ચૂકવો છો. કોઈ કહે 'આ બિલ પર સહી કરો તો તમને પૈસા મળશે', તો તે ખોટું બોલે છે.",
     story:
@@ -25,6 +26,7 @@ export const upiCollectPack: Record<"gu" | "en", ConceptPack> = {
       "કલેક્ટ રિક્વેસ્ટ મંજૂર કરવાથી પૈસા તમારા ખાતામાંથી જાય છે.",
       "પૈસા મેળવવા માટે UPI PIN ક્યારેય જરૂરી નથી.",
       "અજાણી રિક્વેસ્ટ તમે નકારી શકો છો. નકારવાથી કોઈ નુકસાન નથી.",
+      "1 ઓક્ટોબર 2025 થી NPCI એ વ્યક્તિથી વ્યક્તિની કલેક્ટ રિક્વેસ્ટ બંધ કરી છે. વેપારીની રિક્વેસ્ટ, QR કોડ અને ખોટી 'Pay' સ્ક્રીન દ્વારા છેતરપિંડી હજી થાય છે.",
     ],
     misunderstandings: [
       { myth: "રિક્વેસ્ટ મંજૂર કરવાથી પૈસા મળે છે.", truth: "મંજૂર કરવાથી પૈસા જાય છે, મળતા નથી." },
@@ -96,6 +98,7 @@ export const upiCollectPack: Record<"gu" | "en", ConceptPack> = {
       "પૈસા ગયા હોય તો તરત 1930 પર ફોન કરો અથવા cybercrime.gov.in પર ફરિયાદ કરો.",
     ],
     voiceAnswer: UPI_COLLECT_VOICE.gu,
+    lastChecked: "2026-11-30",
     reviewed: false,
     reviewStatus: "draft",
   },
@@ -103,9 +106,9 @@ export const upiCollectPack: Record<"gu" | "en", ConceptPack> = {
     id: "upi-collect",
     title: "UPI collect request",
     tagline: "Approve means money goes out",
-    definition: "A collect request is a request for money on UPI. If you approve it, money goes from your account to the person who asked.",
+    definition: "A collect request is a request for money on UPI. If you approve it, money goes out of your account. From 1 October 2025, NPCI stopped person-to-person collect requests, but businesses can still send them.",
     simple:
-      "Sometimes a 'payment request' appears in your UPI app. It means someone is asking you for money. If you press 'Approve' and enter your PIN, money leaves your account. You never need to press anything or enter a PIN to receive money.",
+      "A 'payment request' in your UPI app means someone is asking you for money. Since 1 October 2025, a person can't send you one, but a business can, and scammers use business accounts, QR codes and fake 'Pay' screens. If you press 'Approve' or 'Pay' and enter your PIN, money leaves your account. You never need to do anything to receive money.",
     analogy:
       "A collect request is like a bill from a shop. Signing the bill means you pay. If someone says 'sign this bill and you'll get money', they are lying.",
     story:
@@ -118,6 +121,7 @@ export const upiCollectPack: Record<"gu" | "en", ConceptPack> = {
       "Approving a collect request sends money out of your account.",
       "You never need a UPI PIN to receive money.",
       "You can decline any request you don't recognise. Declining costs you nothing.",
+      "From 1 October 2025, NPCI stopped person-to-person collect requests. Business requests, QR codes and fake 'Pay' screens are still used by scammers.",
     ],
     misunderstandings: [
       { myth: "Approving a request brings money in.", truth: "Approving sends money out. It never brings money in." },
@@ -189,6 +193,7 @@ export const upiCollectPack: Record<"gu" | "en", ConceptPack> = {
       "If money is gone, call 1930 at once or report at cybercrime.gov.in.",
     ],
     voiceAnswer: UPI_COLLECT_VOICE.en,
+    lastChecked: "2026-11-30",
     reviewed: false,
     reviewStatus: "draft",
   },

@@ -52,6 +52,8 @@ export type LearningStrings = {
   statusNew: string;
   stepOf: (n: number, total: number) => string;
   dueOn: (date: string) => string;
+  factsChecked: (date: string) => string;
+  factsNotChecked: string;
   // Revision
   reviseStart: string;
   recallTitle: string;
@@ -114,6 +116,8 @@ const gu: LearningStrings = {
   statusNew: "નવું",
   stepOf: (n, total) => `પગલું ${n} / ${total}`,
   dueOn: (date) => `યાદ કરવાની તારીખ: ${date}`,
+  factsChecked: (date) => `હકીકતો છેલ્લે તપાસી: ${date}`,
+  factsNotChecked: "આ પાઠની હકીકતો હજી કોઈ સત્તાવાર સ્રોત સાથે તપાસાઈ નથી.",
   reviseStart: "યાદ કરવાનું શરૂ કરો",
   recallTitle: "યાદ છે?",
   recallPassed: "ખૂબ સરસ! તમને યાદ છે.",
@@ -175,6 +179,8 @@ const en: LearningStrings = {
   statusNew: "New",
   stepOf: (n, total) => `Step ${n} of ${total}`,
   dueOn: (date) => `Revision due: ${date}`,
+  factsChecked: (date) => `Facts last checked: ${date}`,
+  factsNotChecked: "The facts in this lesson have not been checked against an official source yet.",
   reviseStart: "Start revision",
   recallTitle: "Do you remember?",
   recallPassed: "Great! You remembered.",

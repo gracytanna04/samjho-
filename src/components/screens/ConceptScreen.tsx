@@ -138,6 +138,9 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
           {entry?.status === "learned" ? l.statusLearned : entry ? l.statusInProgress : l.statusNew}
         </span>
         {entry?.status === "learned" && nextReview && <span className="muted small">{l.dueOn(nextReview)}</span>}
+        <span className="muted small">
+          {pack.lastChecked ? l.factsChecked(formatDate(pack.lastChecked, settings.language)) : l.factsNotChecked}
+        </span>
       </div>
 
       <div className="lesson-progress" aria-hidden="true">
