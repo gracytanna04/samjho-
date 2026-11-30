@@ -12,7 +12,24 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { CONCEPT_IDS, HINT_COMMANDS, HINT_INTENTS, SIGNAL_IDS, validateHint, type UnderstandingHint } from "@/engine/hint";
 
-export type LlmConfig = { provider: "anthropic"; apiKey: string; model: string; timeoutMs: number };
+export type LlmConfig = {
+  provider: "anthropic";
+  apiKey: string;
+  model: string;
+  timeoutMs: number;
+  /** Requests per minute per client on /api/understand and /api/grade (RATE_LIMIT_PER_MINUTE, default 30). */
+  perMinute: number;
+  /** Estimated model tokens per day for this server instance (LLM_DAILY_TOKEN_BUDGET, default 200000). */
+  dailyTokens: number;
+};
+
+/** Upper bound on reply tokens for one call (used for the daily budget estimate too). */
+export const LLM_MAX_OUTPUT_TOKENS = 1024;
+
+const positiveInt = (v: string | undefined, fallback: number) => {
+  const n = Number(v);
+  return Number.isInteger(n) && n > 0 ? n : fallback;
+};
 
 export function getLlmConfig(): LlmConfig | null {
   const provider = process.env.LLM_PROVIDER?.trim().toLowerCase();
@@ -23,6 +40,8 @@ export function getLlmConfig(): LlmConfig | null {
     apiKey,
     model: process.env.LLM_MODEL?.trim() || "claude-opus-5-5",
     timeoutMs: 6_000,
+    perMinute: positiveInt(process.env.RATE_LIMIT_PER_MINUTE, 30),
+    dailyTokens: positiveInt(process.env.LLM_DAILY_TOKEN_BUDGET, 200_000),
   };
 }
 
@@ -61,7 +80,7 @@ export async function interpretUtterance(
   try {
     const response = await client.beta.messages.parse({
       model: config.model,
-      max_tokens: 1024,
+      max_tokens: LLM_MAX_OUTPUT_TOKENS,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       output_config: { effort: "low", format: betaZodOutputFormat(HintSchema) },
@@ -118,7 +137,7 @@ export async function gradeTeachBack(
   try {
     const response = await client.beta.messages.parse({
       model: config.model,
-      max_tokens: 1024,
+      max_tokens: LLM_MAX_OUTPUT_TOKENS,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       output_config: { effort: "low", format: betaZodOutputFormat(GradeSchema) },

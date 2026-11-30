@@ -304,7 +304,7 @@ const en: SafetyStrings = {
   levelHigh: "High risk: stop now",
   levelSuspicious: "Looks suspicious",
   levelUnclear: "I'm not sure. Treat it as risky until you check",
-  levelSafe: "Looks like a normal banking step",
+  levelSafe: "No warning signs I know of",
   verdictWord: { high: "STOP", suspicious: "CAREFUL", unclear: "UNSURE", safe: "NORMAL" },
   warningSignsTitle: "Warning signs",
   whyTitle: "Why it matters",
@@ -435,7 +435,7 @@ const en: SafetyStrings = {
     high: "With this information or approval, someone can take money from your account. Once money is gone it is hard to get back.",
     suspicious: "This situation has common signs of fraud. Check with your bank yourself before doing anything.",
     unclear: "I didn't find a known warning sign, but that does not mean it is safe. New tricks appear every day, so check with your bank yourself.",
-    safe: "This looks like a normal banking step, but stop immediately if anyone asks for an OTP or PIN.",
+    safe: "I found no warning signs I know of. That is not a promise it is safe: stop immediately if anyone asks for an OTP or PIN.",
     lost: "The faster you call, the better the chance the money can be stopped. You have done nothing wrong: take these steps now, in this order.",
   },
   clarify: {

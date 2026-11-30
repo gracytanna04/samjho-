@@ -5,8 +5,9 @@
 // ask a follow-up question; it can never pass an answer.
 
 import { connection, NextResponse } from "next/server";
-import { getLlmConfig, gradeTeachBack, llmGraderEnabled } from "@/server/understanding/llm";
+import { getLlmConfig, gradeTeachBack, llmGraderEnabled, LLM_MAX_OUTPUT_TOKENS } from "@/server/understanding/llm";
 import { redactSecrets } from "@/lib/redact";
+import { allowRequest, clientKey, estimateLlmTokens, spendLlmTokens } from "@/server/speech/limits";
 import { getPack } from "@/content/packs";
 import { CONCEPT_IDS } from "@/engine/hint";
 import type { ConceptId } from "@/content/concepts";
@@ -15,6 +16,8 @@ export async function POST(request: Request) {
   await connection();
   const config = getLlmConfig();
   if (!config || !llmGraderEnabled()) return NextResponse.json({ enabled: false });
+  // Paid model calls: per-client rate limit and a daily token budget (the client treats 429 as "no opinion").
+  if (!allowRequest(`llm:${clientKey(request)}`, config.perMinute)) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const conceptId = body?.conceptId as ConceptId;
   if (!CONCEPT_IDS.includes(conceptId)) return NextResponse.json({ enabled: true, points: null });
@@ -24,6 +27,9 @@ export async function POST(request: Request) {
   const pack = getPack(conceptId, language);
   const wanted = Array.isArray(body?.pointIds) ? (body.pointIds as unknown[]).filter((x): x is string => typeof x === "string") : null;
   const points = pack.teachBack.rubric.filter((p) => !wanted || wanted.includes(p.id)).map((p) => ({ id: p.id, label: p.label }));
+  if (!spendLlmTokens(estimateLlmTokens(text.length + 2_500, LLM_MAX_OUTPUT_TOKENS), config.dailyTokens)) {
+    return NextResponse.json({ error: "budget_exhausted" }, { status: 429 });
+  }
   const result = await gradeTeachBack(text, language, pack.teachBack.question, points, config);
   return NextResponse.json({ enabled: true, points: result }, { headers: { "cache-control": "no-store" } });
 }
