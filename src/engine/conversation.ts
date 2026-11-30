@@ -684,6 +684,8 @@ function respondSafety(ctx: ConvContext, text: string, redacted: boolean, hinted
   const accumulated = [ctx.safetyText, text].filter(Boolean).join(" ");
   // An optional model hint can only raise the level, never lower it.
   const a = raiseWithSignals(analyseSituation(accumulated, ctx.lang), hinted, ctx.lang);
+  // Money already lost or a secret already shared: no read-back, no questions. Recovery steps now.
+  if (a.postIncident) return safetyGuidance(ctx, a, redacted || a.redacted);
   if (a.level === "unclear" && ctx.safetyClarifyCount < 2) {
     const q = a.clarifyingQuestions[ctx.safetyClarifyCount] ?? a.clarifyingQuestions[0] ?? "";
     const next: ConvContext = {
@@ -732,10 +734,12 @@ function respondIdle(ctx: ConvContext, text: string, redacted: boolean, deps: Co
   }
 
   if (command === "stop") return finish(idleCtx(ctx), [{ role: "samjho", text: s.stopping, kind: "help" }], [{ type: "showRuko" }]);
+  // Money already lost or a secret already shared: recovery steps first, before any other rule.
+  const a = analyseSituation(text, ctx.lang);
+  if (a.postIncident) return safetyGuidance({ ...idleCtx(ctx), mode: "safety" }, a, redacted || a.redacted);
   if (concept && hasLearnVerb(text)) return startLesson(ctx, concept);
   if (command === "revise") return startRevision(ctx, deps.dueIds);
 
-  const a = analyseSituation(text, ctx.lang);
   // Urgency words alone ("today", "આજે") are too common in small talk to start the safety flow.
   const realSignals = a.detected.filter((d) => d !== "urgency_pressure");
   if ((a.level !== "unclear" && realSignals.length > 0) || hasScamWords(text)) {

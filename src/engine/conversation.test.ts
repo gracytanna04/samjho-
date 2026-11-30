@@ -331,12 +331,17 @@ describe("safety by voice", () => {
   });
 
   it("redacts secrets and never echoes them", () => {
-    const rb = respond(en(), { text: "The caller asked for my OTP 482913, I said it" }, noDue);
+    // Audit Task 2: "…, I said it" is now (correctly) an OTP already shared, which skips the read-back,
+    // so the read-back path is tested without it and the incident path is checked separately below.
+    const rb = respond(en(), { text: "The caller asked for my OTP 482913" }, noDue);
     expect(rb.turns[0].text).toContain(CONVERSATION_STRINGS.en.redactedNote);
     const r = yes(rb, "yes");
     const all = [...rb.turns, ...r.turns].map((t) => t.text).join(" ") + JSON.stringify(r.ctx) + JSON.stringify(rb.ctx);
     expect(all).not.toContain("482913");
     expect(r.turns[0].safety?.redactedText).not.toContain("482913");
+    const shared = respond(en(), { text: "The caller asked for my OTP 482913, I said it" }, noDue);
+    expect(shared.turns[0].safety?.postIncident).toBe("secret_shared");
+    expect(shared.turns.map((t) => t.text).join(" ") + JSON.stringify(shared.ctx)).not.toContain("482913");
   });
 
   it("stop in safety mode shows RUKO", () => {
@@ -488,5 +493,21 @@ describe("greeting by name", () => {
     expect(withName("Hello! I'm Samjho.", "Asha")).toBe("Hello, Asha! I'm Samjho.");
     expect(withName("Hello! I'm Samjho.", "")).toBe("Hello! I'm Samjho.");
     expect(withName("Hello! I'm Samjho.", "98765")).toBe("Hello! I'm Samjho.");
+  });
+});
+
+describe("audit Task 2: money already lost, in Talk", () => {
+  it.each(["I lost 20000 rupees after a call", "I shared my OTP by mistake, what do I do now?"])("goes straight to the recovery steps: %s", (text) => {
+    const r = respond(en(), { text }, noDue);
+    expect(r.ctx.mode).not.toBe("learning");
+    const safetyTurn = r.turns.find((t) => t.kind === "safety");
+    expect(safetyTurn, r.turns.map((t) => t.text).join(" / ")).toBeDefined();
+    expect(safetyTurn!.safety!.stepIds[0]).toBe("lost_1930");
+    expect(r.turns.some((t) => t.kind === "help" && t.text === CONVERSATION_STRINGS.en.help)).toBe(false);
+  });
+  it("Gujarati: મેં ભૂલથી ઓટીપી આપી દીધો", () => {
+    const r = respond(gu(), { text: "મેં ભૂલથી ઓટીપી આપી દીધો" }, noDue);
+    const safetyTurn = r.turns.find((t) => t.kind === "safety");
+    expect(safetyTurn?.safety?.stepIds).toContain("change_secret");
   });
 });

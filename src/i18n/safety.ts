@@ -28,7 +28,8 @@ export type SignalId =
   | "digital_arrest"
   | "kyc_link"
   | "secrecy"
-  | "money_offer";
+  | "money_offer"
+  | "id_document";
 
 export type StepId =
   | "no_secrets"
@@ -45,7 +46,9 @@ export type StepId =
   | "call_operator"
   | "no_agency_money"
   | "official_number"
-  | "loan_registered";
+  | "loan_registered"
+  | "keep_evidence"
+  | "change_secret";
 
 export type SafetyStrings = {
   title: string;
@@ -111,7 +114,7 @@ export type SafetyStrings = {
   steps: Record<StepId, string>;
   /** Each step in ≤ 6 words, shown big with its icon; the full sentence is spoken and read by screen readers. */
   stepsShort: Record<StepId, string>;
-  why: { high: string; suspicious: string; unclear: string; safe: string };
+  why: { high: string; suspicious: string; unclear: string; safe: string; lost: string };
   clarify: { who: string; what: string; money: string };
   /** The 3 golden rules, shown and spoken after EVERY check, whatever the level. */
   goldenTitle: string;
@@ -198,6 +201,7 @@ const gu: SafetyStrings = {
     kyc_link: "KYC ના નામે લિંક આવી છે. સાચું KYC લિંકથી નહીં, શાખા કે સત્તાવાર ઍપથી થાય છે.",
     secrecy: "કોઈને ન કહેવાનું કહે છે. છેતરનારા તમને ઘરના અને બેંકથી દૂર રાખવા માંગે છે.",
     money_offer: "અજાણ્યા પૈસા આપવાની કે 'ભૂલથી મોકલેલા' પૈસા પાછા માંગવાની વાત છે. આ સામાન્ય યુક્તિ છે.",
+    id_document: "ફોન કે મેસેજ પર આધાર કે PAN ની વિગત માંગે છે. તેનાથી તમારા નામે છેતરપિંડી થઈ શકે.",
   },
   signalReadback: {
     share_otp: "કોઈએ તમારો OTP માંગ્યો",
@@ -222,6 +226,7 @@ const gu: SafetyStrings = {
     kyc_link: "KYC ના નામે લિંક આવી",
     secrecy: "તમને આ વાત કોઈને ન કહેવા કહ્યું",
     money_offer: "કોઈએ પૈસા આપવાની કે પાછા મોકલવાની વાત કરી",
+    id_document: "કોઈએ તમારા આધાર કે PAN ની વિગત માંગી",
   },
   steps: {
     no_secrets: "OTP, UPI PIN, CVV કે પાસવર્ડ કોઈને ન આપો.",
@@ -232,13 +237,15 @@ const gu: SafetyStrings = {
     report: "છેતરપિંડીની શંકા હોય તો 1930 પર ફોન કરો અથવા cybercrime.gov.in પર ફરિયાદ કરો.",
     lost_1930: "તરત જ 1930 પર ફોન કરો. જેટલું વહેલું, એટલું સારું.",
     lost_portal: "cybercrime.gov.in પર ફરિયાદ નોંધાવો.",
-    lost_block: "બેંકને ફોન કરીને કાર્ડ અને UPI તરત બંધ કરાવો.",
+    lost_block: "પાસબુક કે કાર્ડ પર છાપેલા નંબર પર બેંકને ફોન કરો. કાર્ડ અને UPI બંધ કરાવો અને ખાતું ફ્રીઝ કરાવો.",
     verify_official: "તો પણ, શંકા લાગે તો બેંકની શાખા કે સત્તાવાર નંબર પર ખાતરી કરો.",
     receive_no_pin: "પૈસા મેળવવા માટે PIN દાખલ કરવાની જરૂર નથી. PIN ફક્ત પૈસા મોકલવા માટે છે.",
     call_operator: "બીજા ફોનથી તરત તમારી મોબાઇલ કંપની અને બેંકને ફોન કરો.",
     no_agency_money: "સાચી પોલીસ કે કોઈ એજન્સી ફોન પર ધરપકડ નથી કરતી અને પૈસા નથી માંગતી. કૉલ કાપી નાખો.",
     official_number: "બેંકનો નંબર ફક્ત કાર્ડ, પાસબુક કે સત્તાવાર ઍપમાંથી લો, ગૂગલ પરથી નહીં.",
     loan_registered: "લોન ફક્ત બેંક કે RBI માં નોંધાયેલી સંસ્થા પાસેથી લો. લોન પહેલાં કોઈ ફી ન ભરો.",
+    keep_evidence: "પુરાવા સાચવો: મેસેજના સ્ક્રીનશૉટ, ફોન નંબર, સમય અને રકમ. કંઈ ડિલીટ ન કરો.",
+    change_secret: "બેંકની સત્તાવાર ઍપમાંથી અથવા શાખામાં જઈને તમારો PIN કે પાસવર્ડ બદલો.",
   },
   stepsShort: {
     no_secrets: "OTP (ઓટીપી), PIN (પિન), CVV (સીવીવી) કોઈને ન આપો",
@@ -256,12 +263,15 @@ const gu: SafetyStrings = {
     no_agency_money: "પોલીસ ફોન પર ધરપકડ ન કરે",
     official_number: "નંબર ફક્ત કાર્ડ કે પાસબુકમાંથી",
     loan_registered: "લોન પહેલાં કોઈ ફી નહીં",
+    keep_evidence: "સ્ક્રીનશૉટ, નંબર, સમય સાચવો",
+    change_secret: "PIN કે પાસવર્ડ બદલો",
   },
   why: {
     high: "આ માહિતી કે મંજૂરીથી કોઈ તમારા ખાતામાંથી પૈસા કાઢી શકે છે. એક વખત પૈસા ગયા પછી પાછા મેળવવા મુશ્કેલ છે.",
     suspicious: "આ સ્થિતિમાં છેતરપિંડીના સામાન્ય સંકેતો છે. આગળ વધતા પહેલાં બેંક સાથે જાતે ખાતરી કરો.",
     unclear: "મને કોઈ જાણીતો સંકેત ન મળ્યો, પણ એનો અર્થ 'સલામત' નથી. નવી યુક્તિઓ રોજ આવે છે, એટલે બેંકને જાતે ફોન કરીને ખાતરી કરો.",
     safe: "આ સામાન્ય બેંકિંગ પગલું લાગે છે, પણ કોઈ OTP કે PIN માંગે તો તરત અટકો.",
+    lost: "જેટલી ઝડપથી ફોન કરશો, પૈસા રોકાવાની શક્યતા એટલી વધારે. તમે કંઈ ખોટું નથી કર્યું: હમણાં આ પગલાં ક્રમમાં લો.",
   },
   clarify: {
     who: "કોણે સંપર્ક કર્યો: ફોન, SMS, WhatsApp કે રૂબરૂ?",
@@ -356,6 +366,7 @@ const en: SafetyStrings = {
     kyc_link: "A link was sent in the name of KYC. Real KYC is done at the branch or in the official app, not through a link.",
     secrecy: "They ask you to keep it secret. Scammers want to keep you away from your family and your bank.",
     money_offer: "Someone offers you money, or asks you to send back money 'sent by mistake'. This is a common trick.",
+    id_document: "Someone wants your Aadhaar or PAN details over a call or message. These can be misused in your name.",
   },
   signalReadback: {
     share_otp: "someone asked you for an OTP",
@@ -380,6 +391,7 @@ const en: SafetyStrings = {
     kyc_link: "a link came in the name of KYC",
     secrecy: "they told you not to tell anyone",
     money_offer: "someone offered you money or asked you to send money back",
+    id_document: "someone asked for your Aadhaar or PAN details",
   },
   steps: {
     no_secrets: "Don't share OTPs, UPI PINs, CVVs or passwords with anyone.",
@@ -390,13 +402,15 @@ const en: SafetyStrings = {
     report: "If you suspect fraud, call 1930 or file a complaint at cybercrime.gov.in.",
     lost_1930: "Call 1930 right away. The sooner, the better.",
     lost_portal: "File a complaint at cybercrime.gov.in.",
-    lost_block: "Call your bank to block your card and UPI immediately.",
+    lost_block: "Call your bank on the number printed on your passbook or card. Ask them to block your card and UPI and freeze the account.",
     verify_official: "Even so, if anything feels wrong, confirm at your branch or on the official number.",
     receive_no_pin: "You don't need to enter a PIN to receive money. A PIN is only for sending money.",
     call_operator: "From another phone, call your mobile operator and your bank right away.",
     no_agency_money: "Real police or agencies don't arrest anyone over a call or ask for money. Cut the call.",
     official_number: "Take your bank's number only from your card, passbook or official app, not from Google.",
     loan_registered: "Borrow only from a bank or an RBI-registered lender. Never pay a fee before the loan.",
+    keep_evidence: "Keep the evidence: screenshots of messages, the phone numbers, the times and amounts. Don't delete anything.",
+    change_secret: "Change your PIN or password from your bank's official app or at the branch.",
   },
   stepsShort: {
     no_secrets: "Never share OTP, PIN, CVV",
@@ -414,12 +428,15 @@ const en: SafetyStrings = {
     no_agency_money: "Police never arrest by phone",
     official_number: "Bank number: card or passbook",
     loan_registered: "No fee before a loan",
+    keep_evidence: "Keep screenshots, numbers, times",
+    change_secret: "Change your PIN or password",
   },
   why: {
     high: "With this information or approval, someone can take money from your account. Once money is gone it is hard to get back.",
     suspicious: "This situation has common signs of fraud. Check with your bank yourself before doing anything.",
     unclear: "I didn't find a known warning sign, but that does not mean it is safe. New tricks appear every day, so check with your bank yourself.",
     safe: "This looks like a normal banking step, but stop immediately if anyone asks for an OTP or PIN.",
+    lost: "The faster you call, the better the chance the money can be stopped. You have done nothing wrong: take these steps now, in this order.",
   },
   clarify: {
     who: "Who contacted you: a call, SMS, WhatsApp or in person?",

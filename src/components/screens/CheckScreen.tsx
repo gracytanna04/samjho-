@@ -15,7 +15,7 @@ import { ListenButton } from "../ListenButton";
 import {
   AlertTriangle, ArrowLeft, Ban, CheckCircle2, Globe, HelpCircle, Info, Loader2, Mic, Pause, Phone,
   PhoneOff, Play, RotateCcw, ShieldAlert, ShieldCheck, Square, Hand, ChevronDown, MessageSquareText,
-  Link2Off, CreditCard, Building2, Smartphone,
+  Link2Off, CreditCard, Building2, Smartphone, Camera, KeyRound,
 } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
 import styles from "./CheckScreen.module.css";
@@ -502,6 +502,8 @@ const STEP_ICON: Partial<Record<StepId, ReactNode>> = {
   lost_block: <CreditCard size={22} />,
   verify_official: <Building2 size={22} />,
   receive_no_pin: <Hand size={22} />,
+  keep_evidence: <Camera size={22} />,
+  change_secret: <KeyRound size={22} />,
   call_operator: <Smartphone size={22} />,
   no_agency_money: <ShieldAlert size={22} />,
   official_number: <CreditCard size={22} />,
