@@ -358,7 +358,7 @@ export function CheckScreen() {
   );
 
   return (
-    <div className="safety-zone" data-testid="safety-zone">
+    <div className={`safety-zone${result?.level === "high_risk" ? " safety-zone--alert" : ""}`} data-testid="safety-zone" data-alert={result?.level === "high_risk" ? "high" : undefined}>
     <main className="page page--narrow">
       <Link href="/" className="back-link">
         <ArrowLeft size={20} aria-hidden="true" />

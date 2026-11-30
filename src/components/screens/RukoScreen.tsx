@@ -71,7 +71,7 @@ export function RukoScreen() {
   }
 
   return (
-    <div className="safety-zone" data-testid="safety-zone">
+    <div className="safety-zone safety-zone--alert" data-testid="safety-zone">
     <main className="page page--narrow" lang={htmlLang(lang)}>
       <section className={styles.hero} aria-labelledby="ruko-title">
         <SafetyArt className={styles.art} />

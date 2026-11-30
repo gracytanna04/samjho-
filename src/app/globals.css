@@ -1427,3 +1427,7 @@ html[data-first-open] .home-returning { display: none; }
 .lang__note { position: absolute; right: 0; top: calc(100% + 6px); z-index: 45; width: min(300px, calc(100vw - 24px)); margin: 0; padding: 10px 44px 10px 12px; border-radius: 12px; background: var(--surface-card); border: 2px solid var(--border, #ccc); font-size: var(--fs-body, 1rem); }
 .lang__note-close { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; border: 0; background: none; font-size: 24px; cursor: pointer; }
 .lang__error { position: absolute; right: 0; top: calc(100% + 6px); z-index: 45; width: min(300px, calc(100vw - 24px)); margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--surface-card); border: 2px solid var(--danger); font-size: var(--fs-small); }
+
+/* Emergency: RUKO, and a HIGH RISK verdict on Check, turn the whole screen red. */
+.safety-zone--alert { background: radial-gradient(140% 90% at 50% 0%, #a12424 0%, #6e1717 55%, #420e0e 100%); }
+.safety-zone--alert .note { color: #ffe1e1; }
