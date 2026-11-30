@@ -180,7 +180,7 @@ export function CheckScreen() {
   const resultBlock = result && (
     <div ref={resultRef} tabIndex={-1} aria-live="polite" className={styles.result} aria-labelledby="check-result-title">
       <h2 id="check-result-title" className="sr-only">{s.resultTitle}</h2>
-            <div className={`${styles.badge} ${styles[badgeClass(result)]}`} data-testid="check-verdict">
+            <div className={`${styles.badge} ${styles[badgeClass(result)]}`} data-testid="check-verdict" data-level={result.level}>
               {result.level === "high_risk" ? (
                 <AlertTriangle size={26} aria-hidden="true" />
               ) : result.level === "likely_safe" ? (
