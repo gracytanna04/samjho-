@@ -15,14 +15,14 @@ function run(segments: [number, number][], opts = {}) {
 }
 
 describe("end-of-speech detection", () => {
-  it("stops ~1.5 s after speech ends (quick, but room for a short pause)", () => {
+  it("stops ~0.7 s after speech ends (answers right away)", () => {
     const at = run([[0.005, 300], [0.2, 1500], [0.005, 4000]]);
     expect(at).not.toBeNull();
-    expect(at!).toBeGreaterThanOrEqual(1800 + 1450);
-    expect(at!).toBeLessThanOrEqual(1800 + 1600);
+    expect(at!).toBeGreaterThanOrEqual(1800 + 650);
+    expect(at!).toBeLessThanOrEqual(1800 + 800);
   });
-  it("a 1-second thinking pause does not stop the mic", () => {
-    expect(run([[0.005, 300], [0.2, 1000], [0.005, 1000], [0.2, 800]])).toBeNull();
+  it("a short breath between words does not stop the mic", () => {
+    expect(run([[0.005, 300], [0.2, 1000], [0.005, 400], [0.2, 800]])).toBeNull();
   });
   it("does not stop on silence alone (user hasn't spoken yet)", () => {
     expect(run([[0.005, 5000]])).toBeNull();

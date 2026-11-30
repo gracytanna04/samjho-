@@ -5,9 +5,9 @@ describe("splitIntoChunks", () => {
   it("keeps short text as one chunk", () => {
     expect(splitIntoChunks("OTP એટલે એક વખતનો કોડ.")).toEqual(["OTP એટલે એક વખતનો કોડ."]);
   });
-  it("splits at sentence ends and groups up to the limit", () => {
-    const text = "Sentence one is here. Sentence two is here? Sentence three!";
-    expect(splitIntoChunks(text, 45)).toEqual(["Sentence one is here. Sentence two is here?", "Sentence three!"]);
+  it("speaks the first sentence alone (fast start), then groups up to the limit", () => {
+    const text = "Sentence one is here. Sentence two is here? Sentence three! Four.";
+    expect(splitIntoChunks(text, 45)).toEqual(["Sentence one is here.", "Sentence two is here? Sentence three! Four."]);
   });
   it("never exceeds the limit, even for very long sentences", () => {
     const long = "a".repeat(700);

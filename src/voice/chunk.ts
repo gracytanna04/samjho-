@@ -15,7 +15,9 @@ export function splitIntoChunks(text: string, maxChars = 280): string[] {
     const pieces = sentence.length > maxChars ? splitLong(sentence, maxChars) : [sentence];
     for (const piece of pieces) {
       if (!current) current = piece;
-      else if ((current + " " + piece).length <= maxChars) current += " " + piece;
+      // The very first chunk is just the first sentence: it is generated fastest, so Samjho
+      // starts speaking sooner while the rest is prepared.
+      else if (chunks.length > 0 && (current + " " + piece).length <= maxChars) current += " " + piece;
       else {
         chunks.push(current);
         current = piece;
