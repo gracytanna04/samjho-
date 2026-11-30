@@ -72,7 +72,7 @@ const ASKING = w(
   "asked", "asking", "asks", "ask me", "told me", "tells me", "telling me", "wants", "wanted", "said", "saying", "call*", "sms*", "message*", "whatsapp*",
   "કહે", "કહ્યું", "માંગ", "માગ", "ફોન", "મેસેજ", "પૂછ", "kahe", "kahyu", "mange", "mangyo", "puchhe",
 );
-const LINK = w("link", "links", "લિંક", "click", "clicked", "clicking", "ક્લિક", "url", "http*", "www");
+const LINK = w("link", "links", "લિંક", "click", "clicked", "clicking", "ક્લિક", "url", "http*", "www", "website", "this site", "વેબસાઇટ");
 const INSTALL: Rule = [
   ...w(
     "anydesk", "any desk", "teamviewer", "team viewer", "quicksupport", "quick support", "screen share", "screen sharing",
@@ -102,8 +102,10 @@ const URGENCY_WEAK = w("right now", "today", "આજે", "તરત", "જલ�
 const IMPERSONATION = w(
   "from bank", "from my bank", "from the bank", "from sbi", "bank manager", "bank officer", "bank employee", "rbi", "આરબીઆઈ", "police", "પોલીસ",
   "customer care", "customer service", "કસ્ટમર કેર", "government", "સરકાર", "બેંકમાંથી", "બેંક માંથી", "bank mathi", "bank thi bolu",
-  "income tax", "cyber cell", "sbi officer", "courier", "customs", "trai", "ટ્રાઈ", "ટ્રાઇ",
+  "income tax", "cyber cell", "sbi officer", "courier", "customs", "trai", "ટ્રાઈ", "ટ્રાઇ", "pension office", "electricity office", "પેન્શન ઓફિસ",
 );
+/** An instruction from someone else ("must be updated", "you have to pay"): makes "today" count as pressure. */
+const INSTRUCTION = w("must", "have to", "has to", "need to", "needs to", "should", "or else", "otherwise", "નહીં તો", "કરવું પડશે", "karvu padse");
 /** The person went to the bank themselves ("I collected my pension slip from the bank"). */
 const SELF_VISIT = w("i went", "i visited", "visited", "i collected", "collected", "i met", "went to", "took out", "i got", "discuss", "explained");
 /** Telecom impersonation: "TRAI will disconnect your number", "SIM will be blocked". */
@@ -178,6 +180,7 @@ const VIDEO_AUTHORITY: Rule = [
   ["વીડિયો", "કોર્ટ"], ["વિડિયો", "કોર્ટ"], ["court", "case", "against"], ["કોર્ટ", "કેસ"], ["arrest warrant"],
   // An FIR only counts when it is a threat ("an FIR against you", "FIR … arrest"), not "I want to file an FIR".
   ["fir", "against you"], ["fir", "arrest"], ["fir", "warrant"], ["fir", "video"],
+  ["court case", "will be filed"], ["case will be filed"], ["court case", "fine"],
 ];
 const AUTH_CODE = w("code", "codes", "કોડ", "कोड", "otp", "pin");
 const ASKED_ACTION = w(
@@ -346,7 +349,7 @@ export function analyseSituation(input: string, lang: SafetyLang): SafetyAssessm
     if (!detected.has("share_pin") && !detected.has("share_otp") && !detected.has("approve_collect_request")) detected.add("share_otp");
   }
   // Urgency: strong words always count; "today" / "right now" only next to another warning sign.
-  if (has(t, URGENCY_STRONG) || (has(t, URGENCY_WEAK) && detected.size > 0)) detected.add("urgency_pressure");
+  if (has(t, URGENCY_STRONG) || (has(t, URGENCY_WEAK) && (detected.size > 0 || (has(t, CHANNEL) && has(t, INSTRUCTION))))) detected.add("urgency_pressure");
 
   const d = (id: SignalId) => detected.has(id);
   /** Universal red flags: any ONE means at least "suspicious", never "safe". */
