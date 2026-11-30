@@ -107,3 +107,11 @@ export function voiceLanguageFor(text: string, langId: string): string {
   if (!own || langId === "gu" || langId === "hi" || own.test(text)) return langId;
   return SCRIPT.hi.test(text) ? "hi" : "en";
 }
+
+/**
+ * Glossary words are shown with their Gujarati spelling on first mention, e.g. "OTP (ઓટીપી)".
+ * The voice says the word once: the bracketed spelling is dropped before text-to-speech.
+ */
+export function spokenText(text: string): string {
+  return text.replace(/\b(OTP|UPI PIN|UPI|PIN|CVV|KYC|ATM)\s*\([\u0A80-\u0AFF\u0900-\u097F ]{1,24}\)/g, "$1");
+}

@@ -1,4 +1,469 @@
 {
   "note": "Written ONLY by scripts/import-review-sheet.mjs --apply, from reviewer edits to docs/REVIEW_SHEET.csv. Do not edit by hand.",
-  "rows": {}
+  "rows": {
+    "ui.greeting": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "નમસ્તે",
+      "sourceHash": "9738e39d",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "ui.talkCta": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "સમજો સાથે વાત કરો",
+      "sourceHash": "de28cd3b",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "ui.check": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "કોલ કે મેસેજ તપાસો",
+      "sourceHash": "d3cfe166",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "ui.checkShort": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "ફોન / મેસેજ તપાસો",
+      "sourceHash": "83ceddcf",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "ui.checkShortHint": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "શંકા હોય તો કહો",
+      "sourceHash": "95e1914d",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "ui.homePrivacy": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "સમજો ક્યારેય OTP (ઓટીપી), PIN (પિન) કે પાસવર્ડ નહીં માંગે. તમારી માહિતી આ ફોનમાં જ રહે છે.",
+      "sourceHash": "69a9a0ce",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "ui.trustBody": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "સમજો ક્યારેય તમારો OTP (ઓટીપી), UPI PIN (યુપીઆઈ પિન), CVV (સીવીવી) કે પાસવર્ડ નહીં માંગે.",
+      "sourceHash": "4d1bef63",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "ui.stateIdle": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "બોલવા માટે ટૅપ કરો",
+      "sourceHash": "27cdd9c5",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "ui.stateListening": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "સમજો સાંભળી રહ્યું છે...",
+      "sourceHash": "d3b5c5ac",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "ui.dontSaySecrets": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "તમારો OTP (ઓટીપી), PIN (પિન) કે CVV (સીવીવી) ક્યારેય મોટેથી ન બોલો.",
+      "sourceHash": "eec2e66e",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "ui.privacyNever": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "સમજો ક્યારેય OTP (ઓટીપી), UPI PIN (યુપીઆઈ પિન), CVV (સીવીવી), પાસવર્ડ કે પૂરો કાર્ડ નંબર માંગતું કે સાચવતું નથી.",
+      "sourceHash": "f09ddf7c",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "companion.readWords": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "શબ્દો વાંચો",
+      "sourceHash": "9e638e65",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.title": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "કોલ કે મેસેજ તપાસો",
+      "sourceHash": "d3cfe166",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "companion.safetyCalm": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "તમે મુશ્કેલીમાં નથી.",
+      "sourceHash": "2fb7cc75",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.verdictWord.high": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "ઉચ્ચ જોખમ",
+      "sourceHash": "c31a8880",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.verdictWord.suspicious": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "સાવધાન",
+      "sourceHash": "98ab7c53",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.verdictWord.unclear": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "ખાતરી નથી",
+      "sourceHash": "1bdf1ebe",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.verdictWord.safe": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "સામાન્ય",
+      "sourceHash": "d3d54c3f",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.levelHigh": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "ખૂબ જોખમી: હમણાં જ અટકો",
+      "sourceHash": "81920b86",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.levelSuspicious": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "શંકાસ્પદ લાગે છે",
+      "sourceHash": "dc2b934f",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.levelUnclear": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "મને ખાતરી નથી. તપાસ ન કરો ત્યાં સુધી તેને જોખમી ગણો",
+      "sourceHash": "b38fad41",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.levelSafe": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "સામાન્ય બેંકિંગ પગલું લાગે છે",
+      "sourceHash": "bc73db1d",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.stepsShort.no_secrets": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "OTP (ઓટીપી), PIN (પિન), CVV (સીવીવી) કોઈને ન આપો",
+      "sourceHash": "03d824e6",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.stepsShort.no_approve": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "અજાણી પેમેન્ટ રિક્વેસ્ટ મંજૂર ન કરો",
+      "sourceHash": "df3811bc",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.stepsShort.hang_up": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "ફોન મૂકી દો, જવાબ ન આપો",
+      "sourceHash": "b3e3d2ed",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.stepsShort.no_links_apps": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "અજાણી લિંક કે ઍપ નહીં",
+      "sourceHash": "a73b8065",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.stepsShort.call_bank": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "બેંકને જાતે ફોન કરો",
+      "sourceHash": "eeb7c3c1",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.stepsShort.report": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "ફરિયાદ: 1930 પર ફોન કરો",
+      "sourceHash": "02ab2347",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.reportTitle": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "ફરિયાદ ક્યાં કરવી",
+      "sourceHash": "0085e579",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.report1930": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "રાષ્ટ્રીય સાયબર ક્રાઇમ હેલ્પલાઇન 1930 પર ફોન કરો",
+      "sourceHash": "881c41ed",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.reportPortal": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "cybercrime.gov.in પર ફરિયાદ નોંધાવો",
+      "sourceHash": "ef00f8ba",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.goldenTitle": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "હંમેશા યાદ રાખો",
+      "sourceHash": "7ae1def7",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.golden.0": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "OTP (ઓટીપી), PIN (પિન), CVV (સીવીવી) કે પાસવર્ડ ક્યારેય કોઈને ન આપો.",
+      "sourceHash": "b659f470",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.ruko": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "રુકો",
+      "sourceHash": "ecaf9f12",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.rukoSub": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "રુકો",
+      "sourceHash": "ecaf9f12",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.rukoAria": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "RUKO રુકો: ઑડિયો બંધ કરો અને તરત સલામતી માર્ગદર્શન જુઓ",
+      "sourceHash": "89e73580",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.rukoScreenTitle": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "રુકો. તમે મુશ્કેલીમાં નથી.",
+      "sourceHash": "7c312d26",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.rukoScreenIntro": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "ધીમો, ઊંડો શ્વાસ લો.",
+      "sourceHash": "2f2026ec",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.rukoStepsTitle": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "હમણાં શું કરવું",
+      "sourceHash": "fa062e7b",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.rukoReportBody": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "પૈસા ગયા હોય કે છેતરપિંડીની શંકા હોય તો આ ફરિયાદના વિકલ્પો છે. સમજો તમારા વતી ફરિયાદ કરતું નથી અને પૈસા પાછા લાવી શકતું નથી.",
+      "sourceHash": "b415acd2",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "safety.rukoLimits": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "સમજો ફોન કૉલ સાંભળી શકતું નથી, કૉલ કરનારને ચકાસી શકતું નથી અને બેંક સાથે જોડાયેલું નથી. શંકા હોય તો બેંકને જાતે ફોન કરો.",
+      "sourceHash": "8fb67b02",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "pack.otp.title": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "OTP (ઓટીપી)",
+      "sourceHash": "fccc73f5",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "pack.otp.tagline": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "એક વખતનો ગુપ્ત કોડ",
+      "sourceHash": "fe9da20b",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "pack.otp.simple": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "જ્યારે તમે પોતે પેમેન્ટ કરો, લૉગિન કરો કે ખાતાની વિગત બદલો, ત્યારે બેંક તમારા ફોન પર એક કોડ મોકલે છે. આ કોડ કહે છે કે 'હા, આ કામ હું જ કરું છું.' મેસેજ વાંચો કે કોડ કયા કામ માટે છે, અને તે કોડ ક્યારેય કોઈને ન આપો.",
+      "sourceHash": "460acc86",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "pack.otp.analogy": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "OTP ઘરના તાળાની એક દિવસની ચાવી જેવો છે. ચાવી તમારા હાથમાં હોય ત્યાં સુધી ઘર સલામત છે. પણ જો તમે કોઈ અજાણ્યાને ચાવી આપી દો, તો તે તમારા ઘરમાં જઈ શકે છે, ભલે તે પોતાને ચોકીદાર કહે.",
+      "sourceHash": "f8896235",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "pack.otp.story": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "કાંતાબેનને ફોન આવ્યો: 'હું બેંકમાંથી બોલું છું, તમારા ફોન પર આવેલો OTP કહો, નહીં તો કાર્ડ બંધ થશે.' કાંતાબેને મેસેજ વાંચ્યો. તેમાં લખ્યું હતું કે આ OTP ₹20,000ના પેમેન્ટ માટે છે. તેમણે ફોન કાપી નાખ્યો અને પાસબુક પરના નંબર પર બેંકને ફોન કર્યો. તેમના પૈસા સલામત રહ્યા.",
+      "sourceHash": "03ec97f5",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "pack.otp.fact_1": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "OTP થોડી મિનિટમાં જ ખતમ થઈ જાય છે અને એક જ વાર વપરાય છે.",
+      "sourceHash": "62ab1ca1",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "pack.otp.fact_2": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "OTP શેના માટે છે તે મેસેજમાં લખેલું હોય છે: લૉગિન, પેમેન્ટ કે વિગત બદલવા માટે.",
+      "sourceHash": "00a5261e",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "pack.otp.myth_1": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "બેંકનો માણસ માંગે તો OTP આપી શકાય.",
+      "sourceHash": "4a6d095b",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "pack.otp.myth_1_truth": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "બેંક ક્યારેય OTP નથી માંગતી. માંગે તે છેતરપિંડી હોઈ શકે.",
+      "sourceHash": "327c25ae",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "pack.otp.teachback_question": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "તમારા શબ્દોમાં કહો: OTP શું છે અને તેનું શું કરવું જોઈએ?",
+      "sourceHash": "8a3a70cd",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "pack.otp.safety_note_1": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "OTP, PIN કે CVV ક્યારેય કોઈને ન આપો.",
+      "sourceHash": "12221da5",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "pack.otp.safety_note_2": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "તમે કોઈ કામ કર્યું ન હોય અને OTP આવે, તો બેંકને પોતે ફોન કરો.",
+      "sourceHash": "32fe87d9",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "pack.otp.safety_note_3": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "છેતરપિંડી થઈ હોય તો 1930 પર ફોન કરો અથવા cybercrime.gov.in પર ફરિયાદ કરો.",
+      "sourceHash": "548acc09",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "pack.otp.voice_answer": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "OTP એટલે એક વખત વાપરવાનો કોડ. તમે પોતે જે કામ કરો છો, જેમ કે પેમેન્ટ કે લૉગિન, તેની ખાતરી માટે બેંક તે મોકલે છે. આ કોડ ક્યારેય કોઈને ન આપો, ભલે તે પોતાને બેંકનો માણસ કહે.",
+      "sourceHash": "59b94bce",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "ui.errMicDenied": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "માઇક્રોફોનની પરવાનગી નથી. બ્રાઉઝરના સેટિંગ્સમાં માઇક્રોફોન ચાલુ કરો.",
+      "sourceHash": "f6d9ed2f",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "ui.errNetwork": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "ઇન્ટરનેટ જોડાણમાં તકલીફ છે. ફરી પ્રયાસ કરો.",
+      "sourceHash": "968be514",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    },
+    "ui.reviseEmpty": {
+      "status": "native_reviewed",
+      "reviewer": "g",
+      "text": "પહેલાં એક પાઠ શીખો.",
+      "sourceHash": "ef074b30",
+      "comment": "core review: OK",
+      "reviewedAt": "2026-11-30"
+    }
+  }
 }

@@ -19,7 +19,7 @@ import { createSttProvider, SarvamTtsProvider } from "./sarvam";
 import { errorResponse } from "./respond";
 import { logEvent } from "@/server/monitor";
 import { allowRequest, clientKey, spendChars, spendStt } from "./limits";
-import { validateAudio, validateSpeaker, validateSttLanguage, validateText, validateTtsLanguage, voiceLanguageFor } from "./validate";
+import { validateAudio, validateSpeaker, validateSttLanguage, validateText, validateTtsLanguage, voiceLanguageFor, spokenText } from "./validate";
 
 function liveSettings() {
   const config = getServerConfig();
@@ -66,7 +66,7 @@ export async function handleTts(request: Request, fetchImpl: typeof fetch = fetc
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
     if (!body) throw new SpeechError("bad_request");
     const asked = validateTtsLanguage(body.languageCode ?? body.language);
-    const text = validateText(body.text);
+    const text = spokenText(validateText(body.text));
     const langId = voiceLanguageFor(text, asked);
     const speaker = langId === asked ? validateSpeaker(body.speaker) : undefined;
     if (!spendChars(text.length, config.limits.dailyChars)) throw new SpeechError("budget_exhausted");

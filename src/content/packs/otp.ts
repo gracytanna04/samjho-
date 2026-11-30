@@ -16,7 +16,7 @@ const NEVER_SHARE_EN = [
 export const otpPack: Record<"gu" | "en", ConceptPack> = {
   gu: {
     id: "otp",
-    title: "OTP",
+    title: "OTP (ઓટીપી)",
     tagline: "એક વખતનો ગુપ્ત કોડ",
     definition:
       "OTP એટલે વન ટાઇમ પાસવર્ડ: થોડી મિનિટ માટે ચાલતો એક વખત વાપરવાનો કોડ, જે તમે પોતે કરેલા કામની ખાતરી કરે છે.",

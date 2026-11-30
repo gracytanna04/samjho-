@@ -137,7 +137,7 @@ const gu: SafetyStrings = {
   levelSuspicious: "શંકાસ્પદ લાગે છે",
   levelUnclear: "મને ખાતરી નથી. તપાસ ન કરો ત્યાં સુધી તેને જોખમી ગણો",
   levelSafe: "સામાન્ય બેંકિંગ પગલું લાગે છે",
-  verdictWord: { high: "રોકો", suspicious: "સાવધાન", unclear: "ખાતરી નથી", safe: "સામાન્ય" },
+  verdictWord: { high: "ઉચ્ચ જોખમ", suspicious: "સાવધાન", unclear: "ખાતરી નથી", safe: "સામાન્ય" },
   warningSignsTitle: "ચેતવણીના સંકેતો",
   whyTitle: "આ કેમ મહત્વનું છે",
   stepsTitle: "હવે શું કરવું",
@@ -241,7 +241,7 @@ const gu: SafetyStrings = {
     loan_registered: "લોન ફક્ત બેંક કે RBI માં નોંધાયેલી સંસ્થા પાસેથી લો. લોન પહેલાં કોઈ ફી ન ભરો.",
   },
   stepsShort: {
-    no_secrets: "OTP, PIN, CVV કોઈને ન આપો",
+    no_secrets: "OTP (ઓટીપી), PIN (પિન), CVV (સીવીવી) કોઈને ન આપો",
     no_approve: "અજાણી પેમેન્ટ રિક્વેસ્ટ મંજૂર ન કરો",
     hang_up: "ફોન મૂકી દો, જવાબ ન આપો",
     no_links_apps: "અજાણી લિંક કે ઍપ નહીં",
@@ -270,7 +270,7 @@ const gu: SafetyStrings = {
   },
   goldenTitle: "હંમેશા યાદ રાખો",
   golden: [
-    "OTP, PIN, CVV કે પાસવર્ડ ક્યારેય કોઈને ન આપો.",
+    "OTP (ઓટીપી), PIN (પિન), CVV (સીવીવી) કે પાસવર્ડ ક્યારેય કોઈને ન આપો.",
     "પૈસા મેળવવા માટે ક્યારેય કંઈ ભરવું, સ્કેન કરવું કે મંજૂર કરવું પડતું નથી.",
     "ફોન મૂકી દો અને કાર્ડ કે પાસબુક પરના નંબર પર બેંકને જાતે ફોન કરો.",
   ],

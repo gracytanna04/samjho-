@@ -89,3 +89,11 @@ describe("voiceLanguageFor (unlocked safety lines in preview languages)", () => 
     expect(voiceLanguageFor("Call 1930", "ml")).toBe("en");
   });
 });
+
+describe("spokenText", () => {
+  it("drops the bracketed Gujarati spelling so the voice says the word once", async () => {
+    const { spokenText } = await import("./validate");
+    expect(spokenText("તમારો OTP (ઓટીપી), UPI PIN (યુપીઆઈ પિન) કે CVV (સીવીવી) ન આપો")).toBe("તમારો OTP, UPI PIN કે CVV ન આપો");
+    expect(spokenText("Call 1930 (free)")).toBe("Call 1930 (free)");
+  });
+});

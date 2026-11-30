@@ -1,23 +1,23 @@
 ﻿id,english_source,gujarati_text,context,reviewer,status,comment,source_hash
-pack.otp.title,OTP,OTP,"Lesson ""OTP"" · lesson text · needs banking_reviewed",,draft,,03f2318a
-pack.otp.tagline,A one-time secret code,એક વખતનો ગુપ્ત કોડ,"Lesson ""OTP"" · lesson text · needs banking_reviewed",,draft,,fe9da20b
+pack.otp.title,OTP,OTP (ઓટીપી),"Lesson ""OTP"" · lesson text · needs banking_reviewed",g,native_reviewed,core review: OK,fccc73f5
+pack.otp.tagline,A one-time secret code,એક વખતનો ગુપ્ત કોડ,"Lesson ""OTP"" · lesson text · needs banking_reviewed",g,native_reviewed,core review: OK,fe9da20b
 pack.otp.definition,"OTP means One-Time Password: a short-lived code, used once, that confirms an action you are doing yourself.","OTP એટલે વન ટાઇમ પાસવર્ડ: થોડી મિનિટ માટે ચાલતો એક વખત વાપરવાનો કોડ, જે તમે પોતે કરેલા કામની ખાતરી કરે છે.","Lesson ""OTP"" · lesson text · needs banking_reviewed",,draft,,35585b98
-pack.otp.simple,"When you make a payment, log in or change your account details, the bank sends a code to your phone. The code says, 'Yes, I am the one doing this.' Read what the message says the code is for, and never share it with anyone.","જ્યારે તમે પોતે પેમેન્ટ કરો, લૉગિન કરો કે ખાતાની વિગત બદલો, ત્યારે બેંક તમારા ફોન પર એક કોડ મોકલે છે. આ કોડ કહે છે કે 'હા, આ કામ હું જ કરું છું.' મેસેજ વાંચો કે કોડ કયા કામ માટે છે, અને તે કોડ ક્યારેય કોઈને ન આપો.","Lesson ""OTP"" · spoken explanation · needs banking_reviewed",,draft,,460acc86
-pack.otp.analogy,"An OTP is like a key to your house that only works today. While the key is in your hand, the house is safe. If you hand it to a stranger, they can walk in, even if they say they are the watchman.","OTP ઘરના તાળાની એક દિવસની ચાવી જેવો છે. ચાવી તમારા હાથમાં હોય ત્યાં સુધી ઘર સલામત છે. પણ જો તમે કોઈ અજાણ્યાને ચાવી આપી દો, તો તે તમારા ઘરમાં જઈ શકે છે, ભલે તે પોતાને ચોકીદાર કહે.","Lesson ""OTP"" · spoken explanation · needs banking_reviewed",,draft,,f8896235
-pack.otp.story,"Kantaben got a call: 'I'm from the bank. Tell me the OTP on your phone, or your card will be blocked.' She read the message. It said the OTP was for a ₹20,000 payment. She hung up and called the number on her passbook. Her money stayed safe.","કાંતાબેનને ફોન આવ્યો: 'હું બેંકમાંથી બોલું છું, તમારા ફોન પર આવેલો OTP કહો, નહીં તો કાર્ડ બંધ થશે.' કાંતાબેને મેસેજ વાંચ્યો. તેમાં લખ્યું હતું કે આ OTP ₹20,000ના પેમેન્ટ માટે છે. તેમણે ફોન કાપી નાખ્યો અને પાસબુક પરના નંબર પર બેંકને ફોન કર્યો. તેમના પૈસા સલામત રહ્યા.","Lesson ""OTP"" · spoken explanation · needs banking_reviewed",,draft,,03ec97f5
+pack.otp.simple,"When you make a payment, log in or change your account details, the bank sends a code to your phone. The code says, 'Yes, I am the one doing this.' Read what the message says the code is for, and never share it with anyone.","જ્યારે તમે પોતે પેમેન્ટ કરો, લૉગિન કરો કે ખાતાની વિગત બદલો, ત્યારે બેંક તમારા ફોન પર એક કોડ મોકલે છે. આ કોડ કહે છે કે 'હા, આ કામ હું જ કરું છું.' મેસેજ વાંચો કે કોડ કયા કામ માટે છે, અને તે કોડ ક્યારેય કોઈને ન આપો.","Lesson ""OTP"" · spoken explanation · needs banking_reviewed",g,native_reviewed,core review: OK,460acc86
+pack.otp.analogy,"An OTP is like a key to your house that only works today. While the key is in your hand, the house is safe. If you hand it to a stranger, they can walk in, even if they say they are the watchman.","OTP ઘરના તાળાની એક દિવસની ચાવી જેવો છે. ચાવી તમારા હાથમાં હોય ત્યાં સુધી ઘર સલામત છે. પણ જો તમે કોઈ અજાણ્યાને ચાવી આપી દો, તો તે તમારા ઘરમાં જઈ શકે છે, ભલે તે પોતાને ચોકીદાર કહે.","Lesson ""OTP"" · spoken explanation · needs banking_reviewed",g,native_reviewed,core review: OK,f8896235
+pack.otp.story,"Kantaben got a call: 'I'm from the bank. Tell me the OTP on your phone, or your card will be blocked.' She read the message. It said the OTP was for a ₹20,000 payment. She hung up and called the number on her passbook. Her money stayed safe.","કાંતાબેનને ફોન આવ્યો: 'હું બેંકમાંથી બોલું છું, તમારા ફોન પર આવેલો OTP કહો, નહીં તો કાર્ડ બંધ થશે.' કાંતાબેને મેસેજ વાંચ્યો. તેમાં લખ્યું હતું કે આ OTP ₹20,000ના પેમેન્ટ માટે છે. તેમણે ફોન કાપી નાખ્યો અને પાસબુક પરના નંબર પર બેંકને ફોન કર્યો. તેમના પૈસા સલામત રહ્યા.","Lesson ""OTP"" · spoken explanation · needs banking_reviewed",g,native_reviewed,core review: OK,03ec97f5
 pack.otp.alternative_1,"An OTP is like your signature on a cheque. If someone else gets your signature, the cheque goes through. Giving away an OTP is giving away your signature.",OTP તમારી સહી જેવો છે. તમારી સહી બીજું કોઈ કરે તો ચેક પાસ થઈ જાય. એટલે OTP બીજાને આપવો એટલે તમારી સહી બીજાના હાથમાં આપવી.,"Lesson ""OTP"" · lesson text · needs banking_reviewed",,draft,,9b33dc45
 pack.otp.alternative_2,"The bank sends an OTP for you to confirm, not for anyone to ask you about. A real bank employee never calls to ask for your OTP.","બેંક OTP તમને પૂછવા માટે નહીં, તમે ખાતરી આપો તે માટે મોકલે છે. બેંકનો સાચો કર્મચારી ક્યારેય ફોન કરીને OTP નથી માંગતો.","Lesson ""OTP"" · lesson text · needs banking_reviewed",,draft,,3fab231f
-pack.otp.fact_1,An OTP expires within minutes and can be used only once.,OTP થોડી મિનિટમાં જ ખતમ થઈ જાય છે અને એક જ વાર વપરાય છે.,"Lesson ""OTP"" · lesson text · needs banking_reviewed",,draft,,62ab1ca1
-pack.otp.fact_2,"The message tells you what the OTP is for: logging in, a payment or changing details.","OTP શેના માટે છે તે મેસેજમાં લખેલું હોય છે: લૉગિન, પેમેન્ટ કે વિગત બદલવા માટે.","Lesson ""OTP"" · lesson text · needs banking_reviewed",,draft,,00a5261e
+pack.otp.fact_1,An OTP expires within minutes and can be used only once.,OTP થોડી મિનિટમાં જ ખતમ થઈ જાય છે અને એક જ વાર વપરાય છે.,"Lesson ""OTP"" · lesson text · needs banking_reviewed",g,native_reviewed,core review: OK,62ab1ca1
+pack.otp.fact_2,"The message tells you what the OTP is for: logging in, a payment or changing details.","OTP શેના માટે છે તે મેસેજમાં લખેલું હોય છે: લૉગિન, પેમેન્ટ કે વિગત બદલવા માટે.","Lesson ""OTP"" · lesson text · needs banking_reviewed",g,native_reviewed,core review: OK,00a5261e
 pack.otp.fact_3,"Banks, police and customer care never ask for your OTP on a call.","બેંક, પોલીસ કે કસ્ટમર કેર ક્યારેય ફોન પર OTP નથી માંગતા.","Lesson ""OTP"" · lesson text · needs banking_reviewed",,draft,,5d4232e7
-pack.otp.myth_1,It's fine to share the OTP if a bank officer asks.,બેંકનો માણસ માંગે તો OTP આપી શકાય.,"Lesson ""OTP"" · common misunderstanding · needs banking_reviewed",,draft,,4a6d095b
-pack.otp.myth_1_truth,Banks never ask for OTPs. Anyone who asks may be a fraudster.,બેંક ક્યારેય OTP નથી માંગતી. માંગે તે છેતરપિંડી હોઈ શકે.,"Lesson ""OTP"" · common misunderstanding · needs banking_reviewed",,draft,,327c25ae
+pack.otp.myth_1,It's fine to share the OTP if a bank officer asks.,બેંકનો માણસ માંગે તો OTP આપી શકાય.,"Lesson ""OTP"" · common misunderstanding · needs banking_reviewed",g,native_reviewed,core review: OK,4a6d095b
+pack.otp.myth_1_truth,Banks never ask for OTPs. Anyone who asks may be a fraudster.,બેંક ક્યારેય OTP નથી માંગતી. માંગે તે છેતરપિંડી હોઈ શકે.,"Lesson ""OTP"" · common misunderstanding · needs banking_reviewed",g,native_reviewed,core review: OK,327c25ae
 pack.otp.myth_2,Sharing an OTP helps you receive money.,OTP આપવાથી પૈસા મળે છે.,"Lesson ""OTP"" · common misunderstanding · needs banking_reviewed",,draft,,2b72599a
 pack.otp.myth_2_truth,"OTPs usually approve money going out or access to your account, not money coming in.","OTP સામાન્ય રીતે પૈસા મોકલવા કે ખાતામાં પ્રવેશ માટે હોય છે, મેળવવા માટે નહીં.","Lesson ""OTP"" · common misunderstanding · needs banking_reviewed",,draft,,88b965cd
 pack.otp.scenario_situation,"Someone calls saying, 'You've won a prize. Tell me the OTP you just received.'","કોઈ ફોન કરીને કહે છે: 'તમને ઇનામ લાગ્યું છે, ફોન પર આવેલો OTP કહો.'","Lesson ""OTP"" · lesson text · needs banking_reviewed",,draft,,860bcef7
 pack.otp.scenario_question,What will you do?,તમે શું કરશો?,"Lesson ""OTP"" · lesson text · needs banking_reviewed",,draft,,3baadba0
 pack.otp.scenario_safe_answer,"I will never share the OTP. I'll read the message, hang up, and call my bank's real number myself if needed.","OTP ક્યારેય નહીં કહું. મેસેજ વાંચીશ, ફોન કાપીશ અને જરૂર લાગે તો બેંકના સાચા નંબર પર પોતે ફોન કરીશ.","Lesson ""OTP"" · lesson text · needs banking_reviewed",,draft,,a5f5fba3
-pack.otp.teachback_question,"In your own words: what is an OTP, and what should you do with it?",તમારા શબ્દોમાં કહો: OTP શું છે અને તેનું શું કરવું જોઈએ?,"Lesson ""OTP"" · question asked aloud · needs banking_reviewed",,draft,,8a3a70cd
+pack.otp.teachback_question,"In your own words: what is an OTP, and what should you do with it?",તમારા શબ્દોમાં કહો: OTP શું છે અને તેનું શું કરવું જોઈએ?,"Lesson ""OTP"" · question asked aloud · needs banking_reviewed",g,native_reviewed,core review: OK,8a3a70cd
 pack.otp.rubric_never-share_label,Never share an OTP with anyone,OTP ક્યારેય કોઈને ન આપવો,"Lesson ""OTP"" · feedback point · needs banking_reviewed",,draft,,bbabd4d8
 pack.otp.rubric_never-share_explain,"The most important part: an OTP is for your eyes only. Don't tell it to anyone, even someone claiming to be from the bank, the police or family.","સૌથી મહત્વની વાત: OTP ફક્ત તમારી આંખો માટે છે. કોઈ પણ, ભલે બેંક, પોલીસ કે સગાં હોવાનું કહે, તેને OTP ન કહો.","Lesson ""OTP"" · lesson text · needs banking_reviewed",,draft,,bc65cb5b
 pack.otp.rubric_purpose_label,An OTP confirms an action you are doing,OTP તમે કરેલા કામની ખાતરી કરે છે,"Lesson ""OTP"" · feedback point · needs banking_reviewed",,draft,,c2e61464
@@ -30,10 +30,10 @@ pack.otp.recall_otp-recall-caller_question,Someone on the phone asks for your OT
 pack.otp.recall_otp-recall-caller_model_answer,I never share it. I hang up the call.,હું OTP ક્યારેય નહીં આપું અને ફોન કાપી નાખીશ.,"Lesson ""OTP"" · example answer (used in tests) · needs banking_reviewed",,draft,,4ad2c3a2
 pack.otp.recall_otp-recall-purpose_question,Why does the bank send you an OTP?,બેંક તમને OTP શા માટે મોકલે છે?,"Lesson ""OTP"" · question asked aloud · needs banking_reviewed",,draft,,1558cd17
 pack.otp.recall_otp-recall-purpose_model_answer,To confirm a payment or login that I am doing myself.,હું જે પેમેન્ટ કે લૉગિન કરું છું તેની ખાતરી માટે.,"Lesson ""OTP"" · example answer (used in tests) · needs banking_reviewed",,draft,,2faaabbe
-pack.otp.safety_note_1,"Never share an OTP, PIN or CVV with anyone.","OTP, PIN કે CVV ક્યારેય કોઈને ન આપો.","Lesson ""OTP"" · safety note · needs banking_reviewed",,draft,,12221da5
-pack.otp.safety_note_2,"If you get an OTP for something you didn't do, call your bank yourself.","તમે કોઈ કામ કર્યું ન હોય અને OTP આવે, તો બેંકને પોતે ફોન કરો.","Lesson ""OTP"" · safety note · needs banking_reviewed",,draft,,32fe87d9
-pack.otp.safety_note_3,"If you've been defrauded, call 1930 or report at cybercrime.gov.in.",છેતરપિંડી થઈ હોય તો 1930 પર ફોન કરો અથવા cybercrime.gov.in પર ફરિયાદ કરો.,"Lesson ""OTP"" · safety note · needs banking_reviewed",,draft,,548acc09
-pack.otp.voice_answer,"An OTP is a one-time code. Your bank sends it to confirm an action you are doing yourself, like a payment or a login. Never share it with anyone, even if they say they are from the bank.","OTP એટલે એક વખત વાપરવાનો કોડ. તમે પોતે જે કામ કરો છો, જેમ કે પેમેન્ટ કે લૉગિન, તેની ખાતરી માટે બેંક તે મોકલે છે. આ કોડ ક્યારેય કોઈને ન આપો, ભલે તે પોતાને બેંકનો માણસ કહે.","Lesson ""OTP"" · spoken explanation · needs banking_reviewed",,draft,,59b94bce
+pack.otp.safety_note_1,"Never share an OTP, PIN or CVV with anyone.","OTP, PIN કે CVV ક્યારેય કોઈને ન આપો.","Lesson ""OTP"" · safety note · needs banking_reviewed",g,native_reviewed,core review: OK,12221da5
+pack.otp.safety_note_2,"If you get an OTP for something you didn't do, call your bank yourself.","તમે કોઈ કામ કર્યું ન હોય અને OTP આવે, તો બેંકને પોતે ફોન કરો.","Lesson ""OTP"" · safety note · needs banking_reviewed",g,native_reviewed,core review: OK,32fe87d9
+pack.otp.safety_note_3,"If you've been defrauded, call 1930 or report at cybercrime.gov.in.",છેતરપિંડી થઈ હોય તો 1930 પર ફોન કરો અથવા cybercrime.gov.in પર ફરિયાદ કરો.,"Lesson ""OTP"" · safety note · needs banking_reviewed",g,native_reviewed,core review: OK,548acc09
+pack.otp.voice_answer,"An OTP is a one-time code. Your bank sends it to confirm an action you are doing yourself, like a payment or a login. Never share it with anyone, even if they say they are from the bank.","OTP એટલે એક વખત વાપરવાનો કોડ. તમે પોતે જે કામ કરો છો, જેમ કે પેમેન્ટ કે લૉગિન, તેની ખાતરી માટે બેંક તે મોકલે છે. આ કોડ ક્યારેય કોઈને ન આપો, ભલે તે પોતાને બેંકનો માણસ કહે.","Lesson ""OTP"" · spoken explanation · needs banking_reviewed",g,native_reviewed,core review: OK,59b94bce
 pack.upi-pin.title,UPI PIN,UPI PIN,"Lesson ""UPI PIN"" · lesson text · needs banking_reviewed",,draft,,7f325000
 pack.upi-pin.tagline,Your permission for money to leave,પૈસા મોકલવાની તમારી મંજૂરી,"Lesson ""UPI PIN"" · lesson text · needs banking_reviewed",,draft,,81508f62
 pack.upi-pin.definition,A UPI PIN is a secret 4 or 6-digit number that approves money leaving your account.,"UPI PIN એ 4 કે 6 અંકનો ગુપ્ત નંબર છે, જે તમારા ખાતામાંથી પૈસા મોકલવાની મંજૂરી આપે છે.","Lesson ""UPI PIN"" · lesson text · needs banking_reviewed",,draft,,fdd5f5e7
@@ -489,11 +489,11 @@ ui.languageLabel,Language,ભાષા,App text,,draft,,92cacf4f
 ui.settings,Settings,સેટિંગ્સ,App text,,draft,,7cfd9356
 ui.heroTitle,Speak freely. Understand banking. Stay safer.,બોલો. સમજો. સુરક્ષિત રહો.,App text,,draft,,54d59fd5
 ui.heroBody,"Ask out loud in your language. Samjho explains, checks your understanding and helps you remember.","તમારી ભાષામાં બોલીને પૂછો. સમજો તમને સમજાવશે, પ્રશ્ન પૂછશે અને યાદ રાખવામાં મદદ કરશે.",App text,,draft,,3fb01529
-ui.talkCta,Talk to Samjho,સમજો સાથે વાત કરો,App text,,draft,,de28cd3b
+ui.talkCta,Talk to Samjho,સમજો સાથે વાત કરો,App text,g,native_reviewed,core review: OK,de28cd3b
 ui.talkHint,"No typing needed, just speak","ટાઇપ કરવાની જરૂર નથી, બસ બોલો",App text,,draft,,7d45696a
 ui.learn,Learn Banking,બેંકિંગ શીખો,App text,,draft,,adad472c
 ui.learnHint,"Understand OTP, UPI PIN, KYC and more in simple words.","OTP, UPI PIN, KYC અને વધુ, સરળ શબ્દોમાં.",App text,,draft,,fc7c313c
-ui.check,Check a Suspicious Situation,કોલ કે મેસેજ તપાસો,App text,,draft,,d3cfe166
+ui.check,Check a Suspicious Situation,કોલ કે મેસેજ તપાસો,App text,g,native_reviewed,core review: OK,d3cfe166
 ui.checkHint,"Get guidance when someone asks for money, OTPs or sensitive information.","કોઈ પૈસા, OTP કે ખાનગી માહિતી માંગે ત્યારે માર્ગદર્શન.",App text,,draft,,7eb09623
 ui.revise,Revise What I Learned,શીખેલું ફરી યાદ કરો,App text,,draft,,ef265479
 ui.reviseHint,Revisit concepts and strengthen your understanding.,વિષયો ફરી જુઓ અને સમજ પાકી કરો.,App text,,draft,,5dafb664
@@ -505,7 +505,7 @@ ui.progressDue,Due for revision,યાદ કરવાના,App text,,draft,,b9
 ui.progressOverall,Overall progress,કુલ પ્રગતિ,App text,,draft,,1f03ce88
 ui.progressEmpty,You haven't started a lesson yet.,તમે હજી કોઈ પાઠ શરૂ કર્યો નથી.,App text,,draft,,f1defa9c
 ui.trustTitle,Your safety comes first.,તમારી સલામતી સૌથી પહેલાં.,App text,,draft,,5d86c3dc
-ui.greeting,Namaste,નમસ્તે,App text,,draft,,9738e39d
+ui.greeting,Namaste,નમસ્તે,App text,g,native_reviewed,core review: OK,9738e39d
 ui.topicsCount,5 topics,5 વિષયો,App text,,draft,,51cdda7b
 ui.inProgressLabel,In progress,ચાલુ પાઠ,App text,,draft,,89b02f18
 ui.startRevision,Revise now,યાદ કરો,App text,,draft,,050025b4
@@ -522,10 +522,10 @@ ui.languagesBody,"A language is only offered once its full learning and voice jo
 ui.langStatusReady,Available (review pending),ઉપલબ્ધ (સમીક્ષા બાકી),App text,,draft,,ab88324d
 ui.langStatusPlanned,Planned,આયોજિત,App text,,draft,,ef4d040c
 ui.langSpeechNote,Speech service,અવાજ સેવા,App text,,draft,,2f891201
-ui.trustBody,"Samjho will never ask you for your OTP, UPI PIN, CVV or password.","સમજો ક્યારેય તમારો OTP, UPI PIN, CVV કે પાસવર્ડ નહીં માંગે.",App text,,draft,,30b36c6d
+ui.trustBody,"Samjho will never ask you for your OTP, UPI PIN, CVV or password.","સમજો ક્યારેય તમારો OTP (ઓટીપી), UPI PIN (યુપીઆઈ પિન), CVV (સીવીવી) કે પાસવર્ડ નહીં માંગે.",App text,g,native_reviewed,core review: OK,4d1bef63
 ui.voiceTitle,Talk to Samjho,સમજો સાથે વાત કરો,App text,,draft,,de28cd3b
-ui.stateIdle,Tap to speak,બોલવા માટે ટૅપ કરો,App text,,draft,,27cdd9c5
-ui.stateListening,I'm listening...,સમજો સાંભળી રહ્યું છે...,App text,,draft,,d3b5c5ac
+ui.stateIdle,Tap to speak,બોલવા માટે ટૅપ કરો,App text,g,native_reviewed,core review: OK,27cdd9c5
+ui.stateListening,I'm listening...,સમજો સાંભળી રહ્યું છે...,App text,g,native_reviewed,core review: OK,d3b5c5ac
 ui.stateProcessing,Understanding your question...,તમારો પ્રશ્ન સમજી રહ્યા છીએ...,App text,,draft,,df0535fd
 ui.stateSpeaking,Samjho is explaining...,સમજો સમજાવી રહ્યું છે...,App text,,draft,,c4a8bf15
 ui.stateError,Couldn't hear that clearly. Please try again.,બરાબર સંભળાયું નહીં. કૃપા કરીને ફરી પ્રયાસ કરો.,App text,,draft,,ba75abab
@@ -540,15 +540,15 @@ ui.responseLabel,Samjho's answer,સમજોનો જવાબ,App text,,draft
 ui.demoSampleTitle,Pick a sample question,નમૂનાનો પ્રશ્ન પસંદ કરો,App text,,draft,,bac5696c
 ui.demoSampleNote,Sample transcript: this is not real speech recognition.,નમૂનાનું લખાણ: આ સાચી અવાજ ઓળખ નથી.,App text,,draft,,6e61be1c
 ui.demoNoAudio,Demo: no audio was generated.,ડેમો: કોઈ ઑડિયો બનાવવામાં આવ્યો નથી.,App text,,draft,,ba5044de
-ui.dontSaySecrets,"Never say your OTP, PIN or CVV out loud.","તમારો OTP, PIN કે CVV ક્યારેય મોટેથી ન બોલો.",App text,,draft,,0814f240
+ui.dontSaySecrets,"Never say your OTP, PIN or CVV out loud.","તમારો OTP (ઓટીપી), PIN (પિન) કે CVV (સીવીવી) ક્યારેય મોટેથી ન બોલો.",App text,g,native_reviewed,core review: OK,eec2e66e
 ui.redactedNote,Numbers that looked like a code or card number were hidden.,કોડ કે કાર્ડ નંબર જેવા લાગતા અંકો છુપાવી દીધા છે.,App text,,draft,,d3c5bc5d
 ui.checkingVoice,Checking the voice service...,અવાજ સેવા તપાસી રહ્યા છીએ...,App text,,draft,,1742bd18
-ui.errMicDenied,Microphone permission is off. Allow the microphone in your browser settings.,માઇક્રોફોનની પરવાનગી નથી. બ્રાઉઝરના સેટિંગ્સમાં માઇક્રોફોન ચાલુ કરો.,App text,,draft,,f6d9ed2f
+ui.errMicDenied,Microphone permission is off. Allow the microphone in your browser settings.,માઇક્રોફોનની પરવાનગી નથી. બ્રાઉઝરના સેટિંગ્સમાં માઇક્રોફોન ચાલુ કરો.,App text,g,native_reviewed,core review: OK,f6d9ed2f
 ui.errMicUnavailable,No microphone was found on this device.,આ ઉપકરણ પર માઇક્રોફોન મળ્યો નહીં.,App text,,draft,,2c313807
 ui.errNoSpeech,Couldn't hear that clearly. Please try again.,બરાબર સંભળાયું નહીં. કૃપા કરીને ફરી પ્રયાસ કરો.,App text,,draft,,ba75abab
 ui.errEmptyAudio,The recording was too short. Please speak a little longer.,રેકોર્ડિંગ ખૂબ ટૂંકું હતું. થોડું લાંબું બોલો.,App text,,draft,,5b1d5a46
 ui.errTimeout,Voice is resting. You can type instead.,અવાજ હમણાં આરામ કરે છે. તમે લખીને પૂછી શકો છો.,App text,,draft,,22461d16
-ui.errNetwork,There's a problem with the internet connection. Please try again.,ઇન્ટરનેટ જોડાણમાં તકલીફ છે. ફરી પ્રયાસ કરો.,App text,,draft,,968be514
+ui.errNetwork,There's a problem with the internet connection. Please try again.,ઇન્ટરનેટ જોડાણમાં તકલીફ છે. ફરી પ્રયાસ કરો.,App text,g,native_reviewed,core review: OK,968be514
 ui.errAuth,Voice is resting. You can type instead.,અવાજ હમણાં આરામ કરે છે. તમે લખીને પૂછી શકો છો.,App text,,draft,,22461d16
 ui.errRateLimited,Too many requests right now. Please try again shortly.,હમણાં ઘણી વિનંતીઓ આવી છે. થોડી વાર પછી પ્રયાસ કરો.,App text,,draft,,844e1a61
 ui.errProvider,Voice is resting. You can type instead.,અવાજ હમણાં આરામ કરે છે. તમે લખીને પૂછી શકો છો.,App text,,draft,,22461d16
@@ -582,7 +582,7 @@ ui.limitsNote,"Samjho can't listen to phone calls, can't verify who is calling, 
 ui.checkerComing,Describing your situation by voice arrives in the next phase.,તમારી સ્થિતિ બોલીને તપાસવાની સુવિધા આગળના તબક્કામાં આવશે.,App text,,draft,,c93f478b
 ui.reviseTitle,Revise What I Learned,શીખેલું ફરી યાદ કરો,App text,,draft,,ef265479
 ui.reviseSubtitle,"Topics come back on day 1, 3, 7 and 21.","દિવસ 1, 3, 7 અને 21 પર વિષયો ફરી પૂછવામાં આવશે.",App text,,draft,,6f7f1649
-ui.reviseEmpty,Learn a lesson first.,પહેલાં એક પાઠ શીખો.,App text,,draft,,ef074b30
+ui.reviseEmpty,Learn a lesson first.,પહેલાં એક પાઠ શીખો.,App text,g,native_reviewed,core review: OK,ef074b30
 ui.reviseDue,Due today,આજે યાદ કરવાના,App text,,draft,,7349a225
 ui.reviseUpcoming,Coming up,પછી યાદ કરવાના,App text,,draft,,b1b5e9dd
 ui.familyTitle,Family Voice,પરિવારનો અવાજ,App text,,draft,,a09d70de
@@ -597,7 +597,7 @@ ui.voiceModeDemo,"Demo mode: no API key is configured, so sample questions are u
 ui.voiceModeLive,"Live mode: your voice is sent to Sarvam AI to turn it into text, and to speak the answer.",લાઇવ મોડ: તમારો અવાજ લખાણમાં ફેરવવા અને જવાબ બોલવા માટે Sarvam AI પર મોકલાય છે.,App text,,draft,,6988b2bf
 ui.privacyTitle,Your information,તમારી માહિતી,App text,,draft,,594fdbd7
 ui.privacyStored,Your language and learning progress are saved only on this device.,તમારી ભાષા અને શીખવાની પ્રગતિ ફક્ત આ ઉપકરણ પર સચવાય છે.,App text,,draft,,703958d7
-ui.privacyNever,"Samjho never asks for or stores OTPs, UPI PINs, CVVs, passwords or full card numbers.","સમજો ક્યારેય OTP, UPI PIN, CVV, પાસવર્ડ કે પૂરો કાર્ડ નંબર માંગતું કે સાચવતું નથી.",App text,,draft,,59067182
+ui.privacyNever,"Samjho never asks for or stores OTPs, UPI PINs, CVVs, passwords or full card numbers.","સમજો ક્યારેય OTP (ઓટીપી), UPI PIN (યુપીઆઈ પિન), CVV (સીવીવી), પાસવર્ડ કે પૂરો કાર્ડ નંબર માંગતું કે સાચવતું નથી.",App text,g,native_reviewed,core review: OK,f09ddf7c
 ui.privacySpeech,Recordings are not saved on this device.,રેકોર્ડિંગ આ ઉપકરણ પર સાચવવામાં આવતું નથી.,App text,,draft,,9916cfce
 ui.deleteData,Delete everything (on this phone),બધું ભૂંસી નાખો (આ ફોનમાંથી),App text,,draft,,77d4a7f9
 ui.deleteConfirm,Are you sure? Your language and progress will be deleted.,ખાતરી છે? તમારી ભાષા અને પ્રગતિ કાઢી નાખવામાં આવશે.,App text,,draft,,0d74528b
@@ -611,11 +611,11 @@ ui.todayNextTitle,Next lesson,આગળનો પાઠ,App text,,draft,,24e586d
 ui.todayNextBody,Learn it by voice in a few minutes.,થોડી મિનિટમાં બોલીને શીખો.,App text,,draft,,379ee28e
 ui.todayDoneTitle,All done for today,આજે બધું પૂરું,App text,,draft,,ef389a37
 ui.todayDoneBody,Well done! Your next question will come on time.,શાબાશ! આગળનો પ્રશ્ન સમયસર આવશે.,App text,,draft,,015d3566
-ui.checkShort,Check a call or message,ફોન / મેસેજ તપાસો,App text,,draft,,83ceddcf
-ui.checkShortHint,Tell me if something feels wrong,શંકા હોય તો કહો,App text,,draft,,95e1914d
+ui.checkShort,Check a call or message,ફોન / મેસેજ તપાસો,App text,g,native_reviewed,core review: OK,83ceddcf
+ui.checkShortHint,Tell me if something feels wrong,શંકા હોય તો કહો,App text,g,native_reviewed,core review: OK,95e1914d
 ui.familyShortHint,A loved one's voice,પ્રિયજનનો અવાજ સાંભળો,App text,,draft,,e2056c30
 ui.learnShortHint,Banking words,બેંકિંગના શબ્દો,App text,,draft,,393f0f7d
-ui.homePrivacy,"Samjho never asks for your OTP, PIN or password. Your data stays on this phone.","સમજો ક્યારેય OTP, PIN કે પાસવર્ડ નહીં માંગે. તમારી માહિતી આ ફોનમાં જ રહે છે.",App text,,draft,,2550c493
+ui.homePrivacy,"Samjho never asks for your OTP, PIN or password. Your data stays on this phone.","સમજો ક્યારેય OTP (ઓટીપી), PIN (પિન) કે પાસવર્ડ નહીં માંગે. તમારી માહિતી આ ફોનમાં જ રહે છે.",App text,g,native_reviewed,core review: OK,69a9a0ce
 ui.draftPill,Draft translation,ડ્રાફ્ટ અનુવાદ,App text,,draft,,3ee45425
 ui.draftNote,Gujarati text is still a draft. A native speaker and a banking expert will review it.,ગુજરાતી લખાણ હજી ડ્રાફ્ટ છે. મૂળ ગુજરાતી ભાષી અને બેંકિંગ નિષ્ણાત તપાસશે.,App text,,draft,,3facd364
 ui.machinePill,Machine translated,મશીન અનુવાદ,App text,,draft,,13ddbc42
@@ -735,8 +735,8 @@ companion.familyNoteToggleHint,"It shows once when the elder opens Home, then hi
 companion.micOff,Mic is off,માઇક બંધ છે,Daily companion,,draft,,a8927302
 companion.micOn,Listening… tap to stop,સાંભળું છું… બંધ કરવા દબાવો,Daily companion,,draft,,75d79fcf
 companion.deletedSpoken,Everything has been deleted from this phone.,બધું આ ફોનમાંથી ભૂંસાઈ ગયું છે.,Daily companion,,draft,,03965e3e
-companion.safetyCalm,You are not in trouble.,તમે મુશ્કેલીમાં નથી.,Daily companion,,draft,,2fb7cc75
-companion.readWords,Read the words,શબ્દો વાંચો,Daily companion,,draft,,9e638e65
+companion.safetyCalm,You are not in trouble.,તમે મુશ્કેલીમાં નથી.,Daily companion,g,native_reviewed,core review: OK,2fb7cc75
+companion.readWords,Read the words,શબ્દો વાંચો,Daily companion,g,native_reviewed,core review: OK,9e638e65
 companion.rukoTogether,You are not in trouble. Let's stop together.,"તમે કોઈ મુશ્કેલીમાં નથી. ચાલો, સાથે રોકાઈએ.",Daily companion,,draft,,0f6c05ad
 companion.offline,No internet.,ઇન્ટરનેટ નથી.,Daily companion,,draft,,40d732b7
 companion.offlineBody,Your saved lessons still work.,તમારા સાચવેલા પાઠ હજી ચાલે છે.,Daily companion,,draft,,cd8bff39
@@ -930,7 +930,7 @@ talk.modeLabels.idle,Conversation,વાતચીત,Talk screen,,draft,,fb23df7
 talk.modeLabels.learning,Lesson,પાઠ,Talk screen,,draft,,c60e081b
 talk.modeLabels.revision,Revision,રિવિઝન,Talk screen,,draft,,bd1af735
 talk.modeLabels.safety,Safety check,સલામતી તપાસ,Talk screen,,draft,,87f7ad19
-safety.title,Check a call or message,કોલ કે મેસેજ તપાસો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,d3cfe166
+safety.title,Check a call or message,કોલ કે મેસેજ તપાસો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,d3cfe166
 safety.subtitle,Say or type what happened. Samjho will show warning signs and safe next steps.,શું થયું તે બોલો અથવા લખો. સમજો ચેતવણીના સંકેતો અને સલામત પગલાં બતાવશે.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,942506dc
 safety.inputLabel,What happened?,શું થયું?,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,7e37a34c
 safety.placeholder,e.g. Someone called saying they are from my bank and asked for my OTP.,દા.ત. કોઈએ ફોન કરીને બેંકમાંથી બોલું છું કહી OTP માંગ્યો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,bfedda4c
@@ -940,39 +940,39 @@ safety.stopRecording,Done speaking,બોલી લીધું,SAFETY check and
 safety.listening,Listening...,સાંભળી રહ્યું છે...,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,ed89734f
 safety.transcribing,Writing down what you said...,તમારી વાત લખાઈ રહી છે...,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,70153547
 safety.voiceNeedsLive,Describing by voice needs live mode. Please type for now.,બોલીને કહેવા માટે લાઇવ મોડ જરૂરી છે. હમણાં લખીને કહો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,775f9f47
-safety.levelHigh,High risk: stop now,ખૂબ જોખમી: હમણાં જ અટકો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,81920b86
-safety.levelSuspicious,Looks suspicious,શંકાસ્પદ લાગે છે,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,dc2b934f
-safety.levelUnclear,I'm not sure. Treat it as risky until you check,મને ખાતરી નથી. તપાસ ન કરો ત્યાં સુધી તેને જોખમી ગણો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,b38fad41
-safety.levelSafe,Looks like a normal banking step,સામાન્ય બેંકિંગ પગલું લાગે છે,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,bc73db1d
-safety.verdictWord.high,STOP,રોકો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,920ca968
-safety.verdictWord.suspicious,CAREFUL,સાવધાન,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,98ab7c53
-safety.verdictWord.unclear,UNSURE,ખાતરી નથી,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,1bdf1ebe
-safety.verdictWord.safe,NORMAL,સામાન્ય,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,d3d54c3f
+safety.levelHigh,High risk: stop now,ખૂબ જોખમી: હમણાં જ અટકો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,81920b86
+safety.levelSuspicious,Looks suspicious,શંકાસ્પદ લાગે છે,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,dc2b934f
+safety.levelUnclear,I'm not sure. Treat it as risky until you check,મને ખાતરી નથી. તપાસ ન કરો ત્યાં સુધી તેને જોખમી ગણો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,b38fad41
+safety.levelSafe,Looks like a normal banking step,સામાન્ય બેંકિંગ પગલું લાગે છે,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,bc73db1d
+safety.verdictWord.high,STOP,ઉચ્ચ જોખમ,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,c31a8880
+safety.verdictWord.suspicious,CAREFUL,સાવધાન,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,98ab7c53
+safety.verdictWord.unclear,UNSURE,ખાતરી નથી,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,1bdf1ebe
+safety.verdictWord.safe,NORMAL,સામાન્ય,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,d3d54c3f
 safety.warningSignsTitle,Warning signs,ચેતવણીના સંકેતો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,1a25ca4b
 safety.whyTitle,Why it matters,આ કેમ મહત્વનું છે,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,416d5b69
 safety.stepsTitle,What to do now,હવે શું કરવું,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,ce7a4c7c
 safety.clarifyTitle,A few questions,થોડા પ્રશ્નો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,c68f41a9
 safety.clarifyHint,Tap a question to add your answer to the description.,જવાબ તમારી વાતમાં ઉમેરવા પ્રશ્ન પર ટૅપ કરો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,c53a11a6
-safety.reportTitle,Where to report,ફરિયાદ ક્યાં કરવી,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,0085e579
-safety.report1930,Call the National Cyber Crime Helpline: 1930,રાષ્ટ્રીય સાયબર ક્રાઇમ હેલ્પલાઇન 1930 પર ફોન કરો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,881c41ed
-safety.reportPortal,File a complaint at cybercrime.gov.in,cybercrime.gov.in પર ફરિયાદ નોંધાવો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,ef00f8ba
+safety.reportTitle,Where to report,ફરિયાદ ક્યાં કરવી,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,0085e579
+safety.report1930,Call the National Cyber Crime Helpline: 1930,રાષ્ટ્રીય સાયબર ક્રાઇમ હેલ્પલાઇન 1930 પર ફોન કરો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,881c41ed
+safety.reportPortal,File a complaint at cybercrime.gov.in,cybercrime.gov.in પર ફરિયાદ નોંધાવો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,ef00f8ba
 safety.uncertainty,"Samjho can't listen to calls, can't verify who is calling, and can't guarantee it will spot every scam. If in doubt, call your bank yourself.","સમજો ફોન કૉલ સાંભળી શકતું નથી, કૉલ કરનારની ઓળખ ચકાસી શકતું નથી અને દરેક છેતરપિંડી પકડવાની ખાતરી આપી શકતું નથી. શંકા હોય તો બેંકને જાતે ફોન કરો.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,5dd812f7
 safety.listen,Listen,સાંભળો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,89c0ea4c
 safety.beforeTitle,"In any situation, remember this first",કોઈ પણ સ્થિતિમાં પહેલાં આ યાદ રાખો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,9ed8d4c0
-safety.ruko,RUKO,રુકો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,ecaf9f12
-safety.rukoAria,RUKO Stop: stop audio and see immediate safety guidance,RUKO રુકો: ઑડિયો બંધ કરો અને તરત સલામતી માર્ગદર્શન જુઓ,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,89e73580
+safety.ruko,RUKO,રુકો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,ecaf9f12
+safety.rukoAria,RUKO Stop: stop audio and see immediate safety guidance,RUKO રુકો: ઑડિયો બંધ કરો અને તરત સલામતી માર્ગદર્શન જુઓ,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,89e73580
 safety.rukoTitle,Stop. Don't rush.,અટકો. ઉતાવળ ન કરો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,c7538c94
 safety.rukoBody,"Don't share any OTP, PIN, CVV or password. Hang up. Then call your bank yourself using the number on your passbook or card.","કોઈ OTP, PIN, CVV કે પાસવર્ડ ન આપો. ફોન મૂકી દો. પછી પાસબુક કે કાર્ડ પરના નંબર પર બેંકને જાતે ફોન કરો.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,720d18f4
 safety.redactedNote,Numbers that looked like a code or card number were hidden. Never type such numbers anywhere.,કોડ કે કાર્ડ નંબર જેવા લાગતા અંકો છુપાવી દીધા છે. આવા નંબર ક્યાંય ન લખો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,c26b3b95
 safety.clear,Clear,સાફ કરો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,92bbb56a
-safety.rukoSub,Stop,રુકો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,ecaf9f12
+safety.rukoSub,Stop,રુકો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,ecaf9f12
 safety.resultTitle,Check result,તપાસનું પરિણામ,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,f5f4b3be
 safety.tellWhatHappened,Tell me what happened,શું થયું તે કહો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,83d47a93
-safety.rukoScreenTitle,Stop. You're not in trouble.,રુકો. તમે મુશ્કેલીમાં નથી.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,7c312d26
-safety.rukoScreenIntro,"Take a slow, deep breath.","ધીમો, ઊંડો શ્વાસ લો.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,2f2026ec
-safety.rukoStepsTitle,What to do right now,હમણાં શું કરવું,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,fa062e7b
-safety.rukoReportBody,"If money was taken or you suspect fraud, these are your reporting options. Samjho does not report for you and cannot reverse transactions.",પૈસા ગયા હોય કે છેતરપિંડીની શંકા હોય તો આ ફરિયાદના વિકલ્પો છે. સમજો તમારા વતી ફરિયાદ કરતું નથી અને પૈસા પાછા લાવી શકતું નથી.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,b415acd2
-safety.rukoLimits,"Samjho can't listen to calls, can't verify callers and is not connected to any bank. If in doubt, call your bank yourself.","સમજો ફોન કૉલ સાંભળી શકતું નથી, કૉલ કરનારને ચકાસી શકતું નથી અને બેંક સાથે જોડાયેલું નથી. શંકા હોય તો બેંકને જાતે ફોન કરો.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,8fb67b02
+safety.rukoScreenTitle,Stop. You're not in trouble.,રુકો. તમે મુશ્કેલીમાં નથી.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,7c312d26
+safety.rukoScreenIntro,"Take a slow, deep breath.","ધીમો, ઊંડો શ્વાસ લો.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,2f2026ec
+safety.rukoStepsTitle,What to do right now,હમણાં શું કરવું,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,fa062e7b
+safety.rukoReportBody,"If money was taken or you suspect fraud, these are your reporting options. Samjho does not report for you and cannot reverse transactions.",પૈસા ગયા હોય કે છેતરપિંડીની શંકા હોય તો આ ફરિયાદના વિકલ્પો છે. સમજો તમારા વતી ફરિયાદ કરતું નથી અને પૈસા પાછા લાવી શકતું નથી.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,b415acd2
+safety.rukoLimits,"Samjho can't listen to calls, can't verify callers and is not connected to any bank. If in doubt, call your bank yourself.","સમજો ફોન કૉલ સાંભળી શકતું નથી, કૉલ કરનારને ચકાસી શકતું નથી અને બેંક સાથે જોડાયેલું નથી. શંકા હોય તો બેંકને જાતે ફોન કરો.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,8fb67b02
 safety.readAloud,Read aloud,મોટેથી વાંચો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,1c8a5475
 safety.stopReading,Stop reading,વાંચવાનું બંધ કરો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,850b3309
 safety.checkSituation,Check a situation,સ્થિતિ તપાસો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,c76ab7ea
@@ -1044,12 +1044,12 @@ safety.steps.call_operator,"From another phone, call your mobile operator and yo
 safety.steps.no_agency_money,Real police or agencies don't arrest anyone over a call or ask for money. Cut the call.,સાચી પોલીસ કે કોઈ એજન્સી ફોન પર ધરપકડ નથી કરતી અને પૈસા નથી માંગતી. કૉલ કાપી નાખો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,659423c7
 safety.steps.official_number,"Take your bank's number only from your card, passbook or official app, not from Google.","બેંકનો નંબર ફક્ત કાર્ડ, પાસબુક કે સત્તાવાર ઍપમાંથી લો, ગૂગલ પરથી નહીં.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,6bbcbf9b
 safety.steps.loan_registered,Borrow only from a bank or an RBI-registered lender. Never pay a fee before the loan.,લોન ફક્ત બેંક કે RBI માં નોંધાયેલી સંસ્થા પાસેથી લો. લોન પહેલાં કોઈ ફી ન ભરો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,18d4343d
-safety.stepsShort.no_secrets,"Never share OTP, PIN, CVV","OTP, PIN, CVV કોઈને ન આપો",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,1ce42912
-safety.stepsShort.no_approve,Don't approve payment requests,અજાણી પેમેન્ટ રિક્વેસ્ટ મંજૂર ન કરો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,df3811bc
-safety.stepsShort.hang_up,Hang up. Don't reply.,"ફોન મૂકી દો, જવાબ ન આપો",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,b3e3d2ed
-safety.stepsShort.no_links_apps,No unknown links or apps,અજાણી લિંક કે ઍપ નહીં,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,a73b8065
-safety.stepsShort.call_bank,Call your bank yourself,બેંકને જાતે ફોન કરો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,eeb7c3c1
-safety.stepsShort.report,Report: call 1930,ફરિયાદ: 1930 પર ફોન કરો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,02ab2347
+safety.stepsShort.no_secrets,"Never share OTP, PIN, CVV","OTP (ઓટીપી), PIN (પિન), CVV (સીવીવી) કોઈને ન આપો",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,03d824e6
+safety.stepsShort.no_approve,Don't approve payment requests,અજાણી પેમેન્ટ રિક્વેસ્ટ મંજૂર ન કરો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,df3811bc
+safety.stepsShort.hang_up,Hang up. Don't reply.,"ફોન મૂકી દો, જવાબ ન આપો",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,b3e3d2ed
+safety.stepsShort.no_links_apps,No unknown links or apps,અજાણી લિંક કે ઍપ નહીં,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,a73b8065
+safety.stepsShort.call_bank,Call your bank yourself,બેંકને જાતે ફોન કરો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,eeb7c3c1
+safety.stepsShort.report,Report: call 1930,ફરિયાદ: 1930 પર ફોન કરો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,02ab2347
 safety.stepsShort.lost_1930,Call 1930 right now,હમણાં જ 1930 પર ફોન કરો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,91c2868c
 safety.stepsShort.lost_portal,Complain at cybercrime.gov.in,cybercrime.gov.in પર ફરિયાદ કરો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,0d2a851e
 safety.stepsShort.lost_block,Block card and UPI now,કાર્ડ અને UPI તરત બંધ કરાવો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,20e32b7c
@@ -1066,8 +1066,8 @@ safety.why.safe,"This looks like a normal banking step, but stop immediately if 
 safety.clarify.who,"Who contacted you: a call, SMS, WhatsApp or in person?","કોણે સંપર્ક કર્યો: ફોન, SMS, WhatsApp કે રૂબરૂ?",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,78e57195
 safety.clarify.what,"What are they asking you to do: share a code, click a link, pay, or install an app?","તેઓ શું કરવાનું કહે છે: કોડ આપવો, લિંક ખોલવી, પૈસા ભરવા કે ઍપ ઇન્સ્ટૉલ કરવી?",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,98157d1e
 safety.clarify.money,Has any money already been taken from your account?,શું તમારા ખાતામાંથી પૈસા કપાઈ ગયા છે?,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,8bd21b71
-safety.goldenTitle,Always remember,હંમેશા યાદ રાખો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,7ae1def7
-safety.golden.0,"Never share an OTP, PIN, CVV or password with anyone.","OTP, PIN, CVV કે પાસવર્ડ ક્યારેય કોઈને ન આપો.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,22f4838c
+safety.goldenTitle,Always remember,હંમેશા યાદ રાખો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,7ae1def7
+safety.golden.0,"Never share an OTP, PIN, CVV or password with anyone.","OTP (ઓટીપી), PIN (પિન), CVV (સીવીવી) કે પાસવર્ડ ક્યારેય કોઈને ન આપો.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,b659f470
 safety.golden.1,"You never have to pay, scan or approve anything to receive money.","પૈસા મેળવવા માટે ક્યારેય કંઈ ભરવું, સ્કેન કરવું કે મંજૂર કરવું પડતું નથી.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,765f6b50
 safety.golden.2,Hang up and call your bank yourself on the number on your card or passbook.,ફોન મૂકી દો અને કાર્ડ કે પાસબુક પરના નંબર પર બેંકને જાતે ફોન કરો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,f2f4feee
 safety.missQuestion,What if Samjho misses a scam?,સમજો છેતરપિંડી ચૂકી જાય તો?,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,7bbadd9c
