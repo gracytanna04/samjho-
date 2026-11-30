@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getPack } from "@/content/packs";
+import { getPack, PACKS } from "@/content/packs";
+import type { ConceptId } from "@/content/concepts";
 import { CONVERSATION_STRINGS } from "@/i18n/conversation";
 import {
   detectCommand,
@@ -12,6 +13,7 @@ import {
   correctSafety,
   lessonContext,
   answerTeachBack,
+  MAX_LESSON_WORDS,
   type ConvContext,
 } from "./conversation";
 
@@ -58,21 +60,52 @@ describe("detectCommand", () => {
 describe("Gujarati OTP lesson", () => {
   const pack = getPack("otp", "gu");
 
-  it("starts with simple, analogy, a real-life story and a teach-back question", () => {
+  // P1.1 (30 Nov 2026 audit): one idea per turn. Previously this test expected simple + analogy + story +
+  // question in one go (about 120 words). Now: simple, then "Want an example?".
+  it("starts with the simple explanation, then offers an example (one idea per turn)", () => {
     const r = respond(gu(), { text: "મને OTP સમજાવો" }, noDue);
-    expect(r.turns).toHaveLength(4);
+    expect(r.turns).toHaveLength(2);
     expect(r.turns[0].text).toBe(pack.simple);
-    expect(r.turns[1].text).toContain(pack.analogy);
-    expect(r.turns[2].text).toContain(pack.story);
-    expect(r.turns[3].kind).toBe("question");
-    expect(r.turns[3].text).toContain(pack.teachBack.question);
-    expect(r.effects).toEqual([
-      { type: "levelSeen", conceptId: "otp", style: "simple" },
-      { type: "levelSeen", conceptId: "otp", style: "analogy" },
-      { type: "levelSeen", conceptId: "otp", style: "story" },
-    ]);
+    expect(r.turns[1].text).toBe(CONVERSATION_STRINGS.gu.wantExample);
+    expect(r.effects).toEqual([{ type: "levelSeen", conceptId: "otp", style: "simple" }]);
     expect(r.ctx.mode).toBe("learning");
+    expect(r.ctx.step).toBe("offer_example");
+  });
+
+  it("'yes' to the example gives the analogy, then the check question", () => {
+    let r = respond(gu(), { text: "મને OTP સમજાવો" }, noDue);
+    r = respond(r.ctx, { text: "હા" }, noDue);
+    expect(r.turns[0].text).toContain(pack.analogy);
+    expect(r.turns.at(-1)?.kind).toBe("question");
+    expect(r.turns.at(-1)?.text).toContain(pack.teachBack.question);
+    expect(r.effects).toEqual([{ type: "levelSeen", conceptId: "otp", style: "analogy" }]);
     expect(r.ctx.step).toBe("teachback");
+  });
+
+  it("'no' to the example goes straight to the check question", () => {
+    let r = respond(en(), { text: "Explain OTP" }, noDue);
+    r = respond(r.ctx, { text: "no" }, noDue);
+    expect(r.turns).toHaveLength(1);
+    expect(r.turns[0].kind).toBe("question");
+    expect(r.turns[0].text).toContain(getPack("otp", "en").teachBack.question);
+  });
+
+  it.each(["gu", "en"] as const)("no lesson turn is over about 50 words (%s, every topic)", (lang) => {
+    const words = (r: ReturnType<typeof respond>) => r.turns.map((t) => t.text).join(" ").split(/\s+/).filter(Boolean).length;
+    const c0 = lang === "gu" ? gu() : en();
+    const yes = lang === "gu" ? "હા" : "yes";
+    for (const id of Object.keys(PACKS) as ConceptId[]) {
+      const start = startLesson(c0, id);
+      expect(words(start), `${id} start`).toBeLessThanOrEqual(MAX_LESSON_WORDS);
+      const ex = respond(start.ctx, { text: yes }, noDue);
+      expect(words(ex), `${id} example`).toBeLessThanOrEqual(MAX_LESSON_WORDS);
+      const q = ex.ctx.step === "offer_question" ? respond(ex.ctx, { text: yes }, noDue) : ex;
+      expect(q.turns.at(-1)?.kind, `${id} reaches the question`).toBe("question");
+      expect(words(q), `${id} question`).toBeLessThanOrEqual(MAX_LESSON_WORDS);
+      for (const cmd of lang === "gu" ? ["મને વાર્તા કહો", "ઉદાહરણ આપો", "samjayu nahi"] : ["tell me a story", "give an example", "I don't understand"]) {
+        expect(words(respond(q.ctx, { text: cmd }, noDue)), `${id} ${cmd}`).toBeLessThanOrEqual(MAX_LESSON_WORDS);
+      }
+    }
   });
 
   it("romanised and question forms also start a lesson", () => {
@@ -93,7 +126,8 @@ describe("Gujarati OTP lesson", () => {
 
     r = respond(r.ctx, { text: pack.recall[0].modelAnswer }, noDue);
     expect(r.effects).toEqual([
-      expect.objectContaining({ type: "teachBack", conceptId: "otp", verdict: "understood", lastStyle: "analogy" }),
+      // Only the simple explanation was heard before answering (P1.1: was "analogy" when every level was read out).
+      expect.objectContaining({ type: "teachBack", conceptId: "otp", verdict: "understood", lastStyle: "simple" }),
     ]);
     expect(r.turns[0].text).toContain(CONVERSATION_STRINGS.gu.lessonDone(pack.title));
     expect(r.ctx.mode).toBe("idle");
@@ -121,11 +155,12 @@ describe("Gujarati OTP lesson", () => {
     expect(r.turns[0].text).not.toBe(first);
   });
 
-  it("story command tells the story and re-asks", () => {
+  it("story command tells the story, then asks or offers the question (one idea per turn)", () => {
     let r = startLesson(gu(), "otp");
     r = respond(r.ctx, { text: "મને વાર્તા કહો" }, noDue);
     expect(r.turns[0].text).toContain(pack.story);
-    expect(r.turns[1].kind).toBe("question");
+    // P1.1: story + question is over ~50 words, so the question is offered instead of asked (was: turns[1] is the question).
+    expect(r.turns[1].text === CONVERSATION_STRINGS.gu.readyForQuestion || r.turns[1].kind === "question").toBe(true);
     expect(r.effects).toEqual([{ type: "levelSeen", conceptId: "otp", style: "story" }]);
     expect(r.ctx.lastStyle).toBe("story");
   });

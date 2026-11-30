@@ -176,7 +176,7 @@ export function TalkScreen() {
         if (ctxRef.current !== ctx) return; // the conversation moved on (RUKO, restart)
         // Optional model opinion on a lesson answer (off unless LLM_GRADER=on); can only trigger a follow-up.
         const llmGrade =
-          !opts.lowConfidence && (ctx.mode === "learning" || ctx.mode === "revision") && ctx.conceptId && !ctx.followUp
+          !opts.lowConfidence && (ctx.mode === "learning" || ctx.mode === "revision") && ctx.conceptId && !ctx.followUp && ctx.step !== "offer_example" && ctx.step !== "offer_question"
             ? await getLlmGrade(text, lang, ctx.conceptId, ctx.question?.pointIds)
             : null;
         const engineText = await toEngineText(text, lang);

@@ -13,7 +13,7 @@ export const upiCollectPack: Record<"gu" | "en", ConceptPack> = {
     tagline: "મંજૂર કરો એટલે પૈસા જાય",
     definition: "કલેક્ટ રિક્વેસ્ટ એ UPI પર પૈસાની માંગણી છે. તમે મંજૂર કરો તો પૈસા તમારા ખાતામાંથી જાય છે. 1 ઓક્ટોબર 2025 થી NPCI એ વ્યક્તિથી વ્યક્તિની કલેક્ટ રિક્વેસ્ટ બંધ કરી છે, પણ વેપારીઓ હજી મોકલી શકે છે.",
     simple:
-      "UPI ઍપમાં 'પેમેન્ટ રિક્વેસ્ટ' એટલે કોઈ તમારી પાસે પૈસા માંગે છે. 1 ઓક્ટોબર 2025 થી કોઈ વ્યક્તિ આવી રિક્વેસ્ટ મોકલી શકતી નથી, પણ વેપારી મોકલી શકે છે, અને ઠગ વેપારી ખાતાં, QR કોડ અને ખોટી 'Pay' સ્ક્રીન વાપરે છે. તમે 'મંજૂર' કે 'Pay' દબાવો અને PIN નાખો, તો પૈસા તમારા ખાતામાંથી જાય છે. પૈસા મેળવવા કંઈ કરવાની જરૂર નથી.",
+      "UPI માં 'પેમેન્ટ રિક્વેસ્ટ' એટલે કોઈ તમારી પાસે પૈસા માંગે છે. 1 ઓક્ટોબર 2025 થી ફક્ત વેપારી જ મોકલી શકે, અને ઠગ વેપારી ખાતાં અને ખોટી 'Pay' સ્ક્રીન વાપરે છે. મંજૂર કરીને PIN નાખો તો પૈસા તમારા ખાતામાંથી જાય. પૈસા મેળવવા કંઈ કરવું પડતું નથી.",
     analogy:
       "કલેક્ટ રિક્વેસ્ટ દુકાનદારે આપેલા બિલ જેવી છે. બિલ પર સહી કરો એટલે તમે પૈસા ચૂકવો છો. કોઈ કહે 'આ બિલ પર સહી કરો તો તમને પૈસા મળશે', તો તે ખોટું બોલે છે.",
     story:
@@ -108,7 +108,7 @@ export const upiCollectPack: Record<"gu" | "en", ConceptPack> = {
     tagline: "Approve means money goes out",
     definition: "A collect request is a request for money on UPI. If you approve it, money goes out of your account. From 1 October 2025, NPCI stopped person-to-person collect requests, but businesses can still send them.",
     simple:
-      "A 'payment request' in your UPI app means someone is asking you for money. Since 1 October 2025, a person can't send you one, but a business can, and scammers use business accounts, QR codes and fake 'Pay' screens. If you press 'Approve' or 'Pay' and enter your PIN, money leaves your account. You never need to do anything to receive money.",
+      "A 'payment request' in UPI means someone is asking you for money. Since 1 October 2025 only businesses can send one, and scammers use business accounts and fake 'Pay' screens. If you approve and enter your PIN, money leaves your account. Receiving money needs nothing from you.",
     analogy:
       "A collect request is like a bill from a shop. Signing the bill means you pay. If someone says 'sign this bill and you'll get money', they are lying.",
     story:

@@ -22,7 +22,7 @@ import type { SignalId } from "@/i18n/safety";
 import { COMMAND_PHRASE, type UnderstandingHint } from "./hint";
 
 export type ConvMode = "idle" | "learning" | "revision" | "safety";
-export type LearnStep = "simple" | "analogy" | "story" | "teachback" | "done";
+export type LearnStep = "simple" | "analogy" | "story" | "offer_example" | "offer_question" | "teachback" | "done";
 
 export type ConvContext = {
   mode: ConvMode;
@@ -293,33 +293,75 @@ function resolveFollowUp(ctx: ConvContext, text: string): { evaluation: Evaluati
 
 // ---------- Learning ----------
 
+/** "About 50 words": the most Samjho says in one go in a lesson. Stories are up to 52 words, so the hard cap is 60. */
+export const MAX_LESSON_WORDS = 60;
+const wordCount = (t: string) => t.split(/\s+/).filter(Boolean).length;
+
+/** A lesson context waiting for the teach-back answer. */
+function teachbackCtx(ctx: ConvContext, conceptId: ConceptId, lastStyle: ExplanationStyle): ConvContext {
+  const pack = getPack(conceptId, ctx.lang);
+  return { ...idleCtx(ctx), mode: "learning", conceptId, step: "teachback", question: { text: pack.teachBack.question }, lastStyle };
+}
+
+/**
+ * One idea per turn: the simple explanation, then "Want an example?".
+ * The example and the check question come only when the listener asks.
+ */
 export function startLesson(ctx: ConvContext, conceptId: ConceptId): Result {
   const s = STR(ctx);
   const pack = getPack(conceptId, ctx.lang);
-  const question = { text: pack.teachBack.question };
-  const next: ConvContext = {
-    ...idleCtx(ctx),
-    mode: "learning",
-    conceptId,
-    step: "teachback",
-    question,
-    lastStyle: "analogy",
-  };
+  const next: ConvContext = { ...teachbackCtx(ctx, conceptId, "simple"), step: "offer_example" };
   return finish(
     next,
     [
       { role: "samjho", text: pack.simple, kind: "explanation", level: "simple" },
-      { role: "samjho", text: `${s.analogyIntro} ${pack.analogy}`, kind: "explanation", level: "analogy" },
-      // A real-life example (a short story about someone like the listener), so it never feels generic.
-      ...(pack.story ? [{ role: "samjho" as const, text: `${s.storyIntro} ${pack.story}`, kind: "explanation" as const, level: "story" as const }] : []),
-      { role: "samjho", text: `${s.teachBackIntro} ${question.text}`, kind: "question", level: "teachback" },
+      { role: "samjho", text: s.wantExample, kind: "confirm" },
     ],
-    [
-      { type: "levelSeen", conceptId, style: "simple" },
-      { type: "levelSeen", conceptId, style: "analogy" },
-      ...(pack.story ? [{ type: "levelSeen" as const, conceptId, style: "story" as const }] : []),
-    ],
+    [{ type: "levelSeen", conceptId, style: "simple" }],
   );
+}
+
+/**
+ * Says one explanation, then the check question if both fit in about 50 words;
+ * otherwise offers the question so the listener isn't given two ideas at once.
+ */
+function explainThen(ctx: ConvContext, explanation: Turn, effects: Effect[], prefix?: string, intro?: string): Result {
+  const s = STR(ctx);
+  const ask = questionTurn(ctx, prefix);
+  const withIntro: Turn = intro ? { ...explanation, text: `${intro} ${explanation.text}` } : explanation;
+  if (wordCount(withIntro.text) + wordCount(ask.text) <= MAX_LESSON_WORDS) {
+    return finish({ ...ctx, step: "teachback" }, [withIntro, ask], effects);
+  }
+  const offer: Turn = { role: "samjho", text: s.readyForQuestion, kind: "confirm" };
+  // Drop the short intro ("Listen to a short story.") rather than go over the limit.
+  const said = wordCount(withIntro.text) + wordCount(offer.text) <= MAX_LESSON_WORDS ? withIntro : explanation;
+  return finish({ ...ctx, step: "offer_question" }, [said, offer], effects);
+}
+
+/** Reply to "Want an example?" or "Shall I ask you a question?". Returns null when the reply is an answer. */
+function lessonOffer(ctx: ConvContext, command: Command | null): Result | null {
+  const s = STR(ctx);
+  const pack = getPack(ctx.conceptId!, ctx.lang);
+  if (ctx.step === "offer_example" && command === "yes") {
+    const next = { ...ctx, lastStyle: "analogy" as const };
+    return explainThen(
+      next,
+      { role: "samjho", text: pack.analogy, kind: "explanation", level: "analogy" },
+      [{ type: "levelSeen", conceptId: ctx.conceptId!, style: "analogy" }],
+      s.teachBackIntro,
+      s.analogyIntro,
+    );
+  }
+  if (ctx.step === "offer_example" && command === "no") {
+    return finish({ ...ctx, step: "teachback" }, [questionTurn(ctx, s.teachBackIntro)]);
+  }
+  if (ctx.step === "offer_question" && command === "yes") {
+    return finish({ ...ctx, step: "teachback" }, [questionTurn(ctx, s.teachBackIntro)]);
+  }
+  if (ctx.step === "offer_question" && command === "no") {
+    return finish(idleCtx(ctx), [{ role: "samjho", text: s.noAnswer, kind: "help" }]);
+  }
+  return null;
 }
 
 function questionTurn(ctx: ConvContext, prefix?: string): Turn {
@@ -341,44 +383,40 @@ function learningCommand(ctx: ConvContext, command: Command): Result | null {
       return finish(ctx, [{ role: "samjho", text: s.stopping, kind: "help" }], [{ type: "showRuko" }]);
     case "story": {
       const next = { ...ctx, lastStyle: "story" as const };
-      return finish(
+      return explainThen(
         next,
-        [
-          { role: "samjho", text: `${s.storyIntro} ${pack.story}`, kind: "explanation", level: "story" },
-          questionTurn(next, s.questionAgain),
-        ],
+        { role: "samjho", text: pack.story, kind: "explanation", level: "story" },
         [{ type: "levelSeen", conceptId, style: "story" }],
+        s.questionAgain,
+        s.storyIntro,
       );
     }
     case "example": {
       const alt = nextAlternative(pack, ctx);
       const next = { ...ctx, altIndex: alt.altIndex, lastStyle: "alternative" as const };
-      return finish(
+      return explainThen(
         next,
-        [
-          { role: "samjho", text: `${s.exampleIntro} ${alt.text}`, kind: "explanation", level: "alternative" },
-          questionTurn(next, s.questionAgain),
-        ],
+        { role: "samjho", text: alt.text, kind: "explanation", level: "alternative" },
         [{ type: "levelSeen", conceptId, style: "alternative" }],
+        s.questionAgain,
+        s.exampleIntro,
       );
     }
     case "dont_understand": {
       const alt = nextAlternative(pack, ctx);
       const next = { ...ctx, altIndex: alt.altIndex, lastStyle: "alternative" as const };
-      return finish(
+      return explainThen(
         next,
-        [
-          { role: "samjho", text: `${s.simplerIntro} ${alt.text}`, kind: "explanation", level: "alternative" },
-          { role: "samjho", text: pack.definition, kind: "explanation", level: "simple" },
-          questionTurn(next, s.questionAgain),
-        ],
+        { role: "samjho", text: alt.text, kind: "explanation", level: "alternative" },
         [{ type: "levelSeen", conceptId, style: "alternative" }, { type: "signal", signal: "dont_understand" }],
+        s.questionAgain,
+        s.simplerIntro,
       );
     }
     case "repeat":
       return finish(ctx, [{ role: "samjho", text: ctx.lastSpoken ?? questionTurn(ctx).text, kind: "explanation" }]);
     case "ask_question":
-      return finish(ctx, [questionTurn(ctx, s.questionAgain)]);
+      return finish({ ...ctx, step: "teachback" }, [questionTurn(ctx, s.questionAgain)]);
     case "help":
       return finish(ctx, [helpTurn(ctx), questionTurn(ctx, s.askAgainPrompt)]);
     default:
@@ -453,7 +491,7 @@ export function answerTeachBack(ctx: ConvContext, answer: string, lastStyle?: Ex
 
 /** A lesson context waiting for the teach-back answer (no turns, no effects). */
 export function lessonContext(lang: ConvLang, conceptId: ConceptId): ConvContext {
-  return startLesson(initialContext(lang), conceptId).ctx;
+  return teachbackCtx(initialContext(lang), conceptId, "analogy");
 }
 
 /** True when the utterance looks like an attempt at an answer rather than a command. */
@@ -479,6 +517,8 @@ function respondLearning(ctx: ConvContext, text: string, deps: ConvDeps, llm?: L
   const evaluation = grade(ctx, text, llm);
   if (!looksLikeAnswer(evaluation)) {
     const command = detectCommand(text);
+    const offered = lessonOffer(ctx, command);
+    if (offered) return offered;
     if (command === "revise") return startRevision(ctx, deps.dueIds);
     if (command) {
       const r = learningCommand(ctx, command);
