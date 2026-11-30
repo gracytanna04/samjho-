@@ -1,4 +1,4 @@
-# Samjho · સમજો: Understand Before You Trust
+# Samjho: Understand Before You Trust
 
 **A voice-first app that teaches elders in India how digital banking works, and what to do when a call or message feels like a scam. Gujarati first.**
 
