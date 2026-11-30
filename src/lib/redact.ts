@@ -22,6 +22,28 @@ const PASSWORD_LIKE = /(?<![\p{L}\p{N}@._-])(?=[\p{L}\p{N}@#$%&*!._-]*\p{L})(?=[
 
 export type RedactionResult = { text: string; redacted: boolean };
 
+// Digits said as words: English, romanised Hindi / Gujarati, Devanagari, Gujarati.
+// A run of 4 or more of these ("four eight two nine", "chaar aath do nau", "ચાર આઠ બે નવ") is hidden.
+// Words that are common on their own ("no", "che" = "is") are left out; a run of 4 makes accidents unlikely.
+const DIGIT_WORDS = [
+  "zero", "oh", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+  "shunya", "sunya", "ek", "do", "teen", "tin", "chaar", "char", "paanch", "panch", "chhe", "chhah", "chah", "chha", "saat", "sat", "aath", "ath", "nau", "nao",
+  "be", "tran", "tren", "nav",
+  "शून्य", "एक", "दो", "तीन", "चार", "पांच", "पाँच", "छह", "छः", "छे", "सात", "आठ", "नौ",
+  "શૂન્ય", "એક", "બે", "ત્રણ", "ચાર", "પાંચ", "છ", "સાત", "આઠ", "નવ",
+];
+const DW = `(?:${DIGIT_WORDS.join("|")})`;
+const SPELLED_RUN = new RegExp(`(?<![\\p{L}\\p{M}])${DW}(?:[\\s,\\-]+${DW}){3,}(?![\\p{L}\\p{M}])`, "giu");
+
+/** Words that mark a secret: a number right next to one is never kept as an amount. */
+const SECRET_NEAR = /(?:otp|o\.t\.p|pin|cvv|code|password|ઓટીપી|પિન|પીન|કોડ|ओटीपी|पिन|कोड)/i;
+/** "Rs 25000", "₹25000", "INR 500" */
+const AMOUNT_AFTER = /(₹|\brs\.?|\binr\b|\brupees?\b)\s?(\d[\d,]*(?:\.\d+)?)/gi;
+/** "20000 rupees", "15000 રૂપિયા", "5000 रुपये" */
+const AMOUNT_BEFORE = /(\d[\d,]*(?:\.\d+)?)\s?(rupees?\b|rs\b|રૂપિયા|રૂ\.?|रुपये|रुपए|रुपया)/gi;
+/** "12 March 2026": a year after a month name. */
+const DATE_YEAR = /\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+((?:19|20)\d{2})\b/gi;
+
 /**
  * Replaces runs of 3 or more digits (allowing spaces/dashes between them)
  * with "•••". Short numbers like "1" or "2 lakh" are left alone,
@@ -29,9 +51,24 @@ export type RedactionResult = { text: string; redacted: boolean };
  */
 export function redactSecrets(input: string): RedactionResult {
   let redacted = false;
+  // 0. Spelled-out digit runs ("four eight two nine", "chaar aath do nau").
+  const spelled = normaliseDigits(input).replace(SPELLED_RUN, () => {
+    redacted = true;
+    return "•••";
+  });
   // 1. Keep money amounts and dates by swapping them out first.
   const kept: string[] = [];
-  const text = normaliseDigits(input).replace(/\d[\d,.-]*\d/g, (m) => {
+  const keep = (m: string) => {
+    kept.push(m);
+    return `\u0000${kept.length - 1}\u0000`;
+  };
+  /** An amount is kept unless a secret word (OTP, PIN, CVV, code) is within a few words before it. */
+  const nearSecret = (src: string, at: number) => SECRET_NEAR.test(src.slice(Math.max(0, at - 24), at));
+  const withAmounts = spelled
+    .replace(AMOUNT_AFTER, (m, unit: string, num: string, at: number, src: string) => (nearSecret(src, at) ? m : `${unit}${m.slice(unit.length, m.length - num.length)}${keep(num)}`))
+    .replace(AMOUNT_BEFORE, (m, num: string, unit: string, at: number, src: string) => (nearSecret(src, at) ? m : `${keep(num)}${m.slice(num.length, m.length - unit.length)}${unit}`))
+    .replace(DATE_YEAR, (m, year: string) => m.replace(year, keep(year)));
+  const text = withAmounts.replace(/\d[\d,.-]*\d/g, (m) => {
     if (AMOUNT.test(m) || ISO_DATE.test(m)) {
       kept.push(m);
       return `\u0000${kept.length - 1}\u0000`;
