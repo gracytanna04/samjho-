@@ -153,3 +153,72 @@
 :global(.safety-zone) .title { color: #fff; }
 :global(.safety-zone) .intro { color: #c3cfdc; }
 :global(.safety-zone) .you { background: #24405f; }
+
+/* ---------- v3: warmer, livelier Talk screen ---------- */
+.hero { display: flex; align-items: center; gap: 1rem; }
+.hero .title { font-size: clamp(1.6rem, 4vw, 2.2rem); letter-spacing: -0.02em; }
+.orb {
+  position: relative; flex: none; width: 64px; height: 64px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffd88f, var(--saffron) 45%, #c9771f 100%);
+  box-shadow: 0 10px 28px rgba(232, 163, 61, 0.45), inset 0 -6px 12px rgba(0, 0, 0, 0.12);
+  display: grid; place-items: center;
+}
+.orbCore { width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 18px rgba(255, 255, 255, 0.9); }
+.orb::after {
+  content: ""; position: absolute; inset: -6px; border-radius: 50%;
+  border: 2px solid rgba(232, 163, 61, 0.35); opacity: 0;
+}
+.orbTalking::after { animation: orbRing 1.4s ease-out infinite; }
+.orbTalking .orbCore { animation: orbBeat 0.9s ease-in-out infinite; }
+.orbListening { background: radial-gradient(circle at 30% 30%, #9be7d4, var(--teal) 55%, #0b4f4b 100%); box-shadow: 0 10px 28px rgba(22, 125, 120, 0.45); }
+.orbListening::after { border-color: rgba(22, 125, 120, 0.45); animation: orbRing 1.1s ease-out infinite; }
+@keyframes orbRing { from { opacity: 0.9; transform: scale(0.95); } to { opacity: 0; transform: scale(1.45); } }
+@keyframes orbBeat { 0%, 100% { transform: scale(0.85); } 50% { transform: scale(1.15); } }
+
+.log { gap: 0.9rem; }
+.samjho {
+  background: linear-gradient(180deg, #ffffff, #fbfaf6);
+  border: 1px solid #ebe7dc; box-shadow: 0 6px 18px rgba(16, 36, 58, 0.06);
+}
+.samjho .who::before {
+  content: ""; width: 14px; height: 14px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffd88f, var(--saffron));
+}
+.you { box-shadow: 0 6px 18px rgba(16, 36, 58, 0.18); }
+.bubble { animation: bubbleIn 0.28s ease-out both; }
+@keyframes bubbleIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* The "Listen" pill already says it; the extra hint line was noise. */
+.log :global(.bubble-tap__hint) { display: none; }
+
+.chips :global(.chip) {
+  border-radius: 999px; background: #fff; border: 1px solid #e6e1d4;
+  box-shadow: 0 2px 8px rgba(16, 36, 58, 0.05); transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.chips :global(.chip:hover:not(:disabled)) { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(16, 36, 58, 0.1); }
+
+.dock {
+  background: radial-gradient(120% 140% at 50% 0%, #1d3d5c 0%, var(--deep-navy) 60%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 24px 50px rgba(16, 36, 58, 0.32);
+}
+.mic { position: relative; box-shadow: 0 0 0 10px rgba(232, 163, 61, 0.16), 0 12px 30px rgba(232, 163, 61, 0.35); }
+.mic::before, .mic::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  border: 3px solid currentColor; opacity: 0;
+}
+.mic_LISTENING::before { animation: micRing 1.5s ease-out infinite; color: #ff8f8f; }
+.mic_LISTENING::after { animation: micRing 1.5s ease-out 0.75s infinite; color: #ff8f8f; }
+.mic_SPEAKING::before { animation: micRing 1.8s ease-out infinite; color: var(--mint); }
+@keyframes micRing { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.6); } }
+
+.hearHello {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 52px; padding: 0 1.4rem;
+  border-radius: 999px; border: none; cursor: pointer; font: inherit; font-weight: 800; font-size: 1.05rem;
+  background: var(--mint); color: var(--deep-navy); box-shadow: 0 8px 20px rgba(188, 232, 217, 0.35);
+  animation: orbBeat 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbTalking::after, .orbListening::after, .orbTalking .orbCore, .bubble,
+  .mic_LISTENING::before, .mic_LISTENING::after, .mic_SPEAKING::before, .hearHello { animation: none; }
+}

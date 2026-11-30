@@ -160,8 +160,8 @@ export function subscribeAudio(listener: Listener): () => void {
 }
 
 // ---------- Speech speed (elder comfort setting) ----------
-let playbackRate = 0.85;
-/** Speech speed for everything Samjho says. Slow (0.85) is the default. */
+let playbackRate = 1.1;
+/** Speech speed for everything Samjho says. Normal (1.1) is the default; "slow" is 0.95. */
 export function setPlaybackRate(rate: number) {
   playbackRate = Math.min(1.25, Math.max(0.6, rate));
   if (audio) audio.playbackRate = playbackRate;

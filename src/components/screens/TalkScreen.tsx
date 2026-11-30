@@ -21,6 +21,7 @@ import {
 import { useSettings } from "../SettingsProvider";
 import { getElderStrings } from "@/i18n/elder";
 import { useLearning } from "../LearningProvider";
+import { useCompanion } from "../CompanionProvider";
 import { Waveform } from "../ui/Waveform";
 import { MicStatus } from "../companion/MicStatus";
 import { getCompanionStrings } from "@/i18n/companion";
@@ -32,6 +33,7 @@ import { pauseAudio, resumeAudio, stopAudio } from "@/lib/audioPlayer";
 import { SpeechError, speechErrorMessage, type SpeechErrorCode } from "@/lib/speechErrors";
 import { HttpSpeechInput } from "@/providers/browser/httpSpeech";
 import { speakText } from "@/voice/speak";
+import { helloSpokenRecently, markHelloSpoken } from "@/voice/hello";
 import { getLlmGrade, getUnderstandingHint } from "@/providers/browser/llmUnderstanding";
 import { markDone, markMicStop, markText } from "@/voice/timing";
 import { nextVoiceState, type VoiceState } from "@/voice/conversationState";
@@ -58,6 +60,11 @@ export function TalkScreen() {
   const { t, settings, voiceMode } = useSettings();
   const elder = getElderStrings(settings.language);
   const learning = useLearning();
+  const { companion, loaded: companionLoaded } = useCompanion();
+  const nameRef = useRef("");
+  nameRef.current = companionLoaded ? companion.name ?? "" : "";
+  // The spoken hello was blocked by the browser (no tap yet): show "Tap to hear".
+  const [needsTap, setNeedsTap] = useState(false);
   const language = settings.language;
   const lang = contentLanguage(language);
   const s = getTalkStrings(lang);
@@ -191,21 +198,65 @@ export function TalkScreen() {
       if (start?.learn) apply(startLesson(ctx, start.learn), { speakIt: false });
       else if (start?.mode === "revise") apply(startRevision(ctx, dueIds()), { speakIt: false });
       else if (start?.mode === "safety") apply(startSafety(ctx), { speakIt: false });
-      else apply(greet(ctx, { dueIds: dueIds() }), { speakIt: false });
+      else {
+        const r = greet(ctx, { dueIds: dueIds(), name: nameRef.current });
+        apply(r, { speakIt: false });
+        // Say hello out loud as soon as the page opens (just the greeting line, not the long help).
+        void sayHello(r.turns[0]?.text ?? "");
+      }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sayHello only reads refs
     [lang, apply],
   );
+
+  /** Speak the hello. If the browser blocks sound before a tap, wait for the first tap anywhere. */
+  async function sayHello(text: string) {
+    lastSpokenRef.current = text;
+    if (!live || !text || helloSpokenRecently()) return;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    try {
+      dispatch({ type: "TRANSCRIBED" });
+      await speakText(text, language, controller.signal);
+      markHelloSpoken();
+      if (!controller.signal.aborted) dispatch({ type: "AUDIO_DONE" });
+    } catch (err) {
+      if (controller.signal.aborted || (err instanceof DOMException && err.name === "AbortError")) return;
+      dispatch({ type: "RESET" });
+      if (err instanceof SpeechError && err.code === "playback_failed") {
+        setNeedsTap(true);
+        return;
+      }
+      fail(err);
+    }
+  }
+
+  // Autoplay blocked: the first tap anywhere on the page plays the hello.
+  useEffect(() => {
+    if (!needsTap) return;
+    const onTap = (e: Event) => {
+      setNeedsTap(false);
+      const target = e.target as HTMLElement | null;
+      // Pressing the mic itself should start listening, not talking.
+      if (target?.closest("[data-testid='talk-mic'], input, textarea, a")) return;
+      onReplay();
+    };
+    window.addEventListener("pointerdown", onTap, { once: true });
+    return () => window.removeEventListener("pointerdown", onTap);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- onReplay reads refs only
+  }, [needsTap]);
 
   // Start once progress is loaded; restart when the language changes.
   // Deep links: /talk?learn=otp, /talk?mode=revise, /talk?mode=safety
   useEffect(() => {
-    if (!learning.loaded) return;
+    if (!learning.loaded || !companionLoaded) return;
     const q = new URLSearchParams(window.location.search);
     const learn = q.get("learn");
     // eslint-disable-next-line react-hooks/set-state-in-effect -- starts the conversation once data is ready
     begin({ learn: learn && getConcept(learn) ? (learn as ConceptId) : undefined, mode: q.get("mode") ?? undefined });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run on load and on language change only
-  }, [learning.loaded, lang]);
+  }, [learning.loaded, companionLoaded, lang]);
 
   // Global RUKO: cancel recording, requests and speech.
   useEffect(() => {
@@ -227,7 +278,9 @@ export function TalkScreen() {
   }, []);
 
   useEffect(() => {
-    logEndRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+    // Scroll inside the conversation box only, so the page itself doesn't jump on load.
+    const box = logEndRef.current?.parentElement;
+    if (box) box.scrollTo({ top: box.scrollHeight, behavior: messages.length > 2 ? "smooth" : "auto" });
   }, [messages.length]);
 
   function resetSegments() {
@@ -335,9 +388,16 @@ export function TalkScreen() {
     <main className={`page page--narrow ${styles.page}`}>
       {mode === "safety" && <p className="safety-calm" data-testid="safety-calm">{cs.safetyCalm}</p>}
       <header className={styles.head}>
-        <div>
-          <h1 className={styles.title}>{s.title}</h1>
-          <p className={styles.intro}>{s.intro}</p>
+        <div className={styles.hero}>
+          <span className={`${styles.orb} ${speaking ? styles.orbTalking : ""} ${voice === "LISTENING" ? styles.orbListening : ""}`} aria-hidden="true">
+            <span className={styles.orbCore} />
+          </span>
+          <div>
+            <h1 className={styles.title} data-testid="talk-hello">
+              {companionLoaded && companion.name ? `${t.greeting}, ${companion.name}` : s.title}
+            </h1>
+            <p className={styles.intro}>{s.intro}</p>
+          </div>
         </div>
         <div className={styles.headMeta}>
           <span className={`mode-chip mode-chip--${live ? "live" : "demo"}`}>
@@ -479,6 +539,11 @@ export function TalkScreen() {
           {voice === "ERROR" && <AlertCircle size={18} aria-hidden="true" />}
           {live ? statusText : s.demoNote.split(":")[0]}
         </p>
+        {needsTap && live && (
+          <button type="button" className={styles.hearHello} data-testid="talk-hear-hello">
+            <Volume2 size={22} aria-hidden="true" /> {elder.helloListen}
+          </button>
+        )}
         <div className={styles.dockRow}>
           <button
             type="button"

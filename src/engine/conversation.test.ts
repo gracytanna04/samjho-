@@ -478,3 +478,13 @@ describe("comfort settings by voice", () => {
     expect(r.turns.at(-1)?.text).toBe(start.question?.text);
   });
 });
+
+describe("greeting by name", () => {
+  it("puts the name after the first word in Gujarati and English", async () => {
+    const { withName } = await import("./conversation");
+    expect(withName("નમસ્તે! હું સમજો છું.", "Asha")).toBe("નમસ્તે, Asha! હું સમજો છું.");
+    expect(withName("Hello! I'm Samjho.", "Asha")).toBe("Hello, Asha! I'm Samjho.");
+    expect(withName("Hello! I'm Samjho.", "")).toBe("Hello! I'm Samjho.");
+    expect(withName("Hello! I'm Samjho.", "98765")).toBe("Hello! I'm Samjho.");
+  });
+});

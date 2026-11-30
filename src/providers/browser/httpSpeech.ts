@@ -5,6 +5,7 @@ import type { LanguageCode } from "@/i18n/languages";
 import { isSpeechErrorCode, SpeechError } from "@/lib/speechErrors";
 import type { SpeechInputProvider, SpeechOutputProvider, Transcript } from "../types";
 import { noteVoiceFailure } from "@/voice/voiceHealth";
+import { recordingToWav } from "@/voice/wav";
 
 async function readError(res: Response): Promise<SpeechError> {
   const data = (await res.json().catch(() => null)) as { error?: unknown } | null;
@@ -31,8 +32,9 @@ export class HttpSpeechInput implements SpeechInputProvider {
   }
 
   async transcribe(audio: Blob, language: LanguageCode, signal?: AbortSignal): Promise<HttpTranscript> {
+    const wav = await recordingToWav(audio);
     const form = new FormData();
-    form.append("audio", audio, "speech");
+    form.append("audio", wav, wav.type.startsWith("audio/wav") ? "speech.wav" : "speech");
     form.append("language", language);
     const res = await safeFetch("/api/stt", { method: "POST", body: form, signal });
     if (!res.ok) {

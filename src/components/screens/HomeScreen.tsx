@@ -22,6 +22,9 @@ import { getStory } from "@/content/stories";
 import { getCompanionStrings } from "@/i18n/companion";
 import { greetingSlot, learnedToday } from "@/lib/companion";
 import { pickToday, todayHref } from "@/lib/today";
+import { CONVERSATION_STRINGS } from "@/i18n/conversation";
+import { withName } from "@/engine/conversation";
+import { useSpokenHello } from "@/voice/hello";
 
 function Greeting() {
   const { settings, t } = useSettings();
@@ -118,8 +121,12 @@ export function HomeScreen() {
 }
 
 function ReturningHome() {
-  const { t, settings } = useSettings();
+  const { t, settings, voiceMode } = useSettings();
   const c = getCompanionStrings(settings.language);
+  const { companion, loaded } = useCompanion();
+  // Say hello by name as soon as you land (same line as Talk, so the audio is shared).
+  const hello = withName(CONVERSATION_STRINGS[contentLanguage(settings.language)].greeting, companion.name);
+  useSpokenHello(hello, settings.language, voiceMode === "live" && loaded && companion.onboarded);
   return (
     <>
       <Greeting />

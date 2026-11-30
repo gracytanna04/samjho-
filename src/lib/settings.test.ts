@@ -23,7 +23,7 @@ function memoryStorage(): KeyValueStorage & { data: Map<string, string> } {
 
 describe("settings", () => {
   it("starts in Gujarati demo mode when nothing is saved", () => {
-    expect(parseSettings(null)).toEqual({ language: "gu", speechRate: "slow", textSize: "large", bright: false, sounds: true });
+    expect(parseSettings(null)).toEqual({ language: "gu", speechRate: "normal", textSize: "large", bright: false, sounds: true });
   });
 
   it("remembers the chosen language after saving and loading again", () => {
@@ -67,15 +67,16 @@ describe("settings", () => {
 });
 
 describe("elder comfort settings", () => {
-  it("defaults to SLOW speech for everyone (no age question)", () => {
-    expect(DEFAULT_SETTINGS.speechRate).toBe("slow");
+  it("defaults to a brisk normal speed; slow stays available (no age question)", () => {
+    expect(DEFAULT_SETTINGS.speechRate).toBe("normal");
     expect(SPEECH_RATE_VALUE.slow).toBeLessThan(1);
+    expect(SPEECH_RATE_VALUE.normal).toBeGreaterThan(1);
   });
   it("keeps valid speed, text size and bright mode; rejects junk", () => {
     const s = parseSettings(JSON.stringify({ language: "en", speechRate: "normal", textSize: "huge", bright: true, sounds: false }));
     expect(s).toMatchObject({ speechRate: "normal", textSize: "huge", bright: true, sounds: false });
     const j = parseSettings(JSON.stringify({ speechRate: "warp", textSize: 99, bright: "yes" }));
-    expect(j).toMatchObject({ speechRate: "slow", textSize: "large", bright: false, sounds: true });
+    expect(j).toMatchObject({ speechRate: "normal", textSize: "large", bright: false, sounds: true });
   });
   it("accepts only real Indian mobile numbers for Call family", () => {
     expect(cleanPhone("98765 43210")).toBe("9876543210");

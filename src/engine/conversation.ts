@@ -699,15 +699,23 @@ function respondSafety(ctx: ConvContext, text: string, redacted: boolean, hinted
 
 // ---------- Entry points ----------
 
-export function greet(ctx: ConvContext, opts: { dueIds: ConceptId[] }): Result {
+/** "Hello! I'm Samjho…" → "Hello, Asha! I'm Samjho…" (any language: name goes before the first ! or ।). */
+export function withName(line: string, name?: string): string {
+  const n = name?.trim().replace(/[0-9૦-૯]/g, "").slice(0, 30).trim();
+  if (!n) return line;
+  const m = line.match(/^([^!।.?,]{1,40})([!।])/);
+  return m ? `${m[1]}, ${n}${m[2]}${line.slice(m[0].length)}` : `${n}, ${line}`;
+}
+
+export function greet(ctx: ConvContext, opts: { dueIds: ConceptId[]; name?: string }): Result {
   const s = STR(ctx);
   if (opts.dueIds.length > 0) {
     const pack = getPack(opts.dueIds[0], ctx.lang);
     return finish({ ...idleCtx(ctx), pendingConfirm: "revision" }, [
-      { role: "samjho", text: s.greetingRevision(pack.title), kind: "confirm" },
+      { role: "samjho", text: withName(s.greetingRevision(pack.title), opts.name), kind: "confirm" },
     ]);
   }
-  return finish(idleCtx(ctx), [{ role: "samjho", text: s.greeting, kind: "help" }, helpTurn(ctx)]);
+  return finish(idleCtx(ctx), [{ role: "samjho", text: withName(s.greeting, opts.name), kind: "help" }, helpTurn(ctx)]);
 }
 
 function respondIdle(ctx: ConvContext, text: string, redacted: boolean, deps: ConvDeps): Result {

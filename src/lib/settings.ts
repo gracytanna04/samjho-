@@ -23,7 +23,7 @@ export type Settings = {
   familyName?: string;
 };
 
-export const SPEECH_RATE_VALUE: Record<SpeechRate, number> = { slow: 0.85, normal: 1 };
+export const SPEECH_RATE_VALUE: Record<SpeechRate, number> = { slow: 0.95, normal: 1.1 };
 export const TEXT_SIZES: TextSize[] = ["large", "xl", "huge"];
 
 /** Indian mobile numbers: 10 digits starting 6–9, optional +91 / 0 prefix. Returns digits or null. */
@@ -48,7 +48,7 @@ export const ALL_STORAGE_KEYS = [
 
 export const DEFAULT_SETTINGS: Settings = {
   language: DEFAULT_LANGUAGE,
-  speechRate: "slow",
+  speechRate: "normal",
   textSize: "large",
   bright: false,
   sounds: true,
@@ -69,7 +69,7 @@ export function parseSettings(raw: string | null): Settings {
     const obj = data as Record<string, unknown>;
     const out: Settings = {
       language: isAvailableLanguage(obj.language) ? obj.language : DEFAULT_SETTINGS.language,
-      speechRate: obj.speechRate === "normal" ? "normal" : "slow",
+      speechRate: obj.speechRate === "slow" ? "slow" : "normal",
       textSize: TEXT_SIZES.includes(obj.textSize as TextSize) ? (obj.textSize as TextSize) : "large",
       bright: obj.bright === true,
       sounds: obj.sounds !== false,

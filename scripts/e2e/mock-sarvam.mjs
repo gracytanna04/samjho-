@@ -85,6 +85,11 @@ http.createServer(async (req, res) => {
   }
   if (req.url === "/speech-to-text") {
     state.stt++;
+    {
+      const raw = body.toString("latin1");
+      const part = /name="file"; filename="([^"]+)"\r\nContent-Type: ([^\r]+)\r\n\r\n(.{4})/s.exec(raw);
+      state.lastSttFile = part ? { filename: part[1], type: part[2], magic: part[3] } : null;
+    }
     const lang = /name="language_code"\r\n\r\n([^\r]+)/.exec(body.toString("latin1"))?.[1] ?? "unknown";
     const meta = readMeta(body);
     const transcript = meta?.text ?? state.transcript;

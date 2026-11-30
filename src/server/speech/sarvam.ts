@@ -21,6 +21,7 @@ import { matrixEntry } from "@/config/languages";
 import bankingTerms from "@/config/banking-terms.json";
 import type { SarvamSettings } from "@/server/config";
 import { voiceFor, type Voice } from "./config";
+import { logEvent } from "@/server/monitor";
 
 export const TTS_CHUNK_CHARS = 500; // well under Sarvam's 2,500; smaller pieces start playing sooner
 export const STT_KEYTERMS: readonly string[] = bankingTerms.keyterms;
@@ -99,7 +100,7 @@ export class SarvamSttProvider implements SttProvider {
     const started = Date.now();
     const once = async () => {
       const form = new FormData();
-      form.append("file", audio, "speech" + extensionFor(audio.type));
+      form.append("file", new Blob([audio], { type: baseMime(audio.type) }), "speech" + extensionFor(audio.type));
       form.append("model", this.config.sttModel);
       form.append("mode", "transcribe");
       form.append("language_code", lang);
@@ -110,7 +111,7 @@ export class SarvamSttProvider implements SttProvider {
         this.config.timeoutMs,
         this.fetchImpl,
       );
-      if (!res.ok) throw errorFromStatus(res.status);
+      if (!res.ok) throw await providerFailure(res, "stt", audio.type, audio.size);
       return (await res.json().catch(() => null)) as { transcript?: unknown; language_code?: unknown; language_probability?: unknown } | null;
     };
     const data = await withRetry(once, this.sleep);
@@ -153,7 +154,7 @@ export class SarvamTtsProvider {
     const pieces = splitForTts(safe.text, TTS_CHUNK_CHARS);
     if (pieces.length === 0) throw new SpeechError("bad_request");
 
-    const one = (piece: string) =>
+    const one = (piece: string, v: Voice = voice) =>
       withRetry(async () => {
         const res = await fetchWithTimeout(
           `${this.config.apiBase}/text-to-speech`,
@@ -163,9 +164,9 @@ export class SarvamTtsProvider {
             body: JSON.stringify({
               text: piece,
               language_code: entry.ttsCode,
-              model: voice.model,
-              speaker: voice.speaker,
-              pace: 0.9, // slightly slower: easier for older listeners
+              model: v.model,
+              speaker: v.speaker,
+              pace: 1.1, // a little brisker than default; listeners can still slow it in Comfort settings
               output_audio_codec: "mp3",
               enable_preprocessing: true,
               ...(this.config.dictId ? { dict_id: this.config.dictId } : {}),
@@ -174,7 +175,7 @@ export class SarvamTtsProvider {
           this.config.timeoutMs,
           this.fetchImpl,
         );
-        if (!res.ok) throw errorFromStatus(res.status);
+        if (!res.ok) throw await providerFailure(res, "tts");
         const data = (await res.json().catch(() => null)) as { audios?: unknown } | null;
         const first = Array.isArray(data?.audios) ? data.audios[0] : undefined;
         if (typeof first !== "string" || !first) throw new SpeechError("provider_error");
@@ -182,7 +183,15 @@ export class SarvamTtsProvider {
       }, this.sleep);
 
     // Pieces are requested in parallel, then joined in order (MP3 frames concatenate cleanly).
-    const buffers = await Promise.all(pieces.map(one));
+    // If Sarvam refuses the newer voice (400), try once more with the stable bulbul:v3 voice.
+    const v3Speaker = entry.defaultSpeaker["bulbul:v3"];
+    const safeVoice: Voice | null = voice.model !== "bulbul:v3" && v3Speaker ? { model: "bulbul:v3", speaker: v3Speaker } : null;
+    const withFallback = (piece: string) =>
+      one(piece).catch((err) => {
+        if (safeVoice && err instanceof SpeechError && err.code === "bad_request") return one(piece, safeVoice);
+        throw err;
+      });
+    const buffers = await Promise.all(pieces.map((p) => withFallback(p)));
     return {
       audio: new Uint8Array(Buffer.concat(buffers)),
       mime: "audio/mpeg",
@@ -193,6 +202,31 @@ export class SarvamTtsProvider {
       ms: Date.now() - started,
     };
   }
+}
+
+/** "audio/mp4;codecs=mp4a.40.2" -> "audio/mp4". Some APIs reject codec parameters. */
+export function baseMime(mime: string): string {
+  const base = mime.split(";")[0].trim().toLowerCase();
+  return base === "video/webm" ? "audio/webm" : base || "audio/webm";
+}
+
+/**
+ * Log WHY Sarvam refused (status, its error code, a short message with quotes
+ * and digits stripped) so failures can be read in the host logs. Never logs
+ * audio, text, transcripts or the key.
+ */
+async function providerFailure(res: Response, kind: "stt" | "tts", mime?: string, bytes?: number): Promise<SpeechError> {
+  const body = (await res.json().catch(() => null)) as { error?: { code?: unknown; message?: unknown } | unknown; detail?: unknown } | null;
+  const err = body && typeof body.error === "object" && body.error ? (body.error as { code?: unknown; message?: unknown }) : null;
+  const raw = typeof err?.message === "string" ? err.message : typeof body?.detail === "string" ? body.detail : "";
+  const why = raw.replace(/["'`][^"'`]*["'`]/g, " ").replace(/\d+/g, "N").replace(/[^a-z_.:/-]+/gi, "_").slice(0, 80);
+  logEvent("warn", `${kind}.provider_refused`, {
+    status: res.status,
+    code: typeof err?.code === "string" ? err.code.slice(0, 60) : "",
+    why,
+    ...(mime !== undefined ? { mime: baseMime(mime), bytes: bytes ?? 0 } : {}),
+  });
+  return errorFromStatus(res.status);
 }
 
 function extensionFor(mime: string): string {
