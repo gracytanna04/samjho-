@@ -4,10 +4,28 @@
 
 Live link: being deployed (Vercel). Once it's live, open **`/demo`** on the site for a QR code and three guided 1-minute paths for judges.
 
-## Why
+## The problem
 
-Phone and UPI scams hit people who were never taught how OTPs, UPI PINs or KYC work: older people, and workers new to
-smartphones and digital payments. Most help is written in English and assumes you can read it. Samjho talks, in your language, and never asks you to read.
+India moved its money onto phones faster than it taught people how phone money works. In 2024, Indians filed
+**22.68 lakh cybercrime complaints and lost about ₹22,845 crore**, a 206% jump in losses over 2023
+(Ministry of Home Affairs, reply in Parliament, July 2025; reported by [Scroll](https://scroll.in/latest/1084796/scroll_in)
+and [YourStory](https://yourstory.com/2025/07/citizens-lost-over-rs-22845-cr-to-cyber-criminals-in-2024)).
+
+The scams themselves are simple: "I'm calling from your bank, tell me the OTP", "Your KYC expires today, click this link",
+"Scan this QR to receive money". They work because of a knowledge gap, not a technology gap:
+
+- **Who gets hurt:** grandparents who got their first smartphone late, and workers who are paid by UPI but were never told
+  that a PIN is only for *sending* money.
+- **Why existing help misses them:** most guidance is written, in English, and assumes you can read it calmly. A scam call
+  is spoken, urgent, and often in your own language.
+- **What they need in the moment:** someone patient who speaks their language, explains without making them feel foolish,
+  and says clearly what to do *right now*.
+
+## Our answer
+
+Samjho ("understand") is that patient someone, in an app. You **talk** to it in your language instead of reading.
+It **teaches** how OTPs, UPI PINs and KYC actually work, **checks** that you understood, and when a call feels wrong,
+**stops you** with one clear word and three calm steps. Nothing to read, no account, nothing stored about you.
 
 ## What it does
 
@@ -26,12 +44,24 @@ smartphones and digital payments. Most help is written in English and assumes yo
 
 Screenshots at 360 px from the local build (Gujarati text is a draft until reviewed).
 
-## Languages
+## Languages: tested deep in one, ready for many
 
-Gujarati first (native-speaker review in progress, so it is still marked *draft*), English, and up to 9 more
-languages in **preview** (machine translated by Sarvam once, then frozen into the code). Safety lines (OTP/PIN warnings, 1930,
-the verdict and steps) are never shown machine-translated: until a native reader locks them, they appear in English plus
-checked Hindi. Voice comes from Sarvam (`bulbul`); Malayalam and Odia use `bulbul:v3`. See [DEPLOY.md](docs/DEPLOY.md).
+We built Samjho **Gujarati first** on purpose. A safety app that says the wrong thing is worse than no app, so we went deep
+in one language before going wide: every Gujarati line is hand-written, and goes to native speakers and a banking reviewer
+for checking. Until they sign off, the app marks it *draft*.
+
+The other **9 Indian languages** (Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Punjabi, Malayalam, Odia) are switched on
+with one translation run and appear in the menu under **"Preview languages (machine translated)"**. "Preview" is an honest label,
+not a missing feature: they work, with voice, but no native speaker has checked them yet. So:
+
+- **Safety lines are never machine-translated.** "Never share your OTP", 1930, the STOP verdict and the steps show in English
+  plus checked Hindi until a native reader locks the translation. Words like OTP, UPI, PIN, KYC and 1930 are never changed.
+- **Each translation is checked by translating it back to English.** A line that loses a "never" or changes a number falls back to English + Hindi.
+- **A language graduates from preview** once a native speaker has checked its core lines (the same sheet as Gujarati: [docs/CORE_REVIEW.csv](docs/CORE_REVIEW.csv)).
+
+**How to say it in one line:** "Tested in Gujarati first, built for 11 Indian languages, with 9 more in preview."
+
+Voice comes from Sarvam (`bulbul`); Malayalam and Odia use `bulbul:v3`. Cost and the one-time translation run: [DEPLOY.md](docs/DEPLOY.md).
 
 ## Built with
 
