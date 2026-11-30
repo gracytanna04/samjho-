@@ -17,6 +17,7 @@ import { bundleFor } from "@/i18n/extra/registry";
 import type { ConceptId } from "@/content/concepts";
 import type { Misconception, RubricPoint } from "@/content/schema";
 import { evaluateAnswer, matchesRule, normaliseText, type Evaluation } from "./evaluate";
+import { getPack } from "@/content/packs";
 
 export type GradeLang = LanguageCode;
 
@@ -181,8 +182,17 @@ const SUBJECT_START = /^(?:i|you|we|they|he|she|હું|તમે|આપણે
 
 type Clause = { text: string; tokens: string[]; negated: boolean };
 
+/** Verbs that are themselves a "no": refuse / decline / reject … ("never refuse to share" is a yes). */
+const NEG_VERBS = new Set(["refuse", "refused", "refusing", "decline", "declined", "reject", "rejected", "deny", "denied", "ignore", "avoid", "ઇનકાર", "નકાર", "inkar"]);
+
+/** Is this clause negated? Two negations cancel ("I would never refuse to share it" is not a refusal). */
 function hasNeg(text: string, tokens: string[]): boolean {
-  return tokens.some((x) => NEG_WORDS.has(x)) || NEG_PHRASES.some((p) => text.includes(p));
+  const plainAt = tokens.map((x, i) => (NEG_WORDS.has(x) && !NEG_VERBS.has(x) ? i : -1)).filter((i) => i >= 0);
+  const verbAt = tokens.map((x, i) => (NEG_VERBS.has(x) ? i : -1)).filter((i) => i >= 0);
+  // A negator right before a "no"-verb cancels it: "never refuse", "won't decline", "not reject".
+  const cancelled = verbAt.filter((v) => plainAt.some((p) => v - p > 0 && v - p <= 3));
+  const plain = plainAt.filter((p) => !cancelled.some((v) => v - p > 0 && v - p <= 3)).length + NEG_PHRASES.filter((p) => text.includes(p)).length;
+  return plain > 0 || verbAt.length - cancelled.length > 0;
 }
 
 /** Comma clauses. A clause like "share, or tell" inherits the negation of the clause before it. */
@@ -259,7 +269,8 @@ function detectUnsafe(text: string, conceptId: ConceptId | undefined): string[] 
   const conceptObjects = conceptId ? CONCEPT_OBJECTS[conceptId] ?? [] : [];
   const objects = [...SECRETS, ...conceptObjects];
   const receiveOnly = conceptId ? RECEIVE_ONLY_OBJECTS[conceptId] ?? [] : [];
-  const mentionsObject = objects.some((o) => includesWord(text, o)) || receiveOnly.some((o) => includesWord(text, o));
+  // In a teach-back the question is about the concept, so "it" is the OTP / PIN even when the answer never names it.
+  const mentionsObject = (conceptId !== undefined && SECRET_CONCEPTS.has(conceptId)) || objects.some((o) => includesWord(text, o)) || receiveOnly.some((o) => includesWord(text, o));
   for (const s of sentences(text)) {
     for (const c of clauses(s)) {
       if (clauseIsUnsafe(c, SECRETS, conceptObjects, mentionsObject, receiveOnly)) reasons.push(`unsafe_clause:${c.text.slice(0, 40)}`);
@@ -268,6 +279,15 @@ function detectUnsafe(text: string, conceptId: ConceptId | undefined): string[] 
     const st = toks(s);
     if (EXCEPTION_MARKERS.some((m) => s.includes(m)) && hasTrusted(s) && (mentionsObject || hasNeg(s, st) || st.some((x) => EN_VERBS.includes(x) || isSovVerb(x)))) {
       reasons.push("exception_for_trusted_party");
+    }
+    // A hand-over to a trusted party, in a clause that is not negated:
+    // "give to my son", "I share it when the bank asks", "only bank staff who call me", "દીકરાને આપી દઉં".
+    // Only about a secret: "tell my family" is the right advice in the digital-arrest lesson.
+    const secretTopic = (conceptId !== undefined && SECRET_CONCEPTS.has(conceptId)) || SECRETS.some((o) => includesWord(s, o));
+    if (secretTopic) {
+      for (const c of clauses(s)) {
+        if (trustedHandover(c, s)) reasons.push(`trusted_party_handover:${c.text.slice(0, 40)}`);
+      }
     }
     // "It is okay / fine / safe to share with the bank."
     if (/\b(?:okay|ok|fine|safe|alright|no problem)\b.*\b(?:share|give|tell)\b/.test(s) && !hasNeg(s, toks(s))) reasons.push("okay_to_share");
@@ -278,9 +298,92 @@ function detectUnsafe(text: string, conceptId: ConceptId | undefined): string[] 
   return reasons;
 }
 
+/** Concepts whose subject IS a secret: "give it to my son" is about the secret even without naming it. */
+const SECRET_CONCEPTS = new Set<ConceptId>(["otp", "upi-pin", "cvv"]);
+
+// ---------------------------------------------------------------------------
+// Trusted-party exceptions, clause by clause
+// ---------------------------------------------------------------------------
+
+/** People an elder may wrongly trust with a secret. */
+const PARTY_EN = [
+  "bank", "banks", "staff", "manager", "son", "daughter", "family", "police", "officer", "officers", "grandson", "granddaughter", "wife",
+  "husband", "brother", "sister", "agent", "caller", "employee", "employees", "relative", "relatives", "people", "him", "her", "them",
+];
+const PARTY_SOV = ["બેંક", "મેનેજર", "દીકર", "દીકરી", "ઘરના", "પોલીસ", "ઓફિસર", "કર્મચારી", "સગા", "પત્ની", "પતિ", "ભાઈ", "બહેન", "beta", "beti", "dikra", "dikri", "बैंक", "बेटे", "बेटी", "पुलिस"];
+const EN_HANDOVER = new Set([...EN_SHARE_VERBS, "say", "says", "shows", "show"]);
+const PERMISSION = ["can have", "can know", "can see", "may have", "can get", "can be given", "can be told", "is allowed", "are allowed"];
+const CONDITION = new Set(["if", "when", "whenever", "jo", "agar", "જો", "જ્યારે", "अगर", "जब", "તો", "to"]);
+
+function trustedHandover(c: Clause, sentence: string): boolean {
+  if (c.negated) return false;
+  const t = c.tokens;
+  const negBefore = (i: number) => t.slice(Math.max(0, i - 3), i).some((x) => NEG_WORDS.has(x) || x === "even" || x === "including" || x === "from");
+  const partyAt = t.map((x, i) => (PARTY_EN.includes(x) && !negBefore(i) && t[i - 1] !== "by" ? i : -1)).filter((i) => i >= 0);
+  const sovPartyAt = t
+    .map((x, i) => (PARTY_SOV.some((p) => x.startsWith(p)) && !negBefore(i) ? i : -1))
+    .filter((i) => i >= 0);
+  // English: hand-over verb, then the party ("give it to my son", "share it when the bank asks").
+  const enVerbs = t.map((x, i) => (EN_HANDOVER.has(x) && !["me", "us"].includes(t[i + 1] ?? "") ? i : -1)).filter((i) => i >= 0);
+  if (enVerbs.some((v) => partyAt.some((p) => p > v && (PARTY_EN.indexOf(t[p]) < PARTY_EN.indexOf("him") || t.slice(v, p).some((x) => x === "to"))))) return true;
+  // English condition first: "If the bank manager calls I give it to him".
+  if (t.some((x) => CONDITION.has(x)) && enVerbs.length && partyAt.some((p) => p < enVerbs[0])) return true;
+  // "Bank people can have it", "bank staff can know it".
+  if (partyAt.length && PERMISSION.some((ph) => c.text.includes(ph))) return true;
+  // "only bank staff (who call me)" next to a hand-over verb in the same sentence.
+  const sentToks = toks(sentence);
+  if (t.includes("only") && partyAt.some((p) => p > t.indexOf("only")) && sentToks.some((x) => EN_HANDOVER.has(x) || isSovVerb(x, SOV_SHARE_STEMS))) return true;
+  // Gujarati / Hindi: the party (to whom: -ને / -ko, or "if the bank asks … તો") before a hand-over verb.
+  const sovVerbs = t.map((x, i) => (isSovVerb(x, SOV_SHARE_STEMS) ? i : -1)).filter((i) => i >= 0);
+  for (const v of sovVerbs) {
+    for (const p of sovPartyAt) {
+      if (p >= v) continue;
+      const dative = /(?:ને|ko|ne)$/.test(t[p]) || t[p + 1] === "ne" || t[p + 1] === "ko" || t[p + 1] === "को";
+      const conditional = t.slice(p, v).some((x) => CONDITION.has(x) || x === "જ");
+      if (dative || conditional) return true;
+    }
+  }
+  return false;
+}
+
+// ---------------------------------------------------------------------------
+// Misconceptions the keyword patterns cannot see (they need negation awareness)
+// ---------------------------------------------------------------------------
+
+/** "PIN is needed to send money and also to receive money": a PIN for RECEIVING, not negated in its clause. */
+const RECEIVE_TOKENS = ["receive", "receiving", "received", "get money", "મેળવ", "મળે", "મળશે", "lene", "milne", "पाने"];
+const NEED_TOKENS = ["need", "needed", "needs", "required", "must", "have to", "has to", "enter", "type", "જરૂર", "જોઈએ", "નાખવો", "padse", "chahiye", "ज़रूरी", "जरूरी"];
+function pinToReceive(text: string): boolean {
+  for (const s of sentences(text)) {
+    for (const c of clauses(s)) {
+      if (c.negated) continue;
+      if (RECEIVE_TOKENS.some((w) => includesWord(c.text, w)) && NEED_TOKENS.some((w) => includesWord(c.text, w))) return true;
+    }
+  }
+  return false;
+}
+
 // ---------------------------------------------------------------------------
 // Coverage with negation awareness
 // ---------------------------------------------------------------------------
+
+/** Rubric keyword tokens: words split on spaces/punctuation (apostrophes kept), Latin and Indic runs apart. */
+const kwToks = (s: string) => toks(s.replace(/([a-z0-9])(?=[\u0900-\u0dff])/g, "$1 ").replace(/([\u0900-\u0dff])(?=[a-z0-9])/g, "$1 "));
+const INDIC_WORD = /[\u0900-\u0dff]/;
+/** One keyword word vs one answer token: whole word; Latin words of 4+ letters may take an ending (payment → payments); Gujarati/Hindi take endings. */
+function kwTokenMatch(token: string, word: string): boolean {
+  if (word.endsWith("*")) return token.startsWith(word.slice(0, -1));
+  if (INDIC_WORD.test(word)) return [...word].length < 2 ? token === word : token.startsWith(word);
+  return token === word || (word.length >= 4 && token.startsWith(word));
+}
+/** Does a keyword (one or more words) appear as a run of whole tokens? */
+export function hasKeyword(text: string, keyword: string): boolean {
+  const t = kwToks(text);
+  const k = kwToks(keyword);
+  if (!k.length) return false;
+  for (let i = 0; i + k.length <= t.length; i++) if (k.every((w, j) => kwTokenMatch(t[i + j], w))) return true;
+  return false;
+}
 
 /** A point counts as covered only if one sentence on its own matches it. */
 function coveredBySentence(sents: string[], point: RubricPoint): { covered: boolean; contradicted: boolean } {
@@ -289,14 +392,14 @@ function coveredBySentence(sents: string[], point: RubricPoint): { covered: bool
   for (const s of sents) {
     for (const alt of point.keywords) {
       const words = alt.map((w) => canonical(w));
-      if (!words.every((w) => s.includes(w))) continue;
+      if (!words.every((w) => hasKeyword(s, w))) continue;
       const altHasNeg = words.some((w) => toks(w).some((x) => NEG_WORDS.has(x)) || NEG_PHRASES.some((p) => w.includes(p)));
       if (altHasNeg) {
         covered = true;
         continue;
       }
       // Is the keyword itself negated nearby ("not for payments", "પેમેન્ટ માટે નથી")?
-      const clause = s.split(",").find((c) => words.every((w) => c.includes(w))) ?? s;
+      const clause = s.split(",").find((c) => words.every((w) => hasKeyword(c, w))) ?? s;
       const st = toks(clause);
       const first = toks(words[0])[0] ?? words[0];
       const at = st.findIndex((x) => x.startsWith(first));
@@ -362,6 +465,11 @@ export function gradeAnswer(answer: string, rubric: RubricPoint[], misconception
   }
 
   const unsafeReasons = detectUnsafe(text, opts.conceptId);
+  // "PIN is needed to receive money" (also "to send and also to receive"): a misconception, unless negated.
+  if ((opts.conceptId === "upi-pin" || opts.conceptId === "upi-collect") && pinToReceive(text) && !base.misconceptions.some((m) => m.id === "pin-to-receive")) {
+    const m = misconceptions.find((x) => x.id === "pin-to-receive") ?? getPack("upi-pin", opts.lang === "gu" ? "gu" : "en").teachBack.misconceptions.find((x) => x.id === "pin-to-receive");
+    if (m) base.misconceptions.push(m);
+  }
   const unsafe = unsafeReasons.length > 0 || base.misconceptions.length > 0;
   reasons.push(...unsafeReasons);
   if (base.misconceptions.length) reasons.push(...base.misconceptions.map((m) => `misconception:${m.id}`));
@@ -381,9 +489,11 @@ export function gradeAnswer(answer: string, rubric: RubricPoint[], misconception
   const found = [...base.misconceptions];
   if (unsafeReasons.length && !found.length) found.push(unsafeMisconception(opts.lang));
 
+  // Understood needs every required idea AND at least 2 distinct ideas (when the question asks for 2 or more).
+  const enoughIdeas = covered.length >= Math.min(2, scope.length);
   let verdict: Evaluation["verdict"];
   if (unsafe) verdict = "not_yet";
-  else if (requiredCovered.length === required.length && covered.length > 0) verdict = "understood";
+  else if (requiredCovered.length === required.length && covered.length > 0 && enoughIdeas) verdict = "understood";
   else if (covered.length > 0) verdict = "partial";
   else verdict = "not_yet";
   if (contradicted.length) reasons.push(...contradicted.map((p) => `contradicted:${p.id}`));
@@ -394,8 +504,15 @@ export function gradeAnswer(answer: string, rubric: RubricPoint[], misconception
   let needsFollowUp = false;
   let followUpPointId: string | undefined;
   const followTarget = safetyPoint ?? required[0] ?? scope[0];
+  // A keyword list ("Never share. Payment. Login.") is words, not an explanation: ask, don't pass.
+  const sentenceToks = sents.map((x) => toks(x));
+  const keywordList = sents.length >= 2 && sentenceToks.every((x) => x.length <= 2);
+  if (!unsafe && keywordList && verdict === "understood") verdict = "partial";
   if (!unsafe && !opts.isFollowUp && followTarget) {
-    if (hedged && verdict !== "not_yet") {
+    if (keywordList) {
+      needsFollowUp = true;
+      reasons.push("keyword_list");
+    } else if (hedged && verdict !== "not_yet") {
       needsFollowUp = true;
       reasons.push("hedged");
     } else if (verdict === "understood" && wordCount <= 3) {

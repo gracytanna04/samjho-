@@ -11,7 +11,7 @@ import { getPack } from "@/content/packs";
 import { CONVERSATION_STRINGS, type ConvLang } from "@/i18n/conversation";
 import { SAFETY_STRINGS } from "@/i18n/safety";
 import { detectConcept } from "@/lib/intent";
-import type { ExplanationStyle, Verdict } from "@/lib/progress";
+import { recallPassed, type ExplanationStyle, type Verdict } from "@/lib/progress";
 import { redactSecrets } from "@/lib/redact";
 import { normaliseText, type Evaluation } from "./evaluate";
 import { gradeAnswer, gradeFollowUpReply, type LlmPointGrade } from "./grader";
@@ -558,7 +558,8 @@ function respondRevision(ctx: ConvContext, text: string, llm?: LlmPointGrade[] |
     }
   }
 
-  const passed = evaluation.verdict === "understood";
+  // Only a clean "understood" (no unsafe statement, no misconception) advances the review interval.
+  const passed = recallPassed(evaluation as Evaluation & { unsafe?: boolean });
 
   if (ctx.revisionFailedOnce) {
     // Practice question after a failed recall: feedback only, no second recall record.

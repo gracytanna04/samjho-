@@ -210,6 +210,14 @@ export function recordTeachBack(
 }
 
 /**
+ * Did a recall answer pass? Only an "understood" grade with no unsafe statement and no
+ * misconception counts. A failed, partial or unsafe answer never advances the interval.
+ */
+export function recallPassed(grade: { verdict: Verdict; misconceptions: unknown[]; unsafe?: boolean }): boolean {
+  return grade.verdict === "understood" && !grade.unsafe && grade.misconceptions.length === 0;
+}
+
+/**
  * Records a revision (recall) attempt.
  * Pass: move to the next interval (1 → 3 → 7 → 21 days; stays at 21).
  * Fail: step back one interval and review again tomorrow.
