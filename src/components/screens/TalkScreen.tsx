@@ -80,6 +80,8 @@ export function TalkScreen() {
   const [errorCode, setErrorCode] = useState<SpeechErrorCode | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [mode, setMode] = useState<ConvContext["mode"]>("idle");
+  /** True while a lesson waits on "Want an example?" / "Shall I ask you a question?". */
+  const [offer, setOffer] = useState(false);
   const [typed, setTyped] = useState("");
   const [fixing, setFixing] = useState<string | null>(null);
   const ctxRef = useRef<ConvContext>(initialContext(lang));
@@ -151,6 +153,7 @@ export function TalkScreen() {
     (r: Result, { speakIt = true }: { speakIt?: boolean } = {}) => {
       ctxRef.current = r.ctx;
       setMode(r.ctx.mode);
+      setOffer(r.ctx.mode === "learning" && (r.ctx.step === "offer_example" || r.ctx.step === "offer_question"));
       setMessages((m) => [...m, ...r.turns.map((turn) => ({ id: nextId++, role: "samjho" as const, turn }))]);
       applyEffects(r.effects);
       if (r.effects.some((e) => e.type === "showRuko")) return;
@@ -284,6 +287,9 @@ export function TalkScreen() {
     // Scroll inside the conversation box only, so the page itself doesn't jump on load.
     const box = logEndRef.current?.parentElement;
     if (box) box.scrollTo({ top: box.scrollHeight, behavior: messages.length > 2 ? "smooth" : "auto" });
+    // After the first exchange, also bring the newest reply into view on the page if it is hidden
+    // (for example under the mic dock after typing). "nearest" does nothing when it is already visible.
+    if (messages.length > 2) logEndRef.current?.previousElementSibling?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [messages.length]);
 
   function resetSegments() {
@@ -538,7 +544,17 @@ export function TalkScreen() {
       {(mode === "learning" || mode === "revision") && (
         <section className={styles.starters} aria-label={s.quickTitle}>
           <h2 className={styles.smallTitle}>{s.quickTitle}</h2>
-          <div className={styles.chips}>
+          <div className={`${styles.chips} ${styles.quickRow}`}>
+            {offer && (
+              <>
+                <button type="button" className={`chip ${styles.chipAccent}`} onClick={() => handleUtterance(s.yesWord)} disabled={busy} data-testid="offer-yes">
+                  {s.yesChip}
+                </button>
+                <button type="button" className={`chip ${styles.chipAccent}`} onClick={() => handleUtterance(s.noWord)} disabled={busy} data-testid="offer-no">
+                  {s.noChip}
+                </button>
+              </>
+            )}
             {s.quick.map((q) => (
               <button key={q.say} type="button" className="chip" onClick={() => handleUtterance(q.say)} disabled={busy}>
                 “{q.label}”

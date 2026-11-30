@@ -34,6 +34,10 @@ export type TalkStrings = {
   heardYou: string;
   yes: string;
   yesWord: string;
+  /** Short Yes / No chips for "Want an example?" in a lesson. */
+  yesChip: string;
+  noChip: string;
+  noWord: string;
   fix: string;
   fixLabel: string;
   saveFix: string;
@@ -87,6 +91,9 @@ const gu: TalkStrings = {
   heardYou: "મેં આ સાંભળ્યું. ખોટું હોય તો ફરી બોલો.",
   yes: "હા, બરાબર",
   yesWord: "હા",
+  yesChip: "હા",
+  noChip: "ના",
+  noWord: "ના",
   fix: "સુધારો",
   fixLabel: "શું થયું તે સુધારીને લખો",
   saveFix: "સુધારેલું મોકલો",
@@ -140,6 +147,9 @@ const en: TalkStrings = {
   heardYou: "This is what I heard. If it's wrong, say it again.",
   yes: "Yes, that's right",
   yesWord: "yes",
+  yesChip: "Yes",
+  noChip: "No",
+  noWord: "no",
   fix: "Fix",
   fixLabel: "Correct what happened",
   saveFix: "Send correction",
