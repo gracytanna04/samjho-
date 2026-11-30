@@ -20,7 +20,7 @@ pack.otp.scenario_safe_answer,"I will never share the OTP. I'll read the message
 pack.otp.teachback_question,"In your own words: what is an OTP, and what should you do with it?",તમારા શબ્દોમાં કહો: OTP શું છે અને તેનું શું કરવું જોઈએ?,"Lesson ""OTP"" · question asked aloud · needs banking_reviewed",g,native_reviewed,core review: OK,8a3a70cd
 pack.otp.rubric_never-share_label,Never share an OTP with anyone,OTP ક્યારેય કોઈને ન આપવો,"Lesson ""OTP"" · feedback point · needs banking_reviewed",,draft,,bbabd4d8
 pack.otp.rubric_never-share_explain,"The most important part: an OTP is for your eyes only. Don't tell it to anyone, even someone claiming to be from the bank, the police or family.","સૌથી મહત્વની વાત: OTP ફક્ત તમારી આંખો માટે છે. કોઈ પણ, ભલે બેંક, પોલીસ કે સગાં હોવાનું કહે, તેને OTP ન કહો.","Lesson ""OTP"" · lesson text · needs banking_reviewed",,draft,,bc65cb5b
-pack.otp.rubric_purpose_label,An OTP confirms an action you are doing,OTP તમે કરેલા કામની ખાતરી કરે છે,"Lesson ""OTP"" · feedback point · needs banking_reviewed",,draft,,c2e61464
+pack.otp.rubric_purpose_label,What an OTP is: a secret code that confirms what you are doing,OTP શું છે: તમે કરેલા કામની ખાતરી કરતો ગુપ્ત કોડ,"Lesson ""OTP"" · feedback point · needs banking_reviewed",,draft,,20048249
 pack.otp.rubric_purpose_explain,"An OTP is proof that you are the one doing something, like a payment or a login. The message says exactly what it is for.","OTP એ પુરાવો છે કે કામ તમે જ કરી રહ્યા છો, જેમ કે પેમેન્ટ કે લૉગિન. મેસેજમાં લખેલું હોય છે કે કોડ શેના માટે છે.","Lesson ""OTP"" · lesson text · needs banking_reviewed",,draft,,2420fa8d
 pack.otp.rubric_one-time_label,"An OTP works once, for a short time",OTP એક જ વાર અને થોડી વાર માટે ચાલે,"Lesson ""OTP"" · feedback point · needs banking_reviewed",,draft,,93ac7e7c
 pack.otp.rubric_one-time_explain,"An OTP is like fresh milk: it goes off quickly. Once used, it's useless.",OTP દૂધની થેલી જેવો છે: થોડા સમયમાં બગડી જાય. એક વાર વપરાય પછી તે કામનો નથી.,"Lesson ""OTP"" · lesson text · needs banking_reviewed",,draft,,e5804b3b
@@ -925,6 +925,9 @@ talk.send,Send,મોકલો,Talk screen,,draft,,84b984ee
 talk.heardYou,"This is what I heard. If it's wrong, say it again.",મેં આ સાંભળ્યું. ખોટું હોય તો ફરી બોલો.,Talk screen,,draft,,51f88c47
 talk.yes,"Yes, that's right","હા, બરાબર",Talk screen,,draft,,cf7ea036
 talk.yesWord,yes,હા,Talk screen,,draft,,58d68452
+talk.yesChip,Yes,હા,Talk screen,,draft,,58d68452
+talk.noChip,No,ના,Talk screen,,draft,,18e2ee03
+talk.noWord,no,ના,Talk screen,,draft,,18e2ee03
 talk.fix,Fix,સુધારો,Talk screen,,draft,,7343bd2e
 talk.fixLabel,Correct what happened,શું થયું તે સુધારીને લખો,Talk screen,,draft,,7edbc9fe
 talk.saveFix,Send correction,સુધારેલું મોકલો,Talk screen,,draft,,c3665804
@@ -1231,7 +1234,7 @@ demo.hearDemo,Demo mode: voice is off.,ડેમો મોડ: અવાજ બ�
 demo.langTitle,Language,ભાષા,Judge demo page,,draft,,92cacf4f
 demo.langStatus,Gujarati reviewed by native speakers; {2} more languages in preview (machine translated).,ગુજરાતી મૂળ ભાષીઓએ તપાસેલું; બીજી {2} ભાષાઓ પ્રિવ્યૂમાં (મશીન અનુવાદ).,Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,23cbaf55
 demo.evidenceTitle,Testing with elders,વડીલો સાથેની ચકાસણી,Judge demo page,,draft,,c797283c
-demo.evidencePending,Testing in progress — results by {1}.,ચકાસણી ચાલુ છે. પરિણામો {1} સુધીમાં.,Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,1db31e70
+demo.evidencePending,Not tested with elders yet. Planned by {1}.,હજી વડીલો સાથે ચકાસણી થઈ નથી. {1} સુધીમાં કરવાનું આયોજન છે.,Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,7e8a0571
 demo.evidenceSome,Tested with {1} elders (with consent),{1} વડીલો સાથે ચકાસણી (સંમતિ સાથે),Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,648e54eb
 demo.taskSuccess,Finished tasks without help,મદદ વગર કામ પૂરું કર્યું,Judge demo page,,draft,,25b32805
 demo.sus,"Comfort score (5 smiley questions, out of 100)","આરામ સ્કોર (5 સ્માઇલી પ્રશ્નો, 100 માંથી)",Judge demo page,,draft,,9e564f0b

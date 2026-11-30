@@ -2,7 +2,20 @@
 
 **A voice-first app that teaches elders in India how digital banking works, and what to do when a call or message feels like a scam.
 
-Live link: being deployed (Vercel). Once it's live, open **`/demo`** on the site for a QR code and three guided 1-minute paths for judges.
+**Live: [samjho-khaki.vercel.app](https://samjho-khaki.vercel.app)**. For judges: open **[`/demo`](https://samjho-khaki.vercel.app/demo)** for a QR code and three guided 1-minute paths.
+
+**Where it stands (30 Nov 2026), plainly:**
+
+| Done and tested | Not proven yet |
+| --- | --- |
+| Gujarati-first lessons, teach-back with spaced recall, scam check, RUKO on every screen | Live voice on a real phone (all voice tests so far used a simulated Sarvam) |
+| 870+ automated tests; 0 of 189 everyday sentences flagged as a scam | Any session with real elders (0 so far) |
+| Safety decided by fixed, readable rules (by design, see below) | Native and banking review of the Gujarati (15 of 1,320 lines reviewed) |
+
+**Design choice: rules, not an AI, decide what is safe.** Talk, grading and the scam check follow fixed rules the team wrote and
+tested. That means Samjho never makes up advice, but it also only understands what its rules cover: off-topic questions get
+"I only know these topics", and an unusual scam may get "not sure, treat it as risky". An optional model (off by default) can
+only *raise* a warning or ask a follow-up, never lower one.
 
 ## The problem
 
@@ -136,7 +149,7 @@ flowchart LR
 
 | What | Command | Notes |
 | --- | --- | --- |
-| Unit tests | `npm test` | 800+ tests: engines, safety rules, redaction, config, routes, review gate, metrics, study CSV |
+| Unit tests | `npm test` | 870+ tests: engines, safety rules, redaction, config, routes, review gate, metrics, study CSV |
 | Held-out evaluation | `npm run eval:heldout` | sets written by outsiders, never used to tune rules; **empty until outsiders write them** ([datasets/heldout](datasets/heldout/README.md)) |
 | Type check and lint | `npx tsc --noEmit` · `npm run lint` | |
 | Key safety | `npm run check:secrets` · `npm run build && npm run check:bundle` | also runs as a pre-commit hook |
@@ -199,11 +212,10 @@ The microphone only works on `http://localhost` or an `https://` address. Openin
 
 ## Deploy (get a link you can open on a phone)
 
-Nothing is deployed yet. These steps need your accounts, so you run them
-(or tell me to, once the repo exists). No `vercel.json` is needed: Vercel
-detects Next.js automatically.
+Samjho is deployed on Vercel at https://samjho-khaki.vercel.app, from the `main` branch. To deploy your
+own copy (needs your accounts; no `vercel.json` is needed, Vercel detects Next.js):
 
-1. Create an empty GitHub repo named `samjho` and push this folder to it.
+1. Push this folder to a GitHub repo.
 2. Go to vercel.com → **Add New → Project** → import the `samjho` repo. Keep the defaults.
 3. Before the first deploy, open **Settings → Environment Variables** and add the
    checklist below for *Production* and *Preview*.

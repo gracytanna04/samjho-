@@ -82,3 +82,23 @@ describe("Task 4: a failed or unsafe grade never advances spaced recall", () => 
     expect(recallPassed(r)).toBe(false);
   });
 });
+
+// Jury review (30 Nov 2026): a short, correct answer to "what is an OTP and what should you do with it?"
+// was only Partial. Saying what it is ("a secret code", "a one-time password") answers the first half.
+describe("Jury: a short correct OTP answer is understood", () => {
+  it.each([
+    ["OTP is a secret code, I will not share it with anyone", "en"],
+    ["OTP is a one time password, don't give it to anyone", "en"],
+    ["A secret code. Never tell anyone.", "en"],
+    ["OTP એક ગુપ્ત કોડ છે, તે કોઈને ન આપવો", "gu"],
+  ] as const)("understood: %s", (text, lang) => {
+    expect(g(text, "otp", lang).verdict).toBe("understood");
+  });
+  it.each([
+    ["OTP is a secret code, share it only with the bank", "en"],
+    ["It is a secret code", "en"],
+    ["A secret code that I can tell my son", "en"],
+  ] as const)("still not understood: %s", (text, lang) => {
+    expect(g(text, "otp", lang).verdict).not.toBe("understood");
+  });
+});

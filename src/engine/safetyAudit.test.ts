@@ -138,3 +138,46 @@ describe("Task 3: OTP described without the word OTP, and missing signals", () =
     expect(["suspicious", "high_risk"]).toContain(gu(text).level);
   });
 });
+
+// Jury review (30 Nov 2026).
+describe("Jury: investment 'money doubles' scams are flagged", () => {
+  it.each([
+    "A friend on Facebook says invest and money doubles in a month",
+    "A friend from Facebook says invest in this scheme and your money will double in a month",
+    "Someone on Telegram says invest 10000 and get 20000 back in a week",
+    "WhatsApp group says this investment gives guaranteed returns every day",
+  ])("suspicious or higher: %s", (text) => {
+    expect(["suspicious", "high_risk"]).toContain(en(text).level);
+  });
+  it("Gujarati: ફેસબુક પર મિત્ર કહે છે રોકાણ કરો, પૈસા એક મહિનામાં ડબલ થશે", () => {
+    expect(["suspicious", "high_risk"]).toContain(gu("ફેસબુક પર મિત્ર કહે છે રોકાણ કરો, પૈસા એક મહિનામાં ડબલ થશે").level);
+  });
+});
+
+describe("Jury: money received from family, with no warning sign, is not called risky", () => {
+  it.each([
+    "My son sent me money on UPI and I received it",
+    "My daughter sent me 2000 rupees and it was credited",
+    "I received money from my brother on Google Pay",
+  ])("no warning signs: %s", (text) => {
+    expect(en(text).level).toBe("likely_safe");
+  });
+  it("મારા દીકરાએ UPI થી પૈસા મોકલ્યા, મને મળી ગયા", () => {
+    expect(gu("મારા દીકરાએ UPI થી પૈસા મોકલ્યા, મને મળી ગયા").level).toBe("likely_safe");
+  });
+  it.each([
+    "Someone called and said my son is in hospital, send money now",
+    "A man says he is my son's friend and sent me money by mistake, send it back",
+    "My son sent me a link to receive money, he said enter my PIN",
+    "A caller says my son sent money and I must approve the request to receive it",
+  ])("still flagged: %s", (text) => {
+    expect(en(text).level).not.toBe("likely_safe");
+    expect(en(text).level).not.toBe("unclear");
+  });
+});
+
+describe("Jury: 'Google Pay' is an app name, not a request to pay", () => {
+  it("still flags paying on Google Pay when someone asks", () => {
+    expect(["suspicious", "high_risk"]).toContain(en("A caller asked me to pay 5000 rupees on Google Pay to get my refund").level);
+  });
+});
