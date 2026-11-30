@@ -52,6 +52,8 @@ export type ConversationStrings = {
   okay: string;
   stopping: string;
   redactedNote: string;
+  /** Idle input that matches nothing Samjho knows. */
+  outOfScope: (topics: string) => string;
 };
 
 const gu: ConversationStrings = {
@@ -100,6 +102,8 @@ const gu: ConversationStrings = {
   okay: "બરાબર.",
   stopping: "અટકી ગયા. હવે સલામતીનાં પગલાં જુઓ.",
   redactedNote: "તમારી વાતમાંના નંબર મેં છુપાવી દીધા છે. OTP, PIN કે CVV ક્યારેય કોઈને ન કહો, મને પણ નહીં.",
+  outOfScope: (topics) =>
+    `હું ફક્ત આ વિષયો જાણું છું: ${topics}. આ માટે, તમારી પાસબુક કે કાર્ડ પર છાપેલા નંબર પર તમારી બેંકને પૂછો.`,
 };
 
 const en: ConversationStrings = {
@@ -148,6 +152,8 @@ const en: ConversationStrings = {
   okay: "Okay.",
   stopping: "Stopped. Please look at the safety steps now.",
   redactedNote: "I've hidden the numbers you said. Never tell anyone your OTP, PIN or CVV, not even me.",
+  outOfScope: (topics) =>
+    `I only know these topics: ${topics}. For this, please ask your bank using the number on your passbook or card.`,
 };
 
 /** Raw Gujarati draft, for the reviewer sheet. */

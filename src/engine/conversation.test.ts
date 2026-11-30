@@ -370,6 +370,21 @@ describe("robustness", () => {
     const r = respond(gu(), { text: "આજે હવામાન કેવું છે" }, noDue);
     expect(r.turns[0].kind).toBe("help");
   });
+
+  it("out-of-scope question names the topics and sends the person to their bank (P1.2)", () => {
+    const r = respond(en(), { text: "How do I get a new cheque book?" }, noDue);
+    expect(r.turns[0].kind).toBe("help");
+    expect(r.turns[0].text).toMatch(/^I only know these topics: /);
+    expect(r.turns[0].text).toContain("OTP");
+    expect(r.turns[0].text).toContain("please ask your bank using the number on your passbook or card");
+    const g = respond(gu(), { text: "આજે હવામાન કેવું છે" }, noDue);
+    expect(g.turns[0].text).toContain("પાસબુક");
+  });
+
+  it("asking 'what can you do' still gives the help line, not the out-of-scope line", () => {
+    const r = respond(en(), { text: "what can you do" }, noDue);
+    expect(r.turns[0].text).not.toMatch(/I only know these topics/);
+  });
 });
 
 describe("optional language-model hints", () => {

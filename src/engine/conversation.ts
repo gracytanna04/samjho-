@@ -7,7 +7,7 @@
 
 import type { ConceptId } from "@/content/concepts";
 import type { ConceptPack } from "@/content/schema";
-import { getPack } from "@/content/packs";
+import { getPack, PACKS } from "@/content/packs";
 import { CONVERSATION_STRINGS, type ConvLang } from "@/i18n/conversation";
 import { SAFETY_STRINGS } from "@/i18n/safety";
 import { detectConcept } from "@/lib/intent";
@@ -230,6 +230,12 @@ function idleCtx(ctx: ConvContext): ConvContext {
 
 function helpTurn(ctx: ConvContext): Turn {
   return { role: "samjho", text: STR(ctx).help, kind: "help" };
+}
+
+/** Input that matches no topic, command or warning sign: say what Samjho knows and point to the bank. */
+function outOfScopeTurn(ctx: ConvContext): Turn {
+  const topics = (Object.keys(PACKS) as ConceptId[]).map((id) => getPack(id, ctx.lang, { request: false }).title).join(", ");
+  return { role: "samjho", text: STR(ctx).outOfScope(topics), kind: "help" };
 }
 
 // ---------- Grading ----------
@@ -750,7 +756,8 @@ function respondIdle(ctx: ConvContext, text: string, redacted: boolean, deps: Co
   if (command === "repeat" && ctx.lastSpoken) {
     return finish(idleCtx(ctx), [{ role: "samjho", text: ctx.lastSpoken, kind: "explanation" }]);
   }
-  return finish(idleCtx(ctx), [helpTurn(ctx)]);
+  if (command) return finish(idleCtx(ctx), [helpTurn(ctx)]);
+  return finish(idleCtx(ctx), [outOfScopeTurn(ctx)]);
 }
 
 /**
