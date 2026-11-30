@@ -60,11 +60,13 @@ export const otpPack: Record<"gu" | "en", ConceptPack> = {
         },
         {
           id: "purpose",
-          label: "OTP તમે કરેલા કામની ખાતરી કરે છે",
+          label: "OTP શું છે: તમે કરેલા કામની ખાતરી કરતો ગુપ્ત કોડ",
           required: true,
           keywords: [
             ["ખાતરી", "માટે"], ["પેમેન્ટ", "ખાતરી"], ["પેમેન્ટ માટે"], ["પેમેન્ટ", "વખતે"], ["પેમેન્ટ કર"], ["લોગિન માટે"], ["લોગિન", "વખતે"],
             ["login માટે"], ["payment માટે"], ["મંજૂરી", "પેમેન્ટ"], ["વ્યવહાર", "ખાતરી"], ["વ્યવહાર માટે"], ["confirm", "payment"], ["પૈસા મોકલ"],
+            // Saying what it is answers "OTP શું છે" (jury review): a secret / one-time code.
+            ["ગુપ્ત કોડ"], ["ગુપ્ત નંબર"], ["secret code"], ["એક વખતનો", "કોડ"], ["એક વખતનો", "પાસવર્ડ"], ["one time password"],
           ],
           explainIfMissing:
             "OTP એ પુરાવો છે કે કામ તમે જ કરી રહ્યા છો, જેમ કે પેમેન્ટ કે લૉગિન. મેસેજમાં લખેલું હોય છે કે કોડ શેના માટે છે.",
@@ -166,7 +168,7 @@ export const otpPack: Record<"gu" | "en", ConceptPack> = {
         },
         {
           id: "purpose",
-          label: "An OTP confirms an action you are doing",
+          label: "What an OTP is: a secret code that confirms what you are doing",
           required: true,
           // Verb-object pairs or phrases only (audit Task 4): a lone "payment" is not the idea.
           keywords: [
@@ -176,6 +178,8 @@ export const otpPack: Record<"gu" | "en", ConceptPack> = {
             ["authoriz", "transaction"], ["for payment"], ["for payments"], ["for login"], ["for logging in"], ["for transaction"], ["to log in"],
             ["to login"], ["when i pay"], ["make a payment"], ["making a payment"], ["password that comes"], ["comes on sms"], ["comes on my phone"],
             ["proves it is me"], ["proof", "doing"], ["approve what"], ["what i'm doing"], ["what i am doing"],
+            // Saying what it is answers "what is an OTP" (jury review): a secret / one-time code.
+            ["secret code"], ["secret password"], ["one time password"], ["one-time password"], ["one time code"], ["one-time code"],
           ],
           explainIfMissing:
             "An OTP is proof that you are the one doing something, like a payment or a login. The message says exactly what it is for.",
