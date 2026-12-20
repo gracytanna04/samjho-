@@ -11,7 +11,7 @@ import puppeteer from "puppeteer-core";
 import { mkdirSync } from "node:fs";
 
 const BASE = process.env.BASE ?? "http://localhost:3101";
-const OUT = process.env.OUT ?? "/root/work/samjho/docs/screens/budget";
+const OUT = process.env.OUT ?? `${process.cwd()}/docs/screens/budget`;
 mkdirSync(OUT, { recursive: true });
 const UA = "Mozilla/5.0 (Linux; Android 13; Go Edition) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

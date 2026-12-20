@@ -3,7 +3,7 @@ import puppeteer from "puppeteer-core";
 import { mkdirSync } from "node:fs";
 
 const base = "http://localhost:3100";
-const out = process.env.OUT || "/root/work/samjho/docs/screens";
+const out = process.env.OUT || `${process.cwd()}/docs/screens`;
 mkdirSync(out, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

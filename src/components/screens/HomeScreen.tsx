@@ -6,7 +6,8 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { BookOpen, ChevronRight, HeartHandshake, Mic, ShieldAlert } from "lucide-react";
+import { BookOpen, Camera, ChevronRight, HeartHandshake, Mic, ShieldAlert } from "lucide-react";
+import { getScanStrings } from "@/i18n/scan";
 import { useSettings } from "../SettingsProvider";
 import { useLearning } from "../LearningProvider";
 import { useCompanion } from "../CompanionProvider";
@@ -132,38 +133,49 @@ function ReturningHome() {
       <Greeting />
       <WelcomeBack />
       <FamilyNoteCard />
-      <TodayCard />
+      {/* Phone: Today → mic → safety → learn/family → plant (Today and the mic stay above the fold at 360 px).
+          Desktop: mic and actions on the left, Today and the plant on the right (CSS grid areas). */}
+      <div className="home-grid">
+        <TodayCard />
+        {/* The voice hero: Samjho is voice-first, so the mic is the biggest thing to tap. */}
+        <section className="home-hero" aria-label={t.talkCta}>
+          <Link href="/talk" className="home-mic" aria-describedby="home-mic-hint" data-testid="home-mic">
+            <span className="home-mic__button"><Mic size={52} aria-hidden="true" /></span>
+            <span className="home-mic__label">{t.talkCta}</span>
+            <span id="home-mic-hint" className="home-mic__hint">{t.talkHint}</span>
+          </Link>
+        </section>
 
-      <section className="home-hero" aria-label={t.talkCta}>
-        <Link href="/talk" className="home-mic" aria-describedby="home-mic-hint" data-testid="home-mic">
-          <span className="home-mic__button"><Mic size={52} aria-hidden="true" /></span>
-          <span className="home-mic__label">{t.talkCta}</span>
-          <span id="home-mic-hint" className="home-mic__hint sr-only">{t.talkHint}</span>
+        {/* The urgent job comes first: checking a call, a message or a screenshot. */}
+        <Link href="/check" className="home-safety entry--safety" data-testid="home-safety">
+          <span className="home-safety__icon"><ShieldAlert size={30} aria-hidden="true" /></span>
+          <span className="home-safety__body">
+            <span className="home-safety__label">{t.checkShort}</span>
+            <span className="home-safety__hint">{t.checkShortHint}</span>
+            <span className="home-safety__chip"><Camera size={18} aria-hidden="true" /> {getScanStrings(settings.language).cardTitle}</span>
+          </span>
+          <ChevronRight size={26} aria-hidden="true" />
         </Link>
-      </section>
 
-      <nav className="entry-row" aria-label={t.appName}>
-        <Link href="/learn" className="entry">
-          <span className="entry__icon"><BookOpen size={26} aria-hidden="true" /></span>
-          <span className="entry__label">{t.learn}</span>
-          <span className="entry__hint">{t.learnShortHint}</span>
-        </Link>
-        <Link href="/check" className="entry entry--safety">
-          <span className="entry__icon"><ShieldAlert size={26} aria-hidden="true" /></span>
-          <span className="entry__label">{t.checkShort}</span>
-          <span className="entry__hint">{t.checkShortHint}</span>
-        </Link>
-        <Link href="/family" className="entry">
-          <span className="entry__icon"><HeartHandshake size={26} aria-hidden="true" /></span>
-          <span className="entry__label">{t.family}</span>
-          <span className="entry__hint">{t.familyShortHint}</span>
-        </Link>
-      </nav>
+        <nav className="entry-row entry-row--two" aria-label={t.appName}>
+          <Link href="/learn" className="entry">
+            <span className="entry__icon"><BookOpen size={26} aria-hidden="true" /></span>
+            <span className="entry__label">{t.learn}</span>
+            <span className="entry__hint">{t.learnShortHint}</span>
+          </Link>
+          <Link href="/family" className="entry">
+            <span className="entry__icon"><HeartHandshake size={26} aria-hidden="true" /></span>
+            <span className="entry__label">{t.family}</span>
+            <span className="entry__hint">{t.familyShortHint}</span>
+          </Link>
+        </nav>
+        <div className="home-plant"><TulsiProgress /></div>
+      </div>
 
-      <TulsiProgress />
-
-      <JhulaScene alt="" className="home-scene" />
-      <PromiseCard compact />
+      <div className="home-bottom">
+        <JhulaScene alt="" className="home-scene" />
+        <PromiseCard compact />
+      </div>
       <div className="home-trust"><TrustStrip /></div>
       <p className="home-links">
         <Link href="/privacy">{c.privacyTitle}</Link>

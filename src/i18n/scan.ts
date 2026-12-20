@@ -14,6 +14,7 @@ export type ScanStrings = {
   cardHint: string;
   choosePhoto: string;
   takePhoto: string;
+  howToTitle: string;
   howTo: string[];
   previewAlt: string;
   analyse: string;
@@ -77,6 +78,7 @@ const en: ScanStrings = {
   cardHint: "Got a strange WhatsApp or SMS? Share a photo of it. No typing needed.",
   choosePhoto: "Choose a screenshot",
   takePhoto: "Take a photo",
+  howToTitle: "How do I take a screenshot?",
   howTo: [
     "Take a screenshot of the message (press the power and volume-down buttons together).",
     "Tap “Choose a screenshot” and pick it.",
@@ -87,7 +89,7 @@ const en: ScanStrings = {
   analysing: "Reading the message…",
   changePhoto: "Choose another",
   privacyNote:
-    "The picture is sent once to our AI service to read the words, then deleted from our server. Samjho does not keep it. Numbers like OTPs are hidden before anything is shown.",
+    "The picture is sent once to our AI provider (Anthropic) to read the words. Samjho's server does not save it. Numbers like OTPs are hidden before the words are shown.",
   errors: {
     unsupported_type: "Please choose a photo (JPG, PNG or WEBP).",
     too_large: "This photo is too big. Please choose one under 5 MB, or crop it.",
@@ -155,7 +157,7 @@ const en: ScanStrings = {
   spokenStop: "This message is suspicious. A bank never asks for your OTP. Do not tap any link and do not share your OTP.",
   partner: { offeredBy: "Offered to you by", call: "Call" },
   weekly: {
-    title: "Scam of the week",
+    title: "New scam alert (checked by a person)",
     source: "Source",
     reviewed: "Checked by",
     check: "Check my answer",
@@ -170,6 +172,7 @@ const gu: ScanStrings = {
   cardHint: "કોઈ અજાણ્યો WhatsApp કે SMS આવ્યો? તેનો ફોટો મોકલો. લખવાની જરૂર નથી.",
   choosePhoto: "સ્ક્રીનશૉટ પસંદ કરો",
   takePhoto: "ફોટો પાડો",
+  howToTitle: "સ્ક્રીનશૉટ કેવી રીતે લેવો?",
   howTo: [
     "મેસેજનો સ્ક્રીનશૉટ લો (પાવર અને અવાજ ઓછો કરવાનું બટન સાથે દબાવો).",
     "“સ્ક્રીનશૉટ પસંદ કરો” દબાવો અને તે પસંદ કરો.",
@@ -180,7 +183,7 @@ const gu: ScanStrings = {
   analysing: "મેસેજ વાંચી રહ્યા છીએ…",
   changePhoto: "બીજો પસંદ કરો",
   privacyNote:
-    "શબ્દો વાંચવા માટે ફોટો એક વાર અમારી AI સેવાને મોકલાય છે, પછી અમારા સર્વર પરથી કાઢી નખાય છે. સમજો તેને રાખતું નથી. કંઈ પણ બતાવતાં પહેલાં OTP જેવા નંબર છુપાવી દેવાય છે.",
+    "શબ્દો વાંચવા માટે ફોટો એક વાર અમારી AI સેવા (Anthropic) ને મોકલાય છે. સમજોનું સર્વર તેને સાચવતું નથી. શબ્દો બતાવતાં પહેલાં OTP જેવા નંબર છુપાવી દેવાય છે.",
   errors: {
     unsupported_type: "કૃપા કરીને ફોટો પસંદ કરો (JPG, PNG કે WEBP).",
     too_large: "આ ફોટો બહુ મોટો છે. 5 MB થી નાનો પસંદ કરો, અથવા કાપી નાખો.",
@@ -248,7 +251,7 @@ const gu: ScanStrings = {
   spokenStop: "આ મેસેજ શંકાસ્પદ છે. બેંક ક્યારેય તમારો OTP માંગતી નથી. કોઈ લિંક પર ક્લિક ન કરો અને OTP શેર ન કરો.",
   partner: { offeredBy: "તમારા માટે રજૂ કરનાર", call: "ફોન કરો" },
   weekly: {
-    title: "આ અઠવાડિયાની છેતરપિંડી",
+    title: "નવી છેતરપિંડીની ચેતવણી (વ્યક્તિએ તપાસેલી)",
     source: "સ્રોત",
     reviewed: "તપાસનાર",
     check: "મારો જવાબ તપાસો",

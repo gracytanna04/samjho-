@@ -82,7 +82,7 @@ export function ScreenshotCheck({ s, language, onResult }: Props) {
             </button>
           </div>
           <details className={styles.howTo}>
-            <summary>?</summary>
+            <summary>{s.howToTitle}</summary>
             <ol>{s.howTo.map((h) => <li key={h}>{h}</li>)}</ol>
           </details>
         </>

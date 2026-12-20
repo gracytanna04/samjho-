@@ -39,7 +39,7 @@ import { opinionFromExtraction } from "@/engine/aiOutput";
 import { getUnderstandingHint, llmEnabled } from "@/providers/browser/llmUnderstanding";
 import type { ScanResponse } from "@/providers/browser/scan";
 import { ScreenshotCheck } from "../check/ScreenshotCheck";
-import { HybridDetails, VerdictChip } from "../check/HybridDetails";
+import { HybridDetails } from "../check/HybridDetails";
 import { FamilyAlert } from "../check/FamilyAlert";
 import { QuickFeedback } from "../check/QuickFeedback";
 
@@ -238,7 +238,7 @@ export function CheckScreen() {
   const resultBlock = result && (
     <div ref={resultRef} tabIndex={-1} aria-live="polite" className={styles.result} aria-labelledby="check-result-title">
       <h2 id="check-result-title" className="sr-only">{s.resultTitle}</h2>
-            <div className={`${styles.badge} ${styles[badgeClass(result)]}`} data-testid="check-verdict" data-level={result.level}>
+            <div className={`${styles.badge} ${styles[badgeClass(result)]}`} data-testid="check-verdict" data-level={result.level} data-verdict={hybrid?.verdict}>
               {result.level === "high_risk" ? (
                 <AlertTriangle size={26} aria-hidden="true" />
               ) : result.level === "likely_safe" ? (
@@ -249,7 +249,7 @@ export function CheckScreen() {
                 <ShieldAlert size={26} aria-hidden="true" />
               )}
               <span className={styles.verdictText}>
-                <span className={styles.verdictWord} data-testid="verdict-word">{verdictWord(result, s)}</span>
+                <span className={styles.verdictWord} data-testid="verdict-word">{hybrid ? sc.verdict[hybrid.verdict] : verdictWord(result, s)}</span>
                 <span className={styles.verdictLine}>{levelLabel(result, s)}</span>
               </span>
             </div>
@@ -283,7 +283,7 @@ export function CheckScreen() {
               </div>
             )}
 
-            {hybrid && <VerdictChip s={sc} verdict={hybrid.verdict} />}
+            {hybrid && <p className={styles.verdictSub} data-testid="hybrid-verdict" data-verdict={hybrid.verdict}>{sc.verdictLine[hybrid.verdict]}</p>}
             {aiChecking && (
               <p className="muted small" role="status"><Loader2 size={16} className="spin" aria-hidden="true" /> {sc.analysing}</p>
             )}
@@ -319,6 +319,7 @@ export function CheckScreen() {
               </section>
             )}
 
+            {hybrid && <HybridDetails s={sc} h={hybrid} extractedText={extracted ?? undefined} />}
             <section className="card">
               <h2 className={styles.sectionTitle}>{s.whyTitle}</h2>
               <p>{result.whyItMatters}</p>
@@ -389,7 +390,6 @@ export function CheckScreen() {
               <Info size={18} aria-hidden="true" />
               <span>{result.uncertaintyNote}</span>
             </p>
-            {hybrid && <HybridDetails s={sc} h={hybrid} extractedText={extracted ?? undefined} />}
             {hybrid && <QuickFeedback key={checkSeq} s={sc} verdict={hybrid.verdict} />}
             <details className="miss-answer" data-testid="miss-answer">
               <summary>{s.missQuestion}</summary>

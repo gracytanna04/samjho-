@@ -11,22 +11,15 @@ import type { HybridResult } from "@/engine/hybrid";
 import type { ScanStrings } from "@/i18n/scan";
 import styles from "./check.module.css";
 
-export function VerdictChip({ s, verdict }: { s: ScanStrings; verdict: HybridResult["verdict"] }) {
-  return (
-    <div className={`${styles.verdictChip} ${styles[verdict]}`} data-testid="hybrid-verdict" data-verdict={verdict}>
-      <strong>{s.verdict[verdict]}</strong>
-      <span>{s.verdictLine[verdict]}</span>
-    </div>
-  );
-}
-
 export function HybridDetails({ s, h, extractedText }: { s: ScanStrings; h: HybridResult; extractedText?: string }) {
   return (
     <>
-      <p className={styles.metaLine} data-testid="checked-by" data-ai={h.ai}>{s.checkedBy[h.ai]}</p>
-      {h.aiRaised && <p className={styles.metaLine}>{s.aiRaised}</p>}
-      {h.injection.injection && <p className={styles.alertLine} data-testid="injection-warning"><AlertTriangle size={18} aria-hidden="true" /> {s.injectionWarning}</p>}
-      {h.injection.falseReassurance && <p className={styles.alertLine}><AlertTriangle size={18} aria-hidden="true" /> {s.reassuranceWarning}</p>}
+      {(h.injection.injection || h.injection.falseReassurance) && (
+        <section className="card">
+          {h.injection.injection && <p className={styles.alertLine} data-testid="injection-warning"><AlertTriangle size={18} aria-hidden="true" /> {s.injectionWarning}</p>}
+          {h.injection.falseReassurance && <p className={styles.alertLine}><AlertTriangle size={18} aria-hidden="true" /> {s.reassuranceWarning}</p>}
+        </section>
+      )}
 
       {h.links.length > 0 && (
         <section className="card" data-testid="link-findings">
@@ -50,10 +43,14 @@ export function HybridDetails({ s, h, extractedText }: { s: ScanStrings; h: Hybr
         </section>
       )}
 
-      <Link href="/talk" className={`chip ${styles.followUp}`} data-testid="ask-follow-up">
-        <MessageCircleQuestion size={20} aria-hidden="true" /> {s.askFollowUp}
-      </Link>
-      <p className={styles.metaLine}>{s.notAGuarantee}</p>
+      <section className="card">
+        <p className={styles.metaLine} data-testid="checked-by" data-ai={h.ai}>{s.checkedBy[h.ai]}</p>
+        {h.aiRaised && <p className={styles.metaLine}>{s.aiRaised}</p>}
+        <p className={styles.metaLine}>{s.notAGuarantee}</p>
+        <Link href="/talk" className={`chip ${styles.followUp}`} data-testid="ask-follow-up">
+          <MessageCircleQuestion size={20} aria-hidden="true" /> {s.askFollowUp}
+        </Link>
+      </section>
     </>
   );
 }

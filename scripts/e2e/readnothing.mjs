@@ -7,7 +7,7 @@ import puppeteer from "puppeteer-core";
 import { mkdirSync } from "node:fs";
 
 const BASE = process.env.BASE ?? "http://localhost:3101";
-const OUT = process.env.OUT ?? "/root/work/samjho/docs/screens/readnothing";
+const OUT = process.env.OUT ?? `${process.cwd()}/docs/screens/readnothing`;
 const MAX_WORDS = 25;
 const report = process.argv.includes("--report");
 mkdirSync(OUT, { recursive: true });

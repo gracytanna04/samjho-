@@ -57,6 +57,7 @@ export function LearnScreen() {
           <ChevronRight size={22} aria-hidden="true" />
         </Link>
       )}
+      <LearnSummary learned={visibleConcepts(lang).filter((c) => progress.concepts[c.id]?.status === "learned").length} total={visibleConcepts(lang).length} label={t.progressLearned} />
       <WeeklyLessonCard lang={settings.language} />
       <ul className="concept-grid">
         {visibleConcepts(lang).map((c, i) => {
@@ -85,5 +86,16 @@ export function LearnScreen() {
         <ChevronRight size={22} aria-hidden="true" />
       </Link>
     </main>
+  );
+}
+
+/** "2 / 13 Concepts learned" with a bar. Uses only words the app already translates. */
+function LearnSummary({ learned, total, label }: { learned: number; total: number; label: string }) {
+  const pct = total ? Math.round((learned / total) * 100) : 0;
+  return (
+    <section className="learn-summary" data-testid="learn-summary" aria-label={`${learned} / ${total} ${label}`}>
+      <p className="learn-summary__count" aria-hidden="true"><strong>{learned} / {total}</strong> {label}</p>
+      <div className="lesson-progress" aria-hidden="true"><span style={{ width: `${pct}%` }} /></div>
+    </section>
   );
 }

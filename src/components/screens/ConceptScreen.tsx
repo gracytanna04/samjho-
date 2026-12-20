@@ -119,7 +119,8 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
     setInputKey((k) => k + 1);
   }
 
-  const progressPct = Math.round((Math.min(step, 4) / 4) * 100);
+  // Steps are counted from 0; the label says "Step 1 of 4" on the first, so the bar fills a quarter there (audit A21).
+  const progressPct = Math.round((Math.min(step + 1, 4) / 4) * 100);
   const nextReview = entry?.nextReviewAt ? formatDate(entry.nextReviewAt, settings.language) : null;
 
   return (

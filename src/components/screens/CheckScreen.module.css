@@ -447,3 +447,6 @@
   /* "or type it" already says what the box is for; the label stays for screen readers. */
   .label[for="situation"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
+
+/* One line under the verdict: what to do, in plain words (STOP / CAUTION / SAFE-LOOKING). */
+.verdictSub { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--white); line-height: 1.4; }
