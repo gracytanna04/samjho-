@@ -1,5 +1,7 @@
-// Hides numbers that look like secrets (OTPs, PINs, CVVs, card numbers)
-// before a transcript is shown or used anywhere else.
+// Hides numbers that look like secrets (OTPs, PINs, CVVs, card and account
+// numbers, phone numbers) and personal payment handles (UPI IDs, email
+// addresses) before a transcript, a typed message or a screenshot's text is
+// shown, stored or sent to any AI provider.
 // This is a safety net, not a guarantee: we cannot detect every secret.
 
 // Zero digit of each Indic script we support; the next 9 code points are 1–9.
@@ -19,6 +21,9 @@ const AMOUNT = /^\d{1,3}(?:,\d{2,3})+(?:\.\d+)?$/; // 5,000 · 12,450 · 1,00,00
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 /** Words that mix letters and digits, 6+ characters (e.g. "Ram@1985"): could be a password. */
 const PASSWORD_LIKE = /(?<![\p{L}\p{N}@._-])(?=[\p{L}\p{N}@#$%&*!._-]*\p{L})(?=[\p{L}\p{N}@#$%&*!._-]*\d)[\p{L}\p{N}@#$%&*!._-]{6,}/gu;
+
+/** UPI IDs and email addresses: "ramesh.p@okaxis", "name@gmail.com". The part after @ must start with a letter. */
+const HANDLE = /(?<![\p{L}\p{N}._%+-])[\p{L}\p{N}._%+-]{2,}@[a-z][a-z0-9-]{1,}(?:\.[a-z0-9-]{2,})*(?![\p{L}\p{N}@])/giu;
 
 export type RedactionResult = { text: string; redacted: boolean };
 
@@ -51,8 +56,13 @@ const DATE_YEAR = /\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun
  */
 export function redactSecrets(input: string): RedactionResult {
   let redacted = false;
-  // 0. Spelled-out digit runs ("four eight two nine", "chaar aath do nau").
-  const spelled = normaliseDigits(input).replace(SPELLED_RUN, () => {
+  // 0a. UPI IDs and email addresses.
+  const noHandles = input.replace(HANDLE, () => {
+    redacted = true;
+    return "•••@•••";
+  });
+  // 0b. Spelled-out digit runs ("four eight two nine", "chaar aath do nau").
+  const spelled = normaliseDigits(noHandles).replace(SPELLED_RUN, () => {
     redacted = true;
     return "•••";
   });

@@ -1,0 +1,36 @@
+{
+  "note": "Scam of the week. Lessons are drafted (by a person, or with scripts/weekly/draft.mjs using the AI), then reviewed. ONLY lessons with status 'approved', a reviewer name, an approval date and a source URL are ever shown in the app (src/content/weekly.ts). Approve with scripts/weekly/approve.mjs. Never approve a lesson whose facts you have not checked against its source.",
+  "lessons": [
+    {
+      "id": "2026-w51-digital-arrest",
+      "status": "draft",
+      "draftedBy": "Claude (sample draft, needs human review)",
+      "draftedOn": "2026-12-20",
+      "approvedBy": null,
+      "approvedOn": null,
+      "source": {
+        "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2020570",
+        "publisher": "Press Information Bureau, Ministry of Home Affairs",
+        "checkedFacts": "REVIEWER: confirm against the source before approving."
+      },
+      "title": { "gu": "વીડિયો કૉલ પર ‘ડિજિટલ અરેસ્ટ’", "en": "‘Digital arrest’ on a video call" },
+      "story": {
+        "gu": "રમેશભાઈને એક વીડિયો કૉલ આવ્યો. સામે પોલીસનો યુનિફોર્મ પહેરેલો માણસ હતો. તેણે કહ્યું, “તમારા નામે ડ્રગ્સવાળું પાર્સલ પકડાયું છે. તમે ડિજિટલ અરેસ્ટમાં છો. ફોન કાપશો નહીં, અને કેસ બંધ કરવા પૈસા મોકલો.” રમેશભાઈ ડરી ગયા, પણ તેમણે ફોન કાપીને દીકરાને ફોન કર્યો.",
+        "en": "Rameshbhai got a video call. A man in a police uniform said, “A parcel with drugs was caught in your name. You are under digital arrest. Do not cut the call, and send money to close the case.” Rameshbhai was scared, but he cut the call and phoned his son."
+      },
+      "lesson": {
+        "gu": "પોલીસ, CBI કે કોઈ સરકારી એજન્સી વીડિયો કૉલ પર ધરપકડ કરતી નથી અને પૈસા માંગતી નથી. આવો કૉલ આવે તો ફોન કાપો, કોઈને પૈસા ન મોકલો, અને 1930 પર ફોન કરો.",
+        "en": "Police, the CBI or any government agency never arrest anyone on a video call and never ask for money. If you get such a call, cut it, send no money, and call 1930."
+      },
+      "question": {
+        "gu": "વીડિયો કૉલ પર ‘પોલીસ’ કહે કે તમે ડિજિટલ અરેસ્ટમાં છો અને પૈસા માંગે, તો શું કરશો?",
+        "en": "A ‘police officer’ on a video call says you are under digital arrest and asks for money. What do you do?",
+        "options": [
+          { "gu": "ફોન કાપીશ અને 1930 પર ફોન કરીશ", "en": "Cut the call and call 1930", "correct": true },
+          { "gu": "કેસ બંધ કરવા પૈસા મોકલીશ", "en": "Send money to close the case", "correct": false },
+          { "gu": "કોઈને કહ્યા વગર કૉલ પર રહીશ", "en": "Stay on the call and tell no one", "correct": false }
+        ]
+      }
+    }
+  ]
+}

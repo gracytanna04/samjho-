@@ -6,6 +6,8 @@
 import { CONCEPTS, type ConceptId } from "@/content/concepts";
 import { getPack } from "@/content/packs";
 import { CONVERSATION_STRINGS, type ConvLang } from "@/i18n/conversation";
+import { SAFETY_STRINGS } from "@/i18n/safety";
+import { SCAN_STRINGS } from "@/i18n/scan";
 import { splitIntoChunks } from "./chunk";
 
 /** FNV-1a 32-bit hash as 8 hex chars: short, stable cache keys. */
@@ -36,9 +38,25 @@ function staticPhrases(lang: ConvLang): string[] {
   return out;
 }
 
-/** Lines worth generating ahead of time (lesson content + standard phrases). */
+/**
+ * The safety check's spoken result is built only from these fixed, reviewed lines
+ * (see safetySpokenParts in CheckScreen), so the most common safety explanations
+ * are cached on the device after the first time and can be generated ahead of time.
+ */
+export function safetyPhrases(lang: ConvLang): string[] {
+  const s = SAFETY_STRINGS[lang];
+  const sc = SCAN_STRINGS[lang];
+  return [
+    s.levelHigh, s.levelSuspicious, s.levelUnclear, s.levelSafe,
+    `${s.warningSignsTitle}:`, `${s.stepsTitle}:`, `${s.goldenTitle}:`,
+    ...Object.values(s.signals), ...Object.values(s.steps), ...s.golden, s.spokenReporting,
+    sc.spokenStop, ...Object.values(sc.verdictLine), sc.injectionWarning, sc.reassuranceWarning, sc.linkGeneric,
+  ].map((x) => (/[.:!?।]$/.test(x.trim()) ? x : `${x}.`));
+}
+
+/** Lines worth generating ahead of time (lesson content + standard phrases + safety explanations). */
 export function pregenerateChunks(lang: ConvLang): string[] {
-  const lines = [...CONCEPTS.flatMap((c) => packLines(c.id, lang)), ...staticPhrases(lang)];
+  const lines = [...CONCEPTS.flatMap((c) => packLines(c.id, lang)), ...staticPhrases(lang), ...safetyPhrases(lang)];
   return Array.from(new Set(lines.flatMap((l) => splitIntoChunks(l))));
 }
 

@@ -50,7 +50,7 @@ describe("settings", () => {
   it("deleteAllData removes every Samjho key", () => {
     const removed: string[] = [];
     deleteAllData({ removeItem: (k) => void removed.push(k) });
-    expect(removed).toEqual(["samjho.settings.v1", "samjho.progress.v1", "samjho.progress.v2", "samjho.family.v1", "samjho.testclock.v1", "samjho.companion.v1", "samjho.metrics.v1", "samjho.study.v1"]);
+    expect(removed).toEqual(["samjho.settings.v1", "samjho.progress.v1", "samjho.progress.v2", "samjho.family.v1", "samjho.testclock.v1", "samjho.companion.v1", "samjho.metrics.v1", "samjho.study.v1", "samjho.feedback.v1"]);
   });
 
   it("keeps working when storage throws", () => {
@@ -97,5 +97,13 @@ describe("elder comfort settings", () => {
     expect(cleanBankPhone("1800 123 456 789 012")).toBeNull();
     expect(parseSettings(JSON.stringify({ bankPhone: "1800 1234 567" })).bankPhone).toBe("18001234567");
     expect(parseSettings(JSON.stringify({ bankPhone: "abc" })).bankPhone).toBeUndefined();
+  });
+});
+
+describe("family alert setting", () => {
+  it("is shown by default and can be turned off", () => {
+    expect(parseSettings(null).familyAlertOff).toBeUndefined();
+    expect(parseSettings(JSON.stringify({ familyAlertOff: true })).familyAlertOff).toBe(true);
+    expect(parseSettings(JSON.stringify({ familyAlertOff: "yes" })).familyAlertOff).toBeUndefined();
   });
 });

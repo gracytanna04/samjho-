@@ -23,6 +23,8 @@ export type Settings = {
   familyName?: string;
   /** Optional bank helpline, copied by the user from their passbook or card, for "Call my bank" on RUKO. */
   bankPhone?: string;
+  /** Hide the "Ask a family member for help" button after a STOP warning (it is shown by default; it never sends anything by itself). */
+  familyAlertOff?: true;
 };
 
 export const SPEECH_RATE_VALUE: Record<SpeechRate, number> = { slow: 0.95, normal: 1.1 };
@@ -56,6 +58,7 @@ export const ALL_STORAGE_KEYS = [
   "samjho.companion.v1",
   "samjho.metrics.v1",
   "samjho.study.v1",
+  "samjho.feedback.v1",
 ] as const;
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -93,6 +96,7 @@ export function parseSettings(raw: string | null): Settings {
     }
     const bank = typeof obj.bankPhone === "string" ? cleanBankPhone(obj.bankPhone) : null;
     if (bank) out.bankPhone = bank;
+    if (obj.familyAlertOff === true) out.familyAlertOff = true;
     return out;
   } catch {
     return { ...DEFAULT_SETTINGS };

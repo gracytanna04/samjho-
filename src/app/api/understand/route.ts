@@ -1,10 +1,11 @@
 // POST /api/understand  { text, language, mode?, question? }
-// → { enabled: false } when no language model is configured (the default)
+// → { enabled: false } when no language model is configured (no ANTHROPIC_API_KEY, or LLM_PROVIDER=off)
 // → { enabled: true, hint: UnderstandingHint | null }
 // Text is redacted on the server before anything leaves it.
 
 import { connection, NextResponse } from "next/server";
-import { getLlmConfig, interpretUtterance, LLM_MAX_OUTPUT_TOKENS } from "@/server/understanding/llm";
+import { getLlmConfig, interpretUtterance, LLM_MAX_OUTPUT_TOKENS, takeLastUsage } from "@/server/understanding/llm";
+import { recordAiCall } from "@/server/aiMetrics";
 import { redactSecrets } from "@/lib/redact";
 import { allowRequest, clientKey, estimateLlmTokens, spendLlmTokens } from "@/server/speech/limits";
 
@@ -25,5 +26,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "budget_exhausted" }, { status: 429 });
   }
   const hint = await interpretUtterance(text, language, { mode, question }, config);
+  recordAiCall("understand", hint !== null, takeLastUsage());
   return NextResponse.json({ enabled: true, hint }, { headers: { "cache-control": "no-store" } });
 }

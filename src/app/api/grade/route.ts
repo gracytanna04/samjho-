@@ -1,11 +1,12 @@
 // POST /api/grade  { text, language, conceptId, pointIds? }
-// → { enabled: false } unless LLM_PROVIDER, ANTHROPIC_API_KEY and LLM_GRADER=on are set (the default is off).
+// → { enabled: false } without ANTHROPIC_API_KEY, or with LLM_PROVIDER=off or LLM_GRADER=off.
 // → { enabled: true, points: [{ pointId, covered, contradicted, evidence }] | null }
 // The answer is redacted on the server first. The result can only make Samjho
 // ask a follow-up question; it can never pass an answer.
 
 import { connection, NextResponse } from "next/server";
-import { getLlmConfig, gradeTeachBack, llmGraderEnabled, LLM_MAX_OUTPUT_TOKENS } from "@/server/understanding/llm";
+import { getLlmConfig, gradeTeachBack, llmGraderEnabled, LLM_MAX_OUTPUT_TOKENS, takeLastUsage } from "@/server/understanding/llm";
+import { recordAiCall } from "@/server/aiMetrics";
 import { redactSecrets } from "@/lib/redact";
 import { allowRequest, clientKey, estimateLlmTokens, spendLlmTokens } from "@/server/speech/limits";
 import { getPack } from "@/content/packs";
@@ -31,5 +32,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "budget_exhausted" }, { status: 429 });
   }
   const result = await gradeTeachBack(text, language, pack.teachBack.question, points, config);
+  recordAiCall("grade", result !== null, takeLastUsage());
   return NextResponse.json({ enabled: true, points: result }, { headers: { "cache-control": "no-store" } });
 }

@@ -28,3 +28,19 @@ describe("fixed lines for the audio cache", () => {
     expect(fixedChunks("en").size).toBeGreaterThan(pregenerateChunks("en").length);
   });
 });
+
+describe("safety result audio is cacheable", () => {
+  it("every chunk of a spoken safety result is a fixed line (gu and en)", async () => {
+    const { spokenParts } = await import("@/components/screens/CheckScreen");
+    const { analyseSituation } = await import("@/engine/safety");
+    const { SAFETY_STRINGS } = await import("@/i18n/safety");
+    const { SCAN_STRINGS } = await import("@/i18n/scan");
+    for (const lang of ["en", "gu"] as const) {
+      for (const text of ["A man from SBI asked me to read out the OTP I just got.", "My EMI was deducted on time.", "Someone called me."]) {
+        const r = analyseSituation(text, lang);
+        const parts = spokenParts(r, SAFETY_STRINGS[lang], SCAN_STRINGS[lang].spokenStop);
+        for (const p of parts) for (const c of splitIntoChunks(p)) expect(isFixedChunk(lang, c), c).toBe(true);
+      }
+    }
+  });
+});

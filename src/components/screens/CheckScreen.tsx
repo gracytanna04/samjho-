@@ -33,6 +33,15 @@ import { MicStatus } from "../companion/MicStatus";
 import { stepSources } from "@/content/sources";
 import { getCompanionStrings } from "@/i18n/companion";
 import { getTalkStrings } from "@/i18n/talk";
+import { getScanStrings } from "@/i18n/scan";
+import { decideHybrid, type AiOpinion, type HybridResult } from "@/engine/hybrid";
+import { opinionFromExtraction } from "@/engine/aiOutput";
+import { getUnderstandingHint, llmEnabled } from "@/providers/browser/llmUnderstanding";
+import type { ScanResponse } from "@/providers/browser/scan";
+import { ScreenshotCheck } from "../check/ScreenshotCheck";
+import { HybridDetails, VerdictChip } from "../check/HybridDetails";
+import { FamilyAlert } from "../check/FamilyAlert";
+import { QuickFeedback } from "../check/QuickFeedback";
 
 const stt = new HttpSpeechInput();
 const MIN_AUDIO_BYTES = 1024;
@@ -45,12 +54,21 @@ export function CheckScreen() {
   const s = SAFETY_STRINGS[lang];
   const c = getCompanionStrings(settings.language);
   const ts = getTalkStrings(lang);
+  const sc = getScanStrings(lang);
   const playback = useAudioPlayback();
   /** Read-back: what the voice said, waiting for "Yes, right" or "Fix" before checking. */
   const [heard, setHeard] = useState<string | null>(null);
 
   const [text, setText] = useState("");
   const [result, setResult] = useState<SafetyAssessment | null>(null);
+  /** The hybrid (rules + checks + optional AI) details behind `result`. */
+  const [hybrid, setHybrid] = useState<HybridResult | null>(null);
+  /** Redacted text read from a screenshot, shown as "What the message says". */
+  const [extracted, setExtracted] = useState<string | null>(null);
+  const [aiChecking, setAiChecking] = useState(false);
+  const checkIdRef = useRef(0);
+  /** Changes once per new check, so the optional feedback starts fresh. */
+  const [checkSeq, setCheckSeq] = useState(0);
   const [voiceState, setVoiceState] = useState<VoiceUi>("idle");
   const [voiceError, setVoiceError] = useState<SpeechErrorCode | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -68,23 +86,62 @@ export function CheckScreen() {
       const controller = new AbortController();
       abortRef.current = controller;
       try {
-        await speakText(spokenSummary(r, s), settings.language, controller.signal);
+        const lead = r.level === "high_risk" && r.detected.includes("share_otp") ? sc.spokenStop : null;
+        await speakText(spokenParts(r, s, lead), settings.language, controller.signal);
       } catch (err) {
         if (!isAbort(err)) setVoiceError(err instanceof SpeechError ? err.code : "provider_error");
       }
     },
-    [s, settings.language],
+    [s, sc.spokenStop, settings.language],
   );
 
+  function showResult(h: HybridResult, displayText: string) {
+    const r = displayText === h.assessment.redactedText ? h.assessment : { ...h.assessment, redactedText: redactSecrets(displayText).text };
+    setHybrid(h);
+    setResult(r);
+    return r;
+  }
+
+  function focusResult() {
+    requestAnimationFrame(() => { resultRef.current?.focus({ preventScroll: true }); resultRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }); });
+  }
+
   async function runCheck(description: string, opts: { speak?: boolean } = {}) {
+    const id = ++checkIdRef.current;
+    setCheckSeq(id);
+    setExtracted(null);
     // Extra languages: the English rules read an English translation; the screen shows what was said.
     const engineText = await toEngineText(description, lang);
-    const r = engineText === description ? analyseSituation(description, lang) : { ...analyseSituation(engineText, lang), redactedText: redactSecrets(description).text };
-    setResult(r);
+    // 1. Rules first, instantly (works offline and without any AI).
+    const first = decideHybrid({ text: description, engineText, lang });
+    let r = showResult(first, description);
     trackLearning({ type: "safetyCheck", level: r.level });
     if (r.redacted) setText(r.redactedText);
-    requestAnimationFrame(() => { resultRef.current?.focus({ preventScroll: true }); resultRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }); });
+    focusResult();
+    // 2. Optional AI opinion (≤ 3 s). It can only add warning signs; the rules still decide.
+    if (await llmEnabled()) {
+      setAiChecking(true);
+      const hint = await getUnderstandingHint(description, lang === "gu" ? "gu" : "en", { mode: "safety" });
+      if (id !== checkIdRef.current) return;
+      setAiChecking(false);
+      const ai: AiOpinion | null = hint
+        ? { signals: hint.safetySignals, confidence: hint.needsClarification || hint.intent === "unknown" ? "low" : "medium", needsClarification: hint.needsClarification }
+        : null;
+      r = showResult(decideHybrid({ text: description, engineText, lang, ai }), description);
+    }
     if (opts.speak && live) void speakResult(r);
+  }
+
+  function onScanResult(scan: Extract<ScanResponse, { ok: true }>) {
+    setCheckSeq(++checkIdRef.current);
+    setAiChecking(false);
+    const { extraction, links } = scan;
+    const h = decideHybrid({ text: extraction.extractedText, lang, links, ai: opinionFromExtraction(extraction) });
+    const r = showResult(h, extraction.extractedText);
+    setExtracted(r.redactedText);
+    trackLearning({ type: "safetyCheck", level: r.level });
+    focusResult();
+    if (live) void speakResult(r);
   }
 
   const handleAudio = useCallback(
@@ -226,6 +283,12 @@ export function CheckScreen() {
               </div>
             )}
 
+            {hybrid && <VerdictChip s={sc} verdict={hybrid.verdict} />}
+            {aiChecking && (
+              <p className="muted small" role="status"><Loader2 size={16} className="spin" aria-hidden="true" /> {sc.analysing}</p>
+            )}
+            {hybrid?.verdict === "stop" && !settings.familyAlertOff && <FamilyAlert s={sc} phone={settings.familyPhone} />}
+
             {result.redacted && <p className="label-safe">{s.redactedNote}</p>}
 
             <section className="card" data-testid="check-steps">
@@ -326,6 +389,8 @@ export function CheckScreen() {
               <Info size={18} aria-hidden="true" />
               <span>{result.uncertaintyNote}</span>
             </p>
+            {hybrid && <HybridDetails s={sc} h={hybrid} extractedText={extracted ?? undefined} />}
+            {hybrid && <QuickFeedback key={checkSeq} s={sc} verdict={hybrid.verdict} />}
             <details className="miss-answer" data-testid="miss-answer">
               <summary>{s.missQuestion}</summary>
               <p lang={htmlLang(lang)}>{s.missAnswer}</p>
@@ -432,7 +497,7 @@ export function CheckScreen() {
             {s.check}
           </button>
           {(text || result) && (
-            <button type="button" className={styles.ghostBtn} onClick={() => { stopEverything(); setText(""); setResult(null); }}>
+            <button type="button" className={styles.ghostBtn} onClick={() => { stopEverything(); setText(""); setResult(null); setHybrid(null); setExtracted(null); }}>
               {s.clear}
             </button>
           )}
@@ -440,6 +505,8 @@ export function CheckScreen() {
 
       </section>
 
+
+      <ScreenshotCheck s={sc} language={lang} onResult={onScanResult} />
 
       <details className={`disclosure ${styles.examplesBox}`}>
         <summary>
@@ -491,6 +558,22 @@ export function spokenSummary(r: SafetyAssessment, s: (typeof SAFETY_STRINGS)["e
   parts.push(`${s.goldenTitle}: ${r.goldenRules.join(" ")}`);
   parts.push(s.spokenReporting);
   return parts.join(" ");
+}
+
+/**
+ * The same content as spokenSummary, as separate fixed lines (no numbers), so every chunk is a
+ * reviewed line that the audio cache can reuse (src/voice/fixedLines.ts safetyPhrases).
+ */
+export function spokenParts(r: SafetyAssessment, s: (typeof SAFETY_STRINGS)["en"], lead: string | null = null): string[] {
+  const end = (x: string) => (/[.:!?।]$/.test(x.trim()) ? x : `${x}.`);
+  const parts: string[] = [];
+  if (lead) parts.push(lead);
+  parts.push(end(levelLabel(r, s)));
+  const signs = r.warningSigns.slice(0, 2);
+  if (signs.length) parts.push(`${s.warningSignsTitle}:`, ...signs.map(end));
+  parts.push(`${s.stepsTitle}:`, ...r.safeSteps.map(end));
+  parts.push(`${s.goldenTitle}:`, ...r.goldenRules.map(end), end(s.spokenReporting));
+  return parts;
 }
 
 const STEP_ICON: Partial<Record<StepId, ReactNode>> = {

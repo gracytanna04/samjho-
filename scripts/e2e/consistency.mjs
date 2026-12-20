@@ -14,7 +14,7 @@ const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", arg
 
 const ROUTES = ["/", "/learn", "/check", "/ruko", "/talk", "/revise", "/today", "/family", "/settings", "/privacy", "/about", "/my-learning", "/no-such-page"];
 
-async function page(lang, offline = false) {
+async function page(lang) {
   const ctx = await b.createBrowserContext();
   const p = await ctx.newPage();
   await p.setViewport({ width: 360, height: 640, deviceScaleFactor: 1, isMobile: true, hasTouch: true });

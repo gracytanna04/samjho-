@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { useSettings } from "../SettingsProvider";
 import { useLearning } from "../LearningProvider";
 import { ScreenHeader } from "../ui/ScreenHeader";
+import { WeeklyLessonCard } from "../check/WeeklyLessonCard";
 import { ConceptArt } from "../illustrations";
 import { contentLanguage, type ConceptId } from "@/content/concepts";
 import { getPack } from "@/content/packs";
@@ -56,6 +57,7 @@ export function LearnScreen() {
           <ChevronRight size={22} aria-hidden="true" />
         </Link>
       )}
+      <WeeklyLessonCard lang={settings.language} />
       <ul className="concept-grid">
         {visibleConcepts(lang).map((c, i) => {
           const pack = getPack(c.id, lang, { request: false });
