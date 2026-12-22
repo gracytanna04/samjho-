@@ -1349,6 +1349,55 @@ demo.teachBack,Explained it correctly in their own words,પોતાના શ�
 demo.recall3,Remembered it the next day,બીજા દિવસે યાદ રહ્યું,Judge demo page,,draft,,0918a4af
 demo.small,"n = {1}, not statistically significant","n = {1}, આંકડાકીય રીતે નિર્ણાયક નથી",Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,294eae40
 demo.honest,These numbers come only from consented study sessions.,આ સંખ્યાઓ ફક્ત સંમતિ આપેલા સત્રોમાંથી છે.,Judge demo page,,draft,,2aa65742
+personal.setupTitle,Who is in your life?,તમારા જીવનમાં કોણ કોણ છે?,Lessons with your people (app text),,draft,,c9e26165
+personal.setupBody,"Tell me a few names, like a grandchild or a neighbour. I'll explain banking with them in the story, so it feels familiar.","થોડાં નામ કહો, જેમ કે પૌત્ર કે પાડોશી. હું વાર્તામાં એમના નામથી બેંકિંગ સમજાવીશ, જેથી વાત જાણીતી લાગે.",Lessons with your people (app text),,draft,,bdf077c0
+personal.setupPrivacy,"Names stay only on this phone. They are never sent anywhere, and never read aloud.","નામ ફક્ત આ ફોનમાં જ રહે છે. ક્યાંય મોકલાતાં નથી, અને મોટેથી વંચાતાં નથી.",Lessons with your people (app text),,draft,,30d60cad
+personal.nameLabel,Name,નામ,Lessons with your people (app text),,draft,,ec2c6067
+personal.namePlaceholder,e.g. Raju,દા.ત. રાજુ,Lessons with your people (app text),,draft,,73266276
+personal.relationLabel,Who is this?,એ તમારા કોણ છે?,Lessons with your people (app text),,draft,,8df59a2a
+personal.relations.grandson,Grandson,પૌત્ર,Lessons with your people (app text),,draft,,9a3e9fd0
+personal.relations.granddaughter,Granddaughter,પૌત્રી,Lessons with your people (app text),,draft,,c39ced4e
+personal.relations.son,Son,દીકરો,Lessons with your people (app text),,draft,,670cf6e7
+personal.relations.daughter,Daughter,દીકરી,Lessons with your people (app text),,draft,,5cfb9e08
+personal.relations.husband,Husband,પતિ,Lessons with your people (app text),,draft,,78abf362
+personal.relations.wife,Wife,પત્ની,Lessons with your people (app text),,draft,,246607f0
+personal.relations.friend,Friend,મિત્ર,Lessons with your people (app text),,draft,,0f022baf
+personal.relations.neighbour,Neighbour,પાડોશી,Lessons with your people (app text),,draft,,0bbe7239
+personal.add,Add,ઉમેરો,Lessons with your people (app text),,draft,,96edb430
+personal.addAnother,Add one more,એક વધુ ઉમેરો,Lessons with your people (app text),,draft,,99b63a59
+personal.done,Done,થઈ ગયું,Lessons with your people (app text),,draft,,3c0ad7ff
+personal.remove,Remove,કાઢી નાખો,Lessons with your people (app text),,draft,,5bb2f623
+personal.edit,Change,બદલો,Lessons with your people (app text),,draft,,ee40bcaa
+personal.later,Not now,હમણાં નહીં,Lessons with your people (app text),,draft,,525d4bea
+personal.peopleTitle,Your people,તમારા લોકો,Lessons with your people (app text),,draft,,17768580
+personal.withPerson,With {1},{1} સાથે સમજો,Lessons with your people (app text) · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,b35804b9
+personal.withSomeone,With someone you know,કોઈ જાણીતા સાથે સમજો,Lessons with your people (app text),,draft,,d8304ea1
+personal.addPeopleCta,"Add your family, and I'll explain with them","પરિવારનાં નામ ઉમેરો, હું એમની સાથે સમજાવીશ",Lessons with your people (app text),,draft,,59fb22fe
+personal.gameTitle,Quick game: true or false?,નાની રમત: સાચું કે ખોટું?,Lessons with your people (app text),,draft,,6aea3868
+personal.gameHint,Tap your answer. There is no score to lose.,તમારો જવાબ દબાવો. અહીં કોઈ માર્ક કપાતા નથી.,Lessons with your people (app text),,draft,,e1ec1887
+personal.trueBtn,True,સાચું,Lessons with your people (app text),,draft,,5cfbbb38
+personal.falseBtn,False,ખોટું,Lessons with your people (app text),,draft,,2f077f5a
+personal.right,"Yes, that's right!","હા, બરાબર!",Lessons with your people (app text),,draft,,bb560435
+personal.notQuite,Not quite.,થોડું ચૂકી ગયા.,Lessons with your people (app text),,draft,,7f26de5a
+personal.itIsTrue,This one is true.,આ વાત સાચી છે.,Lessons with your people (app text),,draft,,673ef418
+personal.itIsFalse,This one is false.,આ વાત ખોટી છે.,Lessons with your people (app text),,draft,,d486b112
+personal.gameDone,{1} of {2} right. Well done for trying them all.,"{2}માંથી {1} સાચા. બધા પ્રયત્ન કર્યા, શાબાશ!",Lessons with your people (app text) · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,e400954f
+personal.guideSays,Samjho says,સમજો કહે છે,Lessons with your people (app text),,draft,,62620aef
+personal.privacyPeopleTitle,Names of your family and friends,તમારા પરિવાર અને મિત્રોનાં નામ,Lessons with your people (app text),,draft,,b36c2d1e
+personal.privacyPeople,"If you add names for lessons, they are kept only in this phone's browser. They are not sent to the AI or to any server, and the Listen button reads the story without the name. Deleting all data on the settings page removes them.","પાઠ માટે તમે જે નામ ઉમેરો, તે ફક્ત આ ફોનના બ્રાઉઝરમાં જ રહે છે. એ AI કે કોઈ સર્વરને મોકલાતાં નથી, અને સાંભળો બટન વાર્તા નામ વગર વાંચે છે. સેટિંગ્સમાં બધો ડેટા કાઢી નાખવાથી એ પણ નીકળી જાય છે.",Lessons with your people (app text),,draft,,b37f0c68
+personal.story.otp,"When you pay for something yourself, the bank sends a one-time code to make sure it is really you. If anyone calls and asks for that code, even if they say {name} sent them, say no. Call {who} yourself, then your bank.","તમે જાતે પેમેન્ટ કરો ત્યારે બેંક એક વખતનો કોડ મોકલે છે, જેથી ખાતરી થાય કે એ તમે જ છો. કોઈ ફોન કરીને એ કોડ માંગે, ભલે કહે કે {name}એ મોકલ્યા છે, તો ના પાડો. જાતે {name}ને અને પછી બેંકને ફોન કરો.",Lesson stories told with a family member's name (needs banking review),,draft,,d857d095
+personal.story.upi-pin,"Your UPI PIN is like the key to your cupboard. When {who} sends you money, you don't type any PIN to receive it. You only type it when you are paying.","તમારો UPI PIN તમારા કબાટની ચાવી જેવો છે. {who} તમને પૈસા મોકલે, તો લેવા માટે કોઈ PIN નાખવાનો હોતો નથી. PIN ફક્ત પૈસા આપતી વખતે જ નખાય.",Lesson stories told with a family member's name (needs banking review),,draft,,cf0ca006
+personal.story.kyc,"KYC is the bank checking that you are really you, the way {name} knows your voice on the phone. Do it only at your branch or in the bank's own app, never through a link someone sends.","KYC એટલે બેંક ખાતરી કરે કે તમે જ તમે છો, જેમ {name} ફોન પર તમારો અવાજ ઓળખી લે. KYC ફક્ત શાખામાં કે બેંકની સાચી એપમાં કરો, કોઈએ મોકલેલી લિંકથી ક્યારેય નહીં.",Lesson stories told with a family member's name (needs banking review),,draft,,ca6ed351
+personal.story.cvv,The 3 numbers on the back of your card are like the code to your front-door lock. Never tell them to a caller. Even {name} never needs them from you.,કાર્ડની પાછળના 3 આંકડા ઘરના તાળાના કોડ જેવા છે. ફોન કરનારને એ ક્યારેય ન કહો. {name}ને પણ એની જરૂર નથી.,Lesson stories told with a family member's name (needs banking review),,draft,,48377faf
+personal.story.account-blocked,"If a caller says your account will be blocked tonight, stop. Put the phone down and call your bank on the number in your passbook. Ask {name} to sit with you if you like.","કોઈ ફોન પર કહે કે આજે રાત્રે તમારું ખાતું બ્લોક થશે, તો રોકાઓ. ફોન મૂકી દો અને પાસબુક પરના નંબર પર બેંકને જાતે ફોન કરો. ગમે તો {name}ને સાથે બેસાડો.",Lesson stories told with a family member's name (needs banking review),,draft,,56d57eba
+personal.story.upi-collect,"When {who} sends you money, it simply arrives. A request that asks you to approve and type your PIN takes money out of your account.","{who} તમને પૈસા મોકલે, તો પૈસા સીધા આવી જાય છે. જે વિનંતી ""મંજૂર કરો"" અને PIN નાખવાનું કહે, તે તમારા ખાતામાંથી પૈસા લઈ જાય છે.",Lesson stories told with a family member's name (needs banking review),,draft,,340dc979
+personal.story.qr-scam,"Scanning a QR code is for paying. If someone says ""scan this and you will get money"", it is a trick. When {name} sends you money, you never scan anything.","QR કોડ સ્કેન કરવો એટલે પૈસા આપવા. કોઈ કહે કે ""આ સ્કેન કરો, પૈસા મળશે"", તો તે છેતરપિંડી છે. {name} પૈસા મોકલે ત્યારે તમારે કંઈ સ્કેન કરવાનું હોતું નથી.",Lesson stories told with a family member's name (needs banking review),,draft,,855ba328
+personal.story.screen-share,"A screen-sharing app lets someone see your whole phone, like a stranger reading over your shoulder. If you need help, ask {name} to help in person. Never install an app because a caller asked.","સ્ક્રીન શેર એપથી સામેવાળો તમારો આખો ફોન જોઈ શકે, જાણે કોઈ અજાણ્યું તમારા ખભા પરથી વાંચતું હોય. મદદ જોઈએ તો {name}ને રૂબરૂ બોલાવો. ફોન કરનારના કહેવાથી કોઈ એપ ન નાખો.",Lesson stories told with a family member's name (needs banking review),,draft,,5c50f996
+personal.story.fake-loan-app,"A real loan never asks for a fee first. If an app asks for money, or for all your photos and contacts, show it to {name} before you do anything.","સાચી લોનમાં પહેલાં ફી ભરવાની હોતી નથી. કોઈ એપ પહેલાં પૈસા, કે તમારા બધા ફોટા અને નંબર માંગે, તો કંઈ કરતાં પહેલાં {name}ને બતાવો.",Lesson stories told with a family member's name (needs banking review),,draft,,2e4c4662
+personal.story.sim-swap,"If your phone suddenly loses signal and it does not come back, call your mobile company and your bank quickly. Borrow a phone from {name} if you need to.","ફોનનું નેટવર્ક અચાનક જતું રહે અને પાછું ન આવે, તો તરત મોબાઇલ કંપની અને બેંકને ફોન કરો. જરૂર પડે તો {name}નો ફોન લઈને કરો.",Lesson stories told with a family member's name (needs banking review),,draft,,d355df0f
+personal.story.fake-customer-care,A number found on Google can be fake. Take your bank's number from your card or passbook. Ask {name} to help you save the real number in your phone today.,Google પર મળેલો નંબર ખોટો હોઈ શકે. બેંકનો નંબર કાર્ડ કે પાસબુક પરથી જ લો. આજે જ {name}ની મદદથી સાચો નંબર ફોનમાં સાચવી લો.,Lesson stories told with a family member's name (needs banking review),,draft,,164e9bd4
+personal.story.digital-arrest,"Real police never arrest anyone on a video call or ask for money to ""close a case"". If you get a call like this, hang up and tell {name} straight away. Scammers say ""tell no one"" for a reason.","સાચી પોલીસ વીડિયો કૉલ પર કોઈની ધરપકડ કરતી નથી, કે ""કેસ બંધ કરવા"" પૈસા માંગતી નથી. આવો ફોન આવે તો ફોન મૂકી દો અને તરત {name}ને કહો. છેતરનારા એટલે જ કહે છે કે કોઈને ન કહેતા.",Lesson stories told with a family member's name (needs banking review),,draft,,950daf71
+personal.story.fake-kyc-link,"If a message says ""update your KYC or your account closes"", don't open the link. Show the message to {name}, or go to your branch.","મેસેજ આવે કે ""KYC કરો નહીં તો ખાતું બંધ થશે"", તો લિંક ન ખોલો. એ મેસેજ {name}ને બતાવો, કે શાખામાં જાઓ.",Lesson stories told with a family member's name (needs banking review),,draft,,d875ee2d
 elder.close,Close,બંધ કરો,"Comfort controls, menu, Where am I? (core path)",,draft,,74d2f69e
 elder.familyWord,family,પરિવાર,"Comfort controls, menu, Where am I? (core path)",,draft,,85d54b8f
 elder.menu,Menu,મેનુ,"Comfort controls, menu, Where am I? (core path)",,draft,,01c37385

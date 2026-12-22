@@ -5,10 +5,16 @@
 // and get help now (RUKO steps or 1930). Learning sits below: the Today card,
 // lessons, family and kind progress (a tulsi plant, never a streak).
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Camera, ChevronRight, HeartHandshake, LifeBuoy, MessageSquareText, Mic, Phone, ShieldAlert } from "lucide-react";
+import { ChevronRight, HeartHandshake, LifeBuoy, Mic, Phone } from "lucide-react";
 import { getScanStrings } from "@/i18n/scan";
+import { getPersonalStrings } from "@/i18n/personal";
+import { usePeople } from "@/lib/usePeople";
+import { SamjhoGuide } from "../guide/SamjhoGuide";
+import { CheckArt, LearnArt } from "../guide/TileArt";
+import { PeopleSetup } from "../lesson/PeopleSetup";
+import { PersonAvatar } from "../lesson/PersonAvatar";
 import { useSettings } from "../SettingsProvider";
 import { useLearning } from "../LearningProvider";
 import { useCompanion } from "../CompanionProvider";
@@ -133,35 +139,40 @@ function ReturningHome() {
   useSpokenHello(hello, settings.language, voiceMode === "live" && loaded && companion.onboarded);
   return (
     <>
-      <Greeting lede={t.homeLede} />
+      {/* Samjho greets you like a friend: its face and a speech bubble. */}
+      <section className="hx-hero">
+        <SamjhoGuide size={92} mood="happy" className="hx-hero__guide" />
+        <div className="hx-bubble"><Greeting lede={t.homeLede} /></div>
+      </section>
       <WelcomeBack />
       <FamilyNoteCard />
       {/* Phone: the three jobs first (ask, check, get help), then learning.
           Desktop: the jobs on the left, learning on the right. */}
       <div className="home-layout">
         <section className="home-jobs" aria-label={t.appName}>
-          {/* 1. Ask: Samjho is voice-first, so the mic is the biggest thing to tap. */}
-          <Link href="/talk" className="home-mic" aria-describedby="home-mic-hint" data-testid="home-mic">
-            <span className="home-mic__button"><Mic size={44} aria-hidden="true" /></span>
-            <span className="home-mic__text">
-              <span className="home-mic__label">{t.talkCta}</span>
-              <span id="home-mic-hint" className="home-mic__hint">{t.talkHint}</span>
+          {/* 1. Ask: Samjho is voice-first, so the mic is the biggest, sunniest thing to tap. */}
+          <Link href="/talk" className="hx-talk" aria-describedby="home-mic-hint" data-testid="home-mic">
+            <span className="hx-talk__mic"><Mic size={40} aria-hidden="true" /></span>
+            <span className="hx-talk__text">
+              <span className="hx-talk__label">{t.talkCta}</span>
+              <span id="home-mic-hint" className="hx-talk__hint">{t.talkHint}</span>
             </span>
+            <span className="hx-talk__waves" aria-hidden="true"><i /><i /><i /><i /></span>
           </Link>
 
-          {/* 2. Check a call, a message or a screenshot. */}
-          <Link href="/check" className="home-safety entry--safety" data-testid="home-safety">
-            <span className="home-safety__icon"><ShieldAlert size={28} aria-hidden="true" /></span>
-            <span className="home-safety__body">
-              <span className="home-safety__label">{t.checkShort}</span>
-              <span className="home-safety__hint">{t.checkShortHint}</span>
-              <span className="home-safety__chips">
-                <span className="home-safety__chip"><MessageSquareText size={16} aria-hidden="true" /> {t.homeCheckPaste}</span>
-                {canReadPictures && <span className="home-safety__chip"><Camera size={16} aria-hidden="true" /> {getScanStrings(settings.language).cardTitle}</span>}
-              </span>
-            </span>
-            <ChevronRight size={24} aria-hidden="true" className="home-safety__chev" />
-          </Link>
+          <div className="hx-tiles">
+            {/* 2. Check a call, a message or a screenshot. */}
+            <Link href="/check" className="hx-tile hx-tile--check" data-testid="home-safety">
+              <CheckArt className="hx-tile__art" />
+              <span className="hx-tile__label">{t.checkShort}</span>
+              <span className="hx-tile__hint">{canReadPictures ? `${t.homeCheckPaste} · ${getScanStrings(settings.language).cardTitle}` : t.homeCheckPaste}</span>
+            </Link>
+            <Link href="/learn" className="hx-tile hx-tile--learn" data-testid="home-learn">
+              <LearnArt className="hx-tile__art" />
+              <span className="hx-tile__label">{t.learn}</span>
+              <span className="hx-tile__hint">{t.learnShortHint}</span>
+            </Link>
+          </div>
 
           {/* 3. Already in trouble: the steps, or call 1930 straight away. */}
           <div className="home-help" data-testid="home-help">
@@ -180,19 +191,16 @@ function ReturningHome() {
 
         <section className="home-learning" aria-labelledby="home-learning-title">
           <h2 id="home-learning-title" className="home-section-title">{t.homeLearnTitle}</h2>
+          <HomePeople />
           <TodayCard />
-          <nav className="entry-row entry-row--two" aria-label={t.homeLearnTitle}>
-            <Link href="/learn" className="entry">
-              <span className="entry__icon"><BookOpen size={24} aria-hidden="true" /></span>
-              <span className="entry__label">{t.learn}</span>
-              <span className="entry__hint">{t.learnShortHint}</span>
-            </Link>
-            <Link href="/family" className="entry">
-              <span className="entry__icon"><HeartHandshake size={24} aria-hidden="true" /></span>
+          <Link href="/family" className="hx-family">
+            <span className="entry__icon"><HeartHandshake size={24} aria-hidden="true" /></span>
+            <span className="hx-family__text">
               <span className="entry__label">{t.family}</span>
               <span className="entry__hint">{t.familyShortHint}</span>
-            </Link>
-          </nav>
+            </span>
+            <ChevronRight size={22} aria-hidden="true" />
+          </Link>
           <div className="home-plant"><TulsiProgress /></div>
         </section>
       </div>
@@ -208,5 +216,26 @@ function ReturningHome() {
         <Link href="/about">{c.aboutTitle}</Link>
       </p>
     </>
+  );
+}
+
+/** "Your people" on Home: their initials, or a friendly invitation to add them. */
+function HomePeople() {
+  const { settings } = useSettings();
+  const p = getPersonalStrings(settings.language);
+  const [people] = usePeople();
+  const [open, setOpen] = useState(false);
+  if (open) return <PeopleSetup compact onDone={() => setOpen(false)} />;
+  return (
+    <button type="button" className="hx-people" onClick={() => setOpen(true)} data-testid="home-people">
+      <span className="hx-people__faces" aria-hidden="true">
+        {people.length ? people.map((person, i) => <PersonAvatar key={`${person.name}-${i}`} person={person} index={i} size="md" />) : <><PersonAvatar person={null} index={0} /><PersonAvatar person={null} index={1} /></>}
+      </span>
+      <span className="hx-people__text">
+        <span className="entry__label">{p.peopleTitle}</span>
+        <span className="entry__hint">{people.length ? people.map((x) => x.name).join(", ") : p.addPeopleCta}</span>
+      </span>
+      <ChevronRight size={22} aria-hidden="true" />
+    </button>
   );
 }

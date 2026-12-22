@@ -70,7 +70,7 @@ export function LearnScreen() {
         const items = visibleConcepts(lang).filter((c) => (g.ids ? g.ids.includes(c.id) : !BASICS.includes(c.id)));
         if (!items.length) return null;
         return (
-          <section key={g.id} className="concept-group" aria-labelledby={`group-${g.id}`}>
+          <section key={g.id} className={`concept-group concept-group--${g.id}`} aria-labelledby={`group-${g.id}`}>
             <h2 id={`group-${g.id}`} className="home-section-title">{g.title}</h2>
             <ul className="concept-grid">
               {items.map((c) => {

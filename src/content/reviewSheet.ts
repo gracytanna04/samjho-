@@ -20,6 +20,8 @@ import { COMPANION_GU_DRAFT, COMPANION_STRINGS } from "@/i18n/companion";
 import { BACKUP_GU_DRAFT, getBackupStrings } from "@/i18n/backup";
 import { METRICS_GU_DRAFT, METRICS_STRINGS } from "@/i18n/metrics";
 import { DEMO_GU_DRAFT, DEMO_STRINGS } from "@/i18n/demo";
+import { PERSONAL_STRINGS_GU_DRAFT, getPersonalStrings } from "@/i18n/personal";
+import { personalForReview } from "./personal";
 import { FOLLOWUP_GU_DRAFT, FOLLOWUP_STRINGS } from "@/i18n/followups";
 import { SCAN_GU_DRAFT, SCAN_STRINGS } from "@/i18n/scan";
 import { ELDER_GU_DRAFT, ELDER_STRINGS } from "@/i18n/elder";
@@ -77,6 +79,8 @@ export const STRING_FILES: { prefix: string; label: string; gu: unknown; en: unk
   { prefix: "backup", label: "Backup and family summary", gu: BACKUP_GU_DRAFT, en: getBackupStrings("en") },
   { prefix: "metrics", label: "My learning page", gu: METRICS_GU_DRAFT, en: METRICS_STRINGS.en },
   { prefix: "demo", label: "Judge demo page", gu: DEMO_GU_DRAFT, en: DEMO_STRINGS.en },
+  { prefix: "personal", label: "Lessons with your people (app text)", gu: PERSONAL_STRINGS_GU_DRAFT, en: getPersonalStrings("en") },
+  { prefix: "personal.story", label: "Lesson stories told with a family member's name (needs banking review)", gu: personalForReview("gu"), en: personalForReview("en") },
   { prefix: "elder", label: "Comfort controls, menu, Where am I? (core path)", gu: ELDER_GU_DRAFT, en: ELDER_STRINGS.en },
 ];
 

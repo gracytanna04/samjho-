@@ -45,6 +45,7 @@ import { answerInsteadOfCheck, type Turn } from "@/engine/conversation";
 import { SideAnswer } from "../SideAnswer";
 import { FamilyAlert } from "../check/FamilyAlert";
 import { QuickFeedback } from "../check/QuickFeedback";
+import { CheckArt } from "../guide/TileArt";
 
 const stt = new HttpSpeechInput();
 const MIN_AUDIO_BYTES = 1024;
@@ -498,7 +499,7 @@ export function CheckScreen() {
       <section className={styles.panel} aria-labelledby="check-title">
         <div className={styles.panelHead}>
           <span className={styles.panelIcon}>
-            <ShieldAlert size={28} aria-hidden="true" />
+            <CheckArt className={styles.panelArt} />
           </span>
           <div className={styles.panelTitle}>
             <h1 id="check-title">{s.title}</h1>
