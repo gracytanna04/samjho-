@@ -220,7 +220,7 @@ For the real voice, put `SARVAM_API_KEY=...` in `.env.local` (never commit it) a
   of the Gujarati text, and structured testing with people who have low financial literacy. Kits for all three are ready:
   [REAL_VOICE_15MIN](docs/REAL_VOICE_15MIN.md) · [CORE_REVIEW.csv](docs/CORE_REVIEW.csv) (60 core lines) · [USER_TEST_KIT](docs/USER_TEST_KIT.md)
   (guided `?study=1` session with spoken consent and a 5-face survey) · [WHO_TO_ASK](docs/WHO_TO_ASK.md).
-- What users changed: [docs/CHANGED_BECAUSE_OF_USERS.md](docs/CHANGED_BECAUSE_OF_USERS.md) (empty until the first structured session)
+- What users changed: [docs/CHANGED_BECAUSE_OF_USERS.md](docs/CHANGED_BECAUSE_OF_USERS.md) (empty until the first structured session).
 - Informal first test: 5 people tried Samjho and 3 struggled with the terms it used. In progress: explanations that get simpler when
   someone keeps asking the same question.
 - UI checks: [HEURISTIC_REVIEW](docs/HEURISTIC_REVIEW.md) · Lighthouse mobile Accessibility 100 and Performance 91–96 on 5 core screens

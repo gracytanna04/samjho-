@@ -27,7 +27,7 @@ export type DemoStrings = {
 
 const gu: DemoStrings = {
   title: "સમજો 3 મિનિટમાં અજમાવો",
-  sub: "ગુજરાતીમાં બોલતો બેંકિંગ અને છેતરપિંડી-સલામતીનો સાથી, વડીલો માટે.",
+  sub: "ગુજરાતીમાં બોલતો બેંકિંગ અને છેતરપિંડી-સલામતીનો સાથી, જેમને નાણાકીય બાબતોની ઓછી જાણકારી હોય તેમના માટે.",
   scan: "તમારા ફોનથી સ્કેન કરો",
   paths: [
     { id: "learn", title: "OTP સલામતી શીખો", goal: "એક મિનિટનો પાઠ સાંભળો, પછી તમારા શબ્દોમાં સમજાવો.", time: "≈ 1 મિનિટ", href: "/talk?learn=otp" },
@@ -39,9 +39,9 @@ const gu: DemoStrings = {
   hearDemo: "ડેમો મોડ: અવાજ બંધ છે.",
   langTitle: "ભાષા",
   langStatus: (r, n) => `${r ? "ગુજરાતી મૂળ ભાષીઓએ તપાસેલું" : "ગુજરાતી પહેલું (મૂળ ભાષીની તપાસ ચાલુ છે)"}${n ? `; બીજી ${n} ભાષાઓ પ્રિવ્યૂમાં (મશીન અનુવાદ)` : ""}.`,
-  evidenceTitle: "વડીલો સાથેની ચકાસણી",
-  evidencePending: (date) => (date ? `હજી વડીલો સાથે ચકાસણી થઈ નથી. ${date} સુધીમાં કરવાનું આયોજન છે.` : "હજી વડીલો સાથે ચકાસણી થઈ નથી. 20 મિનિટની ચકાસણીની સ્ક્રિપ્ટ તૈયાર છે."),
-  evidenceSome: (n) => `${n} વડીલો સાથે ચકાસણી (સંમતિ સાથે)`,
+  evidenceTitle: "લોકો સાથેની ચકાસણી",
+  evidencePending: (date) => (date ? `હજી ઔપચારિક ચકાસણી થઈ નથી. ${date} સુધીમાં કરવાનું આયોજન છે.` : "હજી ઔપચારિક ચકાસણી થઈ નથી. 20 મિનિટની ચકાસણીની સ્ક્રિપ્ટ તૈયાર છે."),
+  evidenceSome: (n) => `${n} લોકો સાથે ચકાસણી (સંમતિ સાથે)`,
   taskSuccess: "મદદ વગર કામ પૂરું કર્યું",
   sus: "આરામ સ્કોર (5 સ્માઇલી પ્રશ્નો, 100 માંથી)",
   smallSample: "નાનો નમૂનો",
@@ -53,7 +53,7 @@ const gu: DemoStrings = {
 
 const en: DemoStrings = {
   title: "Try Samjho in 3 minutes",
-  sub: "A Gujarati-speaking companion for banking and scam safety, made for elders.",
+  sub: "A Gujarati-speaking companion for banking and scam safety, made for people with low financial literacy.",
   scan: "Scan with your phone",
   paths: [
     { id: "learn", title: "Learn OTP safety", goal: "Hear a one-minute lesson, then explain it back in your own words.", time: "≈ 1 min", href: "/talk?learn=otp" },
@@ -65,9 +65,9 @@ const en: DemoStrings = {
   hearDemo: "Demo mode: voice is off.",
   langTitle: "Language",
   langStatus: (r, n) => `${r ? "Gujarati reviewed by native speakers" : "Gujarati first (native-speaker review in progress)"}${n ? `; ${n} more languages in preview (machine translated)` : ""}.`,
-  evidenceTitle: "Testing with elders",
-  evidencePending: (date) => (date ? `Not tested with elders yet. Planned by ${date}.` : "Not tested with elders yet. The 20-minute study script is ready to run."),
-  evidenceSome: (n) => `Tested with ${n} elders (with consent)`,
+  evidenceTitle: "Testing with people",
+  evidencePending: (date) => (date ? `No formal user study yet. Planned by ${date}.` : "No formal user study yet. The 20-minute study script is ready to run."),
+  evidenceSome: (n) => `Tested with ${n} people (with consent)`,
   taskSuccess: "Finished tasks without help",
   sus: "Comfort score (5 smiley questions, out of 100)",
   smallSample: "small sample",

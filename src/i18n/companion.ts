@@ -173,7 +173,7 @@ const gu: CompanionStrings = {
   aboutMakerPlaceholder: "બનાવનારનું નામ અને ફોટો અહીં આવશે (હજી ઉમેરવાનું બાકી).",
   aboutWhy: "શા માટે",
   aboutWhyBody:
-    "ઘણા વડીલો અને પહેલી વાર ડિજિટલ બેંકિંગ વાપરનારાને અંગ્રેજી શબ્દો અને ઉતાવળ કરાવતા ફોનથી ડર લાગે છે. સમજો તમારી ભાષામાં, ધીરજથી સમજાવે છે.",
+    "નાણાકીય બાબતોની ઓછી જાણકારી ધરાવતા અને પહેલી વાર ડિજિટલ બેંકિંગ વાપરનારા ઘણા લોકોને અંગ્રેજી શબ્દો અને ઉતાવળ કરાવતા ફોનથી ડર લાગે છે. સમજો તમારી ભાષામાં, ધીરજથી સમજાવે છે.",
   aboutCan: "સમજો શું કરી શકે",
   aboutCanList: [
     "OTP, UPI PIN, KYC જેવા શબ્દો સાદી ભાષામાં સમજાવે.",
@@ -316,7 +316,7 @@ const en: CompanionStrings = {
   aboutMakerPlaceholder: "The maker's name and photo go here (not added yet).",
   aboutWhy: "Why",
   aboutWhyBody:
-    "Many elders and first-time digital banking users are put off by English jargon and by callers who rush them. Samjho explains patiently, in your own language.",
+    "Many people with low financial literacy, and first-time digital banking users, are put off by English jargon and by callers who rush them. Samjho explains patiently, in your own language.",
   aboutCan: "What Samjho can do",
   aboutCanList: [
     "Explain words like OTP, UPI PIN and KYC in plain language.",

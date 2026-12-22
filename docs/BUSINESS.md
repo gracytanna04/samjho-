@@ -2,7 +2,7 @@
 
 ## Who pays
 
-Elders will not pay for a safety app, and should not have to. The people who benefit from fewer frauds and better-informed customers can:
+People with low financial literacy will not pay for a safety app, and should not have to. The people who benefit from fewer frauds and better-informed customers can:
 
 | Partner | Why they care | What they get |
 | --- | --- | --- |

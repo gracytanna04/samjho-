@@ -35,7 +35,7 @@ Every claim in the README, docs and app copy that the repository could not prove
 | Lighthouse mobile Accessibility 100, Performance 91–96 on 5 core screens (local build, simulated phone) | README | `docs/PERFORMANCE.md` (already says local build and simulated phone) |
 | "Tested" rows in PROJECT_STATUS | PROJECT_STATUS.md | the file defines "Tested" as automated tests or scripted journeys actually run, and marks fake-Sarvam runs as such |
 | "One-row header ≤ 56 px" | PROJECT_STATUS.md | re-measured 30 Nov (see above) |
-| "Not yet done, and not claimed: real Sarvam run, native and banking review, real elders" | README Status | still true: `src/config/live-status.json`, `docs/USER_TEST_RESULTS.md` (0 sessions) |
+| "Not yet done, and not claimed: real Sarvam run, native and banking review, structured user testing" | README Status | still true: `src/config/live-status.json`, `docs/USER_TEST_RESULTS.md` (0 sessions) |
 | Language probe / LIVE_VOICE_TEST instructions that say "must say Live voice" | docs | instructions for a future real run, not a claim that it happened |
 | 1930 and cybercrime.gov.in as the reporting routes | app, docs | `src/content/sources.ts` (official sources) |
 

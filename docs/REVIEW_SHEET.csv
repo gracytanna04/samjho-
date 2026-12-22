@@ -665,7 +665,7 @@ companion.aboutWho,Who built it,કોણે બનાવ્યું,Daily comp
 companion.aboutWhoBody,"Samjho is built as a small, independent project. It does not belong to any bank or government body.","સમજો એક નાના, સ્વતંત્ર પ્રોજેક્ટ તરીકે બનાવવામાં આવ્યું છે. તે કોઈ બેંક કે સરકારી સંસ્થાનું નથી.",Daily companion,,draft,,2b294423
 companion.aboutMakerPlaceholder,The maker's name and photo go here (not added yet).,બનાવનારનું નામ અને ફોટો અહીં આવશે (હજી ઉમેરવાનું બાકી).,Daily companion,,draft,,30f5cb46
 companion.aboutWhy,Why,શા માટે,Daily companion,,draft,,4e4e025b
-companion.aboutWhyBody,"Many elders and first-time digital banking users are put off by English jargon and by callers who rush them. Samjho explains patiently, in your own language.","ઘણા વડીલો અને પહેલી વાર ડિજિટલ બેંકિંગ વાપરનારાને અંગ્રેજી શબ્દો અને ઉતાવળ કરાવતા ફોનથી ડર લાગે છે. સમજો તમારી ભાષામાં, ધીરજથી સમજાવે છે.",Daily companion,,draft,,3383d5f6
+companion.aboutWhyBody,"Many people with low financial literacy, and first-time digital banking users, are put off by English jargon and by callers who rush them. Samjho explains patiently, in your own language.","નાણાકીય બાબતોની ઓછી જાણકારી ધરાવતા અને પહેલી વાર ડિજિટલ બેંકિંગ વાપરનારા ઘણા લોકોને અંગ્રેજી શબ્દો અને ઉતાવળ કરાવતા ફોનથી ડર લાગે છે. સમજો તમારી ભાષામાં, ધીરજથી સમજાવે છે.",Daily companion,,draft,,9fdf63f2
 companion.aboutCan,What Samjho can do,સમજો શું કરી શકે,Daily companion,,draft,,250126b8
 companion.aboutCanList.0,"Explain words like OTP, UPI PIN and KYC in plain language.","OTP, UPI PIN, KYC જેવા શબ્દો સાદી ભાષામાં સમજાવે.",Daily companion,,draft,,33705614
 companion.aboutCanList.1,"Look at a call or message you describe, explain the risk and give safe steps.",તમે કહો તે ફોન કે સંદેશાનું જોખમ સમજાવે અને સલામત પગલાં કહે.,Daily companion,,draft,,85ce5d69
@@ -1317,7 +1317,7 @@ metrics.notYet,Not yet,હજી નથી,My learning page,,draft,,d9b71429
 metrics.privacy,These numbers stay on this phone only. They are never sent anywhere. You can delete everything in Settings.,આ આંકડા ફક્ત આ ફોનમાં છે. કોઈને મોકલાતા નથી. સેટિંગ્સમાંથી બધું ભૂંસી શકો છો.,My learning page,,draft,,79158707
 metrics.link,My learning,મારું શીખવું,My learning page,,draft,,aecaff0e
 demo.title,Try Samjho in 3 minutes,સમજો 3 મિનિટમાં અજમાવો,Judge demo page,,draft,,3e125403
-demo.sub,"A Gujarati-speaking companion for banking and scam safety, made for elders.","ગુજરાતીમાં બોલતો બેંકિંગ અને છેતરપિંડી-સલામતીનો સાથી, વડીલો માટે.",Judge demo page,,draft,,ab3f1a3f
+demo.sub,"A Gujarati-speaking companion for banking and scam safety, made for people with low financial literacy.","ગુજરાતીમાં બોલતો બેંકિંગ અને છેતરપિંડી-સલામતીનો સાથી, જેમને નાણાકીય બાબતોની ઓછી જાણકારી હોય તેમના માટે.",Judge demo page,,draft,,42eb9358
 demo.scan,Scan with your phone,તમારા ફોનથી સ્કેન કરો,Judge demo page,,draft,,0378eaa7
 demo.paths.0.id,learn,learn,Judge demo page,,draft,,7f697715
 demo.paths.0.title,Learn OTP safety,OTP સલામતી શીખો,Judge demo page,,draft,,d7de8887
@@ -1339,9 +1339,9 @@ demo.hearGujaratiLine,"નમસ્તે. હું સમજો છું. ત
 demo.hearDemo,Demo mode: voice is off.,ડેમો મોડ: અવાજ બંધ છે.,Judge demo page,,draft,,d1fc9675
 demo.langTitle,Language,ભાષા,Judge demo page,,draft,,92cacf4f
 demo.langStatus,Gujarati reviewed by native speakers; {2} more languages in preview (machine translated).,ગુજરાતી મૂળ ભાષીઓએ તપાસેલું; બીજી {2} ભાષાઓ પ્રિવ્યૂમાં (મશીન અનુવાદ).,Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,23cbaf55
-demo.evidenceTitle,Testing with elders,વડીલો સાથેની ચકાસણી,Judge demo page,,draft,,c797283c
-demo.evidencePending,Not tested with elders yet. Planned by {1}.,હજી વડીલો સાથે ચકાસણી થઈ નથી. {1} સુધીમાં કરવાનું આયોજન છે.,Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,7e8a0571
-demo.evidenceSome,Tested with {1} elders (with consent),{1} વડીલો સાથે ચકાસણી (સંમતિ સાથે),Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,648e54eb
+demo.evidenceTitle,Testing with people,લોકો સાથેની ચકાસણી,Judge demo page,,draft,,72a186ac
+demo.evidencePending,No formal user study yet. Planned by {1}.,હજી ઔપચારિક ચકાસણી થઈ નથી. {1} સુધીમાં કરવાનું આયોજન છે.,Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,dc86260c
+demo.evidenceSome,Tested with {1} people (with consent),{1} લોકો સાથે ચકાસણી (સંમતિ સાથે),Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,10709707
 demo.taskSuccess,Finished tasks without help,મદદ વગર કામ પૂરું કર્યું,Judge demo page,,draft,,25b32805
 demo.sus,"Comfort score (5 smiley questions, out of 100)","આરામ સ્કોર (5 સ્માઇલી પ્રશ્નો, 100 માંથી)",Judge demo page,,draft,,9e564f0b
 demo.smallSample,small sample,નાનો નમૂનો,Judge demo page,,draft,,ffc3d459

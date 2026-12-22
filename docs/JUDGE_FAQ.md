@@ -28,7 +28,7 @@ reads the language signs them off. See
 [LANGUAGE_REPORT.md](LANGUAGE_REPORT.md) (currently "not run yet": it needs a real key).
 
 **How do you know it helps?**
-We don't yet, and we don't claim it. A study kit for 5–8 Gujarati-speaking elders is ready ([USER_TEST_KIT.md](USER_TEST_KIT.md)):
+We don't yet, and we don't claim it. In an informal first test with 5 people, 3 struggled with the terms. A formal study kit is ready ([USER_TEST_KIT.md](USER_TEST_KIT.md)):
 a voice lesson, a teach-back, a suspicious-call check and a day-3 recall, measured on the device without recording voices or names.
 Results go in [USER_TEST_RESULTS.md](USER_TEST_RESULTS.md) with the sample size and "not statistically significant" where it applies.
 The /demo page shows evidence only from those consented sessions.
