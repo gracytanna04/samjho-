@@ -26,6 +26,10 @@ import type { Verdict as CheckVerdict } from "./hybrid";
 import { withName } from "@/lib/withName";
 import { asksToBlockCard, asksWhereToReport } from "./sideQuestion";
 import { COMMAND_PHRASE, type UnderstandingHint } from "./hint";
+import { askedConcept, asksWordMeaning, isOnlyTheWord, sameQuestion, topicKey, wantsToUnderstand, type Topic } from "./learner";
+import { explainLesson, explainWord, MAX_LESSON_WORDS, wordCount, type Known } from "./explain";
+
+export { MAX_LESSON_WORDS };
 
 export type ConvMode = "idle" | "learning" | "revision" | "safety";
 export type LearnStep = "simple" | "analogy" | "story" | "offer_example" | "offer_question" | "teachback" | "done";
@@ -35,8 +39,12 @@ export type ConvContext = {
   lang: ConvLang;
   conceptId?: ConceptId;
   step?: LearnStep;
-  /** Which alternative explanation to use next. */
-  altIndex: number;
+  /** How often each topic was explained in this conversation (kept across lessons, in memory only). */
+  explained?: Record<string, number>;
+  /** The last thing the person asked about, to notice when they ask it again (redacted text). */
+  lastAsked?: { topic: string; text: string };
+  /** "Say that again" twice in a row: hearing it was not the problem. */
+  repeats?: number;
   /** Teach-back attempts in this lesson. */
   attempt: number;
   /** The question we are waiting for an answer to. */
@@ -103,6 +111,8 @@ export type Result = { ctx: ConvContext; turns: Turn[]; effects: Effect[];
    * for one and call the same function again with `answer`. Without it, the turns here already stand on their own.
    */
   openQuestion?: boolean;
+  /** The rules know exactly what was asked and have the answer: there is nothing to ask the AI, so do not wait for it. */
+  settled?: boolean;
 };
 export type ConvInput = {
   text: string;
@@ -114,7 +124,11 @@ export type ConvInput = {
   /** An answer found for an open question. */
   answer?: FoundAnswer | null;
 };
-export type ConvDeps = { dueIds: ConceptId[] };
+export type ConvDeps = {
+  dueIds: ConceptId[];
+  /** What the person has learnt, from the progress saved on this phone. */
+  known?: Partial<Record<ConceptId, Known>>;
+};
 
 // ---------- Command detection ----------
 
@@ -191,6 +205,12 @@ export function detectCommand(text: string): Command | null {
   return null;
 }
 
+/** "Stop!" is a command. "He needs my OTP to stop a fraud" is somebody in danger, and must get the warning. */
+function saysStop(text: string, lang: ConvLang): boolean {
+  if (detectCommand(text) !== "stop") return false;
+  return tokens(text).length <= 5 || analyseSituation(text, lang).detected.length === 0;
+}
+
 const LEARN_VERBS = [
   "samjav", "સમજાવ", "explain", "teach", "શીખ", "shikh", "vishe", "વિશે", "એટલે શું", "atle shu", "etle shu",
   "what is", "what's", "શું છે", "shu che", "shu chhe", "kya hai", "batao", "બતાવો",
@@ -243,11 +263,29 @@ function nonSpaceLength(text: string): number {
 }
 
 export function initialContext(lang: ConvLang): ConvContext {
-  return { mode: "idle", lang, altIndex: 0, attempt: 0, revisionQueue: [], safetyClarifyCount: 0 };
+  return { mode: "idle", lang, attempt: 0, revisionQueue: [], safetyClarifyCount: 0 };
 }
 
 function idleCtx(ctx: ConvContext): ConvContext {
-  return { ...initialContext(ctx.lang), lastSpoken: ctx.lastSpoken };
+  return { ...initialContext(ctx.lang), lastSpoken: ctx.lastSpoken, explained: ctx.explained, lastAsked: ctx.lastAsked };
+}
+
+const timesExplained = (ctx: ConvContext, topic: Topic) => ctx.explained?.[topicKey(topic)] ?? 0;
+
+/** Remembers that a topic was explained once more, and what was asked. */
+function countExplained(ctx: ConvContext, topic: Topic, text?: string): ConvContext {
+  const key = topicKey(topic);
+  return {
+    ...ctx,
+    explained: { ...ctx.explained, [key]: timesExplained(ctx, topic) + 1 },
+    lastAsked: text ? { topic: key, text } : ctx.lastAsked,
+  };
+}
+
+/** They asked this before: the same question, or now only the word. */
+function asksAgain(ctx: ConvContext, topic: Topic, text: string): boolean {
+  if (timesExplained(ctx, topic) === 0) return false;
+  return isOnlyTheWord(text) || (ctx.lastAsked?.topic === topicKey(topic) && sameQuestion(ctx.lastAsked.text, text));
 }
 
 function helpTurn(ctx: ConvContext): Turn {
@@ -315,10 +353,6 @@ function resolveFollowUp(ctx: ConvContext, text: string): { evaluation: Evaluati
 
 // ---------- Learning ----------
 
-/** "About 50 words": the most Samjho says in one go in a lesson. Stories are up to 52 words, so the hard cap is 60. */
-export const MAX_LESSON_WORDS = 60;
-const wordCount = (t: string) => t.split(/\s+/).filter(Boolean).length;
-
 /** A lesson context waiting for the teach-back answer. */
 function teachbackCtx(ctx: ConvContext, conceptId: ConceptId, lastStyle: ExplanationStyle): ConvContext {
   const pack = getPack(conceptId, ctx.lang);
@@ -326,21 +360,35 @@ function teachbackCtx(ctx: ConvContext, conceptId: ConceptId, lastStyle: Explana
 }
 
 /**
- * One idea per turn: the simple explanation, then "Want an example?".
- * The example and the check question come only when the listener asks.
+ * The explanation, then "Want an example?". The check question comes only when the listener asks.
+ * Asked again, the explanation gets simpler each time (src/engine/explain.ts), and after the
+ * everyday example there is nothing more to offer than the question.
  */
-export function startLesson(ctx: ConvContext, conceptId: ConceptId): Result {
+export function startLesson(ctx: ConvContext, conceptId: ConceptId, text?: string, deps?: ConvDeps): Result {
   const s = STR(ctx);
-  const pack = getPack(conceptId, ctx.lang);
-  const next: ConvContext = { ...teachbackCtx(ctx, conceptId, "simple"), step: "offer_example" };
+  const topic: Topic = { kind: "lesson", id: conceptId };
+  const times = timesExplained(ctx, topic);
+  const offerExample = times < 2;
+  const offer = offerExample ? s.wantExample : s.readyForQuestion;
+  const said = explainLesson({ lang: ctx.lang, id: conceptId, times, text, known: deps?.known?.[conceptId], room: MAX_LESSON_WORDS - wordCount(offer) });
+  const next: ConvContext = { ...countExplained(teachbackCtx(ctx, conceptId, said.style), topic, text), step: offerExample ? "offer_example" : "offer_question" };
   return finish(
     next,
     [
-      { role: "samjho", text: pack.simple, kind: "explanation", level: "simple" },
-      { role: "samjho", text: s.wantExample, kind: "confirm" },
+      { role: "samjho", text: said.text, kind: "explanation", level: said.style },
+      { role: "samjho", text: offer, kind: "confirm" },
     ],
-    [{ type: "levelSeen", conceptId, style: "simple" }],
+    [{ type: "levelSeen", conceptId, style: said.style }],
   );
+}
+
+/** An everyday bank word: no lesson and no quiz, just what it means. */
+function sayWord(ctx: ConvContext, text: string): { turn: Turn; ctx: ConvContext } | null {
+  const word = asksWordMeaning(text, ctx.lang);
+  if (!word) return null;
+  const topic: Topic = { kind: "word", id: word };
+  const said = explainWord(ctx.lang, word, timesExplained(ctx, topic));
+  return said ? { turn: { role: "samjho", text: said, kind: "explanation" }, ctx: countExplained(ctx, topic, text) } : null;
 }
 
 /**
@@ -365,7 +413,9 @@ function lessonOffer(ctx: ConvContext, command: Command | null): Result | null {
   const s = STR(ctx);
   const pack = getPack(ctx.conceptId!, ctx.lang);
   if (ctx.step === "offer_example" && command === "yes") {
-    const next = { ...ctx, lastStyle: "analogy" as const };
+    // The example is the second simpler step, so asking once more goes on from there.
+    const topic: Topic = { kind: "lesson", id: ctx.conceptId! };
+    const next = { ...ctx, lastStyle: "analogy" as const, explained: { ...ctx.explained, [topicKey(topic)]: Math.max(3, timesExplained(ctx, topic)) } };
     return explainThen(
       next,
       { role: "samjho", text: pack.analogy, kind: "explanation", level: "analogy" },
@@ -391,9 +441,12 @@ function questionTurn(ctx: ConvContext, prefix?: string): Turn {
   return { role: "samjho", text: prefix ? `${prefix} ${q}` : q, kind: "question", level: "teachback" };
 }
 
-function nextAlternative(pack: ConceptPack, ctx: ConvContext): { text: string; altIndex: number } {
-  if (pack.alternatives.length === 0) return { text: pack.analogy, altIndex: ctx.altIndex };
-  return { text: pick(pack.alternatives, ctx.altIndex), altIndex: ctx.altIndex + 1 };
+/** The next simpler way to say this lesson. `from` is the first step wanted: 1 the plainest words, 2 an everyday example. */
+function simplerWay(ctx: ConvContext, conceptId: ConceptId, from: 1 | 2, intro?: string) {
+  const topic: Topic = { kind: "lesson", id: conceptId };
+  const times = Math.max(from, timesExplained(ctx, topic));
+  const said = explainLesson({ lang: ctx.lang, id: conceptId, times, intro });
+  return { said, ctx: { ...ctx, explained: { ...ctx.explained, [topicKey(topic)]: times + 1 } } };
 }
 
 function learningCommand(ctx: ConvContext, command: Command): Result | null {
@@ -413,30 +466,17 @@ function learningCommand(ctx: ConvContext, command: Command): Result | null {
         s.storyIntro,
       );
     }
-    case "example": {
-      const alt = nextAlternative(pack, ctx);
-      const next = { ...ctx, altIndex: alt.altIndex, lastStyle: "alternative" as const };
-      return explainThen(
-        next,
-        { role: "samjho", text: alt.text, kind: "explanation", level: "alternative" },
-        [{ type: "levelSeen", conceptId, style: "alternative" }],
-        s.questionAgain,
-        s.exampleIntro,
-      );
-    }
+    case "example":
     case "dont_understand": {
-      const alt = nextAlternative(pack, ctx);
-      const next = { ...ctx, altIndex: alt.altIndex, lastStyle: "alternative" as const };
-      return explainThen(
-        next,
-        { role: "samjho", text: alt.text, kind: "explanation", level: "alternative" },
-        [{ type: "levelSeen", conceptId, style: "alternative" }, { type: "signal", signal: "dont_understand" }],
-        s.questionAgain,
-        s.simplerIntro,
-      );
+      const r = command === "example" ? simplerWay(ctx, conceptId, 2, s.exampleIntro) : simplerWay(ctx, conceptId, 1, s.simplerIntro);
+      const effects: Effect[] = [{ type: "levelSeen", conceptId, style: r.said.style }];
+      if (command === "dont_understand") effects.push({ type: "signal", signal: "dont_understand" });
+      return explainThen({ ...r.ctx, lastStyle: r.said.style }, { role: "samjho", text: r.said.text, kind: "explanation", level: r.said.style }, effects, s.questionAgain);
     }
     case "repeat":
-      return finish(ctx, [{ role: "samjho", text: ctx.lastSpoken ?? questionTurn(ctx).text, kind: "explanation" }]);
+      // Once: the same words, they may not have heard. Twice in a row: say it more simply.
+      if (ctx.repeats) return learningCommand({ ...ctx, repeats: 0 }, "dont_understand");
+      return finish({ ...ctx, repeats: 1 }, [{ role: "samjho", text: ctx.lastSpoken ?? questionTurn(ctx).text, kind: "explanation" }]);
     case "ask_question":
       return finish({ ...ctx, step: "teachback" }, [questionTurn(ctx, s.questionAgain)]);
     case "help":
@@ -544,6 +584,8 @@ function looksLikeAnswer(evaluation: Evaluation): boolean {
 /** Commands that a question can contain by accident ("is there NO limit?", "is it OK to…"). */
 const WEAK_COMMANDS: (Command | null)[] = [null, "yes", "no"];
 
+type DirectReply = { turn: Turn; openQuestion: boolean; settled?: boolean; /** The context with the explanation counted. */ ctx?: ConvContext };
+
 /**
  * The one reply to each intent, the same words wherever it was said or typed.
  * Null for "none": the caller grades it, runs the command or checks the situation.
@@ -555,7 +597,8 @@ function directReply(
   intent: Intent,
   evaluation?: Evaluation,
   found?: FoundAnswer | null,
-): { turn: Turn; openQuestion: boolean } | null {
+  deps?: ConvDeps,
+): DirectReply | null {
   const s = STR(ctx);
   if (intent === "emergency" || intent === "being_asked") {
     const turn = guidanceTurn(ctx, analyseSituation(text, ctx.lang), redacted);
@@ -572,11 +615,25 @@ function directReply(
     const said = `${steps.lost_1930} ${steps.lost_portal} ${steps.call_bank} ${steps.keep_evidence}`;
     return { turn: { role: "samjho", text: said, kind: "explanation", sources: [SOURCES.helpline_1930, SOURCES.cybercrime] }, openQuestion: false };
   }
-  if (found) return { turn: { role: "samjho", text: found.text, kind: "explanation", sources: found.sources }, openQuestion: false };
-  const about = detectConcept(text).conceptId;
-  if (!about) return { turn: { role: "samjho", text: s.sideUnknown, kind: "explanation" }, openQuestion: true };
-  const pack = getPack(about, ctx.lang);
-  return { turn: { role: "samjho", text: `${s.sideKnown(pack.title)} ${pack.simple}`, kind: "explanation" }, openQuestion: true };
+  const about = askedConcept(text);
+  const topic: Topic | null = about && { kind: "lesson", id: about };
+  if (found) {
+    return { turn: { role: "samjho", text: found.text, kind: "explanation", sources: found.sources }, openQuestion: false, ctx: topic ? countExplained(ctx, topic, text) : ctx };
+  }
+  const word = sayWord(ctx, text);
+  if (word) return { ...word, openQuestion: false, settled: true };
+  if (!about || !topic) return { turn: { role: "samjho", text: s.sideUnknown, kind: "explanation" }, openQuestion: true };
+  const again = asksAgain(ctx, topic, text);
+  const times = timesExplained(ctx, topic);
+  // A new question about the same topic gets the next explanation too, but not "let me say it more simply".
+  const intro = s.sideKnown(getPack(about, ctx.lang).title);
+  const said = explainLesson({ lang: ctx.lang, id: about, times, text, known: deps?.known?.[about], intro: again ? undefined : intro, room: MAX_LESSON_WORDS - wordCount(intro) });
+  return {
+    turn: { role: "samjho", text: times === 0 ? `${intro} ${said.text}` : said.text, kind: "explanation", level: said.style },
+    openQuestion: !again,
+    settled: again,
+    ctx: countExplained(ctx, topic, text),
+  };
 }
 
 /**
@@ -584,31 +641,37 @@ function directReply(
  * safety steps; the person's own question is answered and the waiting question is asked
  * again. Neither records progress or uses up a try. Returns null when it is an answer or a command.
  */
-function beforeGrading(ctx: ConvContext, text: string, redacted: boolean, found?: FoundAnswer | null): Result | null {
+function beforeGrading(ctx: ConvContext, text: string, redacted: boolean, deps: ConvDeps, found?: FoundAnswer | null): Result | null {
   const evaluation = grade({ ...ctx, followUp: undefined }, text);
   const intent = readIntent(text, ctx.lang, evaluation);
   if (intent === "emergency" || intent === "being_asked") {
     return respondSafety({ ...idleCtx(ctx), mode: "safety", safetyText: "", safetyClarifyCount: 0 }, text, redacted);
   }
-  if (intent !== "block_card" && !WEAK_COMMANDS.includes(detectCommand(text))) return null;
-  const reply = directReply(ctx, text, redacted, intent, evaluation, found);
+  // The word of this lesson again, or the question they asked a moment ago: not an answer to ours.
+  const topic: Topic = { kind: "lesson", id: ctx.conceptId! };
+  const again = !ctx.followUp && askedConcept(text) === ctx.conceptId && asksAgain(ctx, topic, text) &&
+    (evaluation.covered.length === 0 || !isOnlyTheWord(text));
+  if (again && ctx.mode === "learning") return { ...startLesson(ctx, ctx.conceptId!, text, deps), settled: true };
+  if (!again && intent !== "block_card" && !WEAK_COMMANDS.includes(detectCommand(text))) return null;
+  const reply = directReply(ctx, text, redacted, again ? "question" : intent, again ? undefined : evaluation, found, deps);
   if (!reply) return null;
 
   const s = STR(ctx);
-  const { turn: said, openQuestion } = reply;
+  const { turn: said, openQuestion, settled } = reply;
+  ctx = reply.ctx ?? ctx;
   if (ctx.mode === "learning" && !ctx.followUp) {
     if (ctx.step === "offer_example") {
-      return { ...finish(ctx, [said, { role: "samjho", text: `${s.backToLesson} ${s.wantExample}`, kind: "confirm" }]), openQuestion };
+      return { ...finish(ctx, [said, { role: "samjho", text: `${s.backToLesson} ${s.wantExample}`, kind: "confirm" }]), openQuestion, settled };
     }
-    return { ...explainThen(ctx, said, [], s.backToLesson), openQuestion };
+    return { ...explainThen(ctx, said, [], s.backToLesson), openQuestion, settled };
   }
-  return { ...finish(ctx, [said, { role: "samjho", text: `${s.backToLesson} ${ctx.question?.text ?? ""}`, kind: "question" }]), openQuestion };
+  return { ...finish(ctx, [said, { role: "samjho", text: `${s.backToLesson} ${ctx.question?.text ?? ""}`, kind: "question" }]), openQuestion, settled };
 }
 
 function respondLearning(ctx: ConvContext, text: string, deps: ConvDeps, llm?: LlmPointGrade[] | null): Result {
   const conceptId = ctx.conceptId!;
-  const detected = detectConcept(text).conceptId;
-  if (detected && detected !== conceptId && hasLearnVerb(text)) return startLesson(ctx, detected);
+  const detected = askedConcept(text);
+  if (detected && detected !== conceptId && hasLearnVerb(text)) return startLesson(ctx, detected, text, deps);
 
   if (ctx.followUp) {
     // "No" here is the answer, not a command. Only stop / repeat / don't understand are commands.
@@ -698,9 +761,10 @@ function respondRevision(ctx: ConvContext, text: string, llm?: LlmPointGrade[] |
       return finish(ctx, [{ role: "samjho", text: ctx.question?.text ?? "", kind: "question" }]);
     }
     if (command === "dont_understand" || command === "example" || command === "story") {
-      const body = command === "story" ? pack.story : command === "example" ? pack.analogy : pack.simple;
+      const simpler = simplerWay(ctx, conceptId, 1);
+      const body = command === "story" ? pack.story : command === "example" ? pack.analogy : simpler.said.text;
       return finish(
-        ctx,
+        command === "dont_understand" ? simpler.ctx : ctx,
         [
           { role: "samjho", text: body, kind: "explanation" },
           { role: "samjho", text: `${s.questionAgain} ${ctx.question?.text ?? ""}`, kind: "question" },
@@ -824,7 +888,7 @@ export function correctSafety(ctx: ConvContext, text: string): Result {
 function respondSafety(ctx: ConvContext, text: string, redacted: boolean, hinted: SignalId[] = []): Result {
   const s = STR(ctx);
   const command = detectCommand(text);
-  if (command === "stop") return finish(ctx, [{ role: "samjho", text: s.stopping, kind: "help" }], [{ type: "showRuko" }]);
+  if (saysStop(text, ctx.lang)) return finish(ctx, [{ role: "samjho", text: s.stopping, kind: "help" }], [{ type: "showRuko" }]);
 
   if (ctx.pendingConfirm === "safety") {
     if (command === "yes") {
@@ -904,14 +968,14 @@ function respondAboutChecked(ctx: ConvContext, checked: CheckedMessage, found?: 
 function respondIdle(ctx: ConvContext, text: string, redacted: boolean, deps: ConvDeps, found?: FoundAnswer | null): Result {
   const s = STR(ctx);
   const command = detectCommand(text);
-  const concept = detectConcept(text).conceptId;
+  const concept = askedConcept(text);
 
   if (ctx.pendingConfirm === "revision") {
     if (command === "yes" || command === "revise") return startRevision(ctx, deps.dueIds);
     if (command === "no") return finish(idleCtx(ctx), [{ role: "samjho", text: s.noAnswer, kind: "help" }]);
   }
 
-  if (command === "stop" && !asksToBlockCard(text)) return finish(idleCtx(ctx), [{ role: "samjho", text: s.stopping, kind: "help" }], [{ type: "showRuko" }]);
+  if (saysStop(text, ctx.lang) && !asksToBlockCard(text)) return finish(idleCtx(ctx), [{ role: "samjho", text: s.stopping, kind: "help" }], [{ type: "showRuko" }]);
   // Money already lost or a secret already shared: recovery steps first, before any other rule.
   const a = analyseSituation(text, ctx.lang);
   if (a.postIncident) return safetyGuidance({ ...idleCtx(ctx), mode: "safety" }, a, redacted || a.redacted);
@@ -919,14 +983,19 @@ function respondIdle(ctx: ConvContext, text: string, redacted: boolean, deps: Co
   if (intent === "block_card" || (intent === "question" && asksWhereToReport(text))) {
     return finish(idleCtx(ctx), [directReply(ctx, text, redacted, intent)!.turn, { role: "samjho", text: s.anythingElse, kind: "help" }]);
   }
-  const plain = isPlainBankingQuestion(text, ctx.lang);
+  const learner = wantsToUnderstand(text, ctx.lang);
+  const plain = learner || isPlainBankingQuestion(text, ctx.lang);
   if (found && !ctx.checked) {
-    return finish(idleCtx(ctx), [
+    return finish(concept ? countExplained(idleCtx(ctx), { kind: "lesson", id: concept }, text) : idleCtx(ctx), [
       { role: "samjho", text: found.text, kind: "explanation", sources: found.sources },
       { role: "samjho", text: s.anythingElse, kind: "help" },
     ]);
   }
-  if (concept && hasLearnVerb(text)) return startLesson(ctx, concept);
+  const again = concept !== null && asksAgain(ctx, { kind: "lesson", id: concept }, text);
+  if (concept && !ctx.checked && again) return { ...startLesson(ctx, concept, text, deps), settled: true };
+  const word = ctx.checked ? null : sayWord(ctx, text);
+  if (word) return { ...finish(idleCtx(word.ctx), [word.turn, { role: "samjho", text: s.anythingElse, kind: "help" }]), settled: true };
+  if (concept && hasLearnVerb(text)) return { ...startLesson(ctx, concept, text, deps), settled: true };
   if (command === "revise") return startRevision(ctx, deps.dueIds);
 
   // Urgency words alone ("today", "આજે") are too common in small talk to start the safety flow.
@@ -937,12 +1006,15 @@ function respondIdle(ctx: ConvContext, text: string, redacted: boolean, deps: Co
     return respondSafety({ ...idleCtx(ctx), mode: "safety", safetyText: before, safetyClarifyCount: 0 }, text, redacted);
   }
   if (ctx.checked && command !== "repeat") return respondAboutChecked(ctx, ctx.checked, found);
-  if (concept) return { ...startLesson(ctx, concept), openQuestion: plain && !/^what(?:'s| is| are)\b/i.test(text.trim()) };
+  if (concept) return { ...startLesson(ctx, concept, text, deps), openQuestion: plain && !/^what(?:'s| is| are)\b/i.test(text.trim()) };
   if (command === "repeat" && ctx.lastSpoken) {
     return finish(idleCtx(ctx), [{ role: "samjho", text: ctx.lastSpoken, kind: "explanation" }]);
   }
   if (command) return finish(idleCtx(ctx), [helpTurn(ctx)]);
-  return { ...finish(idleCtx(ctx), [outOfScopeTurn(ctx)]), openQuestion: true };
+  // The same list of topics twice helps nobody: the second time, say plainly who can answer.
+  const list = outOfScopeTurn(ctx);
+  const turn: Turn = ctx.lastSpoken === list.text ? { ...list, text: s.sideUnknown } : list;
+  return { ...finish(idleCtx(ctx), [turn]), openQuestion: true };
 }
 
 /**
@@ -960,7 +1032,7 @@ function applyHint(ctx: ConvContext, text: string, hint: UnderstandingHint | nul
   if (ctx.mode !== "idle" || ctx.pendingConfirm || ctx.checked) return null;
   if (readIntent(text, ctx.lang) === "block_card") return null;
   if (detectConcept(text).conceptId) return null; // keywords already know the topic
-  if (hint.intent === "learn" && hint.conceptId) return startLesson(ctx, hint.conceptId);
+  if (hint.intent === "learn" && hint.conceptId) return startLesson(ctx, hint.conceptId, text, deps);
   if (hint.intent === "revise") return startRevision(ctx, deps.dueIds);
   if (hint.intent === "safety") {
     return respondSafety({ ...idleCtx(ctx), mode: "safety", safetyText: "", safetyClarifyCount: 0 }, text, false);
@@ -975,6 +1047,7 @@ export function respond(ctx: ConvContext, input: ConvInput, deps: ConvDeps): Res
     // Never guess: ask again and keep the context exactly as it was.
     return { ctx, turns: [{ role: "samjho", text: STR(ctx).lowConfidence, kind: "help" }], effects: [{ type: "signal", signal: "retry" }] };
   }
+  if (ctx.repeats && detectCommand(text) !== "repeat") ctx = { ...ctx, repeats: undefined };
   const comfort = detectComfortChange(text);
   if (comfort) {
     const e = ELDER_STRINGS[ctx.lang];
@@ -988,9 +1061,9 @@ export function respond(ctx: ConvContext, input: ConvInput, deps: ConvDeps): Res
   if (hinted) return hinted;
   switch (ctx.mode) {
     case "learning":
-      return beforeGrading(ctx, text, redacted, input.answer) ?? respondLearning(ctx, text, deps, input.llmGrade);
+      return beforeGrading(ctx, text, redacted, deps, input.answer) ?? respondLearning(ctx, text, deps, input.llmGrade);
     case "revision":
-      return beforeGrading(ctx, text, redacted, input.answer) ?? respondRevision(ctx, text, input.llmGrade);
+      return beforeGrading(ctx, text, redacted, deps, input.answer) ?? respondRevision(ctx, text, input.llmGrade);
     case "safety":
       return respondSafety(ctx, text, redacted, input.hint?.safetySignals ?? []);
     default:

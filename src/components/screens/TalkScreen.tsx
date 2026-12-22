@@ -115,6 +115,8 @@ export function TalkScreen() {
   useEffect(() => {
     learningRef.current = learning;
   });
+  /** What this person has learnt already, so answers start from there. It stays on the phone. */
+  const deps = () => ({ dueIds: dueIds(), known: learningRef.current.progress.concepts });
   const dueIds = () => summariseProgress(learningRef.current.progress, learningRef.current.now()).dueIds;
 
   // SPEAKING only when audio is really playing.
@@ -188,11 +190,11 @@ export function TalkScreen() {
         const engineText = await toEngineText(text, lang);
         if (moved()) return;
         const input = { text: engineText, lowConfidence: opts.lowConfidence };
-        // 1. The rules, at once. An emergency, a command or a clear answer never waits for the AI.
-        const byRules = respond(ctx, input, { dueIds: dueIds() });
+        // 1. The rules, at once. An emergency, a command, a repeated question or a clear answer never waits for the AI.
+        const byRules = respond(ctx, input, deps());
         const urgent = byRules.turns.some((x) => x.safety?.level === "high_risk" || x.safety?.postIncident);
         const evaluation = byRules.turns.find((x) => x.evaluation)?.evaluation;
-        if (opts.lowConfidence || urgent || detectCommand(engineText)) return apply(byRules);
+        if (opts.lowConfidence || urgent || byRules.settled || detectCommand(engineText)) return apply(byRules);
         // 2. Optional AI, side by side, ≤ 3 s in all: what the person means, whether a lesson answer is clear, and
         //    whether a lesson sentence answers their question. It can ask a follow-up, raise a warning or pick that sentence.
         const [hint, llmGrade, answer] = await Promise.all([
@@ -201,7 +203,7 @@ export function TalkScreen() {
           byRules.openQuestion ? findAnswer(text, language, recent) : null,
         ]);
         if (moved()) return;
-        apply(hint || llmGrade || answer ? respond(ctx, { ...input, hint, llmGrade, answer }, { dueIds: dueIds() }) : byRules);
+        apply(hint || llmGrade || answer ? respond(ctx, { ...input, hint, llmGrade, answer }, deps()) : byRules);
       })();
     },
     [apply, lang, language],
@@ -224,7 +226,7 @@ export function TalkScreen() {
         setMessages([{ id: nextId++, role: "you", text: checked.text, redacted: false }]);
         remember("person", checked.text);
         apply(startFromCheck(ctx, checked), { speakIt: false });
-      } else if (start?.learn) apply(startLesson(ctx, start.learn), { speakIt: false });
+      } else if (start?.learn) apply(startLesson(ctx, start.learn, undefined, deps()), { speakIt: false });
       else if (start?.mode === "revise") apply(startRevision(ctx, dueIds()), { speakIt: false });
       else if (start?.mode === "safety") apply(startSafety(ctx), { speakIt: false });
       else {

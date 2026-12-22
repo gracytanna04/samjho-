@@ -14,6 +14,7 @@ import { detectConcept } from "@/lib/intent";
 import { NOTHING_COVERED, normaliseText, type Evaluation } from "./evaluate";
 import { analyseSituation } from "./safety";
 import { asksToBlockCard, isBeingAsked, isOwnQuestion, needsSafetyNow } from "./sideQuestion";
+import { wantsToUnderstand } from "./learner";
 import type { SafetyLang, SignalId } from "@/i18n/safety";
 
 export type Intent = "emergency" | "being_asked" | "block_card" | "question" | "none";
@@ -22,6 +23,10 @@ export type Intent = "emergency" | "being_asked" | "block_card" | "question" | "
 export function readIntent(text: string, lang: SafetyLang, evaluation: Evaluation = NOTHING_COVERED): Intent {
   if (needsSafetyNow(text, lang, evaluation)) return "emergency";
   if (asksToBlockCard(text)) return "block_card";
+  // "Why does the bank send the OTP?" has the word a thief wants, but nobody is asking for it.
+  const answering = evaluation !== NOTHING_COVERED;
+  const wrongAnswer = evaluation.misconceptions.length > 0 && !/\?\s*$/.test(text.trim());
+  if (evaluation.covered.length === 0 && !wrongAnswer && wantsToUnderstand(text, lang, answering)) return "question";
   if (isBeingAsked(text, lang, evaluation)) return "being_asked";
   return isOwnQuestion(text, evaluation) ? "question" : "none";
 }

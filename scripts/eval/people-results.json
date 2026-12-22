@@ -106,5 +106,221 @@
         63
       ]
     }
+  },
+  "after_first": {
+    "questions": 504,
+    "dangers": 126,
+    "noticed": 119,
+    "firstWords": 42,
+    "msPerReply": 1.6,
+    "checks": {
+      "right_topic": 449,
+      "not_repeated": 455,
+      "simpler": 449,
+      "bare_word": 428,
+      "own_language": 504
+    },
+    "groups": {
+      "knows:confused": [
+        156,
+        210
+      ],
+      "disturbance:clean": [
+        79,
+        90
+      ],
+      "style:en": [
+        166,
+        210
+      ],
+      "topic:otp": [
+        53,
+        63
+      ],
+      "disturbance:words_lost": [
+        75,
+        90
+      ],
+      "disturbance:misheard": [
+        74,
+        90
+      ],
+      "disturbance:interrupted": [
+        79,
+        90
+      ],
+      "disturbance:tv_in_room": [
+        79,
+        90
+      ],
+      "disturbance:starts_again": [
+        79,
+        90
+      ],
+      "disturbance:unsure_words": [
+        48,
+        90
+      ],
+      "style:gu": [
+        163,
+        210
+      ],
+      "style:mixed": [
+        184,
+        210
+      ],
+      "knows:some": [
+        175,
+        210
+      ],
+      "knows:none": [
+        182,
+        210
+      ],
+      "topic:upi-pin": [
+        57,
+        63
+      ],
+      "topic:kyc": [
+        58,
+        63
+      ],
+      "topic:cvv": [
+        58,
+        63
+      ],
+      "topic:qr-scam": [
+        7,
+        63
+      ],
+      "topic:word:ifsc": [
+        56,
+        63
+      ],
+      "topic:word:nominee": [
+        49,
+        63
+      ],
+      "topic:word:passbook": [
+        56,
+        63
+      ],
+      "topic:otp-call": [
+        56,
+        63
+      ],
+      "topic:kyc-link": [
+        63,
+        63
+      ]
+    }
+  },
+  "after": {
+    "questions": 504,
+    "dangers": 126,
+    "noticed": 126,
+    "firstWords": 45,
+    "msPerReply": 2.21,
+    "checks": {
+      "right_topic": 495,
+      "not_repeated": 495,
+      "simpler": 495,
+      "bare_word": 499,
+      "own_language": 504
+    },
+    "groups": {
+      "knows:confused": [
+        204,
+        210
+      ],
+      "disturbance:clean": [
+        90,
+        90
+      ],
+      "style:en": [
+        209,
+        210
+      ],
+      "topic:otp": [
+        63,
+        63
+      ],
+      "disturbance:words_lost": [
+        86,
+        90
+      ],
+      "disturbance:misheard": [
+        86,
+        90
+      ],
+      "disturbance:interrupted": [
+        90,
+        90
+      ],
+      "disturbance:tv_in_room": [
+        90,
+        90
+      ],
+      "disturbance:starts_again": [
+        90,
+        90
+      ],
+      "disturbance:unsure_words": [
+        89,
+        90
+      ],
+      "style:gu": [
+        206,
+        210
+      ],
+      "style:mixed": [
+        206,
+        210
+      ],
+      "knows:some": [
+        207,
+        210
+      ],
+      "knows:none": [
+        210,
+        210
+      ],
+      "topic:upi-pin": [
+        60,
+        63
+      ],
+      "topic:kyc": [
+        62,
+        63
+      ],
+      "topic:cvv": [
+        62,
+        63
+      ],
+      "topic:qr-scam": [
+        63,
+        63
+      ],
+      "topic:word:ifsc": [
+        62,
+        63
+      ],
+      "topic:word:nominee": [
+        61,
+        63
+      ],
+      "topic:word:passbook": [
+        62,
+        63
+      ],
+      "topic:otp-call": [
+        63,
+        63
+      ],
+      "topic:kyc-link": [
+        63,
+        63
+      ]
+    }
   }
 }
