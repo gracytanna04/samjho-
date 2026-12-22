@@ -34,7 +34,7 @@ const ai = http.createServer((req, res) => {
   req.on("end", async () => {
     const body = JSON.parse(raw || "{}");
     const fields = Object.keys((GROQ ? body.response_format?.json_schema?.schema : body.output_config?.format?.schema)?.properties ?? {});
-    const said = JSON.stringify(body.messages ?? "");
+    const said = JSON.stringify((body.messages ?? []).filter((m) => m.role === "user")); // on Groq the prompt is a message too
     seen.push(said);
     if (mode === "down") return res.writeHead(529, { "content-type": "application/json" }).end('{"type":"error","error":{"type":"overloaded_error","message":"busy"}}');
     if (mode === "slow") await sleep(5_000);
