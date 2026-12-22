@@ -18,7 +18,7 @@ const RANK: Record<ReviewStatus, number> = { draft: 0, native_reviewed: 1, banki
 
 /** Safety content needs banking review as well as language review. */
 export function requiredStatus(id: string): ReviewStatus {
-  return /^(pack|safety|stories)\./.test(id) ? "banking_reviewed" : "native_reviewed";
+  return /^(pack|safety|scan|stories)\./.test(id) ? "banking_reviewed" : "native_reviewed";
 }
 
 export function isApproved(id: string, draft: string, ledger: Ledger = LEDGER): boolean {

@@ -30,10 +30,11 @@
       "backup": false,
       "elder": false,
       "talk": false,
+      "scan": false,
       "demo": false,
       "ui": false
     },
     "reviewedRows": 15,
-    "totalRows": 1340
+    "totalRows": 1425
   }
 }

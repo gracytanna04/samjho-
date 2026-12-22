@@ -45,3 +45,6 @@ next-env.d.ts
 docs/probe/*.wav
 docs/probe/SIMULATED_REPORT.md
 /.next-strict/
+
+# Output of simulated evaluation runs
+/eval-out/

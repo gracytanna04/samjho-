@@ -19,7 +19,7 @@ describe("review sheet export", () => {
       const mine = rows.filter((r) => r.id.startsWith(`pack.${c.id}.`));
       expect(mine.length).toBe(packTextFields(PACKS[c.id].gu).length);
     }
-    for (const prefix of ["ui.", "companion.", "learning.", "conversation.", "talk.", "safety.", "safety.examples.", "family.", "backup.", "stories."]) {
+    for (const prefix of ["ui.", "companion.", "learning.", "conversation.", "talk.", "safety.", "safety.examples.", "scan.", "family.", "backup.", "stories."]) {
       expect(rows.some((r) => r.id.startsWith(prefix)), prefix).toBe(true);
     }
     for (const r of rows) {

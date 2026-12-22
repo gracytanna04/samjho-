@@ -7,14 +7,15 @@ Free tiers are enough (Vercel Hobby, GitHub free). Sarvam usage costs money once
 
 ```
 npm ci
-npm run verify      # lint + types + 688 unit tests + key scan + production build
+npm run verify      # lint + types + unit tests + key scan + production build
 ```
 
 Verified 30 Nov 2026 on a fresh clone: `npm ci` and the production build pass with no `.env.local`.
 `vercel.json` pins the server to Mumbai (`bom1`), close to your users and to Sarvam. Node 20.9+ (`engines` in package.json).
 
 **Before you deploy, decide:** `NEXT_PUBLIC_CONTENT_GATE=strict` shows English until Gujarati is reviewed;
-`preview` shows the Gujarati drafts with a "draft" label. Leave `LLM_GRADER` and `ANTHROPIC_API_KEY` unset (they cost money).
+`preview` shows the Gujarati drafts with a "draft" label. The AI help is off until you add `ANTHROPIC_API_KEY`
+(section 2a); it costs money, so set a spend limit at Anthropic first.
 Set a monthly spend limit in the Sarvam dashboard: the server's daily budget counts per server instance, so it is a safety net, not a hard cap.
 
 ## 1. Push to GitHub
@@ -49,6 +50,18 @@ vercel env add VOICE_MODE production          # live
 vercel env add SARVAM_DAILY_CHAR_BUDGET production
 vercel --prod
 ```
+
+## 2a. Turn on the AI (screenshots, unusual wording, answers to questions)
+
+1. platform.claude.com → set a **monthly spend limit**, then make an API key. The limit is the only hard cap on cost.
+2. Vercel → your project → **Settings → Environment Variables** → add `ANTHROPIC_API_KEY` for Preview first, marked **Sensitive**.
+   Never give it a name that starts with `NEXT_PUBLIC_`: that would publish it.
+3. Redeploy the preview and open the Check page. The screenshot card appears only when the server has a key.
+4. Measure it before you give it to people: [AI_MEASUREMENT.md](AI_MEASUREMENT.md). Then add the key for Production.
+5. Optional: Vercel → **Storage** → Upstash Redis. It sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`, and the daily limits
+   (`LLM_VISITOR_DAILY_TOKENS`, `LLM_DAILY_TOKEN_BUDGET`) are then shared by all server copies instead of counted in each.
+
+To switch the AI off at any time: `LLM_PROVIDER=off` and redeploy, or delete the key. Everything except screenshots keeps working on the rules.
 
 ## 3. After deploying (I can do these once you share the URL)
 

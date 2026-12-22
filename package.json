@@ -21,7 +21,8 @@
     "prebuild": "node scripts/sync-evidence.mjs",
     "verify": "npm run lint && next typegen && tsc --noEmit && npm test && npm run check:secrets && npm run build",
     "eval:heldout": "vitest run --config scripts/heldout/vitest.heldout.mts",
-    "eval:compare": "vitest run --config scripts/eval/vitest.compare.mts",
+    "eval:compare": "vitest run --config scripts/eval/vitest.eval.mts eval.compare",
+    "eval:live": "vitest run --config scripts/eval/vitest.eval.mts eval.live",
     "weekly:draft": "node scripts/weekly/draft.mjs",
     "weekly:approve": "node scripts/weekly/approve.mjs"
   },

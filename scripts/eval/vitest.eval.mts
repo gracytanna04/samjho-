@@ -8,5 +8,5 @@ export default defineConfig({
       "server-only": path.resolve(import.meta.dirname, "empty.mjs"),
     },
   },
-  test: { include: ["scripts/eval/**/*.compare.ts"], testTimeout: 30 * 60_000 },
+  test: { include: ["scripts/eval/eval.*.ts"], testTimeout: 30 * 60_000 },
 });

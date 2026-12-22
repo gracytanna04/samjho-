@@ -280,5 +280,6 @@ const gu: ScanStrings = {
   },
 };
 
+export const SCAN_GU_DRAFT = gu;
 export const SCAN_STRINGS: Record<LanguageCode, ScanStrings> = langTable("scan", localise("scan", gu, en), en);
 export const getScanStrings = (lang: LanguageCode): ScanStrings => SCAN_STRINGS[lang] ?? en;

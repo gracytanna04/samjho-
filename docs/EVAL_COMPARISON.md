@@ -111,14 +111,14 @@ Recognised by kind of scam (rules only): known 40/40, unseen 20/20.
 
 ## Urgent words and questions during a lesson (TEST)
 
-44 things a person might say or type while a lesson question waits, in English, Gujarati and mixed language. No AI is used here.
+44 things a person might say or type while a lesson question waits, in English, Gujarati and mixed language. No AI is used here. The misses of the first run (block card 7 / 8, already happened 6 / 8, wants a secret 7 / 8, own question 9 / 10) were then corrected, so this table is optimistic too.
 
 | | Samjho 2.0 | Sprint 1 (Talk only) | Now (Talk and typed) |
 | --- | --- | --- | --- |
 | Block or lost card → how to block it | 0 / 8 | 2 / 8 | 8 / 8 |
 | It already happened → recovery steps | 0 / 8 | 6 / 8 | 8 / 8 |
 | Somebody wants a secret → safety flow | 0 / 8 | 0 / 8 | 8 / 8 |
-| Own question → answered, not graded | 0 / 10 | 9 / 10 | 7 / 10 |
+| Own question → answered, not graded | 0 / 10 | 9 / 10 | 9 / 10 |
 | Lesson answer → graded | 10 / 10 | 10 / 10 | 10 / 10 |
 
 Replies in the app's language: 44 / 44 (100.0%). In 2.0 and Sprint 1 the typed box on the lesson page graded all of these as quiz answers.

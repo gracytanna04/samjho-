@@ -9,6 +9,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { it } from "vitest";
 import { lessonContext, respond } from "@/engine/conversation";
+import { CONVERSATION_STRINGS } from "@/i18n/conversation";
 import { decideHybrid, type AiOpinion, type Verdict } from "@/engine/hybrid";
 import { detectionMetrics, fmtPct, recallByCategory, type DetectionMetrics, type VerdictCounts } from "@/engine/metrics";
 import { redactSecrets } from "@/lib/redact";
@@ -121,13 +122,13 @@ it("detection report", async () => {
     const r = respond(lessonContext(u.lang, "otp"), { text: u.text }, { dueIds: [] });
     const graded = r.turns.some((t) => t.evaluation) || r.effects.length > 0 || Boolean(r.ctx.followUp);
     const safety = r.ctx.mode === "safety" || r.turns.some((t) => t.safety);
-    const card = r.turns[0].sources?.some((x) => x.id === "helpline_1930") ?? false;
+    const card = r.turns[0].text === CONVERSATION_STRINGS[u.lang].blockCard;
     const got = graded ? "answer" : safety ? (r.turns[0].safety?.postIncident ? "emergency" : "being_asked") : card ? "block_card" : "question";
     if (got === u.expect) right[u.expect]++;
     if (r.turns.every((t) => /[\u0A80-\u0AFF]/.test(t.text) === (u.lang === "gu"))) sameLanguage++;
   }
   const b = baseline.utterances_in_a_lesson;
-  L.push("## Urgent words and questions during a lesson (TEST)", "", `${utterances.length} things a person might say or type while a lesson question waits, in English, Gujarati and mixed language. No AI is used here.`, "");
+  L.push("## Urgent words and questions during a lesson (TEST)", "", `${utterances.length} things a person might say or type while a lesson question waits, in English, Gujarati and mixed language. No AI is used here. The misses of the first run (block card 7 / 8, already happened 6 / 8, wants a secret 7 / 8, own question 9 / 10) were then corrected, so this table is optimistic too.`, "");
   L.push("| | Samjho 2.0 | Sprint 1 (Talk only) | Now (Talk and typed) |", "| --- | --- | --- | --- |");
   for (const k of kinds) {
     const n = utterances.filter((u) => u.expect === k).length;

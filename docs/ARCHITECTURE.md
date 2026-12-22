@@ -88,6 +88,21 @@ and the scam check and screenshot check also use it through the hybrid decision 
    description to check. **The safety level always comes from `safety.ts`.**
 4. Any failure, refusal or timeout (3 s on the browser side) → no hint → keyword rules.
 
+The rules run first. Urgent words and commands never wait for the AI. The last four lines of the conversation go along, redacted, so that
+"it" or "that man" can be understood.
+
+**One intent layer** (`src/engine/intent.ts`) reads every typed or spoken text in Talk, in a lesson and in Check, before anything is graded:
+money or a secret already lost → recovery steps; block a card → how to block it; somebody wants a secret now → the safety flow;
+the person's own question → an answer; otherwise the lesson answer.
+
+**Answers to questions** (`/api/answer`, `src/content/facts.ts`): the model gets the numbered sentences of Samjho's own lessons and returns
+up to three ids, or none. Samjho says those sentences with their source, so no text written by a model is ever shown. No fitting sentence → "I
+don't know" and who to ask.
+
+**Limits** (`src/server/aiBudget.ts`): requests per minute, tokens per visitor per day and tokens per day for everyone. Visitors are counted
+under a hash that changes daily. Counts live in memory, or in a shared Redis store if one is configured. Each call leaves one log line with
+its kind, time, tokens and failure code, never any text.
+
 The model never writes what Samjho says, and nothing it returns is stored.
 
 ## Speech
@@ -132,7 +147,9 @@ measurements show STT above ~2 s for typical 3–8 s turns on 4G.
 | Cached lesson audio | Cache Storage on the device | Fixed lesson lines only. |
 | Voice timings | Memory only | Numbers only, dev panel (`?dev=1`). |
 | Audio sent for transcription | Sarvam, per request | Not stored by Samjho. |
-| Text sent for understanding | The LLM provider, per request, only if enabled | Digits redacted first. |
+| Text and the last four conversation lines, for understanding | The LLM provider, per request, only if enabled | Digits and spoken passwords redacted first. |
+| A checked message carried into Talk | `sessionStorage` of that tab | Redacted; removed as soon as Talk reads it. |
+| AI use per visitor per day | Server memory, or the shared store for up to 2 days | A daily-changing hash and a number. |
 
 Secrets: digit runs of 3+ (except 1930) are replaced with `•••` on the server
 before a transcript reaches the browser, and again before any LLM call. API keys
