@@ -35,6 +35,11 @@ describe("end-of-speech detection", () => {
     expect(at).not.toBeNull();
     expect(at!).toBeLessThanOrEqual(800 + 1300);
   });
+  it("the start beep is not an answer: someone may still be thinking", () => {
+    expect(run([[0.05, 350], [0.005, 10_000]])).toBeNull();
+    const at = run([[0.05, 250], [0.005, 3000], [0.2, 250], [0.005, 5000]]);
+    expect(at!).toBeGreaterThan(3500);
+  });
   it("a short first word followed by the rest is not cut off", () => {
     expect(run([[0.005, 300], [0.2, 200], [0.005, 900], [0.2, 800]])).toBeNull();
   });

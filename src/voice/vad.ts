@@ -25,6 +25,8 @@ export type VadOptions = {
 const MAX_THRESHOLD = 0.08;
 /** The background level comes from the readings of this long (ms). */
 const NOISE_WINDOW_MS = 2500;
+/** Our own start beep is heard this early (ms), so a sound this early alone is not a short answer. */
+const BEEP_MS = 400;
 
 export type VadState = { speaking: boolean; speechMs: number; threshold: number };
 
@@ -70,7 +72,8 @@ export function createSilenceDetector(opts: VadOptions = {}) {
         quietSince = null;
         return false;
       }
-      if (speechMs < shortSpeechMs) return false;
+      const afterBeep = speech.reduce((ms, r) => (r.at - readings[0].at >= BEEP_MS ? ms + r.dt : ms), 0);
+      if (speechMs < minSpeechMs && afterBeep < shortSpeechMs) return false;
       quietSince ??= now;
       if (now - quietSince >= (speechMs < minSpeechMs ? shortSilenceMs : silenceMs)) {
         done = true;
