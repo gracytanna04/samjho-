@@ -56,3 +56,13 @@ from a server on the same machine, not from a real phone on a real network: see 
   (today every Gujarati and English string is in the first bundle, ≈ 50 KB compressed), then splitting the Talk engine out of Home.
 - **Performance ≥ 90 is borderline** (88–91 across runs).
 - The companion suite's own speed check (C8, < 2.5 s, different preset) is also borderline: 2.56–2.71 s.
+
+## Samjho 2.0: voice and AI performance (Dec 2026)
+
+What changed:
+- **Streaming playback already existed:** speech is split at sentence ends and the next sentence's audio is fetched while the current one plays (`src/lib/audioPlayer.ts` `playQueue`).
+- **Safety answers are now cacheable:** the spoken safety result is built only from fixed, reviewed lines (`spokenParts` in CheckScreen, `safetyPhrases` in `src/voice/fixedLines.ts`), so each line's audio is cached on the phone after first use and can be pre-generated with `npm run audio:pregenerate`. A test checks every chunk of a spoken result is a cacheable line.
+- **AI calls kept small:** default model Claude Haiku 5.5 at low effort; the text hint is only asked once per check, with a 3 s cut-off; the rules answer appears at once and the AI can only add to it.
+- **Measurement hooks:** `/api/health?dev=1` now reports per AI route: calls, failure rate, median and p90 latency, average tokens and estimated cost per call. The developer panel (`?dev=1`) already shows time to first audio and cached vs generated chunks per turn.
+
+Not measured yet: none of the AI or live-voice numbers above have been measured, because this environment has neither an Anthropic nor a Sarvam key. Time to first response for the rules-only check is immediate (it runs on the phone).

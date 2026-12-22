@@ -11,7 +11,7 @@ services:
       # Optional. Leave empty for demo mode. Set in your shell or a .env file next to this one.
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
       VOICE_MODE: ${VOICE_MODE:-}
-      # Optional language model (off unless both are set).
+      # Optional AI layer: on when ANTHROPIC_API_KEY is set; LLM_PROVIDER=off turns it off.
       LLM_PROVIDER: ${LLM_PROVIDER:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     restart: unless-stopped

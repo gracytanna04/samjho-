@@ -39,13 +39,17 @@ node scripts/e2e/screens.mjs     # 24 screenshots → docs/screens/
 
 Last results: journeys 29/29, voice 34/34, family 6/6, M4 20/20, companion 43/43, no page errors.
 
+**AI layer and urgent words** (22 Dec 2026): `npm run build && npm run e2e:ai` starts the app twice (with a stand-in AI, and with no key) and
+checks the four outcomes, questions and emergencies typed into Check, Talk and a lesson, a screenshot with a follow-up, AI down, AI slow,
+and that a one-time code never reaches the AI. 36 of 36 checks passed.
+
 ## 3. What is simulated (not proven yet)
 
 | Area | How it was tested | Not yet proven |
 |---|---|---|
 | Sarvam speech (STT/TTS) | Browser intercepts `/api/speech/*` with canned audio/text | Real Gujarati recognition, voice quality, latency (see `LIVE_VOICE_TEST.md`) |
 | End-of-speech detection | Synthetic audio levels | A real room, a real elder's voice |
-| LLM understanding | Off by default; bogus key returns `hint:null` quickly | Real model outputs |
+| AI layer | Unit tests against the real SDK with a local stand-in server, and `npm run e2e:ai` | Real model quality, speed and cost: `npm run eval:live` ([AI_MEASUREMENT.md](AI_MEASUREMENT.md)) |
 | Daily reminders | Unit tests + headless shows the honest "blocked/not supported" note | A real installed PWA on Android Chrome showing a notification |
 | Slow 4G timing | Chrome network + 4x CPU throttling against `localhost` | A real Moto-class phone over a real network/CDN |
 | WhatsApp share | Button opens share sheet / `wa.me` link | Not opened in a real WhatsApp |

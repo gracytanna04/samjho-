@@ -1,0 +1,49 @@
+# Measures the AI with a real Anthropic key. Only runs when somebody asks for it, because every run is paid.
+# Start it by adding the label "measure-ai" to a pull request, or (once this file is on main) from Actions → measure-ai → Run workflow.
+# Needs the repository secret ANTHROPIC_API_KEY (Settings → Secrets and variables → Actions → New repository secret).
+# The key is given to the two measuring steps only. The reports appear on the run's summary page and as a download.
+name: measure-ai
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+permissions:
+  contents: read
+concurrency:
+  group: measure-ai
+jobs:
+  measure:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.label.name == 'measure-ai' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Is there a key?
+        env:
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        run: |
+          if [ "$HAS_KEY" != "true" ]; then
+            echo "::error::Add the repository secret ANTHROPIC_API_KEY first (Settings, Secrets and variables, Actions)."
+            exit 1
+          fi
+      - name: Measure the four AI jobs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EVAL_LIVE_AI: "1"
+          EVAL_OUT: measurement
+        run: npm run eval:live
+      - name: Compare detection with and without the AI
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EVAL_LIVE_AI: "1"
+          EVAL_OUT: measurement
+        run: npm run eval:compare
+      - name: Show the reports
+        if: always()
+        run: cat measurement/*.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ai-measurement, path: measurement/ }

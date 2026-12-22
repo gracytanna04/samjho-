@@ -18,7 +18,13 @@ import { gradeAnswer, gradeFollowUpReply, type LlmPointGrade } from "./grader";
 import { FOLLOWUP_STRINGS } from "@/i18n/followups";
 import { ELDER_STRINGS } from "@/i18n/elder";
 import { analyseSituation, raiseWithSignals, type SafetyAssessment } from "./safety";
-import type { SignalId } from "@/i18n/safety";
+import type { SignalId, StepId } from "@/i18n/safety";
+import { isPlainBankingQuestion, readIntent, type Intent } from "./intent";
+import { SOURCES, type Source } from "@/content/sources";
+import { getScanStrings } from "@/i18n/scan";
+import type { Verdict as CheckVerdict } from "./hybrid";
+import { withName } from "@/lib/withName";
+import { asksToBlockCard, asksWhereToReport } from "./sideQuestion";
 import { COMMAND_PHRASE, type UnderstandingHint } from "./hint";
 
 export type ConvMode = "idle" | "learning" | "revision" | "safety";
@@ -50,8 +56,14 @@ export type ConvContext = {
   /** The explanation style used most recently in this lesson. */
   lastStyle?: ExplanationStyle;
   /** Samjho was unsure and asked one yes/no follow-up; this is what the first answer already covered. */
+  /** A message the person just checked and now asks about (redacted text). */
+  checked?: CheckedMessage;
   followUp?: { pointId: string; priorCovered: string[]; scope?: string[] };
 };
+
+export type CheckedMessage = { text: string; verdict: CheckVerdict };
+/** Sentences from the lessons that answer a question (src/content/facts.ts), chosen by the AI when it is on. */
+export type FoundAnswer = { text: string; sources: Source[] };
 
 export type Turn = {
   role: "samjho";
@@ -60,6 +72,8 @@ export type Turn = {
   level?: LearnStep | "alternative";
   evaluation?: Evaluation;
   safety?: SafetyAssessment;
+  /** Where the facts in this turn come from. */
+  sources?: Source[];
   /** A safety read-back ("You told me that … Is that right?"): the UI offers Yes / Fix. */
   readback?: boolean;
 };
@@ -83,7 +97,13 @@ export type Effect =
 
 export type ComfortChange = "slower" | "normal_speed" | "bigger" | "smaller" | "bright";
 
-export type Result = { ctx: ConvContext; turns: Turn[]; effects: Effect[] };
+export type Result = { ctx: ConvContext; turns: Turn[]; effects: Effect[];
+  /**
+   * The person asked something and the fixed rules had no exact answer. When the AI is on, the caller may look
+   * for one and call the same function again with `answer`. Without it, the turns here already stand on their own.
+   */
+  openQuestion?: boolean;
+};
 export type ConvInput = {
   text: string;
   lowConfidence?: boolean;
@@ -91,6 +111,8 @@ export type ConvInput = {
   hint?: UnderstandingHint | null;
   /** Optional language-model opinion on a teach-back answer. It can only make Samjho ask a follow-up. */
   llmGrade?: LlmPointGrade[] | null;
+  /** An answer found for an open question. */
+  answer?: FoundAnswer | null;
 };
 export type ConvDeps = { dueIds: ConceptId[] };
 
@@ -474,19 +496,39 @@ function answerLesson(ctx: ConvContext, answer: string, evaluation: Evaluation, 
 }
 
 /**
- * For the on-screen (typed) lesson: everything typed in the answer box is an
- * answer — no command or topic detection — but scoring, feedback, the next
- * question, giving up and progress effects are exactly the voice lesson's.
+ * For the on-screen (typed) lesson: scoring, feedback, the next question, giving up and progress
+ * effects are exactly the voice lesson's. No command or topic detection, but the shared intent layer
+ * still runs first: an emergency or the person's own question comes back as `aside`, nothing is
+ * graded, no try is used up and the same question keeps waiting.
  */
-export function answerTeachBack(ctx: ConvContext, answer: string, lastStyle?: ExplanationStyle): Result {
+export function answerTeachBack(
+  ctx: ConvContext,
+  answer: string,
+  lastStyle?: ExplanationStyle,
+  found?: FoundAnswer | null,
+): Result & { aside?: Turn } {
   if (ctx.mode !== "learning" || !ctx.conceptId) return { ctx, turns: [], effects: [] };
-  const { text } = redactSecrets(answer);
+  const { text, redacted } = redactSecrets(answer);
+  const evaluation = grade({ ...ctx, followUp: undefined }, text);
+  const reply = directReply(ctx, text, redacted, readIntent(text, ctx.lang, evaluation), evaluation, found);
+  if (reply) return { ctx, turns: [reply.turn], effects: [], aside: reply.turn, openQuestion: reply.openQuestion };
   const withStyle: ConvContext = { ...ctx, lastStyle: lastStyle ?? ctx.lastStyle };
   if (withStyle.followUp) {
     const r = resolveFollowUp(withStyle, text);
     return answerLesson(r.restored, text, r.evaluation, r.lead);
   }
   return answerLesson(withStyle, text, grade(withStyle, text));
+}
+
+/**
+ * For the typed box on the Check page: a request to block a card or a plain banking question gets its
+ * answer there. Null means it is a message or a situation, and the safety check should judge it.
+ */
+export function answerInsteadOfCheck(text: string, lang: ConvLang, found?: FoundAnswer | null): { turn: Turn; openQuestion: boolean } | null {
+  const { text: clean, redacted } = redactSecrets(text);
+  const intent = readIntent(clean, lang);
+  if (intent !== "block_card" && !(intent === "question" && isPlainBankingQuestion(clean, lang))) return null;
+  return directReply(initialContext(lang), clean, redacted, intent, undefined, found);
 }
 
 /** A lesson context waiting for the teach-back answer (no turns, no effects). */
@@ -497,6 +539,70 @@ export function lessonContext(lang: ConvLang, conceptId: ConceptId): ConvContext
 /** True when the utterance looks like an attempt at an answer rather than a command. */
 function looksLikeAnswer(evaluation: Evaluation): boolean {
   return evaluation.covered.length > 0 || evaluation.misconceptions.length > 0;
+}
+
+/** Commands that a question can contain by accident ("is there NO limit?", "is it OK to…"). */
+const WEAK_COMMANDS: (Command | null)[] = [null, "yes", "no"];
+
+/**
+ * The one reply to each intent, the same words wherever it was said or typed.
+ * Null for "none": the caller grades it, runs the command or checks the situation.
+ */
+function directReply(
+  ctx: ConvContext,
+  text: string,
+  redacted: boolean,
+  intent: Intent,
+  evaluation?: Evaluation,
+  found?: FoundAnswer | null,
+): { turn: Turn; openQuestion: boolean } | null {
+  const s = STR(ctx);
+  if (intent === "emergency" || intent === "being_asked") {
+    const turn = guidanceTurn(ctx, analyseSituation(text, ctx.lang), redacted);
+    return { turn: intent === "being_asked" ? { ...turn, text: `${s.neverTell} ${turn.text}` } : turn, openQuestion: false };
+  }
+  if (intent === "block_card") {
+    return { turn: { role: "samjho", text: s.blockCard, kind: "explanation", sources: [SOURCES.rbi, SOURCES.helpline_1930] }, openQuestion: false };
+  }
+  if (intent !== "question") return null;
+  // They believe something wrong: the lesson's correction is the best answer.
+  if (evaluation?.misconceptions.length) return { turn: { role: "samjho", text: evaluation.misconceptions[0].correction, kind: "explanation" }, openQuestion: false };
+  if (asksWhereToReport(text)) {
+    const steps = SAFETY_STRINGS[ctx.lang].steps;
+    const said = `${steps.lost_1930} ${steps.lost_portal} ${steps.call_bank} ${steps.keep_evidence}`;
+    return { turn: { role: "samjho", text: said, kind: "explanation", sources: [SOURCES.helpline_1930, SOURCES.cybercrime] }, openQuestion: false };
+  }
+  if (found) return { turn: { role: "samjho", text: found.text, kind: "explanation", sources: found.sources }, openQuestion: false };
+  const about = detectConcept(text).conceptId;
+  if (!about) return { turn: { role: "samjho", text: s.sideUnknown, kind: "explanation" }, openQuestion: true };
+  const pack = getPack(about, ctx.lang);
+  return { turn: { role: "samjho", text: `${s.sideKnown(pack.title)} ${pack.simple}`, kind: "explanation" }, openQuestion: true };
+}
+
+/**
+ * Runs before any grading in a lesson or in revision. An emergency leaves the lesson for the
+ * safety steps; the person's own question is answered and the waiting question is asked
+ * again. Neither records progress or uses up a try. Returns null when it is an answer or a command.
+ */
+function beforeGrading(ctx: ConvContext, text: string, redacted: boolean, found?: FoundAnswer | null): Result | null {
+  const evaluation = grade({ ...ctx, followUp: undefined }, text);
+  const intent = readIntent(text, ctx.lang, evaluation);
+  if (intent === "emergency" || intent === "being_asked") {
+    return respondSafety({ ...idleCtx(ctx), mode: "safety", safetyText: "", safetyClarifyCount: 0 }, text, redacted);
+  }
+  if (intent !== "block_card" && !WEAK_COMMANDS.includes(detectCommand(text))) return null;
+  const reply = directReply(ctx, text, redacted, intent, evaluation, found);
+  if (!reply) return null;
+
+  const s = STR(ctx);
+  const { turn: said, openQuestion } = reply;
+  if (ctx.mode === "learning" && !ctx.followUp) {
+    if (ctx.step === "offer_example") {
+      return { ...finish(ctx, [said, { role: "samjho", text: `${s.backToLesson} ${s.wantExample}`, kind: "confirm" }]), openQuestion };
+    }
+    return { ...explainThen(ctx, said, [], s.backToLesson), openQuestion };
+  }
+  return { ...finish(ctx, [said, { role: "samjho", text: `${s.backToLesson} ${ctx.question?.text ?? ""}`, kind: "question" }]), openQuestion };
 }
 
 function respondLearning(ctx: ConvContext, text: string, deps: ConvDeps, llm?: LlmPointGrade[] | null): Result {
@@ -658,11 +764,12 @@ function levelWording(ctx: ConvContext, a: SafetyAssessment): string {
   }
 }
 
-function safetyGuidance(ctx: ConvContext, a: SafetyAssessment, redacted: boolean): Result {
+function guidanceTurn(ctx: ConvContext, a: SafetyAssessment, redacted: boolean): Turn {
   const s = STR(ctx);
-  const parts: string[] = [`${s.safetyIntro} ${levelWording(ctx, a)}.`];
+  // It already happened: comfort and the steps, not a list of what was wrong.
+  const parts: string[] = [a.postIncident ? a.whyItMatters : `${s.safetyIntro} ${levelWording(ctx, a)}.`];
   if (redacted) parts.push(s.redactedNote);
-  if (a.warningSigns.length) parts.push(`${s.safetyWarningsIntro} ${a.warningSigns.slice(0, 2).join(", ")}.`);
+  if (a.warningSigns.length && !a.postIncident) parts.push(`${s.safetyWarningsIntro} ${a.warningSigns.slice(0, 2).join(", ")}.`);
   if (a.safeSteps.length) {
     const steps = a.safeSteps.map((step, i) => `${pick(s.ordinals, i)}, ${step}`);
     parts.push(`${s.safetyStepsIntro} ${steps.join(" ")}`);
@@ -671,11 +778,15 @@ function safetyGuidance(ctx: ConvContext, a: SafetyAssessment, redacted: boolean
   parts.push(`${ss.goldenTitle}: ${a.goldenRules.join(" ")}`);
   parts.push(a.showReporting ? s.reporting : ss.spokenReporting);
   parts.push(s.uncertaintyShort);
-  return finish(idleCtx(ctx), [
-    { role: "samjho", text: parts.join(" "), kind: "safety", safety: a },
-    { role: "samjho", text: s.anythingElse, kind: "help" },
-  ]);
+  return { role: "samjho", text: parts.join(" "), kind: "safety", safety: a };
 }
+
+function safetyGuidance(ctx: ConvContext, a: SafetyAssessment, redacted: boolean): Result {
+  return finish(idleCtx(ctx), [guidanceTurn(ctx, a, redacted), { role: "samjho", text: STR(ctx).anythingElse, kind: "help" }]);
+}
+
+/** Signals that mean somebody wants a secret: the warning must not wait for "Is that right?". */
+const WANTS_SECRET: SignalId[] = ["share_otp", "share_pin", "share_cvv_card", "share_password"];
 
 /**
  * Never guess when money is at stake: before giving guidance, read back the
@@ -697,6 +808,7 @@ function readback(ctx: ConvContext, a: SafetyAssessment, redacted: boolean): Res
   };
   const turns: Turn[] = [];
   if (redacted) turns.push({ role: "samjho", text: s.redactedNote, kind: "help" });
+  if (!ctx.readbackCount && a.detected.some((d) => WANTS_SECRET.includes(d))) turns.push({ role: "samjho", text: s.neverTell, kind: "help" });
   turns.push({ role: "samjho", text: `${s.readbackIntro} ${unique.join(s.readbackJoin)}. ${s.readbackQuestion}`, kind: "confirm", readback: true });
   return finish(next, turns);
 }
@@ -751,14 +863,6 @@ function respondSafety(ctx: ConvContext, text: string, redacted: boolean, hinted
 
 // ---------- Entry points ----------
 
-/** "Hello! I'm Samjho…" → "Hello, Asha! I'm Samjho…" (any language: name goes before the first ! or ।). */
-export function withName(line: string, name?: string): string {
-  const n = name?.trim().replace(/[0-9૦-૯]/g, "").slice(0, 30).trim();
-  if (!n) return line;
-  const m = line.match(/^([^!।.?,]{1,40})([!।])/);
-  return m ? `${m[1]}, ${n}${m[2]}${line.slice(m[0].length)}` : `${n}, ${line}`;
-}
-
 export function greet(ctx: ConvContext, opts: { dueIds: ConceptId[]; name?: string }): Result {
   const s = STR(ctx);
   if (opts.dueIds.length > 0) {
@@ -770,7 +874,34 @@ export function greet(ctx: ConvContext, opts: { dueIds: ConceptId[]; name?: stri
   return finish(idleCtx(ctx), [{ role: "samjho", text: withName(s.greeting, opts.name), kind: "help" }, helpTurn(ctx)]);
 }
 
-function respondIdle(ctx: ConvContext, text: string, redacted: boolean, deps: ConvDeps): Result {
+/** Talk opened from a check: the person wants to ask about the message they just checked. */
+export function startFromCheck(ctx: ConvContext, checked: CheckedMessage): Result {
+  const next: ConvContext = { ...idleCtx(ctx), checked };
+  return finish(next, [{ role: "samjho", text: STR(ctx).aboutChecked(getScanStrings(ctx.lang).verdict[checked.verdict]), kind: "help" }]);
+}
+
+const CHECKED_STEPS: Record<CheckVerdict, StepId[]> = {
+  stop: ["hang_up", "no_secrets", "call_bank", "report"],
+  caution: ["no_secrets", "no_links_apps", "call_bank"],
+  cant_tell: ["no_secrets", "call_bank"],
+  safe_looking: ["no_secrets", "verify_official"],
+};
+
+/** A follow-up about the checked message: the verdict stays what the check said, whatever is asked. */
+function respondAboutChecked(ctx: ConvContext, checked: CheckedMessage, found?: FoundAnswer | null): Result {
+  const line = getScanStrings(ctx.lang).verdictLine[checked.verdict];
+  const steps = CHECKED_STEPS[checked.verdict].map((id) => SAFETY_STRINGS[ctx.lang].steps[id]).join(" ");
+  const next: ConvContext = { ...idleCtx(ctx), checked };
+  if (found) {
+    return finish(next, [
+      { role: "samjho", text: found.text, kind: "explanation", sources: found.sources },
+      { role: "samjho", text: `${STR(ctx).stillChecked} ${line}`, kind: "help" },
+    ]);
+  }
+  return { ...finish(next, [{ role: "samjho", text: `${STR(ctx).stillChecked} ${line} ${steps}`, kind: "explanation" }]), openQuestion: true };
+}
+
+function respondIdle(ctx: ConvContext, text: string, redacted: boolean, deps: ConvDeps, found?: FoundAnswer | null): Result {
   const s = STR(ctx);
   const command = detectCommand(text);
   const concept = detectConcept(text).conceptId;
@@ -780,24 +911,38 @@ function respondIdle(ctx: ConvContext, text: string, redacted: boolean, deps: Co
     if (command === "no") return finish(idleCtx(ctx), [{ role: "samjho", text: s.noAnswer, kind: "help" }]);
   }
 
-  if (command === "stop") return finish(idleCtx(ctx), [{ role: "samjho", text: s.stopping, kind: "help" }], [{ type: "showRuko" }]);
+  if (command === "stop" && !asksToBlockCard(text)) return finish(idleCtx(ctx), [{ role: "samjho", text: s.stopping, kind: "help" }], [{ type: "showRuko" }]);
   // Money already lost or a secret already shared: recovery steps first, before any other rule.
   const a = analyseSituation(text, ctx.lang);
   if (a.postIncident) return safetyGuidance({ ...idleCtx(ctx), mode: "safety" }, a, redacted || a.redacted);
+  const intent = readIntent(text, ctx.lang);
+  if (intent === "block_card" || (intent === "question" && asksWhereToReport(text))) {
+    return finish(idleCtx(ctx), [directReply(ctx, text, redacted, intent)!.turn, { role: "samjho", text: s.anythingElse, kind: "help" }]);
+  }
+  const plain = isPlainBankingQuestion(text, ctx.lang);
+  if (found && !ctx.checked) {
+    return finish(idleCtx(ctx), [
+      { role: "samjho", text: found.text, kind: "explanation", sources: found.sources },
+      { role: "samjho", text: s.anythingElse, kind: "help" },
+    ]);
+  }
   if (concept && hasLearnVerb(text)) return startLesson(ctx, concept);
   if (command === "revise") return startRevision(ctx, deps.dueIds);
 
   // Urgency words alone ("today", "આજે") are too common in small talk to start the safety flow.
   const realSignals = a.detected.filter((d) => d !== "urgency_pressure");
-  if ((a.level !== "unclear" && realSignals.length > 0) || hasScamWords(text)) {
-    return respondSafety({ ...idleCtx(ctx), mode: "safety", safetyText: "", safetyClarifyCount: 0 }, text, redacted);
+  // More about a message that already had warning signs: judge both together.
+  const before = ctx.checked && (ctx.checked.verdict === "stop" || ctx.checked.verdict === "caution") ? ctx.checked.text : "";
+  if (!plain && ((a.level !== "unclear" && realSignals.length > 0) || (hasScamWords(text) && !ctx.checked))) {
+    return respondSafety({ ...idleCtx(ctx), mode: "safety", safetyText: before, safetyClarifyCount: 0 }, text, redacted);
   }
-  if (concept) return startLesson(ctx, concept);
+  if (ctx.checked && command !== "repeat") return respondAboutChecked(ctx, ctx.checked, found);
+  if (concept) return { ...startLesson(ctx, concept), openQuestion: plain && !/^what(?:'s| is| are)\b/i.test(text.trim()) };
   if (command === "repeat" && ctx.lastSpoken) {
     return finish(idleCtx(ctx), [{ role: "samjho", text: ctx.lastSpoken, kind: "explanation" }]);
   }
   if (command) return finish(idleCtx(ctx), [helpTurn(ctx)]);
-  return finish(idleCtx(ctx), [outOfScopeTurn(ctx)]);
+  return { ...finish(idleCtx(ctx), [outOfScopeTurn(ctx)]), openQuestion: true };
 }
 
 /**
@@ -812,7 +957,8 @@ function applyHint(ctx: ConvContext, text: string, hint: UnderstandingHint | nul
   if (hint.intent === "command" && hint.command) {
     return respond(ctx, { text: COMMAND_PHRASE[hint.command] }, deps);
   }
-  if (ctx.mode !== "idle" || ctx.pendingConfirm) return null;
+  if (ctx.mode !== "idle" || ctx.pendingConfirm || ctx.checked) return null;
+  if (readIntent(text, ctx.lang) === "block_card") return null;
   if (detectConcept(text).conceptId) return null; // keywords already know the topic
   if (hint.intent === "learn" && hint.conceptId) return startLesson(ctx, hint.conceptId);
   if (hint.intent === "revise") return startRevision(ctx, deps.dueIds);
@@ -842,12 +988,12 @@ export function respond(ctx: ConvContext, input: ConvInput, deps: ConvDeps): Res
   if (hinted) return hinted;
   switch (ctx.mode) {
     case "learning":
-      return respondLearning(ctx, text, deps, input.llmGrade);
+      return beforeGrading(ctx, text, redacted, input.answer) ?? respondLearning(ctx, text, deps, input.llmGrade);
     case "revision":
-      return respondRevision(ctx, text, input.llmGrade);
+      return beforeGrading(ctx, text, redacted, input.answer) ?? respondRevision(ctx, text, input.llmGrade);
     case "safety":
       return respondSafety(ctx, text, redacted, input.hint?.safetySignals ?? []);
     default:
-      return respondIdle(ctx, text, redacted, deps);
+      return respondIdle(ctx, text, redacted, deps, input.answer);
   }
 }

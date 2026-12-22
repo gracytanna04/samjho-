@@ -35,17 +35,19 @@ import { SpeechError, speechErrorMessage, type SpeechErrorCode } from "@/lib/spe
 import { HttpSpeechInput } from "@/providers/browser/httpSpeech";
 import { speakText } from "@/voice/speak";
 import { helloSpokenRecently, markHelloSpoken } from "@/voice/hello";
-import { getLlmGrade, getUnderstandingHint } from "@/providers/browser/llmUnderstanding";
+import { findAnswer, getLlmGrade, getUnderstandingHint, type RecentLine } from "@/providers/browser/llmUnderstanding";
 import { markDone, markMicStop, markText } from "@/voice/timing";
 import { nextVoiceState, type VoiceState } from "@/voice/conversationState";
 import {
-  correctSafety, greet, initialContext, respond, startLesson, startRevision, startSafety,
+  correctSafety, detectCommand, greet, initialContext, respond, startFromCheck, startLesson, startRevision, startSafety,
   type ConvContext, type Result, type Turn,
 } from "@/engine/conversation";
 import { contentLanguage, getConcept, type ConceptId } from "@/content/concepts";
 import { visibleConcepts } from "@/content/visible";
 import { summariseProgress } from "@/lib/progress";
 import { redactSecrets } from "@/lib/redact";
+import { takeCheckedMessage } from "@/lib/checkHandoff";
+import { SourcesList } from "../companion/SourcesList";
 import { getTalkStrings } from "@/i18n/talk";
 import { SAFETY_STRINGS } from "@/i18n/safety";
 import styles from "./TalkScreen.module.css";
@@ -85,6 +87,11 @@ export function TalkScreen() {
   const [typed, setTyped] = useState("");
   const [fixing, setFixing] = useState<string | null>(null);
   const ctxRef = useRef<ConvContext>(initialContext(lang));
+  /** The last few lines (redacted), so the AI can understand "it" and "that man". Kept in memory only. */
+  const recentRef = useRef<RecentLine[]>([]);
+  const remember = (who: RecentLine["who"], text: string) => {
+    recentRef.current = [...recentRef.current, { who, text }].slice(-4);
+  };
   const abortRef = useRef<AbortController | null>(null);
   const lastSpokenRef = useRef("");
   const logEndRef = useRef<HTMLDivElement>(null);
@@ -155,6 +162,7 @@ export function TalkScreen() {
       setMode(r.ctx.mode);
       setOffer(r.ctx.mode === "learning" && (r.ctx.step === "offer_example" || r.ctx.step === "offer_question"));
       setMessages((m) => [...m, ...r.turns.map((turn) => ({ id: nextId++, role: "samjho" as const, turn }))]);
+      remember("samjho", r.turns.map((turn) => turn.text).join(" "));
       applyEffects(r.effects);
       if (r.effects.some((e) => e.type === "showRuko")) return;
       const parts = r.turns.map((x) => x.text);
@@ -173,35 +181,50 @@ export function TalkScreen() {
       markText(opts.fromVoice ? "voice" : "typed");
       dispatch({ type: "TRANSCRIBED" });
       const ctx = ctxRef.current;
+      const recent = recentRef.current;
+      if (text) remember("person", text);
+      const moved = () => ctxRef.current !== ctx; // the conversation moved on (RUKO, restart)
       void (async () => {
-        // Optional model hint (off unless configured on the server); never blocks > 3 s.
-        const hint = opts.lowConfidence ? null : await getUnderstandingHint(text, lang, { mode: ctx.mode, question: ctx.question?.text });
-        if (ctxRef.current !== ctx) return; // the conversation moved on (RUKO, restart)
-        // Optional model opinion on a lesson answer (off unless LLM_GRADER=on); can only trigger a follow-up.
-        const llmGrade =
-          !opts.lowConfidence && (ctx.mode === "learning" || ctx.mode === "revision") && ctx.conceptId && !ctx.followUp && ctx.step !== "offer_example" && ctx.step !== "offer_question"
-            ? await getLlmGrade(text, lang, ctx.conceptId, ctx.question?.pointIds)
-            : null;
         const engineText = await toEngineText(text, lang);
-        if (ctxRef.current !== ctx) return;
-        apply(respond(ctx, { text: engineText, lowConfidence: opts.lowConfidence, hint, llmGrade }, { dueIds: dueIds() }));
+        if (moved()) return;
+        const input = { text: engineText, lowConfidence: opts.lowConfidence };
+        // 1. The rules, at once. An emergency, a command or a clear answer never waits for the AI.
+        const byRules = respond(ctx, input, { dueIds: dueIds() });
+        const urgent = byRules.turns.some((x) => x.safety?.level === "high_risk" || x.safety?.postIncident);
+        const evaluation = byRules.turns.find((x) => x.evaluation)?.evaluation;
+        if (opts.lowConfidence || urgent || detectCommand(engineText)) return apply(byRules);
+        // 2. Optional AI, side by side, ≤ 3 s in all: what the person means, whether a lesson answer is clear, and
+        //    whether a lesson sentence answers their question. It can ask a follow-up, raise a warning or pick that sentence.
+        const [hint, llmGrade, answer] = await Promise.all([
+          evaluation?.covered.length ? null : getUnderstandingHint(text, lang, { mode: ctx.mode, question: ctx.question?.text, recent }),
+          evaluation && ctx.conceptId && !ctx.followUp ? getLlmGrade(text, lang, ctx.conceptId, ctx.question?.pointIds) : null,
+          byRules.openQuestion ? findAnswer(text, language, recent) : null,
+        ]);
+        if (moved()) return;
+        apply(hint || llmGrade || answer ? respond(ctx, { ...input, hint, llmGrade, answer }, { dueIds: dueIds() }) : byRules);
       })();
     },
-    [apply, lang],
+    [apply, lang, language],
   );
 
   /** Starts (or restarts) the conversation in the current language. */
   const begin = useCallback(
-    (start?: { learn?: ConceptId; mode?: string }) => {
+    (start?: { learn?: ConceptId; mode?: string; fromCheck?: boolean }) => {
       abortRef.current?.abort();
       stopAudio();
       setMessages([]);
+      recentRef.current = [];
       setErrorCode(null);
       dispatch({ type: "RESET" });
       const ctx = initialContext(lang);
+      const checked = start?.fromCheck ? takeCheckedMessage() : null;
       // Opening lines are shown but not spoken automatically: audio only
       // starts after the user does something.
-      if (start?.learn) apply(startLesson(ctx, start.learn), { speakIt: false });
+      if (checked) {
+        setMessages([{ id: nextId++, role: "you", text: checked.text, redacted: false }]);
+        remember("person", checked.text);
+        apply(startFromCheck(ctx, checked), { speakIt: false });
+      } else if (start?.learn) apply(startLesson(ctx, start.learn), { speakIt: false });
       else if (start?.mode === "revise") apply(startRevision(ctx, dueIds()), { speakIt: false });
       else if (start?.mode === "safety") apply(startSafety(ctx), { speakIt: false });
       else {
@@ -260,7 +283,7 @@ export function TalkScreen() {
     const q = new URLSearchParams(window.location.search);
     const learn = q.get("learn");
     // eslint-disable-next-line react-hooks/set-state-in-effect -- starts the conversation once data is ready
-    begin({ learn: learn && getConcept(learn) ? (learn as ConceptId) : undefined, mode: q.get("mode") ?? undefined });
+    begin({ learn: learn && getConcept(learn) ? (learn as ConceptId) : undefined, mode: q.get("mode") ?? undefined, fromCheck: q.get("from") === "check" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run on load and on language change only
   }, [learning.loaded, companionLoaded, lang, langReady]);
 
@@ -397,7 +420,8 @@ export function TalkScreen() {
   const due = learning.loaded ? summariseProgress(learning.progress, learning.now()).dueIds : [];
 
   return (
-    <div className={mode === "safety" || highRisk ? `safety-zone safety-zone--talk${highRisk ? ` ${styles.alertZone}` : ""}` : undefined} data-mode={mode} data-alert={highRisk ? "high" : undefined}>
+    // Safety talk stays calm and light, like Check: a clear red banner on high risk, never a red screen.
+    <div className={mode === "safety" || highRisk ? "safety-zone safety-zone--calm safety-zone--talk" : undefined} data-mode={mode} data-alert={highRisk ? "high" : undefined}>
     <main className={`page page--narrow ${styles.page}`}>
       {(mode === "safety" || highRisk) && <p className="safety-calm" data-testid="safety-calm">{cs.safetyCalm}</p>}
       {highRisk && (
@@ -466,6 +490,7 @@ export function TalkScreen() {
               ) : (
                 <p lang={htmlLang(lang)} className={styles.turnText}>{m.turn.text}</p>
               )}
+              {m.turn.sources && <SourcesList sources={m.turn.sources} />}
               {m.turn.safety?.showReporting && (
                 <div className={styles.report}>
                   <a href="tel:1930" className="btn btn--danger-outline btn--sm"><Phone size={16} aria-hidden="true" /> 1930</a>
@@ -564,6 +589,8 @@ export function TalkScreen() {
         </section>
       )}
 
+      {/* The voice dock only shows when voice can work. Without it, typing is the main way in. */}
+      {(live || voiceMode === "checking") && (
       <section className={`${styles.dock} ${styles[`dock_${voice}`] ?? ""}`} data-voice-state={voice}>
         <Waveform analyser={analyser} tone="dark" className={styles.wave} />
         {live && <MicStatus listening={voice === "LISTENING"} tone="dark" />}
@@ -625,8 +652,9 @@ export function TalkScreen() {
         {live && <p className={styles.micLabel}>{voice === "LISTENING" ? s.tapToFinish : speaking ? s.tapToInterrupt : s.tapToSpeak}</p>}
         <p className={styles.secret}>{t.dontSaySecrets}</p>
       </section>
+      )}
 
-      <section className={styles.typeRow}>
+      <section className={`${styles.typeRow}${live ? "" : ` ${styles.typeMain}`}`}>
         <label htmlFor="talk-typed" className={styles.smallTitle}>
           <Keyboard size={18} aria-hidden="true" /> {s.typeInstead}
         </label>

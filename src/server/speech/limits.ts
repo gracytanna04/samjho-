@@ -3,6 +3,7 @@ import "server-only";
 // Simple in-memory protection for the paid speech routes:
 //   - a per-IP rate limit (requests per minute), and
 //   - a daily budget (TTS characters and STT requests) for this server instance.
+// The AI calls have their own daily limits, per visitor and in total: src/server/aiBudget.ts.
 // Note: on serverless hosting each instance keeps its own counters, so these are
 // a safety net, not an exact global limit. Set a spend limit in the Sarvam
 // dashboard as well.
@@ -14,7 +15,6 @@ let day = "";
 let charsToday = 0;
 let sttToday = 0;
 let translateToday = 0;
-let llmTokensToday = 0;
 
 function rollDay(now: number) {
   const d = new Date(now).toISOString().slice(0, 10);
@@ -23,7 +23,6 @@ function rollDay(now: number) {
     charsToday = 0;
     sttToday = 0;
     translateToday = 0;
-    llmTokensToday = 0;
   }
 }
 
@@ -64,17 +63,6 @@ export function spendStt(limit: number, now = Date.now()): boolean {
   return true;
 }
 
-/**
- * Reserves an estimated number of language-model tokens from today's budget (optional /api/understand
- * and /api/grade). The estimate is taken before the call, so the budget is never overshot by more than one call.
- */
-export function spendLlmTokens(n: number, limit: number, now = Date.now()): boolean {
-  rollDay(now);
-  if (llmTokensToday + n > limit) return false;
-  llmTokensToday += n;
-  return true;
-}
-
 /** Rough token estimate for one model call: input characters / 3 plus the reply allowance. */
 export function estimateLlmTokens(inputChars: number, maxOutputTokens: number): number {
   return Math.ceil(inputChars / 3) + maxOutputTokens;
@@ -97,5 +85,4 @@ export function resetLimitsForTests() {
   charsToday = 0;
   sttToday = 0;
   translateToday = 0;
-  llmTokensToday = 0;
 }

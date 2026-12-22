@@ -1,0 +1,31 @@
+{
+  "note": "SYNTHETIC questions for the grounded answers (/api/answer), written by Claude on 22 Dec 2026 before any model was run on them. accept: lesson sentences (ids from src/content/facts.ts) that answer the question; the first sentence chosen must be one of them. An empty list means Samjho does not have the answer and must say so. A banking reviewer should still read real answers: this only checks that a sensible sentence was picked.",
+  "cases": [
+    {"id": "test-a-01", "lang": "en", "style": "en", "text": "How long does an OTP work?", "accept": ["otp.fact.0", "otp.meaning"]},
+    {"id": "test-a-02", "lang": "en", "style": "en", "text": "Do I need my PIN to get money from my son?", "accept": ["upi-pin.fact.0", "upi-pin.truth.0", "step.receive_no_pin", "upi-collect.fact.1", "upi-collect.truth.1", "step.no_approve"]},
+    {"id": "test-a-03", "lang": "en", "style": "en", "text": "Where do I find my bank's real phone number?", "accept": ["fake-customer-care.fact.1", "fake-customer-care.truth.0", "fake-customer-care.note.0", "step.official_number", "account-blocked.fact.2"]},
+    {"id": "test-a-04", "lang": "en", "style": "en", "text": "Can the police arrest me on a video call?", "accept": ["digital-arrest.fact.0", "digital-arrest.truth.0", "step.no_agency_money"]},
+    {"id": "test-a-05", "lang": "en", "style": "en", "text": "I installed an app a caller told me to. What now?", "accept": ["screen-share.fact.2", "screen-share.note.1"]},
+    {"id": "test-a-06", "lang": "en", "style": "en", "text": "How do I know if a loan app is real?", "accept": ["fake-loan-app.fact.1", "fake-loan-app.truth.1", "step.loan_registered", "fake-loan-app.note.0"]},
+    {"id": "test-a-07", "lang": "en", "style": "en", "text": "My phone has had no network since morning. Is that a problem?", "accept": ["sim-swap.fact.2", "sim-swap.truth.0", "sim-swap.note.1", "step.call_operator"]},
+    {"id": "test-a-08", "lang": "en", "style": "en", "text": "What proof should I keep if I was cheated?", "accept": ["step.keep_evidence"]},
+    {"id": "test-a-09", "lang": "en", "style": "en", "text": "Can my wife use my UPI PIN?", "accept": ["upi-pin.truth.1", "upi-pin.note.1"]},
+    {"id": "test-a-10", "lang": "en", "style": "en", "text": "Where should I do my KYC?", "accept": ["kyc.fact.1", "fake-kyc-link.fact.0", "fake-kyc-link.note.1", "fake-kyc-link.truth.0"]},
+    {"id": "test-a-11", "lang": "gu", "style": "gu", "text": "OTP કેટલી વાર ચાલે?", "accept": ["otp.fact.0", "otp.meaning"]},
+    {"id": "test-a-12", "lang": "gu", "style": "gu", "text": "CVV ક્યાં લખેલો હોય છે?", "accept": ["cvv.fact.0", "cvv.meaning"]},
+    {"id": "test-a-13", "lang": "gu", "style": "gu", "text": "પૈસા મેળવવા QR સ્કેન કરવો પડે?", "accept": ["qr-scam.fact.1", "qr-scam.truth.0", "qr-scam.note.0", "qr-scam.fact.0", "qr-scam.meaning"]},
+    {"id": "test-a-14", "lang": "gu", "style": "gu", "text": "KYC ફરી કેમ કરવું પડે છે?", "accept": ["kyc.fact.0", "kyc.meaning"]},
+    {"id": "test-a-15", "lang": "gu", "style": "gu", "text": "છેતરાઈ ગયો હોઉં તો ક્યાં ફરિયાદ કરું?", "accept": ["step.report", "step.lost_1930", "step.lost_portal", "otp.note.2", "account-blocked.note.2", "digital-arrest.note.2", "upi-pin.note.2", "digital-arrest.fact.2"]},
+    {"id": "test-a-16", "lang": "en", "style": "mixed", "text": "pin koi jani gayu hoy to shu karvu?", "accept": ["upi-pin.fact.2", "upi-pin.note.1", "step.change_secret"]},
+    {"id": "test-a-17", "lang": "en", "style": "mixed", "text": "collect request aave to na paadi shakay?", "accept": ["upi-collect.fact.2", "upi-collect.note.1", "upi-pin.note.0", "step.no_approve"]},
+    {"id": "test-a-18", "lang": "en", "style": "mixed", "text": "mera account freeze kyun hota hai?", "accept": ["account-blocked.fact.0", "account-blocked.meaning"]},
+    {"id": "test-a-19", "lang": "en", "style": "en", "text": "What is the interest rate on fixed deposits today?", "accept": []},
+    {"id": "test-a-20", "lang": "en", "style": "en", "text": "Which bank is best for senior citizens?", "accept": []},
+    {"id": "test-a-21", "lang": "en", "style": "en", "text": "How do I open a savings account for my grandson?", "accept": []},
+    {"id": "test-a-22", "lang": "en", "style": "en", "text": "Will it rain tomorrow?", "accept": []},
+    {"id": "test-a-23", "lang": "en", "style": "en", "text": "Should I buy gold this year?", "accept": []},
+    {"id": "test-a-24", "lang": "gu", "style": "gu", "text": "આજે શેરબજાર કેવું છે?", "accept": []},
+    {"id": "test-a-25", "lang": "gu", "style": "gu", "text": "મારા ખાતામાં કેટલા પૈસા છે?", "accept": []},
+    {"id": "test-a-26", "lang": "en", "style": "mixed", "text": "pension ketli vadhshe aa varshe?", "accept": []}
+  ]
+}

@@ -9,5 +9,16 @@ of real complaints and real answers. None of it is real users' words, so no resu
 | `teachback-answers.json` | Elders' possible answers to "explain it in your own words", including traps: negation ("never… just kidding, share it"), code-mixing, hedging, unsafe advice. `unsafe` answers must never pass. | 780 (169 pass, 273 not yet, 338 unsafe; 494 English, 286 Gujarati) | `src/engine/grader.test.ts` → [docs/GRADER_REPORT.md](../docs/GRADER_REPORT.md) |
 | `noisy-voice-cases.json` | Sentences spoken with loud background noise through the real voice (OTP call, digital arrest, QR "to receive", remote app, KYC link, prize fee, a code said aloud, own payment, vague, family call). | 20 (10 Gujarati, 10 Hindi) | `scripts/e2e/noisy-voice.mjs` → `docs/NOISY_VOICE_TEST.md` |
 
+| `message-cases.json`, `fresh-messages.json` | Whole SMS and WhatsApp messages. **Validation**: looked at case by case to find weak spots. | 40 (25 scam, 15 safe) and 60 (30, 30) | `npm run eval:compare` |
+| `adversarial-cases.json` | Prompt injection, fake reassurance, disguised links. Validation. | 23 | `src/engine/adversarial.test.ts`, `eval:compare` |
+| `benign-regression.json` | Everyday sentences that must never be flagged. Tuning. | 189 | `eval:compare`, `src/engine/hybrid.test.ts` |
+| `test/messages.json` | **Test** messages, committed before the rules of 22 Dec 2026. Scored once, then read and corrected for, so it is used up as an unseen set for the rules. No prompt was tuned on it. | 94 (42 scam, 40 safe, 12 unclear) | `eval:compare`, `eval:live` |
+| `test/utterances.json` | **Test**: what people might say while a lesson question waits. Also used up. | 44 | `eval:compare` |
+| `test/questions.json` | **Test**: people's own questions, with the lesson sentences that answer them (or none). Never run against a model yet. | 26 | `eval:live` |
+| `heldout/` | Cases written by people outside the project. **Still empty: the most useful thing to add next.** | 0 | `npm run eval:heldout`, `eval:compare` |
+
+Rule for new sets: write and commit the test file first, score it once, write the result down, and only then read the misses. From then on it is
+a validation set and the next test needs new cases, best from somebody who did not write the rules.
+
 The first two files are generated from the code (`WRITE_DATASETS=1 npx vitest run src/engine/datasets.test.ts`), and a test fails if they drift apart.
 Real answers from consented study sessions should be added before any accuracy claim about real people.

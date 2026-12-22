@@ -82,4 +82,17 @@ describe("audit Task 7: spelled-out digits and money amounts", () => {
     expect(redactSecrets("otp 482913 for Rs 5000").text).not.toContain("482913");
     expect(redactSecrets("pin 4829 rupees").text).not.toContain("4829");
   });
+
+  it("hides a password said as an ordinary word, in three ways of saying it", () => {
+    for (const [t, secret] of [["my password is mango", "mango"], ["Password: sunflower", "sunflower"], ["passcode was tiger please", "tiger"], ["મારો પાસવર્ડ કેરી છે", "કેરી"], ["maro password keri chhe", "keri"]] as const) {
+      const r = redactSecrets(t);
+      expect(r.text, t).not.toContain(secret);
+      expect(r.redacted).toBe(true);
+    }
+  });
+  it("leaves sentences about passwords alone", () => {
+    for (const t of ["my password is wrong", "a password is private", "password is never shared", "પાસવર્ડ ખાનગી છે", "પાસવર્ડ કોઈને ન આપો", "the password is not working"]) {
+      expect(redactSecrets(t).text).toBe(t);
+    }
+  });
 });

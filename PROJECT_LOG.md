@@ -1,5 +1,14 @@
 # Samjho project log
 
+## 2026-12-22: Sprint 1, fix the core
+
+- Message mode (`src/engine/notice.ts`): an ordinary bank notice that asks for nothing is no longer a warning. 60 new test messages.
+- New fourth verdict NOT SURE; the evaluation now counts recognised / unsure / missed separately.
+- In a spoken lesson, the person's own question is answered (or honestly not) and never graded; an emergency goes to the safety steps.
+- Privacy page, its audio and the trust strip now say what goes to Sarvam and Anthropic. New Gujarati is a draft, not reviewed.
+- GitHub runs `npm run verify` on every push.
+- Not done: live AI and real voice were not run; the typed lesson box still grades everything as an answer.
+
 ## 2026-11-30: 9 more languages (machine translated, draft)
 
 - Owner chose: the 9 languages that also have Sarvam voice, translated live by Sarvam (one-time cost accepted).

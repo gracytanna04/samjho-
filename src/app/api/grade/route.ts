@@ -1,13 +1,15 @@
 // POST /api/grade  { text, language, conceptId, pointIds? }
-// → { enabled: false } unless LLM_PROVIDER, ANTHROPIC_API_KEY and LLM_GRADER=on are set (the default is off).
+// → { enabled: false } without ANTHROPIC_API_KEY, or with LLM_PROVIDER=off or LLM_GRADER=off.
 // → { enabled: true, points: [{ pointId, covered, contradicted, evidence }] | null }
 // The answer is redacted on the server first. The result can only make Samjho
 // ask a follow-up question; it can never pass an answer.
 
 import { connection, NextResponse } from "next/server";
 import { getLlmConfig, gradeTeachBack, llmGraderEnabled, LLM_MAX_OUTPUT_TOKENS } from "@/server/understanding/llm";
+import { recordAiCall } from "@/server/aiMetrics";
+import { reserveAiTokens } from "@/server/aiBudget";
 import { redactSecrets } from "@/lib/redact";
-import { allowRequest, clientKey, estimateLlmTokens, spendLlmTokens } from "@/server/speech/limits";
+import { allowRequest, clientKey, estimateLlmTokens } from "@/server/speech/limits";
 import { getPack } from "@/content/packs";
 import { CONCEPT_IDS } from "@/engine/hint";
 import type { ConceptId } from "@/content/concepts";
@@ -27,9 +29,9 @@ export async function POST(request: Request) {
   const pack = getPack(conceptId, language);
   const wanted = Array.isArray(body?.pointIds) ? (body.pointIds as unknown[]).filter((x): x is string => typeof x === "string") : null;
   const points = pack.teachBack.rubric.filter((p) => !wanted || wanted.includes(p.id)).map((p) => ({ id: p.id, label: p.label }));
-  if (!spendLlmTokens(estimateLlmTokens(text.length + 2_500, LLM_MAX_OUTPUT_TOKENS), config.dailyTokens)) {
-    return NextResponse.json({ error: "budget_exhausted" }, { status: 429 });
-  }
+  const refused = await reserveAiTokens(request, estimateLlmTokens(text.length + 3_000, LLM_MAX_OUTPUT_TOKENS), config);
+  if (refused) return NextResponse.json({ error: refused }, { status: 429 });
   const result = await gradeTeachBack(text, language, pack.teachBack.question, points, config);
-  return NextResponse.json({ enabled: true, points: result }, { headers: { "cache-control": "no-store" } });
+  recordAiCall("grade", result);
+  return NextResponse.json({ enabled: true, points: result.value }, { headers: { "cache-control": "no-store" } });
 }

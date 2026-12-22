@@ -85,6 +85,11 @@ export type SafetyStrings = {
   rukoBody: string;
   redactedNote: string;
   clear: string;
+  /** Redesign: paste straight from the clipboard, a fold for the longer explanation, and the input hint. */
+  pasteBtn: string;
+  moreDetails: string;
+  inputHint: string;
+  orSay: string;
   rukoSub: string;
   resultTitle: string;
   tellWhatHappened: string;
@@ -158,6 +163,11 @@ const gu: SafetyStrings = {
   rukoBody: "કોઈ OTP, PIN, CVV કે પાસવર્ડ ન આપો. ફોન મૂકી દો. પછી પાસબુક કે કાર્ડ પરના નંબર પર બેંકને જાતે ફોન કરો.",
   redactedNote: "કોડ કે કાર્ડ નંબર જેવા લાગતા અંકો છુપાવી દીધા છે. આવા નંબર ક્યાંય ન લખો.",
   clear: "સાફ કરો",
+  // Draft Gujarati (new in the redesign): needs review by a fluent speaker.
+  pasteBtn: "ચોંટાડો",
+  moreDetails: "વધુ સમજણ",
+  inputHint: "મેસેજ અહીં ચોંટાડો, કે શું થયું તે લખો.",
+  orSay: "અથવા બોલીને કહો",
   rukoSub: "રુકો",
   resultTitle: "તપાસનું પરિણામ",
   tellWhatHappened: "શું થયું તે કહો",
@@ -323,6 +333,10 @@ const en: SafetyStrings = {
   rukoBody: "Don't share any OTP, PIN, CVV or password. Hang up. Then call your bank yourself using the number on your passbook or card.",
   redactedNote: "Numbers that looked like a code or card number were hidden. Never type such numbers anywhere.",
   clear: "Clear",
+  pasteBtn: "Paste",
+  moreDetails: "More details",
+  inputHint: "Paste the message here, or write what happened.",
+  orSay: "or say it",
   rukoSub: "Stop",
   resultTitle: "Check result",
   tellWhatHappened: "Tell me what happened",

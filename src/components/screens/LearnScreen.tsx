@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { useSettings } from "../SettingsProvider";
 import { useLearning } from "../LearningProvider";
 import { ScreenHeader } from "../ui/ScreenHeader";
+import { WeeklyLessonCard } from "../check/WeeklyLessonCard";
 import { ConceptArt } from "../illustrations";
 import { contentLanguage, type ConceptId } from "@/content/concepts";
 import { getPack } from "@/content/packs";
@@ -31,6 +32,9 @@ export const CONCEPT_ICONS: Record<ConceptId, ReactNode> = {
   "digital-arrest": <ShieldAlert size={26} />,
   "fake-kyc-link": <Link2Off size={26} />,
 };
+
+/** The banking words people meet every day; everything else is a scam trick. */
+const BASICS: ConceptId[] = ["otp", "upi-pin", "cvv", "kyc", "account-blocked"];
 
 export function LearnScreen() {
   const { t, settings } = useSettings();
@@ -56,32 +60,61 @@ export function LearnScreen() {
           <ChevronRight size={22} aria-hidden="true" />
         </Link>
       )}
-      <ul className="concept-grid">
-        {visibleConcepts(lang).map((c, i) => {
-          const pack = getPack(c.id, lang, { request: false });
-          const status = progress.concepts[c.id]?.status;
-          return (
-            <li key={c.id} className={i === 0 ? "concept-grid__feature" : undefined}>
-              <Link href={`/learn/${c.id}`} className="concept-card">
-                <span className="concept-card__art"><ConceptArt conceptId={c.id} /></span>
-                <span className="concept-card__body">
-                  <span className={`status-pill status-pill--${status ?? "new"}`}>
-                    {status === "learned" ? l.statusLearned : status ? l.statusInProgress : l.statusNew}
-                  </span>
-                  <span className="concept-card__title">{pack.title}</span>
-                  <span className="concept-card__text">{pack.tagline}</span>
-                </span>
-                <ChevronRight size={22} aria-hidden="true" className="concept-card__chevron" />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <LearnSummary learned={visibleConcepts(lang).filter((c) => progress.concepts[c.id]?.status === "learned").length} total={visibleConcepts(lang).length} label={t.progressLearned} />
+      <WeeklyLessonCard lang={settings.language} />
+      {/* Two short groups instead of one long list: the words first, then the tricks. */}
+      {[
+        { id: "basics", title: t.learnGroupBasics, ids: BASICS },
+        { id: "scams", title: t.learnGroupScams, ids: null },
+      ].map((g) => {
+        const items = visibleConcepts(lang).filter((c) => (g.ids ? g.ids.includes(c.id) : !BASICS.includes(c.id)));
+        if (!items.length) return null;
+        return (
+          <section key={g.id} className="concept-group" aria-labelledby={`group-${g.id}`}>
+            <h2 id={`group-${g.id}`} className="home-section-title">{g.title}</h2>
+            <ul className="concept-grid">
+              {items.map((c) => {
+                const pack = getPack(c.id, lang, { request: false });
+                const status = progress.concepts[c.id]?.status;
+                return (
+                  <li key={c.id}>
+                    <Link href={`/learn/${c.id}`} className={`concept-card${status === "learned" ? " concept-card--done" : ""}`}>
+                      <span className="concept-card__art"><ConceptArt conceptId={c.id} /></span>
+                      <span className="concept-card__body">
+                        <span className="concept-card__title">{pack.title}</span>
+                        <span className="concept-card__text">{pack.tagline}</span>
+                        {/* "New" on every card was noise: only progress gets a label. */}
+                        {status && (
+                          <span className={`status-pill status-pill--${status}`}>
+                            {status === "learned" ? l.statusLearned : l.statusInProgress}
+                          </span>
+                        )}
+                      </span>
+                      <ChevronRight size={22} aria-hidden="true" className="concept-card__chevron" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
       <Link href="/my-learning" className="story-link" data-testid="learn-my-learning">
         <BarChart3 size={24} aria-hidden="true" />
         <span className="story-link__title">{getMetricsStrings(settings.language).title}</span>
         <ChevronRight size={22} aria-hidden="true" />
       </Link>
     </main>
+  );
+}
+
+/** "2 / 13 Concepts learned" with a bar. Uses only words the app already translates. */
+function LearnSummary({ learned, total, label }: { learned: number; total: number; label: string }) {
+  const pct = total ? Math.round((learned / total) * 100) : 0;
+  return (
+    <section className="learn-summary" data-testid="learn-summary" aria-label={`${learned} / ${total} ${label}`}>
+      <p className="learn-summary__count" aria-hidden="true"><strong>{learned} / {total}</strong> {label}</p>
+      <div className="lesson-progress" aria-hidden="true"><span style={{ width: `${pct}%` }} /></div>
+    </section>
   );
 }

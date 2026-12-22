@@ -84,12 +84,15 @@ const store = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("samjho.co
   const above = await p.evaluate(() => {
     const vh = window.innerHeight;
     const r = (s) => document.querySelector(s)?.getBoundingClientRect();
-    return { today: r("[data-testid=today-card]")?.bottom <= vh, mic: r("[data-testid=home-mic]")?.bottom <= vh };
+    return { mic: r("[data-testid=home-mic]")?.bottom <= vh, check: r("[data-testid=home-safety]")?.top < vh - 96 };
   });
-  ok("C1 Today card and the giant mic are above the fold at 360 px", above.today && above.mic, JSON.stringify(above));
+  // Redesign: the jobs people come for (ask, check) lead; Today sits under "Keep learning".
+  ok("C1 the mic and the message check are above the fold at 360 px", above.mic && above.check, JSON.stringify(above));
   await click(p, "[data-testid=today-listen]");
   await p.waitForSelector("[data-testid=today-lesson]");
   ok("C1 Today's Talk opens the lesson player", (await p.evaluate(() => location.search)).includes("learn="));
+  await click(p, "[data-testid=today-no]"); // "Want an example?" → no, straight to the question
+  await p.waitForSelector("#today-answer", { timeout: 4000 });
   await p.type("#today-answer", "OTP એક વખતનો કોડ છે, જે પેમેન્ટ કે લૉગિનની ખાતરી માટે આવે છે. તે ક્યારેય કોઈને ન આપવો.");
   await click(p, ".talk-item__question .btn--primary");
   await p.waitForSelector(".celebration", { timeout: 4000 });
@@ -133,7 +136,8 @@ const store = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("samjho.co
   const p = await newPage();
   await p.goto(base + "/check", { waitUntil: "networkidle0" });
   const bg = await p.$eval("[data-testid=safety-zone]", (e) => getComputedStyle(e).backgroundColor);
-  ok("C3 safety screen shifts to navy", bg === "rgb(16, 36, 58)", bg);
+  // Redesign: the check page stays calm and light; only the verdict card carries colour.
+  ok("C3 safety screen stays calm (cream, not dark or red)", bg === "rgb(251, 247, 240)", bg);
   ok("C3 calm line: 'you are not in trouble'", (await text(p, "[data-testid=safety-calm]")).includes("મુશ્કેલીમાં નથી"));
   await p.type("#situation", "બેંકમાંથી ફોન આવ્યો, કહે છે તમારું ખાતું બ્લોક થશે, OTP કહો");
   await click(p, "button[class*=checkBtn]");

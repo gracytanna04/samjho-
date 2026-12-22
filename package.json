@@ -20,7 +20,12 @@
     "evidence:sync": "node scripts/sync-evidence.mjs",
     "prebuild": "node scripts/sync-evidence.mjs",
     "verify": "npm run lint && next typegen && tsc --noEmit && npm test && npm run check:secrets && npm run build",
-    "eval:heldout": "vitest run --config scripts/heldout/vitest.heldout.mts"
+    "eval:heldout": "vitest run --config scripts/heldout/vitest.heldout.mts",
+    "eval:compare": "vitest run --config scripts/eval/vitest.eval.mts eval.compare",
+    "e2e:ai": "node scripts/e2e/ai-layer.mjs",
+    "eval:live": "vitest run --config scripts/eval/vitest.eval.mts eval.live",
+    "weekly:draft": "node scripts/weekly/draft.mjs",
+    "weekly:approve": "node scripts/weekly/approve.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
@@ -49,6 +54,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "puppeteer-core": "^26.3.0",
     "typescript": "^5",
     "vitest": "^5.1.2"
   },

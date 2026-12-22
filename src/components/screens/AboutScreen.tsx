@@ -7,6 +7,8 @@
 import { Info } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
 import { ScreenHeader } from "../ui/ScreenHeader";
+import { BRAND } from "@/config/brand";
+import { getScanStrings } from "@/i18n/scan";
 import { GrandmaGrandchildScene } from "../scenes";
 import { getCompanionStrings } from "@/i18n/companion";
 import { fullyNativeReviewed, GU_CLEARANCE } from "@/content/contentGate";
@@ -70,6 +72,13 @@ export function AboutScreen() {
         <SourcesList sources={Object.values(SOURCES)} />
       </section>
       <p className="note"><Info size={18} aria-hidden="true" /><span>{c.aboutEndorse}</span></p>
+      {BRAND.partner && (
+        <section className="card" data-testid="partner">
+          <p className="muted small">{getScanStrings(settings.language).partner.offeredBy}</p>
+          <p><strong>{BRAND.partner.url ? <a href={BRAND.partner.url} target="_blank" rel="noopener noreferrer">{BRAND.partner.name}</a> : BRAND.partner.name}</strong></p>
+          {BRAND.partner.helpline && <a className="report-link" href={`tel:${BRAND.partner.helpline}`}>{getScanStrings(settings.language).partner.call} {BRAND.partner.name}</a>}
+        </section>
+      )}
     </main>
   );
 }

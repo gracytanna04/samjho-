@@ -5,7 +5,8 @@
 // voice on the Talk screen ("speak slowly", "bigger text").
 
 import { useState } from "react";
-import { Gauge, Landmark, Phone, Sun, Type, Volume2 } from "lucide-react";
+import { Gauge, Landmark, MessageCircleHeart, Phone, Sun, Type, Volume2 } from "lucide-react";
+import { getScanStrings } from "@/i18n/scan";
 import { useSettings } from "./SettingsProvider";
 import { getElderStrings } from "@/i18n/elder";
 import { cleanBankPhone, cleanPhone, type SpeechRate, type TextSize } from "@/lib/settings";
@@ -101,6 +102,11 @@ export function ComfortSettings() {
       <label className="comfort__toggle">
         <input type="checkbox" checked={settings.sounds} onChange={(ev) => updateSettings({ sounds: ev.target.checked })} />
         <span><Volume2 size={22} aria-hidden="true" /> <strong>{e.sounds}</strong><br /><span className="muted small">{e.soundsHint}</span></span>
+      </label>
+
+      <label className="comfort__toggle">
+        <input type="checkbox" checked={!settings.familyAlertOff} onChange={(ev) => updateSettings({ familyAlertOff: ev.target.checked ? undefined : true })} data-testid="family-alert-toggle" />
+        <span><MessageCircleHeart size={22} aria-hidden="true" /> <strong>{getScanStrings(settings.language).family.settingLabel}</strong><br /><span className="muted small">{getScanStrings(settings.language).family.settingHint}</span></span>
       </label>
 
       <h3 className="comfort__label"><Phone size={22} aria-hidden="true" /> {e.familyPhone}</h3>

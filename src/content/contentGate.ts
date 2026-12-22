@@ -25,7 +25,7 @@ export type Clearance = {
 };
 
 /** The core path: home, talk, the OTP lesson, the safety check and RUKO. Gujarati ships when these are approved. */
-export const CORE_FILES = ["ui", "companion", "learning", "conversation", "talk", "safety", "safety.followup", "elder"] as const;
+export const CORE_FILES = ["ui", "companion", "learning", "conversation", "talk", "safety", "safety.followup", "scan", "elder"] as const;
 export const CORE_PACK = "otp";
 
 export const GU_CLEARANCE: Clearance = (clearanceFile as { gu: Clearance }).gu;

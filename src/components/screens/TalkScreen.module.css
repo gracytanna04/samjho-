@@ -79,7 +79,7 @@
   padding: 1rem 1rem 0.9rem; display: flex; flex-direction: column; align-items: center; gap: 0.45rem;
   box-shadow: 0 18px 40px rgba(16, 36, 58, 0.28);
 }
-@media (min-width: 1100px) { .dock { bottom: 1rem; } }
+@media (min-width: 1400px) { .dock { bottom: 1rem; } }
 .wave { width: 100%; max-width: 420px; height: 36px; }
 .status { font-weight: 700; text-align: center; display: flex; gap: 0.4rem; align-items: center; min-height: 1.6em; }
 .error { color: #ffc9c9; }
@@ -164,10 +164,6 @@
   .intro { display: none; }
 }
 
-/* Safety mode: the page shifts to navy (calm colour change = "this is serious now"). */
-:global(.safety-zone) .title { color: #fff; }
-:global(.safety-zone) .intro { color: #c3cfdc; }
-:global(.safety-zone) .you { background: #24405f; }
 
 /* ---------- v3: warmer, livelier Talk screen ---------- */
 .hero { display: flex; align-items: center; gap: 1rem; }
@@ -238,16 +234,39 @@
   .mic_LISTENING::before, .mic_LISTENING::after, .mic_SPEAKING::before, .hearHello { animation: none; }
 }
 
-/* ---------- High-risk alert: the screen turns red ---------- */
-.alertZone { background: radial-gradient(140% 90% at 50% 0%, #8f1f1f 0%, #5e1414 55%, #3d0d0d 100%) !important; }
+/* ---------- High risk: one clear red banner with RUKO (the page itself stays calm) ---------- */
 .alertRuko {
   display: flex; align-items: center; gap: 0.9rem; padding: 1rem 1.2rem; border-radius: 22px;
-  background: #fff; color: #8f1f1f; text-decoration: none; font-size: 1.15rem; line-height: 1.3;
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.25), 0 16px 40px rgba(0, 0, 0, 0.35);
-  animation: alertPulse 1.6s ease-in-out infinite;
+  background: #a8322f; color: #fff; text-decoration: none; font-size: 1.15rem; line-height: 1.3;
+  box-shadow: 0 0 0 4px rgba(168, 50, 47, 0.18), 0 12px 28px rgba(168, 50, 47, 0.25);
 }
 .alertRuko strong { display: block; font-size: 1.25rem; }
-.alertSub { display: block; font-weight: 700; color: #5e1414; }
-@keyframes alertPulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(255,255,255,0.25), 0 16px 40px rgba(0,0,0,0.35); } 50% { box-shadow: 0 0 0 12px rgba(255,255,255,0.1), 0 16px 40px rgba(0,0,0,0.35); } }
+.alertSub { display: block; font-weight: 700; color: #ffe1e1; }
 @media (prefers-reduced-motion: reduce) { .alertRuko { animation: none; } }
-:global(.safety-zone) .title, :global(.safety-zone) .intro { color: #fff; }
+
+
+/* ---------- What Samjho is doing, at a glance ----------
+   The status line becomes a pill with a coloured dot and the state word, so
+   "listening", "thinking" and "speaking" differ by word, shape and motion. */
+.status {
+  padding: 0.3rem 0.9rem 0.3rem 0.7rem; border-radius: 999px; background: rgba(255, 255, 255, 0.08);
+}
+.status::before {
+  content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #8fa2b8;
+}
+.dock[data-voice-state="LISTENING"] .status { background: rgba(201, 75, 75, 0.22); }
+.dock[data-voice-state="LISTENING"] .status::before { background: #ff8f8f; animation: dotPulse 1s ease-in-out infinite; }
+.dock[data-voice-state="PROCESSING"] .status, .dock[data-voice-state="RESPONDING"] .status { background: rgba(232, 163, 61, 0.2); }
+.dock[data-voice-state="PROCESSING"] .status::before, .dock[data-voice-state="RESPONDING"] .status::before { background: var(--marigold); animation: dotPulse 0.6s ease-in-out infinite; }
+.dock[data-voice-state="SPEAKING"] .status { background: rgba(188, 232, 217, 0.18); }
+.dock[data-voice-state="SPEAKING"] .status::before { background: var(--mint); }
+.dock[data-voice-state="ERROR"] .status::before { display: none; }
+@keyframes dotPulse { 50% { transform: scale(0.6); opacity: 0.6; } }
+
+/* Without voice, the typing box is the main input: a card, right under the conversation. */
+.typeMain {
+  padding: 1rem; border-radius: var(--radius-lg); background: var(--white);
+  border: 1px solid var(--card-border); box-shadow: var(--shadow);
+}
+
+@media (prefers-reduced-motion: reduce) { .status::before { animation: none !important; } }
