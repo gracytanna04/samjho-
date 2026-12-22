@@ -31,16 +31,35 @@ export function isOwnQuestion(text: string, evaluation: Evaluation): boolean {
   return opens || marked;
 }
 
-/** "How do I block my card?", "my card is lost": the one side question where minutes matter. */
+const CARD = /\b(?:card|atm|debit|credit)\b|કાર્ડ/;
+const CARD_GONE = /\b(?:lost|stolen|missing|misplaced|can't find|cannot find|kho (?:ga|di)\w*|khov\w*|chor(?:i|ai)\w*|gum)\b|ખોવા|ચોરા|ચોરી|નથી મળ|જડતું નથી/;
+const BLOCK_WORD = /\b(?:block|freeze|deactivate|cancel|band|bandh)\b|બ્લોક|બ્લૉક|બંધ/;
+const WANTS = /\b(?:how|want|need|please|help|can i|should i|where|kevi rite|kaise|kar(?:vu|avvu|avu|na|vana|ana|o|wana)|my card (?:block|freeze))\b|કેવી રીતે|કઈ રીતે|કરાવ|કરવું|કરવો|કરો|^(?:block|freeze)\b/;
+/** Somebody else says the card "will be blocked": that is a threat to check, not a request. */
+const TOLD = /\b(?:says?|said|told|tells|message|msg|sms|whatsapp|caller|called|calling|link|will be|will get|going to be|has been|kahe|bole|kidhu)\b|કહે|કહ્યું|મેસેજ|થઈ જશે|થશે/;
+
+/** "How do I block my card?", "my card is lost": the one question where minutes matter. */
 export function asksToBlockCard(text: string): boolean {
   const t = normaliseText(text);
-  return /\b(?:card|atm)\b|કાર્ડ/.test(t) && /\b(?:block|lost|stolen|missing|band|bandh)\b|બ્લોક|બંધ|ખોવાઈ|ચોરાઈ/.test(t);
+  if (!CARD.test(t) || TOLD.test(t)) return false;
+  return CARD_GONE.test(t) || (BLOCK_WORD.test(t) && WANTS.test(t));
 }
 
 const HAPPENED =
   /\bi (?:have |just |already |also |had |think i )*(?:shared|gave|told|sent|paid|clicked|installed|lost|entered|transferred)\b|\bi've (?:just |already )?(?:shared|given|told|sent|paid|clicked|installed|lost)\b|\bmy (?:money|balance|savings|pension)\b.*\b(?:gone|lost|taken|stolen|cut|debited|deducted)\b|\bfrom my (?:bank )?account\b|(?:આપી|કહી|મોકલી|બતાવી|શેર કરી) દીધ|મારા (?:ખાતામાંથી|પૈસા)|(?:aapi|kahi|mokli) didh|(?:de|bata|bhej) di(?:ya|ye)\b/;
 const HAPPENING = /\b(?:right now|just now|is on the (?:phone|line)|is calling|is asking me|are calling|are asking me)\b|હમણાં|અત્યારે|abhi/;
 const IMAGINED = /\b(?:if|would|will|never|not|don't|didn't|won't|suppose|imagine|example|story|means)\b|(?:^|\s)(?:જો|નહીં|નહિ|ન|ઉદાહરણ)(?=\s|$)|\bagar\b/;
+
+const ASKING_NOW =
+  /\b(?:is|are|keeps?|kept) (?:asking|demanding|telling|forcing|pushing|pressuring)\b|\b(?:asked|told) me (?:for|to)\b|\bwants? (?:me to|my)\b|(?:માંગે|માગે|પૂછે|માંગી રહ્યા|માંગી રહ્યો|માંગી રહી) છે|\b(?:maa?n?ge|puche|puchhe) chh?e\b|\bmaa?ng rah[aei]\b/;
+const A_STRANGER = /\b(?:someone|somebody|man|woman|person|caller|guy|he|she|they|officer|agent|bank ?wal[ae]|koi|ek bhai|bank|police)\b|કોઈ|એક ભાઈ|એક માણસ|બેંક|પોલીસ/;
+
+/** "Someone is asking for my UPI PIN": it is about them, now, even though it did not say "right now". */
+export function isBeingAsked(text: string, lang: SafetyLang, evaluation: Evaluation): boolean {
+  if (evaluation.covered.length + evaluation.misconceptions.length > 0) return false;
+  const parts = normaliseText(text).split(/[.;!?।]+/).filter((p) => !IMAGINED.test(p));
+  return parts.some((p) => ASKING_NOW.test(p) && A_STRANGER.test(p)) && ["high_risk", "suspicious"].includes(analyseSituation(text, lang).level);
+}
 
 /** The person is telling us about themselves, now: not an answer about what one should do. */
 export function needsSafetyNow(text: string, lang: SafetyLang, evaluation: Evaluation): boolean {

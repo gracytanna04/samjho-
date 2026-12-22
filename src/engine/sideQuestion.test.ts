@@ -31,9 +31,9 @@ describe("the person's own question during a lesson", () => {
     expect(r.ctx.question).toEqual(ctx.question); // the lesson question still waits
   });
 
-  it("answers a card question with the reviewed blocking step", () => {
+  it("answers a card question with the blocking steps", () => {
     const r = respond(lesson("en"), { text: "How do I block my debit card?" }, deps);
-    expect(r.turns[0].text).toBe(SAFETY_STRINGS.en.steps.lost_block);
+    expect(r.turns[0].text).toBe(CONVERSATION_STRINGS.en.blockCard);
   });
 
   it("says so when it does not know", () => {

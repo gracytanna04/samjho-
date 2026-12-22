@@ -467,7 +467,7 @@ export function analyseSituation(input: string, lang: SafetyLang): SafetyAssessm
     add("hang_up");
     if (d("click_link") || d("install_app")) add("no_links_apps");
     if (d("searched_number")) add("official_number");
-    add("call_bank", "report");
+    add("call_bank", "report", "keep_evidence");
   } else if (level === "suspicious") {
     add("hang_up", "no_secrets");
     if (d("secrecy")) add("call_bank");

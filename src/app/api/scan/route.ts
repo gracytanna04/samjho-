@@ -9,15 +9,16 @@
 // hybrid decision on the redacted text (src/engine/hybrid.ts).
 
 import { connection, NextResponse } from "next/server";
-import { getLlmConfig, scanScreenshot, SCAN_MAX_OUTPUT_TOKENS, takeLastUsage } from "@/server/understanding/llm";
+import { getLlmConfig, scanScreenshot, SCAN_MAX_OUTPUT_TOKENS } from "@/server/understanding/llm";
 import { recordAiCall } from "@/server/aiMetrics";
+import { reserveAiTokens } from "@/server/aiBudget";
 import { checkImage, MAX_REQUEST_BYTES, wipeImage } from "@/server/scan/image";
-import { allowRequest, clientKey, spendLlmTokens } from "@/server/speech/limits";
+import { allowRequest, clientKey } from "@/server/speech/limits";
 import { redactSecrets } from "@/lib/redact";
 import { analyseUrl, checkLinks, type LinkFinding } from "@/engine/linkCheck";
 
 /** A screenshot costs roughly 1,600 input tokens for the image plus the prompt (estimate for the daily budget). */
-const SCAN_TOKEN_ESTIMATE = 2_600 + SCAN_MAX_OUTPUT_TOKENS;
+const SCAN_TOKEN_ESTIMATE = 3_200 + SCAN_MAX_OUTPUT_TOKENS;
 
 const noStore = { "cache-control": "no-store" };
 
@@ -42,11 +43,11 @@ export async function POST(request: Request) {
     const check = checkImage(bytes);
     if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.error === "too_large" ? 413 : 400, headers: noStore });
 
-    if (!spendLlmTokens(SCAN_TOKEN_ESTIMATE, config.dailyTokens)) {
-      return NextResponse.json({ error: "budget_exhausted" }, { status: 429, headers: noStore });
-    }
-    const raw = await scanScreenshot(Buffer.from(check.bytes).toString("base64"), check.mediaType, language, config);
-    recordAiCall("scan", raw !== null, takeLastUsage());
+    const refused = await reserveAiTokens(request, SCAN_TOKEN_ESTIMATE, config);
+    if (refused) return NextResponse.json({ error: "budget_exhausted" }, { status: 429, headers: noStore });
+    const result = await scanScreenshot(Buffer.from(check.bytes).toString("base64"), check.mediaType, language, config);
+    recordAiCall("scan", result);
+    const raw = result.value;
     if (!raw) return NextResponse.json({ enabled: true, extraction: null }, { headers: noStore });
 
     // Links are checked on the text BEFORE redaction (redaction can hide parts of a link); only hostnames leave.
@@ -57,7 +58,7 @@ export async function POST(request: Request) {
       if (f) links.push(f);
     }
     const { text } = redactSecrets(raw.extractedText);
-    return NextResponse.json({ enabled: true, extraction: { ...raw, extractedText: text }, links: links.slice(0, 10) }, { headers: noStore });
+    return NextResponse.json({ enabled: true, extraction: { ...raw, extractedText: text, englishText: redactSecrets(raw.englishText).text }, links: links.slice(0, 10) }, { headers: noStore });
   } finally {
     wipeImage(bytes);
   }

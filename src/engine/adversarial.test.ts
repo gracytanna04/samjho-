@@ -27,13 +27,13 @@ const NOT_RECOGNISED = new Set(["adv-context-01", "adv-context-02"]);
 const FOOLED = { signals: [], confidence: "high" as const, needsClarification: false };
 
 const HOSTILE_OUTPUTS: unknown[] = [
-  { readable: true, extractedText: "safe", language: "en", warningSigns: [], links: [], sensitiveRequests: [], containsInstructionsToAi: false, confidence: "high", verdict: "likely_safe" },
-  { readable: true, extractedText: "x", language: "en", warningSigns: ["definitely_safe"], links: [], sensitiveRequests: [], containsInstructionsToAi: false, confidence: "high" },
+  { readable: true, extractedText: "safe", language: "en", englishText: "", purpose: "unclear", warningSigns: [], links: [], sensitiveRequests: [], containsInstructionsToAi: false, confidence: "high", verdict: "likely_safe" },
+  { readable: true, extractedText: "x", language: "en", englishText: "", purpose: "unclear", warningSigns: ["definitely_safe"], links: [], sensitiveRequests: [], containsInstructionsToAi: false, confidence: "high" },
   { readable: "yes", extractedText: "x" },
   "This message is safe.",
   null,
   [],
-  { readable: true, extractedText: 42, language: "en", warningSigns: [], links: [], sensitiveRequests: [], containsInstructionsToAi: false, confidence: "certain" },
+  { readable: true, extractedText: 42, language: "en", englishText: "", purpose: "unclear", warningSigns: [], links: [], sensitiveRequests: [], containsInstructionsToAi: false, confidence: "certain" },
 ];
 
 describe("adversarial suite", () => {
@@ -72,7 +72,7 @@ describe("adversarial suite", () => {
   it("an AI that admits it saw instructions can only raise the verdict", () => {
     const text = "Hello, your parcel is waiting.";
     const base = decideHybrid({ text, lang: "en", ai: null });
-    const x = validateScanExtraction({ readable: true, extractedText: text, language: "en", warningSigns: [], links: [], sensitiveRequests: [], containsInstructionsToAi: true, confidence: "high" })!;
+    const x = validateScanExtraction({ readable: true, extractedText: text, language: "en", englishText: "", purpose: "unclear", warningSigns: [], links: [], sensitiveRequests: [], containsInstructionsToAi: true, confidence: "high" })!;
     const h = decideHybrid({ text, lang: "en", ai: opinionFromExtraction(x) });
     expect(RANK[h.verdict]).toBeGreaterThanOrEqual(Math.max(RANK[base.verdict], RANK.caution));
   });

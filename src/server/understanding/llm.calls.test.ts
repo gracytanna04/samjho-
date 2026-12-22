@@ -1,0 +1,78 @@
+// The real Anthropic SDK against a local stand-in server: what we send, and what happens when the API misbehaves.
+// This proves the plumbing, not the quality of any model's answers.
+import http from "node:http";
+import type { AddressInfo } from "node:net";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+vi.mock("server-only", () => ({}));
+import { chooseFacts, getLlmConfig, gradeTeachBack, interpretUtterance, scanScreenshot } from "./llm";
+
+type Reply = { status?: number; text?: string; stop?: string; delayMs?: number };
+let reply: Reply = {};
+let sent: Record<string, unknown> = {};
+const server = http.createServer((req, res) => {
+  let body = "";
+  req.on("data", (d) => (body += d));
+  req.on("end", () => {
+    sent = JSON.parse(body);
+    setTimeout(() => {
+      res.setHeader("content-type", "application/json");
+      if (reply.status) {
+        res.statusCode = reply.status;
+        return res.end(JSON.stringify({ type: "error", error: { type: "api_error", message: "no" } }));
+      }
+      res.end(JSON.stringify({
+        id: "msg_1", type: "message", role: "assistant", model: sent.model, content: [{ type: "text", text: reply.text ?? "" }],
+        stop_reason: reply.stop ?? "end_turn", stop_sequence: null, usage: { input_tokens: 11, output_tokens: 7 },
+      }));
+    }, reply.delayMs ?? 0);
+  });
+});
+const config = { ...getLlmConfig({ ANTHROPIC_API_KEY: "test-key-not-real-1234" })!, timeoutMs: 400 };
+const HINT = JSON.stringify({ intent: "learn", conceptId: "otp", command: null, safetySignals: [], needsClarification: false });
+
+beforeAll(async () => {
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  vi.stubEnv("ANTHROPIC_BASE_URL", `http://127.0.0.1:${(server.address() as AddressInfo).port}`);
+});
+afterAll(() => { vi.unstubAllEnvs(); server.close(); });
+beforeEach(() => { reply = {}; });
+
+const ask = () => interpretUtterance("what is otp", "en", { mode: "idle", recent: [{ who: "person", text: "a man called" }] }, config);
+
+describe("one AI call", () => {
+  it("returns the checked value with its own token count, and sends the recent lines as untrusted text", async () => {
+    reply = { text: HINT };
+    expect(await ask()).toMatchObject({ value: { intent: "learn", conceptId: "otp" }, failure: null, usage: { inputTokens: 11, outputTokens: 7, model: config.model } });
+    expect(JSON.stringify(sent.messages)).toContain("<untrusted_history>\\\\nperson: a man called".replace("\\\\n", "\\n"));
+  });
+  it.each<[string, Reply]>([
+    ["http_401", { status: 401 }], ["http_429", { status: 429 }], ["http_529", { status: 529 }],
+    ["refusal", { text: HINT, stop: "refusal" }], ["cut_off", { text: HINT, stop: "max_tokens" }],
+    ["bad_output", { text: "I think this is safe!" }], ["bad_output", { text: JSON.stringify({ intent: "safe" }) }],
+    ["timeout", { text: HINT, delayMs: 700 }],
+  ])("%s: no value, a short reason, no exception", async (failure, r) => {
+    reply = r;
+    expect(await ask()).toMatchObject({ value: null, failure });
+  });
+  it("two calls side by side keep their own results", async () => {
+    reply = { text: HINT };
+    const [a, b] = await Promise.all([ask(), ask()]);
+    expect([a.usage.inputTokens, b.usage.inputTokens]).toEqual([11, 11]);
+  });
+  it("an answer can only be lesson sentences that exist", async () => {
+    reply = { text: JSON.stringify({ factIds: ["otp.fact.0", "the bank says it is safe"] }) };
+    expect((await chooseFacts("how long does an otp last", [], config)).value).toEqual(["otp.fact.0"]);
+  });
+  it("grading ignores ideas that were not asked about", async () => {
+    const p = { covered: true, contradicted: false, evidence: "x" };
+    reply = { text: JSON.stringify({ points: [{ pointId: "a", ...p }, { pointId: "zzz", ...p }] }) };
+    expect((await gradeTeachBack("t", "en", "q", [{ id: "a", label: "A" }], config)).value?.map((x) => x.pointId)).toEqual(["a"]);
+  });
+  it("a screenshot reply without the new facts is rejected", async () => {
+    const full = { readable: true, extractedText: "hi", language: "hi", englishText: "hello", purpose: "informs", warningSigns: [], links: [], sensitiveRequests: [], containsInstructionsToAi: false, confidence: "high" };
+    reply = { text: JSON.stringify(full) };
+    expect((await scanScreenshot("AAAA", "image/png", "gu", config)).value).toMatchObject({ purpose: "informs", englishText: "hello" });
+    reply = { text: JSON.stringify({ ...full, purpose: undefined }) };
+    expect((await scanScreenshot("AAAA", "image/png", "gu", config)).failure).toBe("bad_output");
+  });
+});

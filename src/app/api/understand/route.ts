@@ -1,13 +1,15 @@
-// POST /api/understand  { text, language, mode?, question? }
+// POST /api/understand  { text, language, mode?, question?, recent? }
 // → { enabled: false } when no language model is configured (no ANTHROPIC_API_KEY, or LLM_PROVIDER=off)
 // → { enabled: true, hint: UnderstandingHint | null }
 // Text is redacted on the server before anything leaves it.
 
 import { connection, NextResponse } from "next/server";
-import { getLlmConfig, interpretUtterance, LLM_MAX_OUTPUT_TOKENS, takeLastUsage } from "@/server/understanding/llm";
+import { getLlmConfig, interpretUtterance, LLM_MAX_OUTPUT_TOKENS } from "@/server/understanding/llm";
 import { recordAiCall } from "@/server/aiMetrics";
+import { reserveAiTokens } from "@/server/aiBudget";
+import { readRecent } from "@/server/understanding/recent";
 import { redactSecrets } from "@/lib/redact";
-import { allowRequest, clientKey, estimateLlmTokens, spendLlmTokens } from "@/server/speech/limits";
+import { allowRequest, clientKey, estimateLlmTokens } from "@/server/speech/limits";
 
 export async function POST(request: Request) {
   await connection();
@@ -22,10 +24,11 @@ export async function POST(request: Request) {
   const question = typeof body?.question === "string" ? redactSecrets(body.question.slice(0, 300)).text : undefined;
   const { text } = redactSecrets(raw.slice(0, 500));
   if (text.trim().length < 2) return NextResponse.json({ enabled: true, hint: null });
-  if (!spendLlmTokens(estimateLlmTokens(text.length + (question?.length ?? 0) + 2_000, LLM_MAX_OUTPUT_TOKENS), config.dailyTokens)) {
-    return NextResponse.json({ error: "budget_exhausted" }, { status: 429 });
-  }
-  const hint = await interpretUtterance(text, language, { mode, question }, config);
-  recordAiCall("understand", hint !== null, takeLastUsage());
-  return NextResponse.json({ enabled: true, hint }, { headers: { "cache-control": "no-store" } });
+  const recent = readRecent(body?.recent);
+  const chars = text.length + (question?.length ?? 0) + recent.reduce((n, r) => n + r.text.length, 0) + 4_000;
+  const refused = await reserveAiTokens(request, estimateLlmTokens(chars, LLM_MAX_OUTPUT_TOKENS), config);
+  if (refused) return NextResponse.json({ error: refused }, { status: 429 });
+  const result = await interpretUtterance(text, language, { mode, question, recent }, config);
+  recordAiCall("understand", result);
+  return NextResponse.json({ enabled: true, hint: result.value }, { headers: { "cache-control": "no-store" } });
 }

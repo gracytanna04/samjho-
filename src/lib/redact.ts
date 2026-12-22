@@ -25,6 +25,26 @@ const PASSWORD_LIKE = /(?<![\p{L}\p{N}@._-])(?=[\p{L}\p{N}@#$%&*!._-]*\p{L})(?=[
 /** UPI IDs and email addresses: "ramesh.p@okaxis", "name@gmail.com". The part after @ must start with a letter. */
 const HANDLE = /(?<![\p{L}\p{N}._%+-])[\p{L}\p{N}._%+-]{2,}@[a-z][a-z0-9-]{1,}(?:\.[a-z0-9-]{2,})*(?![\p{L}\p{N}@])/giu;
 
+/**
+ * A password said as an ordinary word: "my password is mango", "password: sunflower", "પાસવર્ડ કેરી છે".
+ * Words that only describe a password ("is wrong", "is private") are left alone.
+ */
+const NOT_A_PASSWORD =
+  "(?:a|an|the|my|your|our|his|her|their|it|not|no|never|only|also|always|very|too|so|like|for|to|in|on|and|or|if|when|what|why|how|who|same|being|asked|needed|required|" +
+  "wrong|incorrect|invalid|correct|right|private|secret|personal|safe|unsafe|strong|weak|long|short|old|new|changed|expired|forgotten|lost|gone|blocked|reset|used|saved|written|" +
+  "important|different|something|anything|nothing|there|here|ok|okay|good|bad|kept|known|working|mine|yours|" +
+  "ખોટો|સાચો|નવો|જૂનો|ખાનગી|ગુપ્ત|શું|મારો|તમારો|ભૂલી|બદલવો|બદલ્યો|નથી|ક્યારેય|કોઈને|આપવો|જરૂરી|મહત્વનો|galat|khoto|navo|su|shu|kya|private|bhuli|nathi|kabhi|kisi|koi|koine)";
+const PASSWORD_WORD = "(?:pass\\s?word|pass\\s?code|પાસવર્ડ|पासवर्ड)";
+const WORD_EDGE = "(?![\\p{L}\\p{M}\\p{N}])";
+const SAID_PASSWORD = new RegExp(
+  `(?<![\\p{L}\\p{M}])(${PASSWORD_WORD}\\s*(?:is|was|=|:)\\s*["'“‘]?)(?!${NOT_A_PASSWORD}${WORD_EDGE})([\\p{L}\\p{M}\\p{N}@#$%&*!_-]{3,})`,
+  "giu",
+);
+const SAID_PASSWORD_VERB_LAST = new RegExp(
+  `(?<![\\p{L}\\p{M}])(${PASSWORD_WORD}\\s+)(?!${NOT_A_PASSWORD}${WORD_EDGE})([\\p{L}\\p{M}\\p{N}@#$%&*!_-]{3,})(?=\\s+(?:છે|है|che|chhe|hai)${WORD_EDGE})`,
+  "giu",
+);
+
 export type RedactionResult = { text: string; redacted: boolean };
 
 // Digits said as words: English, romanised Hindi / Gujarati, Devanagari, Gujarati.
@@ -66,6 +86,12 @@ export function redactSecrets(input: string): RedactionResult {
     redacted = true;
     return "•••";
   });
+  // 0c. A password said as a word.
+  const hidePassword = (_m: string, lead: string) => {
+    redacted = true;
+    return `${lead}•••`;
+  };
+  const unsaid = spelled.replace(SAID_PASSWORD, hidePassword).replace(SAID_PASSWORD_VERB_LAST, hidePassword);
   // 1. Keep money amounts and dates by swapping them out first.
   const kept: string[] = [];
   const keep = (m: string) => {
@@ -74,7 +100,7 @@ export function redactSecrets(input: string): RedactionResult {
   };
   /** An amount is kept unless a secret word (OTP, PIN, CVV, code) is within a few words before it. */
   const nearSecret = (src: string, at: number) => SECRET_NEAR.test(src.slice(Math.max(0, at - 24), at));
-  const withAmounts = spelled
+  const withAmounts = unsaid
     .replace(AMOUNT_AFTER, (m, unit: string, num: string, at: number, src: string) => (nearSecret(src, at) ? m : `${unit}${m.slice(unit.length, m.length - num.length)}${keep(num)}`))
     .replace(AMOUNT_BEFORE, (m, num: string, unit: string, at: number, src: string) => (nearSecret(src, at) ? m : `${keep(num)}${m.slice(num.length, m.length - unit.length)}${unit}`))
     .replace(DATE_YEAR, (m, year: string) => m.replace(year, keep(year)));

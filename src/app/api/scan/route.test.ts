@@ -13,12 +13,14 @@ vi.mock("@/server/understanding/llm", async (orig) => {
     scanScreenshot: async (b64: string) => {
       state.calls++;
       state.lastBase64 = b64;
-      return validateScanExtraction(state.reply); // the real function validates too
+      const value = validateScanExtraction(state.reply); // the real function validates too
+      return { value, failure: value ? null : "bad_output", usage: { model: "m", ms: 1, inputTokens: 0, outputTokens: 0 } };
     },
   };
 });
 
 import { resetLimitsForTests } from "@/server/speech/limits";
+import { resetAiBudgetForTests } from "@/server/aiBudget";
 import { POST } from "./route";
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...new Array(2000).fill(7)]);
@@ -36,12 +38,13 @@ function req(bytes: Uint8Array | null, ip = "203.0.113.9", type = "image/png") {
 const GOOD = {
   readable: true,
   extractedText: "Your SBI account will be blocked today. Send OTP 482913 to 9876543210 or pay to ramesh@okaxis. Update at http://sbi-kyc.top/login",
-  language: "en", warningSigns: ["account_block_threat"], links: ["sbi-kyc.top"], sensitiveRequests: ["otp"],
+  language: "en", englishText: "", purpose: "unclear", warningSigns: ["account_block_threat"], links: ["sbi-kyc.top"], sensitiveRequests: ["otp"],
   containsInstructionsToAi: false, confidence: "high",
 };
 
 beforeEach(() => {
   resetLimitsForTests();
+  resetAiBudgetForTests();
   state.calls = 0;
   state.reply = GOOD;
   vi.stubEnv("LLM_PROVIDER", "");

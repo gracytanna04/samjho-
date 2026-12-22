@@ -61,6 +61,13 @@ export type ConversationStrings = {
   sideKnown: (title: string) => string;
   sideUnknown: string;
   backToLesson: string;
+  /** Said at once when somebody wants a secret, before anything is checked. */
+  neverTell: string;
+  /** "How do I block my card?", "my card is lost". */
+  blockCard: string;
+  /** Talk opened from the Check page. `word` is the verdict word. */
+  aboutChecked: (word: string) => string;
+  stillChecked: string;
 };
 
 const gu: ConversationStrings = {
@@ -116,6 +123,11 @@ const gu: ConversationStrings = {
   sideKnown: (title) => `સારો પ્રશ્ન. ${title} વિશે હું આટલું જાણું છું.`,
   sideUnknown: "સારો પ્રશ્ન, પણ તેનો જવાબ મને ખબર નથી. પાસબુક કે કાર્ડ પરના નંબર પર તમારી બેંકને પૂછો.",
   backToLesson: "હવે આપણા પાઠ પર પાછા આવીએ.",
+  neverTell: "એ કોઈને ન કહેશો. બેંક, પોલીસ કે કોઈ કંપની તમને PIN, OTP, CVV કે પાસવર્ડ કહેવાનું ક્યારેય ન કહે.",
+  blockCard:
+    "હમણાં જ બેંકને ફોન કરો. નંબર પાસબુક કે બેંકની સત્તાવાર ઍપમાંથી લો. કહો: મારું કાર્ડ બંધ કરો. ઘણી બેંકોની ઍપમાં તમે જાતે પણ કાર્ડ બંધ કરી શકો. બેંક જે ફરિયાદ નંબર આપે તે લખી લો. ખાતામાંથી પૈસા ગયા હોય તો 1930 પર પણ ફોન કરો.",
+  aboutChecked: (word) => `તમે હમણાં તપાસેલો મેસેજ મારી પાસે છે. મારું પરિણામ હતું: ${word}. તેના વિશે શું પૂછવું છે?`,
+  stillChecked: "તમે તપાસેલા મેસેજ વિશે:",
 };
 
 const en: ConversationStrings = {
@@ -171,6 +183,11 @@ const en: ConversationStrings = {
   sideKnown: (title) => `Good question. This is what I know about ${title}.`,
   sideUnknown: "Good question, but I don't know the answer. Please ask your bank, using the number on your passbook or card.",
   backToLesson: "Now back to our lesson.",
+  neverTell: "Don't tell them. No bank, police officer or company should ever ask you to tell them your PIN, OTP, CVV or password.",
+  blockCard:
+    "Call your bank now. Take the number from your passbook or the bank's official app. Say: please block my card. In many bank apps you can also block it yourself. Write down the complaint number they give you. If money has left your account, call 1930 too.",
+  aboutChecked: (word) => `I still have the message you just checked. My result was: ${word}. What would you like to know about it?`,
+  stillChecked: "About the message you checked:",
 };
 
 /** Raw Gujarati draft, for the reviewer sheet. */

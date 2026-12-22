@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { opinionFromExtraction, validateScanExtraction } from "./aiOutput";
 
 const good = {
-  readable: true, extractedText: "Your account will be blocked. Share OTP.", language: "en",
+  readable: true, extractedText: "Your account will be blocked. Share OTP.", language: "en", englishText: "", purpose: "unclear",
   warningSigns: ["account_block_threat"], links: ["https://Bit.ly/abc", "not a host"], sensitiveRequests: ["otp", "aadhaar"],
   containsInstructionsToAi: false, confidence: "medium",
 };

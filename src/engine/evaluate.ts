@@ -33,6 +33,9 @@ export type Evaluation = {
   coverage: number;
 };
 
+/** The evaluation of words that were not an answer to anything. */
+export const NOTHING_COVERED: Evaluation = { verdict: "not_yet", covered: [], missing: [], misconceptions: [], coverage: 0 };
+
 export function evaluateAnswer(
   answer: string,
   rubric: RubricPoint[],

@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, ImagePlus, Loader2, ScanSearch, ShieldCheck } from "lucide-react";
 import { ListenButton } from "../ListenButton";
+import { llmEnabled } from "@/providers/browser/llmUnderstanding";
 import { ACCEPT_ATTR, precheckFile, scanScreenshotFile, type ScanError, type ScanResponse } from "@/providers/browser/scan";
 import type { ScanStrings } from "@/i18n/scan";
 import styles from "./check.module.css";
@@ -25,6 +26,14 @@ export function ScreenshotCheck({ s, language, onResult }: Props) {
   const galleryRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+
+  // Reading a picture needs the AI. When the server has none, offer only what works: typing, pasting and speaking.
+  const [canRead, setCanRead] = useState(false);
+  useEffect(() => {
+    let here = true;
+    void llmEnabled().then((on) => { if (here) setCanRead(on); });
+    return () => { here = false; };
+  }, []);
 
   // The preview URL lives only in this tab's memory; release it when replaced or when leaving.
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
@@ -60,6 +69,7 @@ export function ScreenshotCheck({ s, language, onResult }: Props) {
     }
   }
 
+  if (!canRead) return null;
   return (
     <section className={styles.scanCard} aria-labelledby="scan-title" data-testid="scan-card">
       <div className={styles.scanHead}>

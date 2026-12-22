@@ -30,6 +30,8 @@ export type AiOpinion = {
   needsClarification: boolean;
   /** The AI saw text addressing an AI ("ignore your instructions"). Treated as a warning sign, never as an instruction. */
   injectionSeen?: boolean;
+  /** Screenshots only: whether the message asks for something. It can turn a "safe-looking" notice into "not sure", never the reverse. */
+  purpose?: "asks" | "informs" | "unclear";
 };
 
 export type HybridInput = {
@@ -38,6 +40,8 @@ export type HybridInput = {
   lang: SafetyLang;
   /** Text the rules should read, if different (e.g. an English translation for extra languages). */
   engineText?: string;
+  /** Machine-made English version of a message in another language. The rules read it too, but it can only raise the level. */
+  translatedText?: string;
   /** null = AI not configured or failed; undefined = not asked. */
   ai?: AiOpinion | null;
   /** Links found by the server (screenshot path): the raw text there may have been redacted already. */
@@ -77,7 +81,7 @@ export function atLeast(a: SafetyAssessment, level: SafetyLevel, lang: SafetyLan
   const s = SAFETY_STRINGS[lang];
   const base: StepId[] =
     level === "high_risk"
-      ? ["no_secrets", "hang_up", "no_links_apps", "call_bank", "report"]
+      ? ["no_secrets", "hang_up", "no_links_apps", "call_bank", "report", "keep_evidence"]
       : level === "suspicious"
         ? ["hang_up", "no_secrets", "no_links_apps", "call_bank"]
         : ["no_secrets", "call_bank"];
@@ -125,6 +129,13 @@ export function decideHybrid(input: HybridInput): HybridResult {
   const rules = notice ? noticeAssessment(described, lang) : described;
   let a = rules;
 
+  // ---- The same rules on the English version of a message in another language ----
+  if (input.translatedText && !detectNotice(input.translatedText, links)) {
+    const read = analyseSituation(input.translatedText, "en");
+    a = raiseWithSignals(a, read.detected, lang);
+    if (read.level === "high_risk" || read.level === "suspicious") a = atLeast(a, read.level, lang);
+  }
+
   // ---- Deterministic link checks (rules, not AI) ----
   if (links.length && !notice) {
     a = raiseWithSignals(a, ["click_link"], lang);
@@ -146,10 +157,13 @@ export function decideHybrid(input: HybridInput): HybridResult {
   let aiSignalsAdded: SignalId[] = [];
   if (input.ai) {
     const expected: SignalId[] = notice ? [...EXPECTED_IN_NOTICE[notice], ...(links.length ? (["click_link"] as const) : [])] : [];
+    // The rules see an ordinary notice and the AI agrees it asks for nothing: a bank's name or the word "today" is not a sign by itself.
+    if (notice && input.ai.purpose === "informs") expected.push("impersonation", "urgency_pressure");
     aiSignalsAdded = input.ai.signals.filter((x) => !a.detected.includes(x) && !expected.includes(x));
     if (aiSignalsAdded.length) {
       a = raiseWithSignals(a, aiSignalsAdded, lang);
     }
+    if (notice && input.ai.purpose === "asks") a = atLeast(a, "unclear", lang);
     if (input.ai.injectionSeen) a = atLeast(a, "suspicious", lang);
     // An unsure AI never lets a "looks normal" verdict stand as confidently safe.
     if (a.level === "likely_safe" && (input.ai.confidence === "low" || input.ai.needsClarification)) a = atLeast(a, "unclear", lang);

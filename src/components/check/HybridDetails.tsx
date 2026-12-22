@@ -8,6 +8,7 @@
 import Link from "next/link";
 import { AlertTriangle, Link2Off, MessageCircleQuestion } from "lucide-react";
 import type { HybridResult } from "@/engine/hybrid";
+import { keepCheckedMessage } from "@/lib/checkHandoff";
 import type { ScanStrings } from "@/i18n/scan";
 import styles from "./check.module.css";
 
@@ -47,7 +48,12 @@ export function HybridDetails({ s, h, extractedText }: { s: ScanStrings; h: Hybr
         <p className={styles.metaLine} data-testid="checked-by" data-ai={h.ai}>{s.checkedBy[h.ai]}</p>
         {h.aiRaised && <p className={styles.metaLine}>{s.aiRaised}</p>}
         <p className={styles.metaLine}>{s.notAGuarantee}</p>
-        <Link href="/talk" className={`chip ${styles.followUp}`} data-testid="ask-follow-up">
+        <Link
+          href="/talk?from=check"
+          className={`chip ${styles.followUp}`}
+          data-testid="ask-follow-up"
+          onClick={() => keepCheckedMessage({ text: h.assessment.redactedText, verdict: h.verdict })}
+        >
           <MessageCircleQuestion size={20} aria-hidden="true" /> {s.askFollowUp}
         </Link>
       </section>

@@ -36,10 +36,12 @@ import { getTalkStrings } from "@/i18n/talk";
 import { getScanStrings } from "@/i18n/scan";
 import { decideHybrid, type AiOpinion, type HybridResult } from "@/engine/hybrid";
 import { opinionFromExtraction } from "@/engine/aiOutput";
-import { getUnderstandingHint, llmEnabled } from "@/providers/browser/llmUnderstanding";
+import { findAnswer, getUnderstandingHint, llmEnabled } from "@/providers/browser/llmUnderstanding";
 import type { ScanResponse } from "@/providers/browser/scan";
 import { ScreenshotCheck } from "../check/ScreenshotCheck";
 import { HybridDetails } from "../check/HybridDetails";
+import { answerInsteadOfCheck, type Turn } from "@/engine/conversation";
+import { SideAnswer } from "../SideAnswer";
 import { FamilyAlert } from "../check/FamilyAlert";
 import { QuickFeedback } from "../check/QuickFeedback";
 
@@ -65,6 +67,8 @@ export function CheckScreen() {
   const [hybrid, setHybrid] = useState<HybridResult | null>(null);
   /** Redacted text read from a screenshot, shown as "What the message says". */
   const [extracted, setExtracted] = useState<string | null>(null);
+  /** The person typed a question ("how do I block my card?") instead of a message. */
+  const [aside, setAside] = useState<Turn | null>(null);
   const [aiChecking, setAiChecking] = useState(false);
   const checkIdRef = useRef(0);
   /** Changes once per new check, so the optional feedback starts fresh. */
@@ -110,8 +114,21 @@ export function CheckScreen() {
     const id = ++checkIdRef.current;
     setCheckSeq(id);
     setExtracted(null);
+    setAside(null);
     // Extra languages: the English rules read an English translation; the screen shows what was said.
     const engineText = await toEngineText(description, lang);
+    // A plain question gets an answer, not a verdict.
+    const reply = answerInsteadOfCheck(engineText, lang);
+    if (reply) {
+      const found = reply.openQuestion ? await findAnswer(description, lang) : null;
+      if (id !== checkIdRef.current) return;
+      const turn = (found && answerInsteadOfCheck(engineText, lang, found)?.turn) || reply.turn;
+      setResult(null);
+      setHybrid(null);
+      setAside(turn);
+      if (opts.speak && live) void speakText([turn.text], settings.language).catch(() => {});
+      return;
+    }
     // 1. Rules first, instantly (works offline and without any AI).
     const first = decideHybrid({ text: description, engineText, lang });
     let r = showResult(first, description);
@@ -137,9 +154,10 @@ export function CheckScreen() {
 
   function onScanResult(scan: Extract<ScanResponse, { ok: true }>) {
     setCheckSeq(++checkIdRef.current);
+    setAside(null);
     setAiChecking(false);
     const { extraction, links } = scan;
-    const h = decideHybrid({ text: extraction.extractedText, lang, links, ai: opinionFromExtraction(extraction) });
+    const h = decideHybrid({ text: extraction.extractedText, translatedText: extraction.englishText, lang, links, ai: opinionFromExtraction(extraction) });
     const r = showResult(h, extraction.extractedText);
     setExtracted(r.redactedText);
     trackLearning({ type: "safetyCheck", level: r.level });
@@ -439,6 +457,7 @@ export function CheckScreen() {
       </div>
 
       {readback}
+      {aside && <SideAnswer turn={aside} />}
       {resultBlock}
 
       <section className={styles.panel} aria-labelledby="check-title">
@@ -501,7 +520,7 @@ export function CheckScreen() {
             {s.check}
           </button>
           {(text || result) && (
-            <button type="button" className={styles.ghostBtn} onClick={() => { stopEverything(); setText(""); setResult(null); setHybrid(null); setExtracted(null); }}>
+            <button type="button" className={styles.ghostBtn} onClick={() => { stopEverything(); setText(""); setResult(null); setHybrid(null); setExtracted(null); setAside(null); }}>
               {s.clear}
             </button>
           )}

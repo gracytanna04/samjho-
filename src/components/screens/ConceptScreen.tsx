@@ -17,7 +17,9 @@ import { CONCEPT_ICONS } from "./LearnScreen";
 import { contentLanguage, type ConceptId } from "@/content/concepts";
 import { getPack } from "@/content/packs";
 import type { Evaluation } from "@/engine/evaluate";
-import { answerTeachBack, lessonContext, type ConvContext } from "@/engine/conversation";
+import { answerTeachBack, lessonContext, type ConvContext, type Turn } from "@/engine/conversation";
+import { findAnswer } from "@/providers/browser/llmUnderstanding";
+import { SideAnswer } from "../SideAnswer";
 import { useConversationEffects } from "@/hooks/useConversationEffects";
 import { SourcesList } from "../companion/SourcesList";
 import { CONCEPT_SOURCES, sourcesFor } from "@/content/sources";
@@ -41,6 +43,8 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
   // same scoring, feedback, next question, give-up rule and progress effects.
   const [lesson, setLesson] = useState<ConvContext>(() => lessonContext(lang, conceptId));
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
+  /** The person typed their own question or an emergency instead of an answer. */
+  const [aside, setAside] = useState<Turn | null>(null);
   const [gaveUp, setGaveUp] = useState<string | null>(null);
   const applyEffects = useConversationEffects({ speakCelebration: true });
   // Settings load after the first render: rebuild the lesson in the right language.
@@ -49,6 +53,7 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
     setLesson(lessonContext(lang, conceptId));
     setEvaluation(null);
     setGaveUp(null);
+    setAside(null);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [lang, conceptId]);
   const attempt = lesson.attempt;
@@ -87,7 +92,16 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
 
   async function onAnswer(raw: string) {
     const answer = await toEngineText(raw, lang);
-    const r = answerTeachBack(lesson, answer, lastStyle);
+    let r = answerTeachBack(lesson, answer, lastStyle);
+    if (r.openQuestion) {
+      const found = await findAnswer(raw, settings.language);
+      if (found) r = answerTeachBack(lesson, answer, lastStyle, found);
+    }
+    setAside(r.aside ?? null);
+    if (r.aside) {
+      setInputKey((k) => k + 1); // empty the box; the same question keeps waiting
+      return;
+    }
     const result = r.turns.find((t) => t.evaluation)?.evaluation ?? null;
     applyEffects(r.effects);
     if (r.ctx.followUp && r.ctx.question) {
@@ -212,6 +226,7 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
           <p className="teachback__question" lang={htmlLang(lang)}>{question.text}</p>
           <ListenButton text={question.text} compact />
 
+          {aside && <SideAnswer turn={aside} lessonContinues />}
           {!evaluation && (
             <AnswerInput key={inputKey} id="teachback-answer" label={l.teachBackTitle} onSubmit={onAnswer} />
           )}
