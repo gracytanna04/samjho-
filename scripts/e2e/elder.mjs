@@ -86,7 +86,7 @@ for (const lang of ["gu", "en"]) {
   const p = await page();
   await p.goto(BASE + "/settings", { waitUntil: "networkidle0" });
   const speed = await p.$eval("[data-testid=speech-speed] [aria-checked=true]", (e) => e.dataset.value);
-  ok("E3 speech speed defaults to Slow for everyone", speed === "slow");
+  ok("E3 speech speed defaults to Normal (Slow is one tap away)", speed === "normal");
   await p.click("[data-testid=text-size] [data-value=huge]");
   await sleep(150);
   ok("E3 text size Huge applies to the whole app", (await p.evaluate(() => document.documentElement.dataset.textSize)) === "huge");

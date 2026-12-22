@@ -36,6 +36,7 @@ import { CONCEPTS, contentLanguage, type ConceptId } from "@/content/concepts";
 import { getStory, parseYesNo, type Story } from "@/content/stories";
 import { CONCEPT_SOURCES, sourcesFor } from "@/content/sources";
 import { getCompanionStrings } from "@/i18n/companion";
+import { TALK_STRINGS } from "@/i18n/talk";
 import { initialContext, respond, startLesson, startRevision, type ConvContext, type Turn } from "@/engine/conversation";
 import { SpeechError, speechErrorMessage, type SpeechErrorCode } from "@/lib/speechErrors";
 
@@ -256,6 +257,7 @@ function EngineTalk({ mode, conceptId }: { mode: "learn" | "revise"; conceptId: 
   const { settings, voiceMode } = useSettings();
   const c = getCompanionStrings(settings.language);
   const lang = contentLanguage(settings.language);
+  const talk = TALK_STRINGS[lang];
   const concept = CONCEPTS.find((x) => x.id === conceptId)!;
   const applyEffects = useConversationEffects({ speakCelebration: true });
 
@@ -309,6 +311,9 @@ function EngineTalk({ mode, conceptId }: { mode: "learn" | "revise"; conceptId: 
   const explanation = turns.filter((t) => t.kind !== "question");
   const question = [...turns].reverse().find((t) => t.kind === "question");
   const spoken = turns.map((t) => t.text).join(" ");
+  // "Want an example?" and "Ready for one question?" are answered with yes or no, as in Talk.
+  const offer = ctx.step === "offer_example" || ctx.step === "offer_question" ? turns.at(-1) : undefined;
+  const inTrouble = ctx.mode === "safety";
 
   return (
     <article className="talk-item" data-testid={mode === "learn" ? "today-lesson" : "today-revise"}>
@@ -317,11 +322,21 @@ function EngineTalk({ mode, conceptId }: { mode: "learn" | "revise"; conceptId: 
       <ChaiPassbookScene alt="" className="talk-item__scene" />
       {/* Voice first ("read nothing", Part A2): Listen comes first; the words are one tap away. */}
       {!finished && <PlayBar text={spoken} autoPlay={tries === 0} />}
-      <WordsReveal open={voiceMode === "demo" || finished} label={c.readWords}>
-        {explanation.map((t, i) => (
+      <WordsReveal open={voiceMode === "demo" || finished || inTrouble} label={c.readWords}>
+        {explanation.filter((t) => t !== offer).map((t, i) => (
           <p key={`${i}-${t.text.slice(0, 12)}`} className={`talk-item__story${t.kind === "feedback" ? " talk-item__feedbackline" : ""}`} lang={htmlLang(lang)} data-kind={t.kind}>{t.text}</p>
         ))}
       </WordsReveal>
+
+      {!finished && offer && (
+        <section className="talk-item__question" aria-labelledby="offer-title">
+          <h2 id="offer-title" className="talk-item__qtext">{offer.text}</h2>
+          <div className="lesson-nav">
+            <button type="button" className="btn btn--primary btn--lg" onClick={() => void onAnswer(talk.yesWord)} data-testid="today-yes">{talk.yesChip}</button>
+            <button type="button" className="btn btn--secondary btn--lg" onClick={() => void onAnswer(talk.noWord)} data-testid="today-no">{talk.noChip}</button>
+          </div>
+        </section>
+      )}
 
       {!finished && question && (
         <section className="talk-item__question" aria-labelledby="q-title">

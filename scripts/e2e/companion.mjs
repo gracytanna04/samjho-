@@ -91,6 +91,8 @@ const store = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("samjho.co
   await click(p, "[data-testid=today-listen]");
   await p.waitForSelector("[data-testid=today-lesson]");
   ok("C1 Today's Talk opens the lesson player", (await p.evaluate(() => location.search)).includes("learn="));
+  await click(p, "[data-testid=today-no]"); // "Want an example?" → no, straight to the question
+  await p.waitForSelector("#today-answer", { timeout: 4000 });
   await p.type("#today-answer", "OTP એક વખતનો કોડ છે, જે પેમેન્ટ કે લૉગિનની ખાતરી માટે આવે છે. તે ક્યારેય કોઈને ન આપવો.");
   await click(p, ".talk-item__question .btn--primary");
   await p.waitForSelector(".celebration", { timeout: 4000 });

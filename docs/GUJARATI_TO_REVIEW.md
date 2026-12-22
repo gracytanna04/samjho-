@@ -29,7 +29,7 @@ Please look at these points in particular:
 | `scan.noticeLine.info` | This looks like an ordinary notice. If you did not expect it, check in the bank's own app or at the branch. | આ સામાન્ય સૂચના લાગે છે. તમને તેની અપેક્ષા ન હોય, તો બેંકની પોતાની ઍપમાં કે શાખામાં તપાસો. |
 | `scan.noticeLine.personal` | This looks like an everyday message from someone you know. If they later ask for money or a code, call them on the number you already have. | આ કોઈ ઓળખીતાનો રોજિંદો મેસેજ લાગે છે. પછી પૈસા કે કોડ માંગે, તો તમારી પાસે પહેલેથી છે તે નંબર પર તેમને ફોન કરો. |
 
-## New since Samjho 2.0: screens and privacy (13)
+## New since Samjho 2.0: screens and privacy (17)
 
 | Id | English | Gujarati draft |
 | --- | --- | --- |
@@ -46,6 +46,10 @@ Please look at these points in particular:
 | `companion.privacyPoints.4` | To stop misuse, the server counts how much AI help each visitor uses in a day. It counts under a scrambled code, not your name, your number or your words. | દુરુપયોગ રોકવા માટે, એક દિવસમાં કોણે AI ની કેટલી મદદ લીધી તે સર્વર ગણે છે. આ ગણતરી એક ગુપ્ત સંકેતથી થાય છે; તેમાં તમારું નામ, નંબર કે શબ્દો હોતા નથી. |
 | `companion.privacyPoints.5` | When Samjho reads aloud or translates, the text is sent to Sarvam. | સમજો મોટેથી વાંચે કે અનુવાદ કરે ત્યારે તે લખાણ Sarvam ને મોકલાય છે. |
 | `companion.privacyAudio` | Your progress and settings stay on this phone. I listen only when you tap the mic. Your voice goes to a service called Sarvam to turn it into text. Your words, and any screenshot you check, can go to an AI service called Anthropic to understand them. Samjho does not keep them. So never say or show a code. There are no ads and no tracking. You can delete everything with one button in Settings. | તમારી પ્રગતિ અને સેટિંગ્સ આ ફોનમાં જ રહે છે. તમે માઇક દબાવો ત્યારે જ હું સાંભળું છું. તમારો અવાજ લખાણમાં ફેરવવા માટે Sarvam નામની સેવાને મોકલાય છે. તમારા શબ્દો, અને તમે તપાસો તે સ્ક્રીનશૉટ, સમજવા માટે Anthropic નામની AI સેવાને મોકલાઈ શકે છે. સમજો તેમને રાખતું નથી. એટલે કોઈ કોડ ન બોલો કે ન બતાવો. અહીં જાહેરાત નથી, ટ્રેકિંગ નથી. સેટિંગ્સમાં એક બટનથી બધું ભૂંસી શકાય છે. |
+| `safety.pasteBtn` | Paste | ચોંટાડો |
+| `safety.moreDetails` | More details | વધુ સમજણ |
+| `safety.inputHint` | Paste the message here, or write what happened. | મેસેજ અહીં ચોંટાડો, કે શું થયું તે લખો. |
+| `safety.orSay` | or say it | અથવા બોલીને કહો |
 
 ## Already in 2.0, but missing from the review sheet until now (73)
 
