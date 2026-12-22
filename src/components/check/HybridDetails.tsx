@@ -1,7 +1,7 @@
 "use client";
 
-// The parts of a check result that come from the hybrid decision: the three-word
-// verdict (STOP / CAUTION / SAFE-LOOKING), who checked it, link and trick-text
+// The parts of a check result that come from the hybrid decision: the one-look
+// verdict (STOP / CAUTION / NOT SURE / SAFE-LOOKING), who checked it, link and trick-text
 // warnings, and (for screenshots) the redacted text that was read.
 // Every sentence here is pre-written and reviewed; nothing is AI-written advice.
 

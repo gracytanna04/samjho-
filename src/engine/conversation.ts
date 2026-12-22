@@ -19,6 +19,7 @@ import { FOLLOWUP_STRINGS } from "@/i18n/followups";
 import { ELDER_STRINGS } from "@/i18n/elder";
 import { analyseSituation, raiseWithSignals, type SafetyAssessment } from "./safety";
 import type { SignalId } from "@/i18n/safety";
+import { asksToBlockCard, isOwnQuestion, needsSafetyNow } from "./sideQuestion";
 import { COMMAND_PHRASE, type UnderstandingHint } from "./hint";
 
 export type ConvMode = "idle" | "learning" | "revision" | "safety";
@@ -499,6 +500,40 @@ function looksLikeAnswer(evaluation: Evaluation): boolean {
   return evaluation.covered.length > 0 || evaluation.misconceptions.length > 0;
 }
 
+/** Commands that a question can contain by accident ("is there NO limit?", "is it OK to…"). */
+const WEAK_COMMANDS: (Command | null)[] = [null, "yes", "no"];
+
+/**
+ * Runs before any grading in a lesson or in revision. An emergency leaves the lesson for the
+ * safety steps; the person's own question gets a fixed answer and the waiting question is asked
+ * again. Neither records progress or uses up a try. Returns null when it is an answer or a command.
+ */
+function beforeGrading(ctx: ConvContext, text: string, redacted: boolean): Result | null {
+  const evaluation = grade({ ...ctx, followUp: undefined }, text);
+  if (needsSafetyNow(text, ctx.lang, evaluation)) {
+    return respondSafety({ ...idleCtx(ctx), mode: "safety", safetyText: "", safetyClarifyCount: 0 }, text, redacted);
+  }
+  if (!WEAK_COMMANDS.includes(detectCommand(text))) return null;
+  if (!isOwnQuestion(text, evaluation)) return null;
+
+  const s = STR(ctx);
+  const about = detectConcept(text).conceptId;
+  let answer: string;
+  if (asksToBlockCard(text)) answer = SAFETY_STRINGS[ctx.lang].steps.lost_block;
+  else if (evaluation.misconceptions.length) answer = evaluation.misconceptions[0].correction;
+  else if (about) {
+    const pack = getPack(about, ctx.lang);
+    answer = `${s.sideKnown(pack.title)} ${pack.simple}`;
+  } else answer = s.sideUnknown;
+
+  const said: Turn = { role: "samjho", text: answer, kind: "explanation" };
+  if (ctx.mode === "learning" && !ctx.followUp) {
+    if (ctx.step === "offer_example") return finish(ctx, [said, { role: "samjho", text: `${s.backToLesson} ${s.wantExample}`, kind: "confirm" }]);
+    return explainThen(ctx, said, [], s.backToLesson);
+  }
+  return finish(ctx, [said, { role: "samjho", text: `${s.backToLesson} ${ctx.question?.text ?? ""}`, kind: "question" }]);
+}
+
 function respondLearning(ctx: ConvContext, text: string, deps: ConvDeps, llm?: LlmPointGrade[] | null): Result {
   const conceptId = ctx.conceptId!;
   const detected = detectConcept(text).conceptId;
@@ -842,9 +877,9 @@ export function respond(ctx: ConvContext, input: ConvInput, deps: ConvDeps): Res
   if (hinted) return hinted;
   switch (ctx.mode) {
     case "learning":
-      return respondLearning(ctx, text, deps, input.llmGrade);
+      return beforeGrading(ctx, text, redacted) ?? respondLearning(ctx, text, deps, input.llmGrade);
     case "revision":
-      return respondRevision(ctx, text, input.llmGrade);
+      return beforeGrading(ctx, text, redacted) ?? respondRevision(ctx, text, input.llmGrade);
     case "safety":
       return respondSafety(ctx, text, redacted, input.hint?.safetySignals ?? []);
     default:

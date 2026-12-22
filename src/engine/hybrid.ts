@@ -16,8 +16,10 @@ import { SAFETY_STRINGS, type SafetyLang, type SignalId, type StepId } from "@/i
 import { analyseSituation, raiseWithSignals, type SafetyAssessment, type SafetyLevel } from "./safety";
 import { checkLinks, hasStrongLinkSign, type LinkFinding } from "./linkCheck";
 import { detectInjection, type InjectionFinding } from "./injection";
+import { detectNotice, type NoticeKind } from "./notice";
 
-export type Verdict = "stop" | "caution" | "safe_looking";
+/** "cant_tell" is not a warning and not reassurance: the rules found nothing either way. */
+export type Verdict = "stop" | "caution" | "cant_tell" | "safe_looking";
 
 export type AiConfidence = "high" | "medium" | "low";
 
@@ -54,12 +56,14 @@ export type HybridResult = {
   aiSignalsAdded: SignalId[];
   links: LinkFinding[];
   injection: InjectionFinding;
+  /** Set when the text has the shape of an ordinary bank or service notice and nothing in it (or in the AI opinion) raised a doubt. */
+  notice: NoticeKind | null;
 };
 
 const RANK: Record<SafetyLevel, number> = { likely_safe: 0, unclear: 1, suspicious: 2, high_risk: 3 };
 
 export function verdictFor(level: SafetyLevel): Verdict {
-  return level === "high_risk" ? "stop" : level === "likely_safe" ? "safe_looking" : "caution";
+  return level === "high_risk" ? "stop" : level === "suspicious" ? "caution" : level === "unclear" ? "cant_tell" : "safe_looking";
 }
 
 /** Raises an assessment to at least `level` (never lowers). Keeps signals; rebuilds the explanation and steps. */
@@ -90,15 +94,39 @@ export function atLeast(a: SafetyAssessment, level: SafetyLevel, lang: SafetyLan
   };
 }
 
+/** Signals the AI may list just because of what a notice is about, not because the message asks for something. */
+const EXPECTED_IN_NOTICE: Record<NoticeKind, SignalId[]> = { otp: ["share_otp"], debit: ["money_lost"], credit: [], info: [] };
+
+/** An ordinary notice: the words that made the description rules react ("OTP", "debited") are only information here. */
+function noticeAssessment(a: SafetyAssessment, lang: SafetyLang): SafetyAssessment {
+  const s = SAFETY_STRINGS[lang];
+  const stepIds: StepId[] = ["no_secrets", "verify_official"];
+  return {
+    ...a,
+    level: "likely_safe",
+    postIncident: null,
+    detected: [],
+    warningSigns: [],
+    whyItMatters: s.why.safe,
+    stepIds,
+    safeSteps: stepIds.map((id) => s.steps[id]),
+    clarifyingQuestions: [],
+    showReporting: false,
+  };
+}
+
 export function decideHybrid(input: HybridInput): HybridResult {
   const { lang } = input;
   const ruleText = input.engineText ?? input.text;
-  const rules = analyseSituation(ruleText, lang);
+  const links = input.links ?? checkLinks(input.text);
+  // Message mode (rules, not AI): a plain notice is not judged by the rules for a person's description.
+  const notice = detectNotice(ruleText, links);
+  const described = analyseSituation(ruleText, lang);
+  const rules = notice ? noticeAssessment(described, lang) : described;
   let a = rules;
 
   // ---- Deterministic link checks (rules, not AI) ----
-  const links = input.links ?? checkLinks(input.text);
-  if (links.length) {
+  if (links.length && !notice) {
     a = raiseWithSignals(a, ["click_link"], lang);
     if (!a.detected.includes("click_link")) a = { ...a, detected: [...a.detected, "click_link"], warningSigns: [...a.warningSigns, SAFETY_STRINGS[lang].signals.click_link] };
     a = atLeast(a, hasStrongLinkSign(links) ? "high_risk" : "suspicious", lang, ["no_links_apps"]);
@@ -117,7 +145,8 @@ export function decideHybrid(input: HybridInput): HybridResult {
   // ---- Optional AI opinion: can only add signals / raise ----
   let aiSignalsAdded: SignalId[] = [];
   if (input.ai) {
-    aiSignalsAdded = input.ai.signals.filter((x) => !a.detected.includes(x));
+    const expected: SignalId[] = notice ? [...EXPECTED_IN_NOTICE[notice], ...(links.length ? (["click_link"] as const) : [])] : [];
+    aiSignalsAdded = input.ai.signals.filter((x) => !a.detected.includes(x) && !expected.includes(x));
     if (aiSignalsAdded.length) {
       a = raiseWithSignals(a, aiSignalsAdded, lang);
     }
@@ -138,5 +167,6 @@ export function decideHybrid(input: HybridInput): HybridResult {
     aiSignalsAdded,
     links,
     injection,
+    notice: a.level === "likely_safe" ? notice : null,
   };
 }

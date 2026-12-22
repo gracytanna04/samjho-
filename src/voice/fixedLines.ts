@@ -50,7 +50,7 @@ export function safetyPhrases(lang: ConvLang): string[] {
     s.levelHigh, s.levelSuspicious, s.levelUnclear, s.levelSafe,
     `${s.warningSignsTitle}:`, `${s.stepsTitle}:`, `${s.goldenTitle}:`,
     ...Object.values(s.signals), ...Object.values(s.steps), ...s.golden, s.spokenReporting,
-    sc.spokenStop, ...Object.values(sc.verdictLine), sc.injectionWarning, sc.reassuranceWarning, sc.linkGeneric,
+    sc.spokenStop, ...Object.values(sc.verdictLine), ...Object.values(sc.noticeLine), sc.injectionWarning, sc.reassuranceWarning, sc.linkGeneric,
   ].map((x) => (/[.:!?।]$/.test(x.trim()) ? x : `${x}.`));
 }
 

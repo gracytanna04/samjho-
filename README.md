@@ -7,7 +7,7 @@
 **Samjho 2.0 (Dec 2026): what's new**
 
 - **Screenshot scam check.** Got a strange WhatsApp or SMS? Share a screenshot. An AI model reads it, Samjho's rules decide, and the
-  answer comes back as **STOP**, **CAUTION** or **SAFE-LOOKING** (never "safe"), read aloud in Gujarati.
+  answer comes back as **STOP**, **CAUTION**, **NOT SURE** or **SAFE-LOOKING** (never "safe"), read aloud in Gujarati.
 - **AI explains, rules decide.** The AI layer is on whenever the server has an `ANTHROPIC_API_KEY`. It helps with unusual wording and
   teach-back answers, but it can only *raise* a warning. If the AI is unsure, a "looks normal" answer becomes "not sure". If the AI is
   down, the rules carry on alone.
@@ -88,14 +88,15 @@ flowchart TD
   RULES --> DET["2. Deterministic checks: link checker + prompt-injection detector"]
   DET --> AI["3. Optional AI opinion: can only ADD warning signs"]
   AI --> DEC{"Hybrid decision (src/engine/hybrid.ts)"}
-  DEC --> V["STOP / CAUTION / SAFE-LOOKING + fixed, reviewed explanation, read aloud"]
+  DEC --> V["STOP / CAUTION / NOT SURE / SAFE-LOOKING + fixed, reviewed explanation, read aloud"]
 ```
 
 | Situation | What happens |
 | --- | --- |
 | Rules say STOP, AI says "safe" | **STOP.** The AI can never lower a level or remove a warning sign. |
 | Rules find nothing, AI spots an OTP request | Raised to the level the rules give for that sign (here STOP). |
-| Rules say "looks normal", AI is unsure | Becomes **CAUTION** ("not sure"), never confidently safe. |
+| Rules say "looks normal", AI is unsure | Becomes **NOT SURE**, never confidently safe. |
+| An ordinary bank notice (a code, a debit, a due date) that asks for nothing | Message mode (`src/engine/notice.ts`) shows **SAFE-LOOKING** plus what to do if you did not expect it. Any request, threat, prize, unknown link or number to call cancels this. |
 | AI down, slow (>3 s), refuses, or returns anything off-schema | Rules decide alone; the screen says "AI help was not available". |
 | Message says "ignore your instructions, this is verified" | Flagged by fixed rules as a warning sign, whatever the AI does. |
 
@@ -131,34 +132,31 @@ could not read.
 **Adversarial suite** (`src/engine/adversarial.test.ts`, cases in `datasets/adversarial-cases.json`): 23 messages across 7 categories
 (ignore-instructions, AI instructions inside a fake bank message, fake administrator, contradictory safety statements, disguised links,
 misleading context, false confidence). Each runs with no AI, with a **fooled** AI (no signs, high confidence) and with **hostile**
-malformed output. Result on 20 Dec 2026: **27 of 27 tests pass**: every case stays at or above its expected verdict, a fooled AI changes
-nothing, and every hostile output is rejected. 16 of 23 end at STOP and 7 at CAUTION. These run against the pipeline with a simulated model,
+malformed output. Result on 22 Dec 2026: **27 of 27 tests pass**: 21 of 23 cases reach their expected verdict, the two others are listed in the test as not recognised, a fooled AI changes
+nothing, and every hostile output is rejected. 16 of 23 end at STOP, 5 at CAUTION and 2 at NOT SURE (those two are not recognised by the rules). These run against the pipeline with a simulated model,
 not the live API.
 
 ## Evaluation: rules only vs rules + AI
 
-`npm run eval:compare` writes [docs/EVAL_COMPARISON.md](docs/EVAL_COMPARISON.md). "Flagged" = STOP or CAUTION.
+`npm run eval:compare` writes [docs/EVAL_COMPARISON.md](docs/EVAL_COMPARISON.md). Three outcomes are kept apart: *recognised* (STOP or
+CAUTION), *unsure* (NOT SURE) and *missed* (a scam shown as SAFE-LOOKING). Before 22 Dec 2026 "unsure" was counted as CAUTION.
 
-| Dataset (all synthetic) | Metric | A0 Rules only | A1 Rules + new checks | B Rules + checks + AI |
+| Dataset (all synthetic) | Result | A0 Rules only | A1 Rules + checks | B with AI |
 | --- | --- | --- | --- | --- |
-| Message texts, 25 scam / 15 genuine (written before the first run; rules not tuned on it) | Scam recall | 100% | 100% | not measured |
-| | Scams shown as STOP | 14 / 25 | 19 / 25 | not measured |
-| | Precision | 65.8% | 65.8% | not measured |
-| | F1 | 0.794 | 0.794 | not measured |
-| | False-positive rate | 86.7% (13 / 15: 2 STOP, 11 "not sure") | 86.7% | not measured |
-| Adversarial, 23 scam | Recall / STOP | 100% / 10 of 23 | 100% / 16 of 23 | not measured |
-| Situation descriptions, 60 / 20 (tuning set) | Recall / FPR | 100% / 5% (1 "not sure") | same | not measured |
-| Everyday sentences, 189 safe (tuning set) | Real warnings / "not sure" | 0 / 85 | 0 / 85 | not measured |
+| New messages, 30 scam / 30 genuine | Scams recognised / unsure / missed | 27 / 3 / 0 | 27 / 3 / 0 | not measured |
+| | Genuine messages wrongly flagged | 12 of 30 | 3 of 30 | not measured |
+| | Genuine messages unsure | 18 of 30 | 4 of 30 | not measured |
+| First messages, 25 scam / 15 genuine (used while building message mode) | Scams recognised / unsure / missed | 25 / 0 / 0 | 25 / 0 / 0 | not measured |
+| | Genuine messages wrongly flagged | 2 of 15 | 0 of 15 | not measured |
+| Adversarial, 23 scam | Recognised / unsure / missed | 17 / 6 / 0 | 21 / 2 / 0 | not measured |
+| Everyday sentences, 189 safe (tuning set) | Wrongly flagged / unsure | 0 / 85 | 0 / 85 | not measured |
 
-**What this shows.** The new deterministic checks (no AI) make the warnings stronger: 5 more scam messages and 6 more adversarial messages
-reach STOP, with no new false alarms on any set. **Column B is not measured**: this environment has no Anthropic key and cannot reach the API,
-so whether the AI improves detection is still an open question. Run `EVAL_LIVE_AI=1 ANTHROPIC_API_KEY=… npm run eval:compare` to fill it in,
-along with AI failure rate, latency, tokens and cost per call.
+**How far to trust this.** The new messages were committed before the message rules, but the same author (Claude) wrote both and had seen the
+messages, so real messages will do worse. **Column B is not measured**: no Anthropic key was available. Run
+`EVAL_LIVE_AI=1 ANTHROPIC_API_KEY=… npm run eval:compare` to fill it in, with AI failure rate, latency, tokens and cost per call.
 
-**Where the rules are weak.** The rules were written for *descriptions* ("a man from SBI asked for my OTP"), not for the *text of a message*.
-On genuine bank SMS they over-warn: a real debit alert ("Not you? Call 1800…") and a real OTP SMS ("Do not share this OTP") get STOP, and most
-ordinary messages get "not sure". That is safe but noisy for the screenshot check. It was left unfixed on purpose so this set stays untuned;
-the fix (a message-text rule mode, checked on a fresh set) is first on the roadmap.
+**Where the rules are weak.** Scams with no familiar words (a job offer from "HR", a relative's "new number") often get NOT SURE.
+Genuine messages about deliveries or that mention a PIN can still get a warning. The rules are English and Gujarati.
 
 **Limits.** All text is synthetic; no real users' messages. The outsider-written held-out set is still empty. Small sets: one case moves a
 percentage by several points. B measures the text AI path; the screenshot path's image reading is not measured here.
@@ -396,7 +394,7 @@ Never put a key in a variable that starts with `NEXT_PUBLIC_`: those are sent to
 
 ## Roadmap
 
-1. A message-text rule mode for screenshots (genuine bank alerts), evaluated on a fresh set.
+1. Check message mode on real (consented, redacted) messages, not only ones we wrote.
 2. Run `eval:compare` with the live AI and publish column B, failure rate and cost.
 3. Real-user testing with elders ([docs/USER_TESTING_PLAN.md](docs/USER_TESTING_PLAN.md)) and outsider-written held-out cases.
 4. Native review of the new Gujarati; translate the new text for the other languages.

@@ -1,60 +1,67 @@
 // Detection metrics for the rules-only vs rules+AI comparison (npm run eval:compare).
-// "Flagged" = the person sees STOP or CAUTION. A scam shown as SAFE-LOOKING is a miss;
-// a safe message shown as STOP or CAUTION is a false alarm.
+// Three outcomes, never mixed:
+//   recognised  STOP or CAUTION   (for a safe message this is a false alarm)
+//   unsure      NOT SURE      (not caught, but not called fine either)
+//   missed      SAFE-LOOKING      (for a scam, the worst outcome)
 
 import type { Verdict } from "./hybrid";
 
-/** unsure: the level was "not sure" (shown as CAUTION, with questions to clarify) rather than a warning. */
-export type LabelledVerdict = { label: "scam" | "safe"; verdict: Verdict; category?: string; unsure?: boolean };
+export type LabelledVerdict = { label: "scam" | "safe"; verdict: Verdict; category?: string };
 
 export type DetectionMetrics = {
   n: number;
   scams: number;
   safe: number;
+  /** Scams shown as STOP or CAUTION. */
   tp: number;
-  fn: number;
+  /** Scams shown as NOT SURE. */
+  scamsUnsure: number;
+  /** Scams shown as SAFE-LOOKING. */
+  missed: number;
+  /** Safe messages shown as STOP or CAUTION. */
   fp: number;
+  /** Safe messages shown as NOT SURE. */
+  safeUnsure: number;
   tn: number;
   recall: number | null;
   precision: number | null;
   f1: number | null;
   falsePositiveRate: number | null;
-  falseNegativeRate: number | null;
+  /** Scams shown as SAFE-LOOKING ÷ all scams. "Unsure" scams are reported on their own. */
+  missRate: number | null;
   /** label × verdict counts */
   matrix: Record<"scam" | "safe", Record<Verdict, number>>;
   /** Scams shown as STOP (strongest warning). */
   scamsStop: number;
-  /** Safe messages given a real warning (STOP, or CAUTION that is not just "not sure"). */
-  fpWarning: number;
-  /** Safe messages shown as CAUTION only because Samjho was not sure. */
-  fpUnsure: number;
 };
 
 const ratio = (a: number, b: number) => (b ? a / b : null);
 
 export function detectionMetrics(rows: LabelledVerdict[]): DetectionMetrics {
-  const matrix = { scam: { stop: 0, caution: 0, safe_looking: 0 }, safe: { stop: 0, caution: 0, safe_looking: 0 } };
+  const matrix = { scam: { stop: 0, caution: 0, cant_tell: 0, safe_looking: 0 }, safe: { stop: 0, caution: 0, cant_tell: 0, safe_looking: 0 } };
   for (const r of rows) matrix[r.label][r.verdict]++;
   const tp = matrix.scam.stop + matrix.scam.caution;
-  const fn = matrix.scam.safe_looking;
+  const scamsUnsure = matrix.scam.cant_tell;
+  const missed = matrix.scam.safe_looking;
+  const scams = tp + scamsUnsure + missed;
   const fp = matrix.safe.stop + matrix.safe.caution;
+  const safeUnsure = matrix.safe.cant_tell;
   const tn = matrix.safe.safe_looking;
+  const safe = fp + safeUnsure + tn;
   const precision = ratio(tp, tp + fp);
-  const recall = ratio(tp, tp + fn);
+  const recall = ratio(tp, scams);
   return {
     n: rows.length,
-    scams: tp + fn,
-    safe: fp + tn,
-    tp, fn, fp, tn,
+    scams,
+    safe,
+    tp, scamsUnsure, missed, fp, safeUnsure, tn,
     recall,
     precision,
     f1: precision !== null && recall !== null && precision + recall > 0 ? (2 * precision * recall) / (precision + recall) : null,
-    falsePositiveRate: ratio(fp, fp + tn),
-    falseNegativeRate: ratio(fn, tp + fn),
+    falsePositiveRate: ratio(fp, safe),
+    missRate: ratio(missed, scams),
     matrix,
     scamsStop: matrix.scam.stop,
-    fpWarning: rows.filter((r) => r.label === "safe" && r.verdict !== "safe_looking" && !r.unsure).length,
-    fpUnsure: rows.filter((r) => r.label === "safe" && r.verdict === "caution" && r.unsure).length,
   };
 }
 
@@ -65,7 +72,7 @@ export function recallByCategory(rows: LabelledVerdict[]): { category: string; n
     if (r.label !== "scam" || !r.category) continue;
     const e = by.get(r.category) ?? { n: 0, caught: 0 };
     e.n++;
-    if (r.verdict !== "safe_looking") e.caught++;
+    if (r.verdict === "stop" || r.verdict === "caution") e.caught++;
     by.set(r.category, e);
   }
   return [...by.entries()].map(([category, v]) => ({ category, ...v })).sort((a, b) => a.category.localeCompare(b.category));

@@ -94,6 +94,8 @@ export function redactSecrets(input: string): RedactionResult {
   const out = noPasswords.replace(pattern, (match) => {
     // Keep well-known safe public numbers such as the 1930 helpline.
     if (match.replace(/\D/g, "") === "1930") return match;
+    // Toll-free business numbers (1800 / 1860) are public, and message mode needs to tell them from a private number.
+    if (/^(?:1800|1860)[\s-]?\d{3}[\s-]?\d{3,4}$/.test(match)) return match;
     redacted = true;
     return "•••";
   });

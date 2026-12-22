@@ -15,7 +15,7 @@ export type FeedbackTotals = Record<Verdict, Record<FeedbackQuestion, Tally>>;
 
 function empty(): FeedbackTotals {
   const q = () => Object.fromEntries(FEEDBACK_QUESTIONS.map((k) => [k, { yes: 0, no: 0 }])) as Record<FeedbackQuestion, Tally>;
-  return { stop: q(), caution: q(), safe_looking: q() };
+  return { stop: q(), caution: q(), cant_tell: q(), safe_looking: q() };
 }
 
 export function loadFeedback(storage: KeyValueStorage): FeedbackTotals {

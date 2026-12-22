@@ -57,6 +57,10 @@ export type ConversationStrings = {
   /** Lessons give one idea per turn, then offer the next step. */
   wantExample: string;
   readyForQuestion: string;
+  /** The person asked something of their own during a lesson. */
+  sideKnown: (title: string) => string;
+  sideUnknown: string;
+  backToLesson: string;
 };
 
 const gu: ConversationStrings = {
@@ -109,6 +113,9 @@ const gu: ConversationStrings = {
     `હું ફક્ત આ વિષયો જાણું છું: ${topics}. આ માટે, તમારી પાસબુક કે કાર્ડ પર છાપેલા નંબર પર તમારી બેંકને પૂછો.`,
   wantExample: "એક ઉદાહરણ સાંભળવું છે?",
   readyForQuestion: "હવે એક નાનો પ્રશ્ન પૂછું?",
+  sideKnown: (title) => `સારો પ્રશ્ન. ${title} વિશે હું આટલું જાણું છું.`,
+  sideUnknown: "સારો પ્રશ્ન, પણ તેનો જવાબ મને ખબર નથી. પાસબુક કે કાર્ડ પરના નંબર પર તમારી બેંકને પૂછો.",
+  backToLesson: "હવે આપણા પાઠ પર પાછા આવીએ.",
 };
 
 const en: ConversationStrings = {
@@ -161,6 +168,9 @@ const en: ConversationStrings = {
     `I only know these topics: ${topics}. For this, please ask your bank using the number on your passbook or card.`,
   wantExample: "Want an example?",
   readyForQuestion: "Shall I ask you one small question?",
+  sideKnown: (title) => `Good question. This is what I know about ${title}.`,
+  sideUnknown: "Good question, but I don't know the answer. Please ask your bank, using the number on your passbook or card.",
+  backToLesson: "Now back to our lesson.",
 };
 
 /** Raw Gujarati draft, for the reviewer sheet. */

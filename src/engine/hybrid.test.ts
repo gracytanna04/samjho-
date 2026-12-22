@@ -11,10 +11,10 @@ const texts = [
 ];
 
 describe("AI explains, rules decide", () => {
-  it("maps levels to STOP / CAUTION / SAFE-LOOKING", () => {
+  it("maps levels to STOP / CAUTION / NOT SURE / SAFE-LOOKING", () => {
     expect(verdictFor("high_risk")).toBe("stop");
     expect(verdictFor("suspicious")).toBe("caution");
-    expect(verdictFor("unclear")).toBe("caution");
+    expect(verdictFor("unclear")).toBe("cant_tell");
     expect(verdictFor("likely_safe")).toBe("safe_looking");
   });
 
@@ -57,7 +57,7 @@ describe("AI explains, rules decide", () => {
   it("an unsure AI turns 'looks normal' into 'not sure', never the other way", () => {
     const text = "My EMI was deducted on time this month.";
     expect(decideHybrid({ text, lang: "en" }).verdict).toBe("safe_looking");
-    expect(decideHybrid({ text, lang: "en", ai: { signals: [], confidence: "low", needsClarification: false } }).verdict).toBe("caution");
+    expect(decideHybrid({ text, lang: "en", ai: { signals: [], confidence: "low", needsClarification: false } }).verdict).toBe("cant_tell");
   });
 
   it("a fake bank link makes it STOP; a short link makes it at least CAUTION", () => {

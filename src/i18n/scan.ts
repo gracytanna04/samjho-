@@ -8,6 +8,7 @@ import { localise } from "@/content/localise";
 import type { LanguageCode } from "./languages";
 import { langTable } from "./extra/registry";
 import type { LinkReason } from "@/engine/linkCheck";
+import type { NoticeKind } from "@/engine/notice";
 
 export type ScanStrings = {
   cardTitle: string;
@@ -32,8 +33,10 @@ export type ScanStrings = {
     ai_off: string;
     failed: string;
   };
-  verdict: { stop: string; caution: string; safe_looking: string };
-  verdictLine: { stop: string; caution: string; safe_looking: string };
+  verdict: { stop: string; caution: string; cant_tell: string; safe_looking: string };
+  verdictLine: { stop: string; caution: string; cant_tell: string; safe_looking: string };
+  /** For an ordinary bank or service notice: what to do if it was not expected. */
+  noticeLine: Record<NoticeKind, string>;
   notAGuarantee: string;
   extractedTitle: string;
   linksTitle: string;
@@ -101,11 +104,18 @@ const en: ScanStrings = {
     ai_off: "Reading screenshots is not switched on here. Please type or speak what the message says.",
     failed: "Something went wrong while reading the picture. Please try again, or type or speak what it says.",
   },
-  verdict: { stop: "STOP", caution: "CAUTION", safe_looking: "SAFE-LOOKING" },
+  verdict: { stop: "STOP", caution: "CAUTION", cant_tell: "NOT SURE", safe_looking: "SAFE-LOOKING" },
   verdictLine: {
     stop: "Strong warning signs. Do not reply, tap links or share anything.",
     caution: "Something here needs checking. Call your bank on the number on your card first.",
+    cant_tell: "I can't tell if this is a scam. Don't tap, pay or share anything yet. Ask someone you trust, or call your bank on the number on your card.",
     safe_looking: "No major warning signs found. This is not a guarantee.",
+  },
+  noticeLine: {
+    otp: "This message only brings you a code. If you did not ask for it, or someone on the phone wants it, tell nobody and cut the call.",
+    debit: "This looks like a message about money leaving your account. If you did not do this, call the bank on the number on your card now, then call 1930.",
+    credit: "This looks like a message about money coming in. Check it in your passbook or bank app. If someone asks you to send it back, don't. Call your bank.",
+    info: "This looks like an ordinary notice. If you did not expect it, check in the bank's own app or at the branch.",
   },
   notAGuarantee: "Samjho checks for known warning signs. It can miss things, so it never promises a message is safe.",
   extractedTitle: "What the message says",
@@ -195,11 +205,18 @@ const gu: ScanStrings = {
     ai_off: "અહીં સ્ક્રીનશૉટ વાંચવાનું ચાલુ નથી. મેસેજમાં શું લખ્યું છે તે લખો કે બોલો.",
     failed: "ફોટો વાંચતાં કંઈક ખોટું થયું. ફરી પ્રયત્ન કરો, અથવા તેમાં શું લખ્યું છે તે લખો કે બોલો.",
   },
-  verdict: { stop: "રોકાઓ", caution: "સાવધાન", safe_looking: "સામાન્ય લાગે છે" },
+  verdict: { stop: "રોકાઓ", caution: "સાવધાન", cant_tell: "ખાતરી નથી", safe_looking: "સામાન્ય લાગે છે" },
   verdictLine: {
     stop: "મજબૂત ચેતવણીના સંકેત છે. જવાબ ન આપો, લિંક ન દબાવો, કંઈ શેર ન કરો.",
     caution: "અહીં કંઈક તપાસવા જેવું છે. પહેલાં તમારા કાર્ડ પરના નંબર પર બેંકને ફોન કરો.",
+    cant_tell: "આ છેતરપિંડી છે કે નહીં તે હું કહી શકતો નથી. હમણાં કંઈ દબાવશો નહીં, પૈસા ભરશો નહીં કે કંઈ શેર કરશો નહીં. ભરોસાની વ્યક્તિને પૂછો, અથવા કાર્ડ પરના નંબર પર બેંકને ફોન કરો.",
     safe_looking: "મોટા ચેતવણીના સંકેત મળ્યા નથી. આ કોઈ ગેરંટી નથી.",
+  },
+  noticeLine: {
+    otp: "આ મેસેજ ફક્ત કોડ આપે છે. તમે કોડ માંગ્યો ન હોય, અથવા ફોન પર કોઈ તે માંગે, તો કોઈને ન કહો અને ફોન કાપી નાખો.",
+    debit: "આ મેસેજ તમારા ખાતામાંથી પૈસા ગયા તે વિશે લાગે છે. તમે આ ન કર્યું હોય, તો હમણાં જ કાર્ડ પરના નંબર પર બેંકને ફોન કરો, પછી 1930 પર ફોન કરો.",
+    credit: "આ મેસેજ તમારા ખાતામાં પૈસા આવ્યા તે વિશે લાગે છે. પાસબુક કે બેંકની ઍપમાં તપાસો. કોઈ પૈસા પાછા મોકલવાનું કહે, તો ન મોકલો. બેંકને ફોન કરો.",
+    info: "આ સામાન્ય સૂચના લાગે છે. તમને તેની અપેક્ષા ન હોય, તો બેંકની પોતાની ઍપમાં કે શાખામાં તપાસો.",
   },
   notAGuarantee: "સમજો જાણીતા ચેતવણીના સંકેત તપાસે છે. તે ભૂલ કરી શકે છે, તેથી મેસેજ સુરક્ષિત છે એવું ક્યારેય વચન આપતું નથી.",
   extractedTitle: "મેસેજમાં શું લખ્યું છે",

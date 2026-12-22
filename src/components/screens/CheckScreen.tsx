@@ -81,18 +81,18 @@ export function CheckScreen() {
   const live = voiceMode === "live";
 
   const speakResult = useCallback(
-    async (r: SafetyAssessment) => {
+    async (r: SafetyAssessment, notice: HybridResult["notice"]) => {
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
       try {
-        const lead = r.level === "high_risk" && r.detected.includes("share_otp") ? sc.spokenStop : null;
+        const lead = r.level === "high_risk" && r.detected.includes("share_otp") ? sc.spokenStop : notice ? sc.noticeLine[notice] : null;
         await speakText(spokenParts(r, s, lead), settings.language, controller.signal);
       } catch (err) {
         if (!isAbort(err)) setVoiceError(err instanceof SpeechError ? err.code : "provider_error");
       }
     },
-    [s, sc.spokenStop, settings.language],
+    [s, sc.spokenStop, sc.noticeLine, settings.language],
   );
 
   function showResult(h: HybridResult, displayText: string) {
@@ -115,6 +115,7 @@ export function CheckScreen() {
     // 1. Rules first, instantly (works offline and without any AI).
     const first = decideHybrid({ text: description, engineText, lang });
     let r = showResult(first, description);
+    let notice = first.notice;
     trackLearning({ type: "safetyCheck", level: r.level });
     if (r.redacted) setText(r.redactedText);
     focusResult();
@@ -127,9 +128,11 @@ export function CheckScreen() {
       const ai: AiOpinion | null = hint
         ? { signals: hint.safetySignals, confidence: hint.needsClarification || hint.intent === "unknown" ? "low" : "medium", needsClarification: hint.needsClarification }
         : null;
-      r = showResult(decideHybrid({ text: description, engineText, lang, ai }), description);
+      const second = decideHybrid({ text: description, engineText, lang, ai });
+      r = showResult(second, description);
+      notice = second.notice;
     }
-    if (opts.speak && live) void speakResult(r);
+    if (opts.speak && live) void speakResult(r, notice);
   }
 
   function onScanResult(scan: Extract<ScanResponse, { ok: true }>) {
@@ -141,7 +144,7 @@ export function CheckScreen() {
     setExtracted(r.redactedText);
     trackLearning({ type: "safetyCheck", level: r.level });
     focusResult();
-    if (live) void speakResult(r);
+    if (live) void speakResult(r, h.notice);
   }
 
   const handleAudio = useCallback(
@@ -276,7 +279,7 @@ export function CheckScreen() {
                     <Square size={16} fill="currentColor" aria-hidden="true" /> {s.stopReading}
                   </button>
                 ) : (
-                  <button type="button" className={styles.playBtn} onClick={() => void speakResult(result)}>
+                  <button type="button" className={styles.playBtn} onClick={() => void speakResult(result, hybrid?.notice ?? null)}>
                     <RotateCcw size={18} aria-hidden="true" /> {s.replay}
                   </button>
                 )}
@@ -284,6 +287,7 @@ export function CheckScreen() {
             )}
 
             {hybrid && <p className={styles.verdictSub} data-testid="hybrid-verdict" data-verdict={hybrid.verdict}>{sc.verdictLine[hybrid.verdict]}</p>}
+            {hybrid?.notice && <p className={styles.verdictSub} data-testid="notice-line">{sc.noticeLine[hybrid.notice]}</p>}
             {aiChecking && (
               <p className="muted small" role="status"><Loader2 size={16} className="spin" aria-hidden="true" /> {sc.analysing}</p>
             )}

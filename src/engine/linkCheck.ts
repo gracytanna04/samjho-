@@ -102,6 +102,11 @@ export function analyseUrl(raw: string): LinkFinding | null {
   return { host, reasons: [...reasons] };
 }
 
+/** A recognised official address with no warning sign at all. Not a promise: see OFFICIAL_SUFFIXES. */
+export function isPlainOfficialLink(l: LinkFinding): boolean {
+  return l.reasons.length === 0 && isOfficial(l.host);
+}
+
 /** A link with any of these is a strong warning sign on its own. */
 export const STRONG_LINK_REASONS: LinkReason[] = ["ip_address", "bank_lookalike", "punycode", "userinfo", "apk"];
 
