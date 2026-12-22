@@ -13,8 +13,9 @@ import { it } from "vitest";
 import { analyseSituation } from "@/engine/safety";
 import { decideHybrid, verdictFor, type AiOpinion, type Verdict } from "@/engine/hybrid";
 import { detectionMetrics, fmtPct, recallByCategory, type LabelledVerdict, type DetectionMetrics } from "@/engine/metrics";
+import { aiCost } from "@/engine/aiPrices";
 import { redactSecrets } from "@/lib/redact";
-import { getLlmConfig, interpretUtterance, takeLastUsage } from "@/server/understanding/llm";
+import { getLlmConfig, interpretUtterance } from "@/server/understanding/llm";
 
 type Row = { id: string; lang: "en" | "gu"; label: "scam" | "safe"; text: string; category?: string };
 type Set = { key: string; name: string; tuned: boolean; rows: Row[] };
@@ -32,13 +33,6 @@ const SETS: Set[] = [
   { key: "everyday", name: "Everyday sentences, all safe (tuning set)", tuned: true, rows: load("datasets/benign-regression.json").map((c) => ({ ...c, label: "safe" as const })) },
   { key: "heldout", name: "Held-out situations (outsiders)", tuned: false, rows: load("datasets/heldout/situations.json") },
 ].filter((s) => s.rows.length > 0);
-
-/** USD per million tokens, from Anthropic's published price list as cached on 2026-11-03. Check before quoting costs. */
-const PRICE: Record<string, { in: number; out: number }> = {
-  "claude-haiku-5-5": { in: 0.1, out: 0.5 },
-  "claude-sonnet-5-5": { in: 2, out: 10 },
-  "claude-opus-5-5": { in: 4, out: 20 },
-};
 
 it("rules only vs rules + AI", async () => {
   const config = getLlmConfig();
@@ -61,13 +55,10 @@ it("rules only vs rules + AI", async () => {
       let b: Verdict | null = null;
       if (live && config) {
         usage.calls++;
-        const hint = await interpretUtterance(redactSecrets(r.text).text, r.lang, { mode: "safety" }, config);
-        const u = takeLastUsage();
-        if (u) {
-          usage.inTok += u.inputTokens;
-          usage.outTok += u.outputTokens;
-          usage.ms.push(u.ms);
-        }
+        const { value: hint, usage: u } = await interpretUtterance(redactSecrets(r.text).text, r.lang, { mode: "safety" }, config);
+        usage.inTok += u.inputTokens;
+        usage.outTok += u.outputTokens;
+        usage.ms.push(u.ms);
         if (!hint) usage.failures++;
         const ai: AiOpinion | null = hint
           ? { signals: hint.safetySignals, confidence: hint.needsClarification || hint.intent === "unknown" ? "low" : "medium", needsClarification: hint.needsClarification }
@@ -142,8 +133,7 @@ it("rules only vs rules + AI", async () => {
   L.push("## AI reliability and cost", "");
   if (live && config) {
     const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
-    const p = PRICE[config.model];
-    const cost = p ? (usage.inTok * p.in + usage.outTok * p.out) / 1e6 : null;
+    const cost = aiCost(config.model, usage.inTok, usage.outTok);
     const sorted = [...usage.ms].sort((a, b) => a - b);
     L.push(
       "| | |", "| --- | --- |",

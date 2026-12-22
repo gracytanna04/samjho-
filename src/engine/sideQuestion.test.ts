@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { ConceptId } from "@/content/concepts";
 import { CONVERSATION_STRINGS } from "@/i18n/conversation";
-import { SAFETY_STRINGS } from "@/i18n/safety";
 import { lessonContext, respond, startLesson, startRevision, initialContext } from "./conversation";
 
 const deps = { dueIds: [] };
