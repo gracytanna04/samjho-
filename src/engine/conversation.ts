@@ -23,6 +23,7 @@ import { isPlainBankingQuestion, readIntent, type Intent } from "./intent";
 import { SOURCES, type Source } from "@/content/sources";
 import { getScanStrings } from "@/i18n/scan";
 import type { Verdict as CheckVerdict } from "./hybrid";
+import { withName } from "@/lib/withName";
 import { asksToBlockCard, asksWhereToReport } from "./sideQuestion";
 import { COMMAND_PHRASE, type UnderstandingHint } from "./hint";
 
@@ -861,14 +862,6 @@ function respondSafety(ctx: ConvContext, text: string, redacted: boolean, hinted
 }
 
 // ---------- Entry points ----------
-
-/** "Hello! I'm Samjho…" → "Hello, Asha! I'm Samjho…" (any language: name goes before the first ! or ।). */
-export function withName(line: string, name?: string): string {
-  const n = name?.trim().replace(/[0-9૦-૯]/g, "").slice(0, 30).trim();
-  if (!n) return line;
-  const m = line.match(/^([^!।.?,]{1,40})([!।])/);
-  return m ? `${m[1]}, ${n}${m[2]}${line.slice(m[0].length)}` : `${n}, ${line}`;
-}
 
 export function greet(ctx: ConvContext, opts: { dueIds: ConceptId[]; name?: string }): Result {
   const s = STR(ctx);

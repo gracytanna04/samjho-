@@ -5,18 +5,9 @@
 // 3 seconds; re-validates the answer. Any problem → null (keyword rules).
 
 import { answerFromFacts, validFactIds, type GroundedAnswer } from "@/content/facts";
+import { llmEnabled } from "./llmEnabled";
 import type { LanguageCode } from "@/i18n/languages";
 import { validateHint, type UnderstandingHint } from "@/engine/hint";
-
-let enabledPromise: Promise<boolean> | null = null;
-
-export function llmEnabled(): Promise<boolean> {
-  enabledPromise ??= fetch("/api/speech/status", { cache: "no-store" })
-    .then((r) => r.json())
-    .then((d: { llm?: boolean }) => Boolean(d.llm))
-    .catch(() => false);
-  return enabledPromise;
-}
 
 export type RecentLine = { who: "person" | "samjho"; text: string };
 

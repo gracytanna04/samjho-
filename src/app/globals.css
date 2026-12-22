@@ -969,7 +969,7 @@ button { font: inherit; color: inherit; }
 .home-mic:active { transform: scale(0.99); }
 .home-mic:focus-visible { outline: 4px solid var(--marigold); outline-offset: 3px; }
 .home-mic__button {
-  flex: none; display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%;
+  flex: none; display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%;
   background: var(--marigold); color: var(--ink-warm);
   box-shadow: 0 0 0 6px rgba(232, 163, 61, 0.22), 0 0 0 12px rgba(232, 163, 61, 0.08);
   transition: transform var(--dur-2) var(--ease);

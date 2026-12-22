@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, ImagePlus, Loader2, ScanSearch, ShieldCheck } from "lucide-react";
 import { ListenButton } from "../ListenButton";
-import { llmEnabled } from "@/providers/browser/llmUnderstanding";
+import { useLlmEnabled } from "@/providers/browser/llmEnabled";
 import { ACCEPT_ATTR, precheckFile, scanScreenshotFile, type ScanError, type ScanResponse } from "@/providers/browser/scan";
 import type { ScanStrings } from "@/i18n/scan";
 import styles from "./check.module.css";
@@ -28,12 +28,7 @@ export function ScreenshotCheck({ s, language, onResult }: Props) {
   const abortRef = useRef<AbortController | null>(null);
 
   // Reading a picture needs the AI. When the server has none, offer only what works: typing, pasting and speaking.
-  const [canRead, setCanRead] = useState(false);
-  useEffect(() => {
-    let here = true;
-    void llmEnabled().then((on) => { if (here) setCanRead(on); });
-    return () => { here = false; };
-  }, []);
+  const canRead = useLlmEnabled();
 
   // The preview URL lives only in this tab's memory; release it when replaced or when leaving.
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);

@@ -25,7 +25,8 @@ import { getCompanionStrings } from "@/i18n/companion";
 import { greetingSlot, learnedToday } from "@/lib/companion";
 import { pickToday, todayHref } from "@/lib/today";
 import { CONVERSATION_STRINGS } from "@/i18n/conversation";
-import { withName } from "@/engine/conversation";
+import { useLlmEnabled } from "@/providers/browser/llmEnabled";
+import { withName } from "@/lib/withName";
 import { useSpokenHello } from "@/voice/hello";
 
 function Greeting({ lede }: { lede?: string }) {
@@ -127,6 +128,7 @@ function ReturningHome() {
   const c = getCompanionStrings(settings.language);
   const { companion, loaded } = useCompanion();
   // Say hello by name as soon as you land (same line as Talk, so the audio is shared).
+  const canReadPictures = useLlmEnabled();
   const hello = withName(CONVERSATION_STRINGS[contentLanguage(settings.language)].greeting, companion.name);
   useSpokenHello(hello, settings.language, voiceMode === "live" && loaded && companion.onboarded);
   return (
@@ -155,7 +157,7 @@ function ReturningHome() {
               <span className="home-safety__hint">{t.checkShortHint}</span>
               <span className="home-safety__chips">
                 <span className="home-safety__chip"><MessageSquareText size={16} aria-hidden="true" /> {t.homeCheckPaste}</span>
-                <span className="home-safety__chip"><Camera size={16} aria-hidden="true" /> {getScanStrings(settings.language).cardTitle}</span>
+                {canReadPictures && <span className="home-safety__chip"><Camera size={16} aria-hidden="true" /> {getScanStrings(settings.language).cardTitle}</span>}
               </span>
             </span>
             <ChevronRight size={24} aria-hidden="true" className="home-safety__chev" />
