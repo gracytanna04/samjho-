@@ -1,6 +1,6 @@
 # Samjho: Understand Before You Trust
 
-**A voice-first app that teaches elders in India how digital banking works, and what to do when a call or message feels like a scam.
+**A voice-first app for people with low financial literacy in India. It teaches how digital banking works, and what to do when a call or message feels like a scam.**
 
 **Live: [samjho-khaki.vercel.app](https://samjho-khaki.vercel.app)**. For judges: open **[`/demo`](https://samjho-khaki.vercel.app/demo)** for a QR code and three guided 1-minute paths.
 
@@ -31,7 +31,7 @@ Desktop home: [docs/screens/v2/home-en-desktop.png](docs/screens/v2/home-en-desk
 | Gujarati-first lessons, teach-back, scam check (typed, spoken, screenshot), RUKO on every screen | The AI paths against the real Anthropic API (every AI test here uses a simulated model; no key in this environment) |
 | 1,035 automated tests (up from 942), including 27 adversarial prompt-injection tests | Live voice on a real phone (voice tests used a simulated Sarvam) |
 | On 94 held-back synthetic messages, first run: 38 of 42 scams recognised, 0 shown as safe-looking, 2 of 40 genuine ones wrongly flagged | The same on real messages from real people (see [Evaluation](#evaluation-rules-only-vs-rules--ai)) |
-| Safety decided by fixed, readable rules; AI can only add warnings | Any session with real elders (0 so far); native review of the Gujarati |
+| Safety decided by fixed, readable rules; AI can only add warnings | Structured user testing (so far only an informal first test with 5 people, where 3 struggled with the terms); native review of the Gujarati |
 
 ## The problem
 
@@ -43,7 +43,7 @@ and [YourStory](https://yourstory.com/2025/07/citizens-lost-over-rs-22845-cr-to-
 The scams themselves are simple: "I'm calling from your bank, tell me the OTP", "Your KYC expires today, click this link",
 "Scan this QR to receive money". They work because of a knowledge gap, not a technology gap:
 
-- **Who gets hurt:** grandparents who got their first smartphone late, and workers who are paid by UPI but were never told
+- **Who gets hurt:** people who were never taught how digital money works, such as first-time smartphone users, and workers who are paid by UPI but were never told
   that a PIN is only for *sending* money.
 - **Why existing help misses them:** most guidance is written, in English, and assumes you can read it calmly. A scam call
   is spoken, urgent, and often in your own language.
@@ -217,10 +217,12 @@ For the real voice, put `SARVAM_API_KEY=...` in `.env.local` (never commit it) a
 - Built and tested: voice lessons with teach-back and spaced revision, the suspicious-call checker, RUKO, Family Voice,
   the daily companion, "My learning", researcher study mode, and the judge demo page.
 - **Not yet done, and not claimed:** a run against the real Sarvam API (needs your key), native-speaker and banking review
-  of the Gujarati text, and testing with real elders. Kits for all three are ready:
+  of the Gujarati text, and structured testing with people who have low financial literacy. Kits for all three are ready:
   [REAL_VOICE_15MIN](docs/REAL_VOICE_15MIN.md) · [CORE_REVIEW.csv](docs/CORE_REVIEW.csv) (60 core lines) · [USER_TEST_KIT](docs/USER_TEST_KIT.md)
   (guided `?study=1` session with spoken consent and a 5-face survey) · [WHO_TO_ASK](docs/WHO_TO_ASK.md).
-- What users changed: [docs/CHANGED_BECAUSE_OF_USERS.md](docs/CHANGED_BECAUSE_OF_USERS.md) (empty until the first real session).
+- What users changed: [docs/CHANGED_BECAUSE_OF_USERS.md](docs/CHANGED_BECAUSE_OF_USERS.md) (empty until the first structured session)
+- Informal first test: 5 people tried Samjho and 3 struggled with the terms it used. In progress: explanations that get simpler when
+  someone keeps asking the same question.
 - UI checks: [HEURISTIC_REVIEW](docs/HEURISTIC_REVIEW.md) · Lighthouse mobile Accessibility 100 and Performance 91–96 on 5 core screens
   (local production build, simulated phone; see [PERFORMANCE](docs/PERFORMANCE.md)).
 - Launch readiness: [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md). Judges: [docs/JUDGE_FAQ.md](docs/JUDGE_FAQ.md) · [docs/PITCH.md](docs/PITCH.md).
@@ -395,15 +397,16 @@ Never put a key in a variable that starts with `NEXT_PUBLIC_`: those are sent to
 - Explanations exist in Gujarati and English; the other 9 languages show English for the new screenshot and family-alert text.
 - New Gujarati text is a draft that needs native-speaker review, like the rest.
 - One browser check fails on `main` and here: "speech speed defaults to Slow" (`scripts/e2e/elder.mjs`), and `scripts/e2e/companion.mjs` stops at the Today answer box. Both predate this work.
-- Not production-ready: no security audit, no real-user testing.
+- Not production-ready: no security audit, no structured user testing (one informal test with 5 people).
 
 ## Roadmap
 
 1. Check message mode on real (consented, redacted) messages, not only ones we wrote.
 2. Run `eval:compare` with the live AI and publish column B, failure rate and cost.
-3. Real-user testing with elders ([docs/USER_TESTING_PLAN.md](docs/USER_TESTING_PLAN.md)) and outsider-written held-out cases.
-4. Native review of the new Gujarati; translate the new text for the other languages.
-5. First partner pilot (docs/BUSINESS.md).
+3. Simpler explanations when someone repeats a question (in progress, prompted by the informal test), then a retest.
+4. Structured testing with people who have low financial literacy ([docs/USER_TESTING_PLAN.md](docs/USER_TESTING_PLAN.md)) and outsider-written held-out cases.
+5. Native review of the new Gujarati; translate the new text for the other languages.
+6. First partner pilot (docs/BUSINESS.md).
 
 ## How the code is organised
 
