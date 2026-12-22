@@ -1,12 +1,13 @@
 "use client";
 
-// Home: "ghar jevu" (like home). Greeting with the person's name, the Today
-// card (one 60-second item), one giant mic, three entry points, and kind
-// progress (a tulsi plant, never a streak). Samjho's promise sits below.
+// Home: "ghar jevu" (like home). A greeting and one line on what Samjho does,
+// then the three jobs people come for: ask (the mic), check a call or message,
+// and get help now (RUKO steps or 1930). Learning sits below: the Today card,
+// lessons, family and kind progress (a tulsi plant, never a streak).
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { BookOpen, Camera, ChevronRight, HeartHandshake, Mic, ShieldAlert } from "lucide-react";
+import { BookOpen, Camera, ChevronRight, HeartHandshake, LifeBuoy, MessageSquareText, Mic, Phone, ShieldAlert } from "lucide-react";
 import { getScanStrings } from "@/i18n/scan";
 import { useSettings } from "../SettingsProvider";
 import { useLearning } from "../LearningProvider";
@@ -27,7 +28,7 @@ import { CONVERSATION_STRINGS } from "@/i18n/conversation";
 import { withName } from "@/engine/conversation";
 import { useSpokenHello } from "@/voice/hello";
 
-function Greeting() {
+function Greeting({ lede }: { lede?: string }) {
   const { settings, t } = useSettings();
   const c = getCompanionStrings(settings.language);
   const { companion, loaded } = useCompanion();
@@ -40,7 +41,7 @@ function Greeting() {
       <h1 id="home-title" className="home-greeting__title" data-testid="greeting">
         {word}{name ? `, ${name}` : ""}
       </h1>
-      <p className="home-greeting__sub sr-only">{t.heroTitle}</p>
+      {lede ? <p className="home-greeting__lede">{lede}</p> : <p className="home-greeting__sub sr-only">{t.heroTitle}</p>}
     </header>
   );
 }
@@ -130,51 +131,73 @@ function ReturningHome() {
   useSpokenHello(hello, settings.language, voiceMode === "live" && loaded && companion.onboarded);
   return (
     <>
-      <Greeting />
+      <Greeting lede={t.homeLede} />
       <WelcomeBack />
       <FamilyNoteCard />
-      {/* Phone: Today → mic → safety → learn/family → plant (Today and the mic stay above the fold at 360 px).
-          Desktop: mic and actions on the left, Today and the plant on the right (CSS grid areas). */}
-      <div className="home-grid">
-        <TodayCard />
-        {/* The voice hero: Samjho is voice-first, so the mic is the biggest thing to tap. */}
-        <section className="home-hero" aria-label={t.talkCta}>
+      {/* Phone: the three jobs first (ask, check, get help), then learning.
+          Desktop: the jobs on the left, learning on the right. */}
+      <div className="home-layout">
+        <section className="home-jobs" aria-label={t.appName}>
+          {/* 1. Ask: Samjho is voice-first, so the mic is the biggest thing to tap. */}
           <Link href="/talk" className="home-mic" aria-describedby="home-mic-hint" data-testid="home-mic">
-            <span className="home-mic__button"><Mic size={52} aria-hidden="true" /></span>
-            <span className="home-mic__label">{t.talkCta}</span>
-            <span id="home-mic-hint" className="home-mic__hint">{t.talkHint}</span>
+            <span className="home-mic__button"><Mic size={44} aria-hidden="true" /></span>
+            <span className="home-mic__text">
+              <span className="home-mic__label">{t.talkCta}</span>
+              <span id="home-mic-hint" className="home-mic__hint">{t.talkHint}</span>
+            </span>
           </Link>
+
+          {/* 2. Check a call, a message or a screenshot. */}
+          <Link href="/check" className="home-safety entry--safety" data-testid="home-safety">
+            <span className="home-safety__icon"><ShieldAlert size={28} aria-hidden="true" /></span>
+            <span className="home-safety__body">
+              <span className="home-safety__label">{t.checkShort}</span>
+              <span className="home-safety__hint">{t.checkShortHint}</span>
+              <span className="home-safety__chips">
+                <span className="home-safety__chip"><MessageSquareText size={16} aria-hidden="true" /> {t.homeCheckPaste}</span>
+                <span className="home-safety__chip"><Camera size={16} aria-hidden="true" /> {getScanStrings(settings.language).cardTitle}</span>
+              </span>
+            </span>
+            <ChevronRight size={24} aria-hidden="true" className="home-safety__chev" />
+          </Link>
+
+          {/* 3. Already in trouble: the steps, or call 1930 straight away. */}
+          <div className="home-help" data-testid="home-help">
+            <Link href="/ruko" className="home-help__main">
+              <span className="home-help__icon"><LifeBuoy size={24} aria-hidden="true" /></span>
+              <span className="home-help__body">
+                <span className="home-help__title">{t.homeHelpTitle}</span>
+                <span className="home-help__hint">{t.homeHelpHint}</span>
+              </span>
+            </Link>
+            <a href="tel:1930" className="home-help__call" aria-label={t.homeHelpCallLabel}>
+              <Phone size={20} aria-hidden="true" /> 1930
+            </a>
+          </div>
         </section>
 
-        {/* The urgent job comes first: checking a call, a message or a screenshot. */}
-        <Link href="/check" className="home-safety entry--safety" data-testid="home-safety">
-          <span className="home-safety__icon"><ShieldAlert size={30} aria-hidden="true" /></span>
-          <span className="home-safety__body">
-            <span className="home-safety__label">{t.checkShort}</span>
-            <span className="home-safety__hint">{t.checkShortHint}</span>
-            <span className="home-safety__chip"><Camera size={18} aria-hidden="true" /> {getScanStrings(settings.language).cardTitle}</span>
-          </span>
-          <ChevronRight size={26} aria-hidden="true" />
-        </Link>
-
-        <nav className="entry-row entry-row--two" aria-label={t.appName}>
-          <Link href="/learn" className="entry">
-            <span className="entry__icon"><BookOpen size={26} aria-hidden="true" /></span>
-            <span className="entry__label">{t.learn}</span>
-            <span className="entry__hint">{t.learnShortHint}</span>
-          </Link>
-          <Link href="/family" className="entry">
-            <span className="entry__icon"><HeartHandshake size={26} aria-hidden="true" /></span>
-            <span className="entry__label">{t.family}</span>
-            <span className="entry__hint">{t.familyShortHint}</span>
-          </Link>
-        </nav>
-        <div className="home-plant"><TulsiProgress /></div>
+        <section className="home-learning" aria-labelledby="home-learning-title">
+          <h2 id="home-learning-title" className="home-section-title">{t.homeLearnTitle}</h2>
+          <TodayCard />
+          <nav className="entry-row entry-row--two" aria-label={t.homeLearnTitle}>
+            <Link href="/learn" className="entry">
+              <span className="entry__icon"><BookOpen size={24} aria-hidden="true" /></span>
+              <span className="entry__label">{t.learn}</span>
+              <span className="entry__hint">{t.learnShortHint}</span>
+            </Link>
+            <Link href="/family" className="entry">
+              <span className="entry__icon"><HeartHandshake size={24} aria-hidden="true" /></span>
+              <span className="entry__label">{t.family}</span>
+              <span className="entry__hint">{t.familyShortHint}</span>
+            </Link>
+          </nav>
+          <div className="home-plant"><TulsiProgress /></div>
+        </section>
       </div>
 
       <div className="home-bottom">
-        <JhulaScene alt="" className="home-scene" />
         <PromiseCard compact />
+        <JhulaScene alt="" className="home-scene" />
       </div>
       <div className="home-trust"><TrustStrip /></div>
       <p className="home-links">

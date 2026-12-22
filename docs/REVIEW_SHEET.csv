@@ -614,6 +614,14 @@ ui.todayDoneTitle,All done for today,આજે બધું પૂરું,App 
 ui.todayDoneBody,Well done! Your next question will come on time.,શાબાશ! આગળનો પ્રશ્ન સમયસર આવશે.,App text,,draft,,015d3566
 ui.checkShort,Check a call or message,ફોન / મેસેજ તપાસો,App text,g,native_reviewed,core review: OK,83ceddcf
 ui.checkShortHint,Tell me if something feels wrong,શંકા હોય તો કહો,App text,g,native_reviewed,core review: OK,95e1914d
+ui.homeLede,"Ask any banking question in your own words, or check a call or message that worries you.","બેંકનો કોઈ પણ સવાલ તમારી ભાષામાં પૂછો, કે શંકાસ્પદ ફોન કે મેસેજ તપાસો.",App text,,draft,,cfc909c1
+ui.homeCheckPaste,Paste a message,મેસેજ ચોંટાડો,App text,,draft,,1f0d6da1
+ui.homeHelpTitle,Lost money or shared an OTP?,પૈસા ગયા કે OTP આપી દીધો?,App text,,draft,,dcfefb87
+ui.homeHelpHint,See what to do right now,હમણાં શું કરવું તે જુઓ,App text,,draft,,66e31526
+ui.homeHelpCallLabel,"Call 1930, the cyber fraud helpline",સાયબર છેતરપિંડી હેલ્પલાઇન 1930 પર ફોન કરો,App text,,draft,,32d0362f
+ui.homeLearnTitle,Keep learning,શીખતા રહો,App text,,draft,,b5806deb
+ui.learnGroupBasics,Banking basics,બેંકના મૂળ શબ્દો,App text,,draft,,b5acb6f8
+ui.learnGroupScams,Common scam tricks,છેતરપિંડીની રીતો,App text,,draft,,8369a32c
 ui.familyShortHint,A loved one's voice,પ્રિયજનનો અવાજ સાંભળો,App text,,draft,,e2056c30
 ui.learnShortHint,Banking words,બેંકિંગના શબ્દો,App text,,draft,,393f0f7d
 ui.homePrivacy,"Samjho never asks for your OTP, PIN or password. Your data stays on this phone.","સમજો ક્યારેય OTP (ઓટીપી), PIN (પિન) કે પાસવર્ડ નહીં માંગે. તમારી માહિતી આ ફોનમાં જ રહે છે.",App text,g,native_reviewed,core review: OK,69a9a0ce

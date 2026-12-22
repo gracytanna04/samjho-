@@ -60,7 +60,10 @@
 /* Phones: a solid bottom bar, like an app tab bar. Content scrolls up out
    from behind it instead of sitting half-hidden under a floating pill, so a
    tap meant for a page button can never land on RUKO by accident. */
-@media (max-width: 640px) {
+/* Up to wide desktops the same bar is used, so the pills never float over
+   page content; its buttons line up with the page edges. Only very wide
+   screens (with real side margins) float the pills in the corners. */
+@media (max-width: 1399px) {
   .bar {
     pointer-events: auto;
     position: fixed;
@@ -85,6 +88,11 @@
     box-shadow: 0 6px 16px rgba(16, 36, 58, 0.22);
   }
 
+}
+@media (min-width: 641px) and (max-width: 1399px) {
+  .bar { padding-left: max(1rem, calc((100vw - 1080px) / 2)); padding-right: max(1rem, calc((100vw - 1080px) / 2)); }
+}
+@media (max-width: 640px) {
   /* Long words at Huge text (any language) wrap inside the button instead of pushing RUKO off-screen. */
   .sub { max-width: 7.5em; overflow-wrap: anywhere; line-height: 1.15; }
 }

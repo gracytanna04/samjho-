@@ -84,9 +84,10 @@ const store = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("samjho.co
   const above = await p.evaluate(() => {
     const vh = window.innerHeight;
     const r = (s) => document.querySelector(s)?.getBoundingClientRect();
-    return { today: r("[data-testid=today-card]")?.bottom <= vh, mic: r("[data-testid=home-mic]")?.bottom <= vh };
+    return { mic: r("[data-testid=home-mic]")?.bottom <= vh, check: r("[data-testid=home-safety]")?.top < vh - 96 };
   });
-  ok("C1 Today card and the giant mic are above the fold at 360 px", above.today && above.mic, JSON.stringify(above));
+  // Redesign: the jobs people come for (ask, check) lead; Today sits under "Keep learning".
+  ok("C1 the mic and the message check are above the fold at 360 px", above.mic && above.check, JSON.stringify(above));
   await click(p, "[data-testid=today-listen]");
   await p.waitForSelector("[data-testid=today-lesson]");
   ok("C1 Today's Talk opens the lesson player", (await p.evaluate(() => location.search)).includes("learn="));

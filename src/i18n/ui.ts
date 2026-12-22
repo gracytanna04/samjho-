@@ -163,6 +163,15 @@ export type UiStrings = {
   todayDoneBody: string;
   checkShort: string;
   checkShortHint: string;
+  /** Home: one line under the greeting that says what Samjho is for. */
+  homeLede: string;
+  homeCheckPaste: string;
+  homeHelpTitle: string;
+  homeHelpHint: string;
+  homeHelpCallLabel: string;
+  homeLearnTitle: string;
+  learnGroupBasics: string;
+  learnGroupScams: string;
   familyShortHint: string;
   learnShortHint: string;
   homePrivacy: string;
@@ -331,6 +340,15 @@ const gu: UiStrings = {
   todayDoneBody: "શાબાશ! આગળનો પ્રશ્ન સમયસર આવશે.",
   checkShort: "ફોન / મેસેજ તપાસો",
   checkShortHint: "શંકા હોય તો કહો",
+  // Draft Gujarati (new in the redesign): needs review by a fluent speaker.
+  homeLede: "બેંકનો કોઈ પણ સવાલ તમારી ભાષામાં પૂછો, કે શંકાસ્પદ ફોન કે મેસેજ તપાસો.",
+  homeCheckPaste: "મેસેજ ચોંટાડો",
+  homeHelpTitle: "પૈસા ગયા કે OTP આપી દીધો?",
+  homeHelpHint: "હમણાં શું કરવું તે જુઓ",
+  homeHelpCallLabel: "સાયબર છેતરપિંડી હેલ્પલાઇન 1930 પર ફોન કરો",
+  homeLearnTitle: "શીખતા રહો",
+  learnGroupBasics: "બેંકના મૂળ શબ્દો",
+  learnGroupScams: "છેતરપિંડીની રીતો",
   familyShortHint: "પ્રિયજનનો અવાજ સાંભળો",
   learnShortHint: "બેંકિંગના શબ્દો",
   homePrivacy: "સમજો ક્યારેય OTP (ઓટીપી), PIN (પિન) કે પાસવર્ડ નહીં માંગે. તમારી માહિતી આ ફોનમાં જ રહે છે.",
@@ -499,6 +517,14 @@ const en: UiStrings = {
   todayDoneBody: "Well done! Your next question will come on time.",
   checkShort: "Check a call or message",
   checkShortHint: "Tell me if something feels wrong",
+  homeLede: "Ask any banking question in your own words, or check a call or message that worries you.",
+  homeCheckPaste: "Paste a message",
+  homeHelpTitle: "Lost money or shared an OTP?",
+  homeHelpHint: "See what to do right now",
+  homeHelpCallLabel: "Call 1930, the cyber fraud helpline",
+  homeLearnTitle: "Keep learning",
+  learnGroupBasics: "Banking basics",
+  learnGroupScams: "Common scam tricks",
   familyShortHint: "A loved one's voice",
   learnShortHint: "Banking words",
   homePrivacy: "Samjho never asks for your OTP, PIN or password. Your data stays on this phone.",
