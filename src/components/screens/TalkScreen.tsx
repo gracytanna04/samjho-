@@ -420,7 +420,8 @@ export function TalkScreen() {
   const due = learning.loaded ? summariseProgress(learning.progress, learning.now()).dueIds : [];
 
   return (
-    <div className={mode === "safety" || highRisk ? `safety-zone safety-zone--talk${highRisk ? ` ${styles.alertZone}` : ""}` : undefined} data-mode={mode} data-alert={highRisk ? "high" : undefined}>
+    // Safety talk stays calm and light, like Check: a clear red banner on high risk, never a red screen.
+    <div className={mode === "safety" || highRisk ? "safety-zone safety-zone--calm safety-zone--talk" : undefined} data-mode={mode} data-alert={highRisk ? "high" : undefined}>
     <main className={`page page--narrow ${styles.page}`}>
       {(mode === "safety" || highRisk) && <p className="safety-calm" data-testid="safety-calm">{cs.safetyCalm}</p>}
       {highRisk && (
@@ -588,6 +589,8 @@ export function TalkScreen() {
         </section>
       )}
 
+      {/* The voice dock only shows when voice can work. Without it, typing is the main way in. */}
+      {(live || voiceMode === "checking") && (
       <section className={`${styles.dock} ${styles[`dock_${voice}`] ?? ""}`} data-voice-state={voice}>
         <Waveform analyser={analyser} tone="dark" className={styles.wave} />
         {live && <MicStatus listening={voice === "LISTENING"} tone="dark" />}
@@ -649,8 +652,9 @@ export function TalkScreen() {
         {live && <p className={styles.micLabel}>{voice === "LISTENING" ? s.tapToFinish : speaking ? s.tapToInterrupt : s.tapToSpeak}</p>}
         <p className={styles.secret}>{t.dontSaySecrets}</p>
       </section>
+      )}
 
-      <section className={styles.typeRow}>
+      <section className={`${styles.typeRow}${live ? "" : ` ${styles.typeMain}`}`}>
         <label htmlFor="talk-typed" className={styles.smallTitle}>
           <Keyboard size={18} aria-hidden="true" /> {s.typeInstead}
         </label>

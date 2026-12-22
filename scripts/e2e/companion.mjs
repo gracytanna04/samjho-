@@ -134,7 +134,8 @@ const store = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("samjho.co
   const p = await newPage();
   await p.goto(base + "/check", { waitUntil: "networkidle0" });
   const bg = await p.$eval("[data-testid=safety-zone]", (e) => getComputedStyle(e).backgroundColor);
-  ok("C3 safety screen shifts to navy", bg === "rgb(16, 36, 58)", bg);
+  // Redesign: the check page stays calm and light; only the verdict card carries colour.
+  ok("C3 safety screen stays calm (cream, not dark or red)", bg === "rgb(251, 247, 240)", bg);
   ok("C3 calm line: 'you are not in trouble'", (await text(p, "[data-testid=safety-calm]")).includes("મુશ્કેલીમાં નથી"));
   await p.type("#situation", "બેંકમાંથી ફોન આવ્યો, કહે છે તમારું ખાતું બ્લોક થશે, OTP કહો");
   await click(p, "button[class*=checkBtn]");

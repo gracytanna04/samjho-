@@ -9,13 +9,13 @@ import { redactSecrets } from "@/lib/redact";
 import { htmlLang } from "@/i18n/languages";
 import { toEngineText } from "@/lib/engineText";
 import { trackLearning } from "@/lib/learningEvents";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { ListenButton } from "../ListenButton";
 import {
   AlertTriangle, ArrowLeft, Ban, CheckCircle2, Globe, HelpCircle, Info, Loader2, Mic, Pause, Phone,
   PhoneOff, Play, RotateCcw, ShieldAlert, ShieldCheck, Square, Hand, ChevronDown, MessageSquareText,
-  Link2Off, CreditCard, Building2, Smartphone, Camera, KeyRound,
+  Link2Off, CreditCard, Building2, Smartphone, Camera, KeyRound, ClipboardPaste,
 } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
 import styles from "./CheckScreen.module.css";
@@ -77,12 +77,30 @@ export function CheckScreen() {
   const [voiceError, setVoiceError] = useState<SpeechErrorCode | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
+  const asideRef = useRef<HTMLDivElement>(null);
   const textRef = useRef(text);
   useEffect(() => {
     textRef.current = text;
   }, [text]);
 
   const live = voiceMode === "live";
+  // A typed question gets an answer above the box: bring it into view, like a result.
+  useEffect(() => {
+    if (aside) requestAnimationFrame(() => asideRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  }, [aside]);
+  // Paste needs the async clipboard API (secure pages, most phones). Without it the button stays hidden.
+  const canPaste = useSyncExternalStore(noSubscribe, () => !!navigator.clipboard?.readText, () => false);
+  async function pasteFromClipboard() {
+    try {
+      const clip = (await navigator.clipboard.readText()).trim();
+      if (!clip) return;
+      // Hide OTP-like numbers before anything is shown on screen.
+      setText(analyseSituation(clip.slice(0, 800), lang).redactedText);
+      document.getElementById("situation")?.focus();
+    } catch {
+      document.getElementById("situation")?.focus(); // permission refused: long-press paste still works
+    }
+  }
 
   const speakResult = useCallback(
     async (r: SafetyAssessment, notice: HybridResult["notice"]) => {
@@ -256,167 +274,182 @@ export function CheckScreen() {
   const micLabel =
     voiceState === "recording" ? s.stopRecording : voiceState === "transcribing" ? s.transcribing : s.tellWhatHappened;
 
+  const reportCard = result && (
+    <section className={`card${result.showReporting ? " card--urgent" : ""}`} data-testid="report-card">
+      <h2 className={styles.sectionTitle}>{s.reportTitle}</h2>
+      <a href="tel:1930" className="report-link" onClick={stopAudio}>
+        <Phone size={22} aria-hidden="true" />
+        <span>{s.report1930}</span>
+      </a>
+      <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" className="report-link">
+        <Globe size={22} aria-hidden="true" />
+        <span>{s.reportPortal}</span>
+      </a>
+    </section>
+  );
+
+  // Result: the verdict, then what to do, then why. The longer explanation sits in one fold.
+  // The steps are never folded (they include hang up, call your bank and 1930).
   const resultBlock = result && (
     <div ref={resultRef} tabIndex={-1} aria-live="polite" className={styles.result} aria-labelledby="check-result-title">
       <h2 id="check-result-title" className="sr-only">{s.resultTitle}</h2>
-            <div className={`${styles.badge} ${styles[badgeClass(result)]}`} data-testid="check-verdict" data-level={result.level} data-verdict={hybrid?.verdict}>
-              {result.level === "high_risk" ? (
-                <AlertTriangle size={26} aria-hidden="true" />
-              ) : result.level === "likely_safe" ? (
-                <CheckCircle2 size={26} aria-hidden="true" />
-              ) : result.level === "unclear" ? (
-                <HelpCircle size={26} aria-hidden="true" />
-              ) : (
-                <ShieldAlert size={26} aria-hidden="true" />
-              )}
-              <span className={styles.verdictText}>
-                <span className={styles.verdictWord} data-testid="verdict-word">{hybrid ? sc.verdict[hybrid.verdict] : verdictWord(result, s)}</span>
-                <span className={styles.verdictLine}>{levelLabel(result, s)}</span>
+      <section className={`${styles.verdictCard} ${styles[badgeClass(result)]}`} data-testid="verdict-card">
+        <div className={styles.badge} data-testid="check-verdict" data-level={result.level} data-verdict={hybrid?.verdict}>
+          <span className={styles.verdictIcon} aria-hidden="true">
+            {result.level === "high_risk" ? (
+              <Hand size={30} />
+            ) : result.level === "likely_safe" ? (
+              <CheckCircle2 size={30} />
+            ) : result.level === "unclear" ? (
+              <HelpCircle size={30} />
+            ) : (
+              <AlertTriangle size={30} />
+            )}
+          </span>
+          <span className={styles.verdictText}>
+            <span className={styles.verdictWord} data-testid="verdict-word">{hybrid ? sc.verdict[hybrid.verdict] : verdictWord(result, s)}</span>
+            <span className={styles.verdictLine}>{levelLabel(result, s)}</span>
+          </span>
+        </div>
+        {hybrid && <p className={styles.verdictSub} data-testid="hybrid-verdict" data-verdict={hybrid.verdict}>{sc.verdictLine[hybrid.verdict]}</p>}
+        {hybrid?.notice && <p className={styles.verdictSub} data-testid="notice-line">{sc.noticeLine[hybrid.notice]}</p>}
+        {aiChecking && (
+          <p className={styles.aiStatus} role="status"><Loader2 size={16} className="spin" aria-hidden="true" /> {sc.analysing}</p>
+        )}
+        {live && (
+          <div className={styles.playbar} role="group" aria-label={s.listen}>
+            {playback.state === "buffering" ? (
+              <span className={styles.playStatus}>
+                <Loader2 size={18} className="spin" aria-hidden="true" /> {s.preparingAudio}
               </span>
-            </div>
+            ) : null}
+            {playback.state === "playing" && (
+              <button type="button" className={styles.playBtn} onClick={pauseAudio}>
+                <Pause size={18} aria-hidden="true" /> {s.pause}
+              </button>
+            )}
+            {playback.state === "paused" && (
+              <button type="button" className={styles.playBtn} onClick={resumeAudio}>
+                <Play size={18} aria-hidden="true" /> {s.resume}
+              </button>
+            )}
+            {playback.state !== "idle" ? (
+              <button type="button" className={`${styles.playBtn} ${styles.playStop}`} onClick={() => { abortRef.current?.abort(); stopAudio(); }}>
+                <Square size={16} fill="currentColor" aria-hidden="true" /> {s.stopReading}
+              </button>
+            ) : (
+              <button type="button" className={styles.playBtn} onClick={() => void speakResult(result, hybrid?.notice ?? null)}>
+                <RotateCcw size={18} aria-hidden="true" /> {s.replay}
+              </button>
+            )}
+          </div>
+        )}
+      </section>
 
-            {live && (
-              <div className={styles.playbar} role="group" aria-label={s.listen}>
-                {playback.state === "buffering" ? (
-                  <span className={styles.playStatus}>
-                    <Loader2 size={18} className="spin" aria-hidden="true" /> {s.preparingAudio}
-                  </span>
-                ) : null}
-                {playback.state === "playing" && (
-                  <button type="button" className={styles.playBtn} onClick={pauseAudio}>
-                    <Pause size={18} aria-hidden="true" /> {s.pause}
-                  </button>
-                )}
-                {playback.state === "paused" && (
-                  <button type="button" className={styles.playBtn} onClick={resumeAudio}>
-                    <Play size={18} aria-hidden="true" /> {s.resume}
-                  </button>
-                )}
-                {playback.state !== "idle" ? (
-                  <button type="button" className={`${styles.playBtn} ${styles.playStop}`} onClick={() => { abortRef.current?.abort(); stopAudio(); }}>
-                    <Square size={16} fill="currentColor" aria-hidden="true" /> {s.stopReading}
-                  </button>
-                ) : (
-                  <button type="button" className={styles.playBtn} onClick={() => void speakResult(result, hybrid?.notice ?? null)}>
-                    <RotateCcw size={18} aria-hidden="true" /> {s.replay}
+      {result.redacted && <p className="label-safe">{s.redactedNote}</p>}
+
+      <section className="card" data-testid="check-steps">
+        <div className={styles.cardHead}>
+          <h2 className={styles.sectionTitle}>{s.stepsTitle}</h2>
+          <ListenButton text={result.safeSteps.join(" ")} iconOnly label={s.listen} />
+        </div>
+        {/* Each step: icon + ≤ 6 words; the full sentence is spoken and read by screen readers. */}
+        <ol className={styles.steps}>
+          {result.stepIds.map((id, i) => (
+            <li key={id} className={styles.shortStep}>
+              <span className={styles.stepIcon} aria-hidden="true">{STEP_ICON[id] ?? <ShieldCheck size={22} />}</span>
+              <span aria-hidden="true">{s.stepsShort[id]}</span>
+              <span className="sr-only">{result.safeSteps[i]}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {hybrid?.verdict === "stop" && !settings.familyAlertOff && <FamilyAlert s={sc} phone={settings.familyPhone} />}
+      {result.showReporting && reportCard}
+
+      {result.clarifyingQuestions.length > 0 && (
+        <section className="card" data-testid="check-clarify">
+          <h2 className={styles.sectionTitle}>{s.clarifyTitle}</h2>
+          <p className="muted small">{live ? `${s.clarifyHint} ${s.answerByVoice}.` : s.clarifyHint}</p>
+          <div className={styles.clarify}>
+            {result.clarifyingQuestions.map((q) => (
+              <div key={q} className={styles.clarifyRow}>
+                <button
+                  type="button"
+                  className="chip"
+                  onClick={() => {
+                    setText((prev) => (prev ? `${prev}\n${q} ` : `${q} `));
+                    document.getElementById("situation")?.focus();
+                  }}
+                >
+                  <HelpCircle size={18} aria-hidden="true" />
+                  {q}
+                </button>
+                {live && (
+                  <button
+                    type="button"
+                    className={styles.clarifyMic}
+                    onClick={onMic}
+                    disabled={voiceState === "transcribing"}
+                    aria-label={`${s.answerByVoice}: ${q}`}
+                  >
+                    {voiceState === "recording" ? (
+                      <Square size={16} fill="currentColor" aria-hidden="true" />
+                    ) : (
+                      <Mic size={18} aria-hidden="true" />
+                    )}
                   </button>
                 )}
               </div>
-            )}
+            ))}
+          </div>
+        </section>
+      )}
 
-            {hybrid && <p className={styles.verdictSub} data-testid="hybrid-verdict" data-verdict={hybrid.verdict}>{sc.verdictLine[hybrid.verdict]}</p>}
-            {hybrid?.notice && <p className={styles.verdictSub} data-testid="notice-line">{sc.noticeLine[hybrid.notice]}</p>}
-            {aiChecking && (
-              <p className="muted small" role="status"><Loader2 size={16} className="spin" aria-hidden="true" /> {sc.analysing}</p>
-            )}
-            {hybrid?.verdict === "stop" && !settings.familyAlertOff && <FamilyAlert s={sc} phone={settings.familyPhone} />}
+      {result.warningSigns.length > 0 && (
+        <section className="card">
+          <h2 className={styles.sectionTitle}>{s.warningSignsTitle}</h2>
+          <ul className={styles.signs}>
+            {result.warningSigns.map((w) => (
+              <li key={w}><AlertTriangle size={18} aria-hidden="true" /><span>{w}</span></li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-            {result.redacted && <p className="label-safe">{s.redactedNote}</p>}
+      {hybrid && <HybridDetails s={sc} h={hybrid} extractedText={extracted ?? undefined} />}
+      {/* Where to report is always on screen (1930 and the portal), higher up when it is urgent. */}
+      {!result.showReporting && reportCard}
 
-            <section className="card" data-testid="check-steps">
-              <div className={styles.cardHead}>
-                <h2 className={styles.sectionTitle}>{s.stepsTitle}</h2>
-                <ListenButton text={result.safeSteps.join(" ")} iconOnly label={s.listen} />
-              </div>
-              {/* Each step: icon + ≤ 6 words; the full sentence is spoken and read by screen readers. */}
-              <ol className={styles.steps}>
-                {result.stepIds.map((id, i) => (
-                  <li key={id} className={styles.shortStep}>
-                    <span className={styles.stepIcon} aria-hidden="true">{STEP_ICON[id] ?? <ShieldCheck size={22} />}</span>
-                    <span aria-hidden="true">{s.stepsShort[id]}</span>
-                    <span className="sr-only">{result.safeSteps[i]}</span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-
-            {result.warningSigns.length > 0 && (
-              <section className="card">
-                <h2 className={styles.sectionTitle}>{s.warningSignsTitle}</h2>
-                <ul className={styles.signs}>
-                  {result.warningSigns.map((w) => (
-                    <li key={w}><AlertTriangle size={18} aria-hidden="true" /><span>{w}</span></li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
-            {hybrid && <HybridDetails s={sc} h={hybrid} extractedText={extracted ?? undefined} />}
-            <section className="card">
-              <h2 className={styles.sectionTitle}>{s.whyTitle}</h2>
-              <p>{result.whyItMatters}</p>
-            </section>
-
-
-            {result.clarifyingQuestions.length > 0 && (
-              <section className="card">
-                <h2 className={styles.sectionTitle}>{s.clarifyTitle}</h2>
-                <p className="muted small">{live ? `${s.clarifyHint} ${s.answerByVoice}.` : s.clarifyHint}</p>
-                <div className={styles.clarify}>
-                  {result.clarifyingQuestions.map((q) => (
-                    <div key={q} className={styles.clarifyRow}>
-                      <button
-                        type="button"
-                        className="chip"
-                        onClick={() => {
-                          setText((prev) => (prev ? `${prev}\n${q} ` : `${q} `));
-                          document.getElementById("situation")?.focus();
-                        }}
-                      >
-                        <HelpCircle size={18} aria-hidden="true" />
-                        {q}
-                      </button>
-                      {live && (
-                        <button
-                          type="button"
-                          className={styles.clarifyMic}
-                          onClick={onMic}
-                          disabled={voiceState === "transcribing"}
-                          aria-label={`${s.answerByVoice}: ${q}`}
-                        >
-                          {voiceState === "recording" ? (
-                            <Square size={16} fill="currentColor" aria-hidden="true" />
-                          ) : (
-                            <Mic size={18} aria-hidden="true" />
-                          )}
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            <SourcesList sources={stepSources(result.stepIds)} tone="dark" />
-
-              <section className="card golden-rules" data-testid="golden-rules">
-                <h2 className={styles.sectionTitle}>{s.goldenTitle}</h2>
-                <ol className="golden-rules__list">
-                  {result.goldenRules.map((g) => <li key={g} lang={htmlLang(lang)}>{g}</li>)}
-                </ol>
-              </section>
-
-              <section className={`card${result.showReporting ? " card--urgent" : ""}`}>
-                <h2 className={styles.sectionTitle}>{s.reportTitle}</h2>
-                <a href="tel:1930" className="report-link" onClick={stopAudio}>
-                  <Phone size={22} aria-hidden="true" />
-                  <span>{s.report1930}</span>
-                </a>
-                <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" className="report-link">
-                  <Globe size={22} aria-hidden="true" />
-                  <span>{s.reportPortal}</span>
-                </a>
-              </section>
-
-            <p className="note">
-              <Info size={18} aria-hidden="true" />
-              <span>{result.uncertaintyNote}</span>
-            </p>
-            {hybrid && <QuickFeedback key={checkSeq} s={sc} verdict={hybrid.verdict} />}
-            <details className="miss-answer" data-testid="miss-answer">
-              <summary>{s.missQuestion}</summary>
-              <p lang={htmlLang(lang)}>{s.missAnswer}</p>
-            </details>
+      <details className={`disclosure ${styles.more}`} data-testid="check-more">
+        <summary>
+          <span><Info size={20} aria-hidden="true" /> {s.moreDetails}</span>
+          <ChevronDown size={20} aria-hidden="true" />
+        </summary>
+        <div className={styles.moreBody}>
+          <section>
+            <h3 className={styles.sectionTitle}>{s.whyTitle}</h3>
+            <p>{result.whyItMatters}</p>
+          </section>
+          <section className="golden-rules" data-testid="golden-rules">
+            <h3 className={styles.sectionTitle}>{s.goldenTitle}</h3>
+            <ol className="golden-rules__list">
+              {result.goldenRules.map((g) => <li key={g} lang={htmlLang(lang)}>{g}</li>)}
+            </ol>
+          </section>
+          <SourcesList sources={stepSources(result.stepIds)} />
+          <p className="note">
+            <Info size={18} aria-hidden="true" />
+            <span>{result.uncertaintyNote}</span>
+          </p>
+          <details className="miss-answer" data-testid="miss-answer">
+            <summary>{s.missQuestion}</summary>
+            <p lang={htmlLang(lang)}>{s.missAnswer}</p>
+          </details>
+        </div>
+      </details>
+      {hybrid && <QuickFeedback key={checkSeq} s={sc} verdict={hybrid.verdict} />}
     </div>
   );
 
@@ -444,10 +477,11 @@ export function CheckScreen() {
     </section>
   );
 
+  const canSpeak = live || voiceMode === "checking";
+
   return (
-    <div className={`safety-zone${result?.level === "high_risk" ? " safety-zone--alert" : ""}`} data-testid="safety-zone" data-alert={result?.level === "high_risk" ? "high" : undefined}>
+    <div className="safety-zone safety-zone--calm" data-testid="safety-zone" data-alert={result?.level === "high_risk" ? "high" : undefined}>
     <main className="page page--narrow">
-      {/* Back and the calm line share one row so the mic and the text box fit above the fold at 360 px. */}
       <div className={styles.topRow}>
         <Link href="/" className="back-link">
           <ArrowLeft size={20} aria-hidden="true" />
@@ -457,53 +491,30 @@ export function CheckScreen() {
       </div>
 
       {readback}
-      {aside && <SideAnswer turn={aside} />}
+      {aside && <div ref={asideRef} className={styles.asideWrap}><SideAnswer turn={aside} /></div>}
       {resultBlock}
 
       <section className={styles.panel} aria-labelledby="check-title">
         <div className={styles.panelHead}>
           <span className={styles.panelIcon}>
-            <ShieldAlert size={30} aria-hidden="true" />
+            <ShieldAlert size={28} aria-hidden="true" />
           </span>
           <div className={styles.panelTitle}>
             <h1 id="check-title">{s.title}</h1>
-            <p className={`${styles.panelSub} sr-only`}>{s.subtitle}</p>
+            <p className={styles.panelSub}>{s.subtitle}</p>
           </div>
           <ListenButton text={`${s.title}. ${s.subtitle}`} iconOnly />
         </div>
 
-        <div className={styles.micArea}>
-          <button
-            type="button"
-            className={`${styles.micBtn} ${voiceState === "recording" ? styles.micRecording : ""}`}
-            onClick={onMic}
-            disabled={!live || voiceState === "transcribing"}
-            aria-pressed={voiceState === "recording"}
-            aria-label={micLabel}
-          >
-            {voiceState === "transcribing" ? (
-              <Loader2 size={40} className="spin" aria-hidden="true" />
-            ) : voiceState === "recording" ? (
-              <Square size={34} fill="currentColor" aria-hidden="true" />
-            ) : (
-              <Mic size={40} aria-hidden="true" />
-            )}
-          </button>
-          <p className={styles.micLabel} aria-live="polite">
-            {voiceState === "recording" ? s.listening : micLabel}
-          </p>
-          {voiceState === "recording" && <Waveform analyser={recorder.analyser} tone="dark" className={styles.wave} />}
-          {live && <MicStatus listening={voiceState === "recording"} tone="dark" />}
-          {live && <p className={styles.voiceNote}>{t.dontSaySecrets}</p>}
-          {!live && voiceMode !== "checking" && <p className={styles.voiceNote}>{s.voiceNeedsLive}</p>}
-          {voiceError && (
-            <p className={styles.voiceNote} role="alert">{speechErrorMessage(voiceError, t)}</p>
+        {/* 1. Paste or type: always works, with or without AI or voice. */}
+        <div className={styles.inputHead}>
+          <label htmlFor="situation" className={styles.label}>{s.inputHint}</label>
+          {canPaste && (
+            <button type="button" className={styles.pasteBtn} onClick={() => void pasteFromClipboard()} data-testid="check-paste">
+              <ClipboardPaste size={18} aria-hidden="true" /> {s.pasteBtn}
+            </button>
           )}
         </div>
-
-        <div className={styles.divider}><span>{s.orType}</span></div>
-
-        <label htmlFor="situation" className={styles.label}>{s.inputLabel}</label>
         <textarea
           id="situation"
           className={styles.textarea}
@@ -526,9 +537,44 @@ export function CheckScreen() {
           )}
         </div>
 
+        {/* 2. Say it: only shown when voice can work, so nobody taps a dead button. */}
+        {canSpeak && (
+          <>
+            <div className={styles.divider}><span>{s.orSay}</span></div>
+            <div className={styles.micArea}>
+              <button
+                type="button"
+                className={`${styles.micBtn} ${voiceState === "recording" ? styles.micRecording : ""}`}
+                onClick={onMic}
+                disabled={!live || voiceState === "transcribing"}
+                aria-pressed={voiceState === "recording"}
+                aria-label={micLabel}
+              >
+                {voiceState === "transcribing" ? (
+                  <Loader2 size={30} className="spin" aria-hidden="true" />
+                ) : voiceState === "recording" ? (
+                  <Square size={26} fill="currentColor" aria-hidden="true" />
+                ) : (
+                  <Mic size={30} aria-hidden="true" />
+                )}
+              </button>
+              <div className={styles.micText}>
+                <p className={styles.micLabel} aria-live="polite">
+                  {voiceState === "recording" ? s.listening : micLabel}
+                </p>
+                {live && <p className={styles.voiceNote}>{t.dontSaySecrets}</p>}
+              </div>
+            </div>
+            {voiceState === "recording" && <Waveform analyser={recorder.analyser} className={styles.wave} />}
+            {live && <MicStatus listening={voiceState === "recording"} />}
+          </>
+        )}
+        {voiceError && (
+          <p className={styles.voiceError} role="alert">{speechErrorMessage(voiceError, t)}</p>
+        )}
       </section>
 
-
+      {/* 3. Screenshot: hides itself when the server has no AI. */}
       <ScreenshotCheck s={sc} language={lang} onResult={onScanResult} />
 
       <details className={`disclosure ${styles.examplesBox}`}>
@@ -566,6 +612,8 @@ export function CheckScreen() {
     </div>
   );
 }
+
+const noSubscribe = () => () => {};
 
 function isAbort(err: unknown): boolean {
   return err instanceof DOMException && err.name === "AbortError";

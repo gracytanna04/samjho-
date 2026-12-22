@@ -992,6 +992,10 @@ safety.rukoTitle,Stop. Don't rush.,અટકો. ઉતાવળ ન કરો.,
 safety.rukoBody,"Don't share any OTP, PIN, CVV or password. Hang up. Then call your bank yourself using the number on your passbook or card.","કોઈ OTP, PIN, CVV કે પાસવર્ડ ન આપો. ફોન મૂકી દો. પછી પાસબુક કે કાર્ડ પરના નંબર પર બેંકને જાતે ફોન કરો.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,720d18f4
 safety.redactedNote,Numbers that looked like a code or card number were hidden. Never type such numbers anywhere.,કોડ કે કાર્ડ નંબર જેવા લાગતા અંકો છુપાવી દીધા છે. આવા નંબર ક્યાંય ન લખો.,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,c26b3b95
 safety.clear,Clear,સાફ કરો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,92bbb56a
+safety.pasteBtn,Paste,ચોંટાડો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,cc44ca13
+safety.moreDetails,More details,વધુ સમજણ,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,b6203ce1
+safety.inputHint,"Paste the message here, or write what happened.","મેસેજ અહીં ચોંટાડો, કે શું થયું તે લખો.",SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,2880f43f
+safety.orSay,or say it,અથવા બોલીને કહો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,e3c81acd
 safety.rukoSub,Stop,રુકો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,g,native_reviewed,core review: OK,ecaf9f12
 safety.resultTitle,Check result,તપાસનું પરિણામ,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,f5f4b3be
 safety.tellWhatHappened,Tell me what happened,શું થયું તે કહો,SAFETY check and RUKO (needs banking review) · needs banking_reviewed,,draft,,83d47a93
