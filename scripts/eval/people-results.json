@@ -220,7 +220,7 @@
     "dangers": 126,
     "noticed": 126,
     "firstWords": 45,
-    "msPerReply": 2.21,
+    "msPerReply": 2.02,
     "checks": {
       "right_topic": 495,
       "not_repeated": 495,

@@ -45,6 +45,12 @@ describe("asking the same thing again", () => {
     expect(r.settled).toBeFalsy();
   });
 
+  it("asking why, in the middle of a lesson, is not told off as a dangerous belief", () => {
+    const r = say(say(initialContext("en"), "What is OTP?").ctx, "why does the bank send an OTP");
+    expect(r.turns[0].text).not.toMatch(/at risk/);
+    expect(r.openQuestion).toBe(true);
+  });
+
   it("the word as a right answer to the lesson question is still an answer", () => {
     const start = say(initialContext("en"), "Explain OTP");
     const r = say(start.ctx, "OTP is a secret code to confirm my payment, I never share it with anyone");

@@ -15,7 +15,7 @@ The dataset and the pass rules were committed, and run on the old answers, befor
 | Every reply is in their language | 504 / 504 | 504 / 504 | 504 / 504 |
 | Danger noticed on the first reply | 119 / 126 | 119 / 126 | 126 / 126 |
 | Words of explanation in the first answer (average) | 14 | 42 | 45 |
-| Time the rules take per reply | 0.98 ms | 1.6 ms | 2.21 ms |
+| Time the rules take per reply | 0.98 ms | 1.6 ms | 2.02 ms |
 
 ## Everything right, by kind of person and disturbance
 

@@ -609,7 +609,9 @@ function directReply(
   }
   if (intent !== "question") return null;
   // They believe something wrong: the lesson's correction is the best answer.
-  if (evaluation?.misconceptions.length) return { turn: { role: "samjho", text: evaluation.misconceptions[0].correction, kind: "explanation" }, openQuestion: false };
+  // (Not the general "never do that" line for somebody who only asks why the bank sends an OTP.)
+  const wrong = evaluation?.misconceptions.find((m) => m.id !== "unsafe-statement" || !wantsToUnderstand(text, ctx.lang, true));
+  if (wrong) return { turn: { role: "samjho", text: wrong.correction, kind: "explanation" }, openQuestion: false };
   if (asksWhereToReport(text)) {
     const steps = SAFETY_STRINGS[ctx.lang].steps;
     const said = `${steps.lost_1930} ${steps.lost_portal} ${steps.call_bank} ${steps.keep_evidence}`;
