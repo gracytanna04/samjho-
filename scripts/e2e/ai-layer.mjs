@@ -1,13 +1,14 @@
 // The AI layer and the shared intent layer in a real browser at 360 px, in English and Gujarati.
 // Our app and server are real. The AI is a STAND-IN started here, so this proves the plumbing
 // (limits, redaction, failures, layout), never the quality of a real model (that is npm run eval:live).
-//   npm run build && node scripts/e2e/ai-layer.mjs [outDir]
+//   npm run build && node scripts/e2e/ai-layer.mjs [outDir]          (AI_PROVIDER=groq: the same journeys through the Groq path)
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import http from "node:http";
 import puppeteer from "puppeteer-core";
 
 const OUT = process.argv[2] ?? "/tmp/samjho-ai-layer";
+const GROQ = process.env.AI_PROVIDER === "groq";
 const [AI_PORT, ON_PORT, OFF_PORT] = [4020, 3201, 3202];
 mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -32,7 +33,7 @@ const ai = http.createServer((req, res) => {
   req.on("data", (d) => (raw += d));
   req.on("end", async () => {
     const body = JSON.parse(raw || "{}");
-    const fields = Object.keys(body.output_config?.format?.schema?.properties ?? {});
+    const fields = Object.keys((GROQ ? body.response_format?.json_schema?.schema : body.output_config?.format?.schema)?.properties ?? {});
     const said = JSON.stringify(body.messages ?? "");
     seen.push(said);
     if (mode === "down") return res.writeHead(529, { "content-type": "application/json" }).end('{"type":"error","error":{"type":"overloaded_error","message":"busy"}}');
@@ -42,6 +43,7 @@ const ai = http.createServer((req, res) => {
       : fields.includes("points") ? { points: [] }
       : { intent: "safety", conceptId: null, command: null, safetySignals: [], needsClarification: false };
     res.setHeader("content-type", "application/json");
+    if (GROQ) return res.end(JSON.stringify({ choices: [{ finish_reason: "stop", message: { role: "assistant", content: JSON.stringify(out) } }], usage: { prompt_tokens: 100, completion_tokens: 50 } }));
     res.end(JSON.stringify({ id: "msg_1", type: "message", role: "assistant", model: body.model, content: [{ type: "text", text: JSON.stringify(out) }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 100, output_tokens: 50 } }));
   });
 }).listen(AI_PORT);
@@ -89,8 +91,11 @@ async function check(message, lang, port) {
 const verdict = (page) => page.$eval("[data-testid=check-verdict]", (e) => e.dataset.verdict).catch(() => null);
 
 try {
-  await startApp(ON_PORT, { ANTHROPIC_API_KEY: "fake-key-for-the-stand-in", ANTHROPIC_BASE_URL: `http://127.0.0.1:${AI_PORT}` });
-  await startApp(OFF_PORT, { ANTHROPIC_API_KEY: "" });
+  const standIn = `http://127.0.0.1:${AI_PORT}`;
+  await startApp(ON_PORT, GROQ
+    ? { ANTHROPIC_API_KEY: "", GROQ_API_KEY: "fake-key-for-the-stand-in", GROQ_API_BASE: standIn }
+    : { ANTHROPIC_API_KEY: "fake-key-for-the-stand-in", ANTHROPIC_BASE_URL: standIn, GROQ_API_KEY: "" });
+  await startApp(OFF_PORT, { ANTHROPIC_API_KEY: "", GROQ_API_KEY: "" });
 
   // ---- Check: the four outcomes ----
   for (const [name, lang, message, want] of [

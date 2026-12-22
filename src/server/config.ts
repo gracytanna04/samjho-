@@ -18,7 +18,12 @@ const EnvSchema = z.object({
   SARVAM_STT_MODEL: z.enum(["saaras:v4", "saaras:v3"]).default("saaras:v4"),
   SARVAM_TTS_MODEL: z.enum(["bulbul:v4-flash", "bulbul:v3"]).default("bulbul:v4-flash"),
   SARVAM_TTS_FALLBACK_MODEL: z.enum(["bulbul:v3", "bulbul:v4-flash"]).default("bulbul:v3"),
-  STT_PROVIDER: z.enum(["sarvam"]).default("sarvam"),
+  /** Who turns the recording into text. "groq" (Whisper) needs GROQ_API_KEY; Sarvam stays as the backup. */
+  STT_PROVIDER: z.enum(["sarvam", "groq"]).default("sarvam"),
+  GROQ_API_KEY: z.string().trim().optional(),
+  GROQ_STT_MODEL: z.enum(["whisper-large-v3", "whisper-large-v3-turbo"]).default("whisper-large-v3"),
+  /** Overridable only so tests can point at a local stand-in. */
+  GROQ_API_BASE: z.string().url().default("https://api.groq.com/openai/v1"),
   VOICE_MODE: z.enum(["live", "demo"]).optional(),
   /** Pronunciation dictionary id from scripts/probe-languages.mjs --create-dict. */
   SARVAM_TTS_DICT_ID: z.string().regex(/^p_[0-9a-f]{8}$/, "SARVAM_TTS_DICT_ID must look like p_1234abcd").optional(),
@@ -60,8 +65,10 @@ export type SarvamSettings = {
 
 export type ServerConfig = {
   voiceMode: "live" | "demo";
-  sttProvider: "sarvam";
+  sttProvider: "sarvam" | "groq";
   sarvam: SarvamSettings | null;
+  /** Set only when STT_PROVIDER=groq and there is a usable key. */
+  groqStt: { apiKey: string; apiBase: string; model: string; timeoutMs: number } | null;
   limits: { dailyChars: number; dailyStt: number; perMinute: number; dailyTranslateChars: number };
   /** Live machine translation for extra languages (needs a key). */
   /** Preview languages may be shown (live voice + not switched off). */
@@ -74,6 +81,7 @@ export type ServerConfig = {
 
 /** Placeholder values people leave in .env files; treated as "no key". */
 const PLACEHOLDERS = [/^your[-_]/i, /^xxx/i, /^changeme$/i, /^<.*>$/];
+const usableKey = (key: string) => key.length >= 16 && !/\s/.test(key) && !PLACEHOLDERS.some((re) => re.test(key));
 
 export function parseServerConfig(env: Record<string, string | undefined>): ServerConfig {
   const parsed = EnvSchema.safeParse(env);
@@ -91,10 +99,14 @@ export function parseServerConfig(env: Record<string, string | undefined>): Serv
   const key = data.SARVAM_API_KEY ?? "";
   let keyOk = key.length > 0;
   if (!keyOk) problems.push("SARVAM_API_KEY is missing — add it to .env.local (voice runs in demo mode until then).");
-  else if (PLACEHOLDERS.some((re) => re.test(key)) || key.length < 16 || /\s/.test(key)) {
+  else if (!usableKey(key)) {
     keyOk = false;
     problems.push("SARVAM_API_KEY looks like a placeholder or is malformed — paste the real key into .env.local.");
   }
+
+  const groqKey = data.GROQ_API_KEY ?? "";
+  const useGroqStt = data.STT_PROVIDER === "groq" && usableKey(groqKey);
+  if (data.STT_PROVIDER === "groq" && !useGroqStt) problems.push("STT_PROVIDER=groq needs a usable GROQ_API_KEY, so Sarvam is used.");
 
   const wantsDemo = data.VOICE_MODE === "demo";
   const voiceMode: "live" | "demo" = keyOk && !wantsDemo ? "live" : "demo";
@@ -108,7 +120,7 @@ export function parseServerConfig(env: Record<string, string | undefined>): Serv
 
   return {
     voiceMode,
-    sttProvider: data.STT_PROVIDER,
+    sttProvider: useGroqStt ? "groq" : "sarvam",
     sarvam:
       voiceMode === "live"
         ? {
@@ -123,6 +135,7 @@ export function parseServerConfig(env: Record<string, string | undefined>): Serv
             timeoutMs: 8_000,
           }
         : null,
+    groqStt: useGroqStt ? { apiKey: groqKey, apiBase: data.GROQ_API_BASE.replace(/\/+$/, ""), model: data.GROQ_STT_MODEL, timeoutMs: 4_000 } : null,
     limits: {
       dailyChars: data.SARVAM_DAILY_CHAR_BUDGET,
       dailyStt: data.SARVAM_DAILY_STT_BUDGET,

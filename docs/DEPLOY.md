@@ -14,8 +14,8 @@ Verified 30 Nov 2026 on a fresh clone: `npm ci` and the production build pass wi
 `vercel.json` pins the server to Mumbai (`bom1`), close to your users and to Sarvam. Node 20.9+ (`engines` in package.json).
 
 **Before you deploy, decide:** `NEXT_PUBLIC_CONTENT_GATE=strict` shows English until Gujarati is reviewed;
-`preview` shows the Gujarati drafts with a "draft" label. The AI help is off until you add `ANTHROPIC_API_KEY`
-(section 2a); it costs money, so set a spend limit at Anthropic first.
+`preview` shows the Gujarati drafts with a "draft" label. The AI help is off until you add `ANTHROPIC_API_KEY` or `GROQ_API_KEY`
+(section 2a). Anthropic costs money, so set a spend limit there first; Groq has a small free plan.
 Set a monthly spend limit in the Sarvam dashboard: the server's daily budget counts per server instance, so it is a safety net, not a hard cap.
 
 ## 1. Push to GitHub
@@ -60,6 +60,16 @@ vercel --prod
 4. Measure it before you give it to people: [AI_MEASUREMENT.md](AI_MEASUREMENT.md). Then add the key for Production.
 5. Optional: Vercel → **Storage** → Upstash Redis. It sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`, and the daily limits
    (`LLM_VISITOR_DAILY_TOKENS`, `LLM_DAILY_TOKEN_BUDGET`) are then shared by all server copies instead of counted in each.
+
+### Or use Groq's free plan
+
+1. console.groq.com → **API Keys** → make a key. In **Settings → Data Controls**, turn on **Zero Data Retention**: otherwise Groq may keep
+   some requests for up to 30 days to investigate problems or abuse.
+2. Add it in Vercel as `GROQ_API_KEY` (Sensitive), then redeploy. If there is also an Anthropic key, set `LLM_PROVIDER=groq`.
+3. Groq's documentation listed about **100 requests a day and 8,000 tokens a minute for each model** on 22 December 2026, for all visitors together.
+   When the limit is reached, Samjho goes on with its fixed rules, and the screenshot check says it could not read the picture.
+4. Optional, Whisper for the mic: `STT_PROVIDER=groq`. This also has about 100 recordings a day; after that, or if Groq fails, Sarvam takes over.
+   Samjho still needs the Sarvam key, because Sarvam is its voice. See [STT_PROVIDERS.md](STT_PROVIDERS.md).
 
 To switch the AI off at any time: `LLM_PROVIDER=off` and redeploy, or delete the key. Everything except screenshots keeps working on the rules.
 

@@ -92,7 +92,7 @@ const en: ScanStrings = {
   analysing: "Reading the message…",
   changePhoto: "Choose another",
   privacyNote:
-    "The picture is sent once to our AI provider (Anthropic) to read the words. Samjho's server does not save it. Numbers like OTPs are hidden before the words are shown.",
+    "The picture is sent once to our AI provider (Groq or Anthropic) to read the words. Samjho's server does not save it. Numbers like OTPs are hidden before the words are shown.",
   errors: {
     unsupported_type: "Please choose a photo (JPG, PNG or WEBP).",
     too_large: "This photo is too big. Please choose one under 5 MB, or crop it.",
@@ -194,7 +194,7 @@ const gu: ScanStrings = {
   analysing: "મેસેજ વાંચી રહ્યા છીએ…",
   changePhoto: "બીજો પસંદ કરો",
   privacyNote:
-    "શબ્દો વાંચવા માટે ફોટો એક વાર અમારી AI સેવા (Anthropic) ને મોકલાય છે. સમજોનું સર્વર તેને સાચવતું નથી. શબ્દો બતાવતાં પહેલાં OTP જેવા નંબર છુપાવી દેવાય છે.",
+    "શબ્દો વાંચવા માટે ફોટો એક વાર અમારી AI સેવા (Groq કે Anthropic) ને મોકલાય છે. સમજોનું સર્વર તેને સાચવતું નથી. શબ્દો બતાવતાં પહેલાં OTP જેવા નંબર છુપાવી દેવાય છે.",
   errors: {
     unsupported_type: "કૃપા કરીને ફોટો પસંદ કરો (JPG, PNG કે WEBP).",
     too_large: "આ ફોટો બહુ મોટો છે. 5 MB થી નાનો પસંદ કરો, અથવા કાપી નાખો.",

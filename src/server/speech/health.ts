@@ -5,7 +5,8 @@ import "server-only";
 
 import { getServerConfig } from "@/server/config";
 import { SpeechError } from "@/lib/speechErrors";
-import { createSttProvider, SarvamTtsProvider } from "./sarvam";
+import { SarvamTtsProvider } from "./sarvam";
+import { createSttProvider } from "./groqStt";
 
 export type Health = {
   keyPresent: boolean;
@@ -38,7 +39,7 @@ export async function checkHealth(fetchImpl: typeof fetch = fetch, now = Date.no
       value.ttsMs = tts.ms;
       try {
         const blob = new Blob([tts.audio as BlobPart], { type: tts.mime });
-        const stt = await createSttProvider(config.sttProvider, config.sarvam, fetchImpl).transcribe(blob, "gu-IN");
+        const stt = await createSttProvider(config, fetchImpl).transcribe(blob, "gu-IN");
         value.sttOk = stt.transcript.length > 0;
         value.sttMs = stt.ms;
       } catch (err) {

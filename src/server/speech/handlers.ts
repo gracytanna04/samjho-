@@ -1,7 +1,7 @@
 import "server-only";
 
 // Request handlers for the speech routes. These are the ONLY places the
-// Sarvam key is used (through sarvam.ts). Old routes /api/speech/transcribe and
+// speech keys are used (through sarvam.ts and groqStt.ts). Old routes /api/speech/transcribe and
 // /api/speech/synthesize are kept as aliases of these.
 //
 //   POST /api/stt  multipart: audio (or file), language (id, BCP-47 or "unknown"), durationMs?
@@ -15,7 +15,8 @@ import { NextResponse } from "next/server";
 import { SpeechError } from "@/lib/speechErrors";
 import { redactSecrets } from "@/lib/redact";
 import { getServerConfig } from "@/server/config";
-import { createSttProvider, SarvamTtsProvider } from "./sarvam";
+import { SarvamTtsProvider } from "./sarvam";
+import { createSttProvider } from "./groqStt";
 import { errorResponse } from "./respond";
 import { logEvent } from "@/server/monitor";
 import { allowRequest, clientKey, spendChars, spendStt } from "./limits";
@@ -39,7 +40,7 @@ export async function handleStt(request: Request, fetchImpl: typeof fetch = fetc
     const audio = await validateAudio(form.get("audio") ?? form.get("file"), form.get("durationMs"));
     if (!spendStt(config.limits.dailyStt)) throw new SpeechError("budget_exhausted");
 
-    const result = await createSttProvider(config.sttProvider, config.sarvam!, fetchImpl).transcribe(audio, lang);
+    const result = await createSttProvider(config, fetchImpl).transcribe(audio, lang);
     // Hide anything that looks like an OTP, PIN, CVV, card number or password before it leaves the server.
     const { text, redacted } = redactSecrets(result.transcript);
     logEvent("info", "stt.ok", { ms: result.ms });

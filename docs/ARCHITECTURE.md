@@ -70,14 +70,14 @@ provider). `SPEAKING` begins only when audio is actually playing.
   screen offers **Yes** and **Fix** (edit the description) buttons.
 - Effects (`levelSeen`, `teachBack`, `recall`, `showRuko`) are applied by the screen.
 
-## Language understanding (on when `ANTHROPIC_API_KEY` is set)
+## Language understanding (on when `ANTHROPIC_API_KEY` or `GROQ_API_KEY` is set)
 
-Samjho 2.0: the AI layer is on whenever the server has `ANTHROPIC_API_KEY` (`LLM_PROVIDER=off` turns it off),
+Samjho 2.0: the AI layer is on whenever the server has `ANTHROPIC_API_KEY` or `GROQ_API_KEY` (`LLM_PROVIDER` picks one, or `off`),
 and the scam check and screenshot check also use it through the hybrid decision (`src/engine/hybrid.ts`,
 "AI explains, rules decide"; see the README). Keyword rules miss free-form, code-mixed or misheard speech. With a key:
 
 1. The browser sends the transcript to `/api/understand`. The server redacts
-   digit runs again, then asks the model (default `claude-haiku-5-5`, low effort,
+   digit runs again, then asks the model (default `claude-haiku-5-5`, or `openai/gpt-oss-120b` on Groq, low effort,
    6 s timeout, no retries) for a structured-output JSON hint:
    `{intent, conceptId|null, command|null, safetySignals[], needsClarification}`.
 2. The output is checked twice: by the Zod schema on the server, and by

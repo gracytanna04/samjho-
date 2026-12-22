@@ -5,7 +5,7 @@ import "server-only";
 // Without a shared store the counts live in this server instance's memory, so they are a
 // safety net: hosting may run several instances, and each has its own count. With a Redis
 // store (KV_REST_API_URL + KV_REST_API_TOKEN, the names Vercel's Upstash integration sets)
-// all instances share one count. Either way, set a spend limit at Anthropic: that is the
+// all instances share one count. Either way, set a spend limit at the AI provider: that is the
 // only hard cap.
 //
 // Visitors are counted by a daily-changing hash of their address. Addresses are never stored.

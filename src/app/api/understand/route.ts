@@ -1,5 +1,5 @@
 // POST /api/understand  { text, language, mode?, question?, recent? }
-// → { enabled: false } when no language model is configured (no ANTHROPIC_API_KEY, or LLM_PROVIDER=off)
+// → { enabled: false } when no language model is configured (no ANTHROPIC_API_KEY or GROQ_API_KEY, or LLM_PROVIDER=off)
 // → { enabled: true, hint: UnderstandingHint | null }
 // Text is redacted on the server before anything leaves it.
 

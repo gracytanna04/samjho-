@@ -8,7 +8,7 @@
 
 - **Screenshot scam check.** Got a strange WhatsApp or SMS? Share a screenshot. An AI model reads it, Samjho's rules decide, and the
   answer comes back as **STOP**, **CAUTION**, **NOT SURE** or **SAFE-LOOKING** (never "safe"), read aloud in Gujarati.
-- **AI explains, rules decide.** The AI layer is on whenever the server has an `ANTHROPIC_API_KEY`. It helps with unusual wording and
+- **AI explains, rules decide.** The AI layer is on whenever the server has an `ANTHROPIC_API_KEY` or a `GROQ_API_KEY`. It helps with unusual wording and
   teach-back answers, but it can only *raise* a warning. If the AI is unsure, a "looks normal" answer becomes "not sure". If the AI is
   down, the rules carry on alone.
 - **Built against prompt injection.** Pasted messages and screenshots are treated as untrusted. A 23-case adversarial suite
@@ -234,8 +234,8 @@ For the real voice, put `SARVAM_API_KEY=...` in `.env.local` (never commit it) a
 | Data | Where it goes | Kept? |
 | --- | --- | --- |
 | Voice recording | Our server → Sarvam (speech to text) | Not stored by Samjho; Sarvam's policy applies |
-| Transcript, typed text, the last four conversation lines | Redacted on the server, then (if the AI is on) sent to Anthropic as text | Not stored by Samjho; Anthropic's API data policy applies |
-| Screenshot | Our server (memory only) → Anthropic (vision), once | Not written to disk; buffer zeroed after the request; Anthropic's API data policy applies. **The image cannot be redacted before the AI sees it**, so the card asks people to crop out codes first |
+| Transcript, typed text, the last four conversation lines | Redacted on the server, then (if the AI is on) sent to Anthropic or Groq as text | Not stored by Samjho; Anthropic's API data policy applies |
+| Screenshot | Our server (memory only) → Anthropic or Groq (vision), once | Not written to disk; buffer zeroed after the request; Anthropic's API data policy applies. **The image cannot be redacted before the AI sees it**, so the card asks people to crop out codes first |
 | Text read from a screenshot | Redacted on the server before it is sent to the phone or shown | Not stored |
 | Feedback (yes/no) | This phone only (`localStorage`) | Until "Delete everything" |
 | AI counters (calls, latency, tokens) | Server memory and log, numbers only | Until the server restarts; logs as long as the host keeps them |
@@ -374,9 +374,11 @@ own copy (needs your accounts; no `vercel.json` is needed, Vercel detects Next.j
 | `SARVAM_TRANSLATE` | no | `on` | `off` hides the 9 machine-translated languages. |
 | `SARVAM_DAILY_TRANSLATE_BUDGET` | no | `400000` | Max characters machine-translated per day per server instance. |
 | `ANTHROPIC_API_KEY` | for AI features | your key | Server only. Turns on the AI layer (understanding, teach-back hints, screenshot check). Without it Samjho runs on rules alone. |
-| `LLM_PROVIDER` | no | unset | `off` switches the AI layer off even with a key. |
-| `LLM_MODEL` | no | `claude-haiku-5-5` | Small, fast model for understanding and teach-back hints. |
-| `LLM_VISION_MODEL` | no | same as `LLM_MODEL` | Model that reads screenshots. |
+| `GROQ_API_KEY` | for AI on Groq | your key | Server only. Used for the AI layer when there is no Anthropic key, and for Whisper when `STT_PROVIDER=groq`. |
+| `STT_PROVIDER` | no | `sarvam` | `groq` = Whisper on Groq turns speech into text, with Sarvam as the backup. |
+| `LLM_PROVIDER` | no | unset | `anthropic`, `groq`, or `off` to switch the AI layer off even with a key. |
+| `LLM_MODEL` | no | `claude-haiku-5-5` (Groq: `openai/gpt-oss-120b`) | Small, fast model for understanding and teach-back hints. |
+| `LLM_VISION_MODEL` | no | same as `LLM_MODEL` (Groq: `qwen/qwen3.8-27b`) | Model that reads screenshots. |
 | `LLM_GRADER` | no | on | `off` stops AI teach-back hints (they can only trigger a follow-up question, never pass an answer). |
 | `LLM_DAILY_TOKEN_BUDGET` | no | `2000000` | Estimated AI tokens per day for everyone together. |
 | `LLM_VISITOR_DAILY_TOKENS` | no | `200000` | Estimated AI tokens per day for one visitor. |

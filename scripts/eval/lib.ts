@@ -12,9 +12,22 @@ export function load<T>(file: string): T[] {
 /** True only when the person running this asked for real, paid AI calls. */
 export const LIVE = process.env.EVAL_LIVE_AI === "1";
 /** Set when the calls go to a stand-in server: the report then says so, loudly. */
-export const SIMULATED = LIVE && Boolean(process.env.ANTHROPIC_BASE_URL) && !/^https:\/\/api\.anthropic\.com\/?$/.test(process.env.ANTHROPIC_BASE_URL ?? "");
+export const SIMULATED = LIVE && [[process.env.ANTHROPIC_BASE_URL, "api.anthropic.com"], [process.env.GROQ_API_BASE, "api.groq.com"]].some(([url, real]) => url && new URL(url).host !== real);
 /** Reports go to docs/, or to EVAL_OUT (used for simulated runs, so they never land in the docs). */
 export const outDir = process.env.EVAL_OUT ?? (SIMULATED ? "eval-out" : "docs");
+
+/**
+ * For a free plan with small limits: EVAL_MAX_PER_JOB caps how many calls each job makes, and
+ * EVAL_TOKENS_PER_MINUTE spaces the calls out so the provider does not refuse them.
+ */
+export const MAX_PER_JOB = Number(process.env.EVAL_MAX_PER_JOB) || Infinity;
+const TOKENS_PER_MINUTE = Number(process.env.EVAL_TOKENS_PER_MINUTE) || Infinity;
+let free = 0;
+export async function waitForTurn(tokens: number): Promise<void> {
+  const at = Math.max(Date.now(), free);
+  free = at + (60_000 * tokens) / TOKENS_PER_MINUTE;
+  await new Promise((r) => setTimeout(r, at - Date.now()));
+}
 
 /** Runs `fn` on every item, a few at a time, keeping the order. */
 export async function inParallel<T, R>(items: T[], fn: (item: T) => Promise<R>, atOnce = 4): Promise<R[]> {

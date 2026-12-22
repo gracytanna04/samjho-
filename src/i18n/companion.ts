@@ -154,9 +154,9 @@ const gu: CompanionStrings = {
   privacyIntro: "હું તમને સાદી ભાષામાં કહું કે સમજો શું રાખે છે અને શું નથી રાખતું.",
   privacyPoints: [
     "તમારી પ્રગતિ, નામ અને સેટિંગ્સ ફક્ત આ ફોનમાં રહે છે. અમારા સર્વર પર કોઈ ખાતું નથી.",
-    "તમે માઇક દબાવો ત્યારે જ અવાજ રેકોર્ડ થાય છે. લખાણમાં ફેરવવા માટે મૂળ રેકોર્ડિંગ બોલવાની સેવા (Sarvam)ને મોકલાય છે. સમજો તેને રાખતું નથી; Sarvam ની પોતાની નીતિ લાગુ પડે છે.",
-    "Sarvam પાસેથી લખાણ પાછું આવે પછી OTP કે PIN જેવા દેખાતા નંબર છુપાવાય છે. રેકોર્ડિંગ પહેલાં Sarvam ને પહોંચે છે, એટલે કોઈ કોડ મોટેથી ન બોલો.",
-    "AI ની મદદ ચાલુ હોય ત્યારે, તમે લખેલા કે બોલેલા શબ્દો અને વાતચીતની છેલ્લી થોડી લીટીઓ સમજવા માટે AI સેવા (Anthropic)ને મોકલાય છે. તે પહેલાં કોડ જેવા દેખાતા નંબર છુપાવાય છે. તમે સ્ક્રીનશૉટ તપાસો તો આખો ફોટો ત્યાં મોકલાય છે, એટલે પહેલાં કોડ કે ખાતા નંબર ઢાંકી દો. સમજો આમાંથી કંઈ રાખતું નથી; Anthropic ની પોતાની નીતિ લાગુ પડે છે.",
+    "તમે માઇક દબાવો ત્યારે જ અવાજ રેકોર્ડ થાય છે. લખાણમાં ફેરવવા માટે મૂળ રેકોર્ડિંગ બોલવાની સેવા (Sarvam કે Groq)ને મોકલાય છે. સમજો તેને રાખતું નથી; તે સેવાની પોતાની નીતિ લાગુ પડે છે.",
+    "તે સેવા પાસેથી લખાણ પાછું આવે પછી OTP કે PIN જેવા દેખાતા નંબર છુપાવાય છે. રેકોર્ડિંગ પહેલાં તે સેવાને પહોંચે છે, એટલે કોઈ કોડ મોટેથી ન બોલો.",
+    "AI ની મદદ ચાલુ હોય ત્યારે, તમે લખેલા કે બોલેલા શબ્દો અને વાતચીતની છેલ્લી થોડી લીટીઓ સમજવા માટે AI સેવા (Groq કે Anthropic)ને મોકલાય છે. તે પહેલાં કોડ જેવા દેખાતા નંબર છુપાવાય છે. તમે સ્ક્રીનશૉટ તપાસો તો આખો ફોટો ત્યાં મોકલાય છે, એટલે પહેલાં કોડ કે ખાતા નંબર ઢાંકી દો. સમજો આમાંથી કંઈ રાખતું નથી; તે સેવાની પોતાની નીતિ લાગુ પડે છે.",
     "દુરુપયોગ રોકવા માટે, એક દિવસમાં કોણે AI ની કેટલી મદદ લીધી તે સર્વર ગણે છે. આ ગણતરી એક ગુપ્ત સંકેતથી થાય છે; તેમાં તમારું નામ, નંબર કે શબ્દો હોતા નથી.",
     "સમજો મોટેથી વાંચે કે અનુવાદ કરે ત્યારે તે લખાણ Sarvam ને મોકલાય છે.",
     "કોઈ જાહેરાત નહીં, કોઈ ટ્રેકિંગ નહીં, તમારી માહિતી ક્યારેય વેચાતી નથી.",
@@ -164,7 +164,7 @@ const gu: CompanionStrings = {
   ],
   privacyAudioTitle: "30 સેકન્ડમાં સાંભળો",
   privacyAudio:
-    "તમારી પ્રગતિ અને સેટિંગ્સ આ ફોનમાં જ રહે છે. તમે માઇક દબાવો ત્યારે જ હું સાંભળું છું. તમારો અવાજ લખાણમાં ફેરવવા માટે Sarvam નામની સેવાને મોકલાય છે. તમારા શબ્દો, અને તમે તપાસો તે સ્ક્રીનશૉટ, સમજવા માટે Anthropic નામની AI સેવાને મોકલાઈ શકે છે. સમજો તેમને રાખતું નથી. એટલે કોઈ કોડ ન બોલો કે ન બતાવો. અહીં જાહેરાત નથી, ટ્રેકિંગ નથી. સેટિંગ્સમાં એક બટનથી બધું ભૂંસી શકાય છે.",
+    "તમારી પ્રગતિ અને સેટિંગ્સ આ ફોનમાં જ રહે છે. તમે માઇક દબાવો ત્યારે જ હું સાંભળું છું. તમારો અવાજ લખાણમાં ફેરવવા માટે Sarvam કે Groq નામની સેવાને મોકલાય છે. તમારા શબ્દો, અને તમે તપાસો તે સ્ક્રીનશૉટ, સમજવા માટે Groq કે Anthropic નામની AI સેવાને મોકલાઈ શકે છે. સમજો તેમને રાખતું નથી. એટલે કોઈ કોડ ન બોલો કે ન બતાવો. અહીં જાહેરાત નથી, ટ્રેકિંગ નથી. સેટિંગ્સમાં એક બટનથી બધું ભૂંસી શકાય છે.",
   deleteHow: "બધું ભૂંસવા માટે: સેટિંગ્સ → બધું ભૂંસી નાખો.",
   aboutTitle: "સમજો વિશે",
   aboutReviewed: "ગુજરાતી લખાણ મૂળ ગુજરાતી ભાષીઓએ અને બેંકિંગ સલામતીના લખાણ બેંકિંગ જાણકારોએ તપાસ્યા છે.",
@@ -297,9 +297,9 @@ const en: CompanionStrings = {
   privacyIntro: "Let me explain in plain words what Samjho keeps and what it doesn't.",
   privacyPoints: [
     "Your progress, name and settings stay only on this phone. There is no account on our server.",
-    "Your voice is recorded only when you tap the mic. The raw recording is sent to a speech service (Sarvam) to turn it into text. Samjho does not keep it; Sarvam's own data policy applies.",
-    "Numbers that look like an OTP or PIN are hidden in the text after it comes back from Sarvam. The recording itself reaches Sarvam first, so never say a code out loud.",
-    "When AI help is switched on, the words you type or say and the last few lines of the conversation are sent to an AI service (Anthropic) to understand them, after numbers that look like a code are hidden. If you check a screenshot, the whole picture is sent there, so cover any code or account number first. Samjho does not keep either; Anthropic's own data policy applies.",
+    "Your voice is recorded only when you tap the mic. The raw recording is sent to a speech service (Sarvam or Groq) to turn it into text. Samjho does not keep it; that service's own data policy applies.",
+    "Numbers that look like an OTP or PIN are hidden in the text after it comes back from that service. The recording itself reaches the service first, so never say a code out loud.",
+    "When AI help is switched on, the words you type or say and the last few lines of the conversation are sent to an AI service (Groq or Anthropic) to understand them, after numbers that look like a code are hidden. If you check a screenshot, the whole picture is sent there, so cover any code or account number first. Samjho does not keep either; that service's own data policy applies.",
     "To stop misuse, the server counts how much AI help each visitor uses in a day. It counts under a scrambled code, not your name, your number or your words.",
     "When Samjho reads aloud or translates, the text is sent to Sarvam.",
     "No ads, no tracking, and your data is never sold.",
@@ -307,7 +307,7 @@ const en: CompanionStrings = {
   ],
   privacyAudioTitle: "Listen in 30 seconds",
   privacyAudio:
-    "Your progress and settings stay on this phone. I listen only when you tap the mic. Your voice goes to a service called Sarvam to turn it into text. Your words, and any screenshot you check, can go to an AI service called Anthropic to understand them. Samjho does not keep them. So never say or show a code. There are no ads and no tracking. You can delete everything with one button in Settings.",
+    "Your progress and settings stay on this phone. I listen only when you tap the mic. Your voice goes to a service called Sarvam or Groq to turn it into text. Your words, and any screenshot you check, can go to an AI service called Groq or Anthropic to understand them. Samjho does not keep them. So never say or show a code. There are no ads and no tracking. You can delete everything with one button in Settings.",
   deleteHow: "To delete everything: Settings → Delete everything.",
   aboutTitle: "About Samjho",
   aboutReviewed: "Reviewed by native speakers. The Gujarati text was checked by native Gujarati speakers, and the safety content by banking experts.",

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { SarvamSttProvider, SarvamTtsProvider, createSttProvider, errorFromStatus, withRetry, TTS_CHUNK_CHARS } from "./sarvam";
+import { SarvamSttProvider, SarvamTtsProvider, errorFromStatus, withRetry, TTS_CHUNK_CHARS } from "./sarvam";
 import type { SarvamSettings } from "@/server/config";
 import { SpeechError } from "@/lib/speechErrors";
 
@@ -60,9 +60,6 @@ describe("SarvamSttProvider", () => {
     await expect(new SarvamSttProvider(settings, f, noSleep).transcribe(audio, "gu-IN")).rejects.toMatchObject({ code: "no_speech" });
   });
 
-  it("is chosen by STT_PROVIDER", () => {
-    expect(createSttProvider("sarvam", settings).name).toBe("sarvam");
-  });
 });
 
 describe("SarvamTtsProvider", () => {
