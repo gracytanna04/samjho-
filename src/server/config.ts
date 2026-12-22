@@ -19,7 +19,7 @@ const EnvSchema = z.object({
   SARVAM_TTS_MODEL: z.enum(["bulbul:v4-flash", "bulbul:v3"]).default("bulbul:v4-flash"),
   SARVAM_TTS_FALLBACK_MODEL: z.enum(["bulbul:v3", "bulbul:v4-flash"]).default("bulbul:v3"),
   /** Who turns the recording into text. "groq" (Whisper) needs GROQ_API_KEY; Sarvam stays as the backup. */
-  STT_PROVIDER: z.enum(["sarvam", "groq"]).default("sarvam"),
+  STT_PROVIDER: z.enum(["sarvam", "groq"]).default("groq"),
   GROQ_API_KEY: z.string().trim().optional(),
   GROQ_STT_MODEL: z.enum(["whisper-large-v3", "whisper-large-v3-turbo"]).default("whisper-large-v3"),
   /** Overridable only so tests can point at a local stand-in. */
