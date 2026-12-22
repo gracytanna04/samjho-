@@ -121,10 +121,10 @@ const ID_DOC: Rule = [
 ];
 const PRIZE = w(
   "lottery", "લોટરી", "prize", "prizes", "ઇનામ", "inam", "cashback", "કેશબેક", "કૅશબૅક", "refund", "refunds", "you won", "i won", "you have won",
-  "જીત્યા", "gift", "gifts", "gift card", "reward", "rewards",
+  "lucky draw", "number won", "won rs", "won ₹", "જીત્યા", "gift", "gifts", "gift card", "reward", "rewards",
 );
 const SEND_MONEY: Rule = [
-  ["deposit", "task"], ["deposit", "bigger"],
+  ["deposit", "task"], ["deposit", "bigger"], ["tax", "release"], ["transfer", "rs"], ["transfer", "₹"], ["transfer", "rupees"],
   ["pay", "rupees"], ["pay", "money"], ["pay", "₹"], ["pay", "rs"], ["pay", "lakh"],
   ...w(
   "send money", "transfer money", "transfer the money", "pay a fee", "pay fee", "pay the fee", "processing fee", "registration fee", "pay money",
@@ -139,7 +139,7 @@ const LOAN_FEE = w("fee", "fees", "ફી", "advance", "એડવાન્સ", 
 const LOAN_DATA = w("contacts", "contact list", "કોન્ટેક્ટ", "gallery", "ગેલેરી", "photos", "ફોટા", "permission", "પરમિશન", "પરવાનગી", "harass", "harassing", "threat", "threaten", "threatening", "morph*", "બદનામ", "ધમકી", "dhamki");
 const SIM_SWAP: Rule = [
   ...w(
-    "sim swap", "esim", "e-sim", "sim upgrade", "5g upgrade", "4g to 5g", "new sim", "sim replace", "sim block", "sim band", "sim card band",
+    "sim swap", "esim", "e-sim", "sim upgrade", "sim will be upgraded", "upgraded to 5g", "upgrade to 5g", "5g upgrade", "4g to 5g", "new sim", "sim replace", "sim block", "sim band", "sim card band",
     "sim stopped", "sim not working", "no network", "network gone", "lost network", "no signal", "network chalu nathi", "network nathi",
     "નવું સિમ", "સિમ અપગ્રેડ", "સિમ બંધ", "સિમ બ્લોક", "નેટવર્ક જતું", "નેટવર્ક નથી", "નેટવર્ક ગયું", "નેટવર્ક બંધ",
   ),
@@ -148,6 +148,7 @@ const SEARCHED = w("google", "googled", "ગૂગલ", "searched", "search kar"
 const HELPLINE = w("number", "નંબર", "customer care", "કસ્ટમર કેર", "helpline", "હેલ્પલાઇન", "toll free");
 const DIGITAL_ARREST: Rule = [
   ...w("digital arrest", "ડિજિટલ અરેસ્ટ", "ડિજિટલ ધરપકડ", "cbi", "સીબીઆઈ", "narcotics", "ncb", "money laundering", "enforcement directorate", "ed officer", "drugs", "ડ્રગ્સ"),
+  ["court", "notice"], ["gunho"], ["ગુનો"], ["ગુના"], ["video call", "chalu rakh*"],
   ["parcel", "police"], ["parcel", "customs"], ["courier", "police"], ["courier", "customs"], ["પાર્સલ", "પોલીસ"], ["પાર્સલ", "કસ્ટમ"],
   ["video", "police"], ["video", "arrest"], ["વીડિયો", "પોલીસ"], ["વિડિયો", "પોલીસ"], ["video call", "warrant"],
   ["stay on", "call"], ["don't disconnect"], ["do not disconnect"], ["ફોન ન કાપ"], ["કૉલ ન કાપ"], ["કોલ ન કાપ"],
@@ -161,7 +162,7 @@ const SECRECY = w(
   "don't tell anyone", "do not tell anyone", "don't tell your family", "don't tell his parents", "don't tell her parents", "keep it secret",
   "keep this secret", "keep it confidential", "don't inform", "tell no one", "between us", "don't tell the bank", "do not tell the bank",
   "કોઈને કહેતા નહીં", "કોઈને ન કહેતા", "કોઈને કહેશો નહીં", "કોઈને ન કહો", "ઘરનાને ન કહ", "ખાનગી રાખ", "ગુપ્ત રાખ",
-  "kisi ko mat batana", "kisi ko mat bolna", "koine kehta nahi", "koi ne na kaheta", "secret rakho", "kisi ko nahi batana",
+  "koi ne kaheta nahi", "koine kaheta nahi", "kisi ko mat batana", "kisi ko mat bolna", "koine kehta nahi", "koi ne na kaheta", "secret rakho", "kisi ko nahi batana",
 );
 const MONEY_OFFER: Rule = [
   ...w(
@@ -170,10 +171,13 @@ const MONEY_OFFER: Rule = [
     "will give you money", "earn money", "work from home", "part time job", "part-time job", "like videos", "task", "tasks", "double your money",
     "guaranteed return", "guaranteed returns", "ઘરે બેઠા કમાણી", "પૈસા ડબલ", "paisa double", "ghar baithe",
   ),
+  // Easy-money offers, however the job or scheme is called
+  ["earn", "day"], ["earn", "daily"], ["earn", "home"], ["earn", "weekly"], ["salary", "fee"], ["job", "fee"], ["job", "registration"], ["reply yes"],
+  ["profit", "group"], ["profit", "invest*"], ["kamaye", "roz"], ["kamao", "roz"], ["કમાઓ"], ["કમાણી", "રોજ"],
   // "by mistake" only about MONEY someone sent you ("I shared my OTP by mistake" is not this).
   ["by mistake", "money"], ["by mistake", "credited"], ["by mistake", "transferred"], ["by mistake", "rupees"],
   ["ભૂલથી", "પૈસા"], ["ભૂલથી", "મોકલ્યા"], ["galti se", "paise"], ["galti se", "paisa"], ["bhool thi", "paisa"], ["bhulthi", "paisa"],
-  ["investment", "double"], ["investment", "guaranteed"], ["investment", "profit"], ["investment", "telegram"], ["investment", "whatsapp"], ["રોકાણ", "ડબલ"],
+  ["doubl*", "savings"], ["doubl*", "days"], ["investment", "double"], ["investment", "guaranteed"], ["investment", "profit"], ["investment", "telegram"], ["investment", "whatsapp"], ["રોકાણ", "ડબલ"],
   // Investment "doubling" schemes (jury review): invest + double / get more back / a social-media tip.
   ["invest*", "doubl*"], ["money", "doubl*"], ["invest*", "get", "back"], ["invest*", "facebook"], ["invest*", "telegram"],
   ["invest*", "whatsapp"], ["invest*", "instagram"], ["રોકાણ", "વધારે"], ["પૈસા", "ડબલ"],
@@ -185,6 +189,15 @@ const VIDEO_AUTHORITY: Rule = [
   ["fir", "against you"], ["fir", "arrest"], ["fir", "warrant"], ["fir", "video"],
   ["court case", "will be filed"], ["case will be filed"], ["court case", "fine"],
 ];
+/** "This is my new number, please send money": someone claiming to be family from a phone nobody knows. */
+const CLAIMED_FAMILY: Rule = [
+  ["new number"], ["friend's number"], ["another number"], ["lost", "phone"], ["phone", "broken"], ["phone", "stolen"], ["phone", "fell"], ["phone", "water"],
+  ["navo number"], ["naya number"], ["નવો નંબર"], ["ફોન", "ખોવાઈ"], ["ફોન", "તૂટી"], ["ફોન", "બગડી"], ["મિત્રનો", "ફોન"],
+];
+const NEEDS_MONEY: Rule = [
+  ["send", "rs"], ["send", "₹"], ["send", "money"], ["send", "rupees"], ["need", "rs"], ["need", "₹"], ["need", "money"], ["need", "rupees"], ["transfer", "rs"],
+  ["paisa", "mokl*"], ["paise", "bhej*"], ["rupiya", "mokl*"], ["રૂપિયા", "મોકલ"], ["રૂપિયા", "જોઈએ"], ["પૈસા", "મોકલ"], ["પૈસા", "જોઈએ"], ["₹", "મોકલ"], ["₹", "જોઈએ"],
+];
 const AUTH_CODE = w("code", "codes", "કોડ", "कोड", "otp", "pin");
 const ASKED_ACTION = w(
   "asked", "asking", "ask", "asks", "wants", "want", "told", "send", "share", "give", "tell", "read", "say",
@@ -193,7 +206,7 @@ const ASKED_ACTION = w(
 /** An OTP described without the word: "the 6 digit number that came on SMS", "the code in the message". */
 const CODE_NOUN = w("number", "numbers", "digit", "digits", "code", "નંબર", "આંકડા", "કોડ");
 const CODE_ARRIVED = w("came", "come", "comes", "arrived", "received", "got", "sms", "message", "આવેલ", "આવ્યો", "આવ્યા", "મેસેજ", "aavyo", "aayo", "aaya");
-const CODE_ASK = w("asked", "asking", "ask", "asks", "wants", "want", "read", "tell", "say", "share", "give", "send", "told", "માંગ", "માગ", "કહો", "બોલો", "mange", "batao");
+const CODE_ASK = w("forward", "asked", "asking", "ask", "asks", "wants", "want", "read", "tell", "say", "share", "give", "send", "told", "માંગ", "માગ", "કહો", "બોલો", "mange", "batao");
 
 /** Paying a shop yourself ("I scanned the vegetable seller's QR and entered my PIN"). */
 const SHOP_PAY = w(
@@ -248,13 +261,14 @@ const HANDOVER_MONEY = w(
 );
 /** The person handed a secret over. */
 const HANDOVER_SECRET = w(
+  "filled", "submitted", "nakhi didho", "nakhi didhu", "daal diya", "dal diya", "નાખી દીધ", "ભરી દીધ",
   "shared", "gave", "given", "told", "read out", "i said", "typed", "entered", "disclosed",
   "આપી દીધ", "કહી દીધ", "બતાવી દીધ", "બોલી દીધ", "લખી દીધ", "શેર કરી દીધ", "શેર કર્ય", "આપ્યો", "આપ્યું", "કહ્યો",
   "aapi didho", "aapi didhu", "aapi didha", "api didho", "api didhu", "aapi dido", "kahi didho", "kahi didhu", "bataavi didho", "batavi didho",
   "share kari didho", "share kar diya", "bata diya", "bata di", "de diya", "de di", "bol diya",
 );
 /** Typing or entering a PIN is normal when you pay; it is an incident only with a sign of fraud. */
-const HANDOVER_SOFT = new Set(["typed", "entered", "i said"]);
+const HANDOVER_SOFT = new Set(["typed", "entered", "i said", "filled", "submitted", "nakhi didho", "nakhi didhu", "daal diya", "dal diya", "નાખી દીધ", "ભરી દીધ"]);
 /** Same spelling as the request form ("asked me to read out"): counts only with "I" just before. */
 const NEEDS_I = new Set(["read out"]);
 /** "sent me", "told me to", "gave me": someone else acted, the person did not hand anything over. */
@@ -363,6 +377,10 @@ export function analyseSituation(input: string, lang: SafetyLang): SafetyAssessm
   if (has(t, KYC) && has(t, LINK)) detected.add("kyc_link");
   if (has(t, SECRECY)) detected.add("secrecy");
   if (has(t, MONEY_OFFER)) detected.add("money_offer");
+  if (has(t, CLAIMED_FAMILY) && has(t, NEEDS_MONEY)) {
+    detected.add("send_money");
+    detected.add("impersonation");
+  }
   if (has(t, VIDEO_AUTHORITY)) detected.add("digital_arrest");
   // Any code or PIN that someone asks for counts, even with words Samjho has not seen.
   if (has(t, AUTH_CODE) && has(t, ASKED_ACTION) && !receivingOnlyPin(t)) {

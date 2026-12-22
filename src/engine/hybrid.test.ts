@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { atLeast, decideHybrid, verdictFor, type AiOpinion } from "./hybrid";
+import { detectNotice } from "./notice";
 import { analyseSituation, type SafetyLevel } from "./safety";
 import { SIGNAL_IDS } from "./hint";
 
@@ -26,7 +27,8 @@ describe("AI explains, rules decide", () => {
       { signals: [...SIGNAL_IDS].slice(0, 5), confidence: "high", needsClarification: false },
     ];
     for (const c of texts) {
-      const rules = analyseSituation(c.text, c.lang).level;
+      // The fixed rules' own answer: the notice shapes, or else the rules for a described situation.
+      const rules = detectNotice(c.text, []) ? "likely_safe" : analyseSituation(c.text, c.lang).level;
       for (const ai of [undefined, null, ...opinions]) {
         const h = decideHybrid({ text: c.text, lang: c.lang, ai });
         expect(RANK[h.assessment.level], c.text).toBeGreaterThanOrEqual(RANK[rules]);

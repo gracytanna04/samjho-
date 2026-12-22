@@ -99,7 +99,7 @@ export function atLeast(a: SafetyAssessment, level: SafetyLevel, lang: SafetyLan
 }
 
 /** Signals the AI may list just because of what a notice is about, not because the message asks for something. */
-const EXPECTED_IN_NOTICE: Record<NoticeKind, SignalId[]> = { otp: ["share_otp"], debit: ["money_lost"], credit: [], info: [] };
+const EXPECTED_IN_NOTICE: Record<NoticeKind, SignalId[]> = { otp: ["share_otp"], debit: ["money_lost"], credit: [], info: [], personal: [] };
 
 /** An ordinary notice: the words that made the description rules react ("OTP", "debited") are only information here. */
 function noticeAssessment(a: SafetyAssessment, lang: SafetyLang): SafetyAssessment {

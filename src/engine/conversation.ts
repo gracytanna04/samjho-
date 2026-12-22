@@ -23,6 +23,7 @@ import { isPlainBankingQuestion, readIntent, type Intent } from "./intent";
 import { SOURCES, type Source } from "@/content/sources";
 import { getScanStrings } from "@/i18n/scan";
 import type { Verdict as CheckVerdict } from "./hybrid";
+import { asksToBlockCard, asksWhereToReport } from "./sideQuestion";
 import { COMMAND_PHRASE, type UnderstandingHint } from "./hint";
 
 export type ConvMode = "idle" | "learning" | "revision" | "safety";
@@ -565,6 +566,11 @@ function directReply(
   if (intent !== "question") return null;
   // They believe something wrong: the lesson's correction is the best answer.
   if (evaluation?.misconceptions.length) return { turn: { role: "samjho", text: evaluation.misconceptions[0].correction, kind: "explanation" }, openQuestion: false };
+  if (asksWhereToReport(text)) {
+    const steps = SAFETY_STRINGS[ctx.lang].steps;
+    const said = `${steps.lost_1930} ${steps.lost_portal} ${steps.call_bank} ${steps.keep_evidence}`;
+    return { turn: { role: "samjho", text: said, kind: "explanation", sources: [SOURCES.helpline_1930, SOURCES.cybercrime] }, openQuestion: false };
+  }
   if (found) return { turn: { role: "samjho", text: found.text, kind: "explanation", sources: found.sources }, openQuestion: false };
   const about = detectConcept(text).conceptId;
   if (!about) return { turn: { role: "samjho", text: s.sideUnknown, kind: "explanation" }, openQuestion: true };
@@ -912,12 +918,12 @@ function respondIdle(ctx: ConvContext, text: string, redacted: boolean, deps: Co
     if (command === "no") return finish(idleCtx(ctx), [{ role: "samjho", text: s.noAnswer, kind: "help" }]);
   }
 
-  if (command === "stop") return finish(idleCtx(ctx), [{ role: "samjho", text: s.stopping, kind: "help" }], [{ type: "showRuko" }]);
+  if (command === "stop" && !asksToBlockCard(text)) return finish(idleCtx(ctx), [{ role: "samjho", text: s.stopping, kind: "help" }], [{ type: "showRuko" }]);
   // Money already lost or a secret already shared: recovery steps first, before any other rule.
   const a = analyseSituation(text, ctx.lang);
   if (a.postIncident) return safetyGuidance({ ...idleCtx(ctx), mode: "safety" }, a, redacted || a.redacted);
   const intent = readIntent(text, ctx.lang);
-  if (intent === "block_card") {
+  if (intent === "block_card" || (intent === "question" && asksWhereToReport(text))) {
     return finish(idleCtx(ctx), [directReply(ctx, text, redacted, intent)!.turn, { role: "samjho", text: s.anythingElse, kind: "help" }]);
   }
   const plain = isPlainBankingQuestion(text, ctx.lang);

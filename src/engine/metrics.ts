@@ -6,7 +6,8 @@
 
 import type { Verdict } from "./hybrid";
 
-export type LabelledVerdict = { label: "scam" | "safe"; verdict: Verdict; category?: string };
+export type LabelledVerdict = { label: "scam" | "safe" | "ambiguous"; verdict: Verdict; category?: string };
+export type VerdictCounts = Record<Verdict, number>;
 
 export type DetectionMetrics = {
   n: number;
@@ -29,17 +30,26 @@ export type DetectionMetrics = {
   falsePositiveRate: number | null;
   /** Scams shown as SAFE-LOOKING ÷ all scams. "Unsure" scams are reported on their own. */
   missRate: number | null;
+  /** Scams not recognised (unsure or missed) ÷ all scams: 1 - recall. */
+  falseNegativeRate: number | null;
+  /** Messages a careful person could not judge, and how many of them were called SAFE-LOOKING. */
+  ambiguous: number;
+  ambiguousSafe: number;
   /** label × verdict counts */
-  matrix: Record<"scam" | "safe", Record<Verdict, number>>;
+  matrix: Record<LabelledVerdict["label"], VerdictCounts>;
   /** Scams shown as STOP (strongest warning). */
   scamsStop: number;
 };
 
 const ratio = (a: number, b: number) => (b ? a / b : null);
 
-export function detectionMetrics(rows: LabelledVerdict[]): DetectionMetrics {
-  const matrix = { scam: { stop: 0, caution: 0, cant_tell: 0, safe_looking: 0 }, safe: { stop: 0, caution: 0, cant_tell: 0, safe_looking: 0 } };
-  for (const r of rows) matrix[r.label][r.verdict]++;
+const none = (): VerdictCounts => ({ stop: 0, caution: 0, cant_tell: 0, safe_looking: 0 });
+
+/** Takes labelled rows, or counts that were made earlier. */
+export function detectionMetrics(rows: LabelledVerdict[] | Partial<Record<LabelledVerdict["label"], VerdictCounts>>): DetectionMetrics {
+  const matrix = { scam: none(), safe: none(), ambiguous: none() };
+  if (Array.isArray(rows)) for (const r of rows) matrix[r.label][r.verdict]++;
+  else Object.assign(matrix, rows);
   const tp = matrix.scam.stop + matrix.scam.caution;
   const scamsUnsure = matrix.scam.cant_tell;
   const missed = matrix.scam.safe_looking;
@@ -48,10 +58,11 @@ export function detectionMetrics(rows: LabelledVerdict[]): DetectionMetrics {
   const safeUnsure = matrix.safe.cant_tell;
   const tn = matrix.safe.safe_looking;
   const safe = fp + safeUnsure + tn;
+  const ambiguous = Object.values(matrix.ambiguous).reduce((a, b) => a + b, 0);
   const precision = ratio(tp, tp + fp);
   const recall = ratio(tp, scams);
   return {
-    n: rows.length,
+    n: scams + safe + ambiguous,
     scams,
     safe,
     tp, scamsUnsure, missed, fp, safeUnsure, tn,
@@ -60,6 +71,9 @@ export function detectionMetrics(rows: LabelledVerdict[]): DetectionMetrics {
     f1: precision !== null && recall !== null && precision + recall > 0 ? (2 * precision * recall) / (precision + recall) : null,
     falsePositiveRate: ratio(fp, safe),
     missRate: ratio(missed, scams),
+    falseNegativeRate: ratio(scamsUnsure + missed, scams),
+    ambiguous,
+    ambiguousSafe: matrix.ambiguous.safe_looking,
     matrix,
     scamsStop: matrix.scam.stop,
   };

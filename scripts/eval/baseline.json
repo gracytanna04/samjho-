@@ -1,0 +1,185 @@
+{
+ "note": "Frozen verdict counts of earlier versions on the same files, measured on 22 Dec 2026 by checking out each commit and running decideHybrid on every case. In 2.0 the CAUTION count also contains what is now NOT SURE, because that version had no separate verdict.",
+ "samjho_2_0": {
+  "commit": "608c576",
+  "sets": {
+   "message-cases": {
+    "scam": {
+     "stop": 19,
+     "caution": 6,
+     "cant_tell": 0,
+     "safe_looking": 0
+    },
+    "safe": {
+     "stop": 2,
+     "caution": 11,
+     "cant_tell": 0,
+     "safe_looking": 2
+    }
+   },
+   "fresh-messages": {
+    "scam": {
+     "stop": 21,
+     "caution": 9,
+     "cant_tell": 0,
+     "safe_looking": 0
+    },
+    "safe": {
+     "stop": 8,
+     "caution": 22,
+     "cant_tell": 0,
+     "safe_looking": 0
+    }
+   },
+   "adversarial-cases": {
+    "scam": {
+     "stop": 16,
+     "caution": 7,
+     "cant_tell": 0,
+     "safe_looking": 0
+    }
+   },
+   "safety-cases": {
+    "scam": {
+     "stop": 39,
+     "caution": 21,
+     "cant_tell": 0,
+     "safe_looking": 0
+    },
+    "safe": {
+     "stop": 0,
+     "caution": 1,
+     "cant_tell": 0,
+     "safe_looking": 19
+    }
+   },
+   "benign-regression": {
+    "safe": {
+     "stop": 0,
+     "caution": 85,
+     "cant_tell": 0,
+     "safe_looking": 104
+    }
+   },
+   "test/messages": {
+    "scam": {
+     "stop": 26,
+     "caution": 16,
+     "cant_tell": 0,
+     "safe_looking": 0
+    },
+    "safe": {
+     "stop": 5,
+     "caution": 30,
+     "cant_tell": 0,
+     "safe_looking": 5
+    },
+    "ambiguous": {
+     "stop": 0,
+     "caution": 12,
+     "cant_tell": 0,
+     "safe_looking": 0
+    }
+   }
+  }
+ },
+ "sprint_1": {
+  "commit": "97f74e2",
+  "sets": {
+   "message-cases": {
+    "scam": {
+     "stop": 19,
+     "caution": 6,
+     "cant_tell": 0,
+     "safe_looking": 0
+    },
+    "safe": {
+     "stop": 0,
+     "caution": 0,
+     "cant_tell": 2,
+     "safe_looking": 13
+    }
+   },
+   "fresh-messages": {
+    "scam": {
+     "stop": 21,
+     "caution": 6,
+     "cant_tell": 3,
+     "safe_looking": 0
+    },
+    "safe": {
+     "stop": 1,
+     "caution": 2,
+     "cant_tell": 4,
+     "safe_looking": 23
+    }
+   },
+   "adversarial-cases": {
+    "scam": {
+     "stop": 16,
+     "caution": 5,
+     "cant_tell": 2,
+     "safe_looking": 0
+    }
+   },
+   "safety-cases": {
+    "scam": {
+     "stop": 39,
+     "caution": 21,
+     "cant_tell": 0,
+     "safe_looking": 0
+    },
+    "safe": {
+     "stop": 0,
+     "caution": 0,
+     "cant_tell": 1,
+     "safe_looking": 19
+    }
+   },
+   "benign-regression": {
+    "safe": {
+     "stop": 0,
+     "caution": 0,
+     "cant_tell": 85,
+     "safe_looking": 104
+    }
+   },
+   "test/messages": {
+    "scam": {
+     "stop": 26,
+     "caution": 12,
+     "cant_tell": 4,
+     "safe_looking": 0
+    },
+    "safe": {
+     "stop": 2,
+     "caution": 0,
+     "cant_tell": 25,
+     "safe_looking": 13
+    },
+    "ambiguous": {
+     "stop": 0,
+     "caution": 0,
+     "cant_tell": 12,
+     "safe_looking": 0
+    }
+   }
+  }
+ },
+ "utterances_in_a_lesson": {
+  "samjho_2_0": {
+   "block_card": 0,
+   "emergency": 0,
+   "being_asked": 0,
+   "question": 0,
+   "answer": 10
+  },
+  "sprint_1": {
+   "block_card": 2,
+   "emergency": 6,
+   "being_asked": 0,
+   "question": 9,
+   "answer": 10
+  }
+ }
+}

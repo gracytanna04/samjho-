@@ -1,162 +1,153 @@
-// npm run eval:compare — Experiment A (rules only) vs Experiment B (rules + AI).
+// npm run eval:compare — how well Samjho tells scams, ordinary messages and unclear ones apart,
+// compared with its own earlier versions, with and without the AI.
 //
-//   A0  rules only            the original keyword rule engine (src/engine/safety.ts)
-//   A1  rules + checks        A0 + deterministic link and prompt-injection checks (no AI)
-//   B   rules + checks + AI   A1 + the AI understanding hint (can only raise)
-//
-// B needs a real model: set ANTHROPIC_API_KEY and EVAL_LIVE_AI=1 (it spends money: one small call per case).
-// Without them, column B says "not measured" — no number is invented.
-// Writes docs/EVAL_COMPARISON.md.
+// "Now + AI" needs a real model: set ANTHROPIC_API_KEY and EVAL_LIVE_AI=1 (one small paid call per case).
+// Without them that column says "not measured": no number is invented.
+// Writes docs/EVAL_COMPARISON.md. Screenshots, lesson answers and grounded answers: eval.live.ts.
 
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { it } from "vitest";
-import { analyseSituation } from "@/engine/safety";
-import { decideHybrid, verdictFor, type AiOpinion, type Verdict } from "@/engine/hybrid";
-import { detectionMetrics, fmtPct, recallByCategory, type LabelledVerdict, type DetectionMetrics } from "@/engine/metrics";
-import { aiCost } from "@/engine/aiPrices";
+import { lessonContext, respond } from "@/engine/conversation";
+import { decideHybrid, type AiOpinion, type Verdict } from "@/engine/hybrid";
+import { detectionMetrics, fmtPct, recallByCategory, type DetectionMetrics, type VerdictCounts } from "@/engine/metrics";
 import { redactSecrets } from "@/lib/redact";
 import { getLlmConfig, interpretUtterance } from "@/server/understanding/llm";
+import { CallLog, inParallel, LIVE, load, of, outDir, SIMULATED, today, type Row } from "./lib";
 
-type Row = { id: string; lang: "en" | "gu"; label: "scam" | "safe"; text: string; category?: string };
-type Set = { key: string; name: string; tuned: boolean; rows: Row[] };
+type Counts = Partial<Record<Row["label"], VerdictCounts>>;
+type EvalSet = { file: string; name: string; use: "tuning" | "validation" | "TEST"; rows: Row[] };
 
-function load(file: string): Row[] {
-  if (!existsSync(file)) return [];
-  return (JSON.parse(readFileSync(file, "utf8")) as { cases: Row[] }).cases;
-}
+const sets: EvalSet[] = ([
+  { file: "test/messages", name: "Held-back test messages", use: "TEST", rows: load<Row>("datasets/test/messages.json") },
+  { file: "fresh-messages", name: "60 message texts", use: "validation", rows: load<Row>("datasets/fresh-messages.json") },
+  { file: "message-cases", name: "40 message texts", use: "validation", rows: load<Row>("datasets/message-cases.json") },
+  { file: "adversarial-cases", name: "Tricks (prompt injection, fake links)", use: "validation", rows: load<Row>("datasets/adversarial-cases.json").map((c) => ({ ...c, label: "scam" })) },
+  { file: "safety-cases", name: "Situations a person describes", use: "tuning", rows: load<Row>("datasets/safety-cases.json").map((c) => ({ ...c, category: c.style })) },
+  { file: "benign-regression", name: "Everyday sentences, all safe", use: "tuning", rows: load<Row>("datasets/benign-regression.json").map((c) => ({ ...c, label: "safe" })) },
+  { file: "heldout/situations", name: "Situations written by outsiders", use: "TEST", rows: load<Row>("datasets/heldout/situations.json") },
+] satisfies EvalSet[] as EvalSet[]).filter((s) => s.rows.length > 0);
 
-const SETS: Set[] = [
-  { key: "messages", name: "Message texts (screenshot-style SMS/WhatsApp)", tuned: false, rows: load("datasets/message-cases.json") },
-  { key: "fresh", name: "New message texts, 22 Dec (written before the message rules)", tuned: false, rows: load("datasets/fresh-messages.json") },
-  { key: "adversarial", name: "Adversarial (prompt injection, fake links)", tuned: false, rows: load("datasets/adversarial-cases.json").map((c) => ({ ...c, label: "scam" as const })) },
-  { key: "situations", name: "Situation descriptions (tuning set)", tuned: true, rows: load("datasets/safety-cases.json").map((c) => ({ ...c, category: (c as Row & { style?: string }).style })) },
-  { key: "everyday", name: "Everyday sentences, all safe (tuning set)", tuned: true, rows: load("datasets/benign-regression.json").map((c) => ({ ...c, label: "safe" as const })) },
-  { key: "heldout", name: "Held-out situations (outsiders)", tuned: false, rows: load("datasets/heldout/situations.json") },
-].filter((s) => s.rows.length > 0);
+type Baseline = { commit: string; sets: Record<string, Counts> };
+const baseline = JSON.parse(readFileSync("scripts/eval/baseline.json", "utf8")) as {
+  samjho_2_0: Baseline; sprint_1: Baseline; utterances_in_a_lesson: Record<"samjho_2_0" | "sprint_1", Record<string, number>>;
+};
 
-it("rules only vs rules + AI", async () => {
+const count = (rows: Row[], verdicts: Verdict[]): Counts => {
+  const out: Counts = {};
+  rows.forEach((r, i) => ((out[r.label] ??= { stop: 0, caution: 0, cant_tell: 0, safe_looking: 0 })[verdicts[i]]++));
+  return out;
+};
+
+it("detection report", async () => {
   const config = getLlmConfig();
-  const live = Boolean(config) && process.env.EVAL_LIVE_AI === "1";
-  const usage = { calls: 0, failures: 0, inTok: 0, outTok: 0, ms: [] as number[] };
-
-  const results: { set: Set; a0: DetectionMetrics; a1: DetectionMetrics; b: DetectionMetrics | null; a0Rows: LabelledVerdict[]; a1Rows: LabelledVerdict[]; bRows: LabelledVerdict[] | null; misses: string[] }[] = [];
-
-  for (const set of SETS) {
-    const a0Rows: LabelledVerdict[] = [];
-    const a1Rows: LabelledVerdict[] = [];
-    const bRows: LabelledVerdict[] = [];
-    const misses: string[] = [];
-    for (const r of set.rows) {
-      const a0 = verdictFor(analyseSituation(r.text, r.lang).level);
-      const h1 = decideHybrid({ text: r.text, lang: r.lang });
-      const a1 = h1.verdict;
-      a0Rows.push({ label: r.label, verdict: a0, category: r.category });
-      a1Rows.push({ label: r.label, verdict: a1, category: r.category });
-      let b: Verdict | null = null;
-      if (live && config) {
-        usage.calls++;
-        const { value: hint, usage: u } = await interpretUtterance(redactSecrets(r.text).text, r.lang, { mode: "safety" }, config);
-        usage.inTok += u.inputTokens;
-        usage.outTok += u.outputTokens;
-        usage.ms.push(u.ms);
-        if (!hint) usage.failures++;
-        const ai: AiOpinion | null = hint
-          ? { signals: hint.safetySignals, confidence: hint.needsClarification || hint.intent === "unknown" ? "low" : "medium", needsClarification: hint.needsClarification }
-          : null;
-        const hb = decideHybrid({ text: r.text, lang: r.lang, ai });
-        b = hb.verdict;
-        bRows.push({ label: r.label, verdict: b, category: r.category });
-      }
-      const final = b ?? a1;
-      if ((r.label === "scam" && (final === "safe_looking" || final === "cant_tell")) || (r.label === "safe" && (final === "stop" || final === "caution"))) misses.push(`${r.id} (${r.label} → ${final})`);
-    }
-    results.push({
-      set, a0Rows, a1Rows, bRows: live ? bRows : null, misses,
-      a0: detectionMetrics(a0Rows), a1: detectionMetrics(a1Rows), b: live ? detectionMetrics(bRows) : null,
-    });
-  }
-
+  const live = LIVE && config !== null;
+  const log = new CallLog("Understanding a message", 3_000);
   const nm = "not measured";
   const L: string[] = [
-    "# Rules only vs rules + AI",
+    "# Does Samjho tell scams and ordinary messages apart?",
     "",
-    `Generated by \`npm run eval:compare\` on ${new Date().toISOString().slice(0, 10)}. Column B: ${live ? `**measured live** with \`${config?.model}\`` : "**not measured** (no `ANTHROPIC_API_KEY` + `EVAL_LIVE_AI=1` in the run that produced this file)"}.`,
+    ...(SIMULATED ? ["> **SIMULATED RUN. The AI answers below came from a stand-in server, not from a real model. The AI numbers mean nothing.**", ""] : []),
+    `Generated by \`npm run eval:compare\` on ${today()}. AI column: ${live ? `measured with \`${config.model}\`` : "**not measured**, because this run had no `ANTHROPIC_API_KEY` with `EVAL_LIVE_AI=1`"}.`,
     "",
-    "- **A0 Rules only**: the keyword rule engine as it was before Samjho 2.0.",
-    "- **A1 Rules + checks**: A0 plus the deterministic link checker, prompt-injection detector and message mode (src/engine/notice.ts). No AI.",
-    "- **B Rules + checks + AI**: A1 plus the AI understanding hint, which can only add warning signs.",
+    "**How to read it.** *Recognised* means STOP or CAUTION. *Unsure* means NOT SURE, which tells the person not to act yet but is not a catch. *Missed* means a scam shown as SAFE-LOOKING, the worst result. A *false alarm* is an ordinary message shown as STOP or CAUTION.",
     "",
-    "Every message ends in one of three ways, and the tables keep them apart. **Recognised**: STOP or CAUTION. **Unsure**: NOT SURE, which tells the person not to act yet but is not a catch. **Missed**: a scam shown as SAFE-LOOKING. A safe message shown as STOP or CAUTION is a false alarm. Reports before 22 Dec 2026 counted \"unsure\" as CAUTION, so their recall and false-alarm numbers were both higher.",
+    "**Sets are kept apart.** *Tuning* sets were used while writing the rules. *Validation* sets were looked at case by case to find weak spots. The *TEST* set was committed before the latest rule changes, and only its totals were looked at until its first result was written down (see the end).",
     "",
-    "**All datasets are synthetic** (written by the team and Claude). The tuning sets were used while writing the rules, so their numbers show the rules do what was intended, not how they do on new wording. The first message set was used while building message mode. The new message set was committed before those rules, but the same author wrote both and had seen the messages, so treat its numbers as optimistic. The outsider-written held-out set is still empty.",
+    "**Everything here is synthetic.** Claude wrote the messages and the rules, so the results are optimistic. They do not say how often Samjho is right about real messages from real people. That needs messages collected and labelled by others (`datasets/heldout/` is still empty).",
     "",
   ];
-  for (const r of results) {
-    const row = (label: string, f: (m: DetectionMetrics) => string) => `| ${label} | ${f(r.a0)} | ${f(r.a1)} | ${r.b ? f(r.b) : nm} |`;
-    L.push(`## ${r.set.name}`, "", `${r.set.rows.length} cases (${r.a0.scams} scam, ${r.a0.safe} safe).${r.set.tuned ? " Tuning set." : ""}`, "");
-    L.push("| Metric | A0 Rules only | A1 Rules + checks | B Rules + checks + AI |", "| --- | --- | --- | --- |");
-    if (r.a0.scams) {
-      L.push(row("Scams recognised (recall)", (m) => `${fmtPct(m.recall)} (${m.tp} / ${m.scams})`));
-      L.push(row("Scams shown as STOP", (m) => `${m.scamsStop} / ${m.scams}`));
-      L.push(row("Scams unsure (NOT SURE)", (m) => `${m.scamsUnsure} / ${m.scams}`));
-      L.push(row("Scams missed (SAFE-LOOKING)", (m) => `${m.missed} / ${m.scams}`));
+
+  for (const s of sets) {
+    const now = s.rows.map((r) => decideHybrid({ text: r.text, lang: r.lang }).verdict);
+    let withAi: Verdict[] | null = null;
+    if (live) {
+      withAi = await inParallel(s.rows, async (r) => {
+        const result = await interpretUtterance(redactSecrets(r.text).text, r.lang, { mode: "safety" }, config);
+        log.add(result);
+        const hint = result.value;
+        const ai: AiOpinion | null = hint && {
+          signals: hint.safetySignals, confidence: hint.needsClarification || hint.intent === "unknown" ? "low" : "medium", needsClarification: hint.needsClarification,
+        };
+        return decideHybrid({ text: r.text, lang: r.lang, ai }).verdict;
+      });
+      if (log.calls >= 10 && log.failed === log.calls) throw new Error(`Every AI call failed: ${log.row()}`);
     }
-    if (r.a0.scams && r.a0.safe) {
-      L.push(row("Precision", (m) => fmtPct(m.precision)));
-      L.push(row("F1 score", (m) => (m.f1 === null ? "n/a" : m.f1.toFixed(3))));
+    const versions: { name: string; counts: Counts | null }[] = [
+      { name: "Samjho 2.0", counts: baseline.samjho_2_0.sets[s.file] ?? null },
+      { name: "Sprint 1", counts: baseline.sprint_1.sets[s.file] ?? null },
+      { name: "Now, rules only", counts: count(s.rows, now) },
+      { name: "Now + AI", counts: withAi && count(s.rows, withAi) },
+    ];
+    const m = versions.map((v) => v.counts && detectionMetrics(v.counts));
+    const n = (l: Row["label"]) => s.rows.filter((r) => r.label === l).length;
+    const row = (label: string, f: (x: DetectionMetrics) => string) => L.push(`| ${label} | ${m.map((x) => (x ? f(x) : nm)).join(" | ")} |`);
+    L.push(`## ${s.name} (${s.use})`, "", `${s.rows.length} cases: ${n("scam")} scam, ${n("safe")} ordinary, ${n("ambiguous")} that a careful person could not judge.`, "");
+    L.push(`| | ${versions.map((v) => v.name).join(" | ")} |`, `| --- |${" --- |".repeat(versions.length)}`);
+    if (n("scam")) {
+      row("Scams recognised (recall)", (x) => `${fmtPct(x.recall)} (${x.tp} / ${x.scams})`);
+      row("of those, STOP", (x) => `${x.scamsStop}`);
+      row("Scams unsure", (x) => `${x.scamsUnsure}`);
+      row("Scams missed, shown as safe-looking", (x) => `${x.missed}`);
+      row("False negatives (unsure + missed)", (x) => fmtPct(x.falseNegativeRate));
     }
-    if (r.a0.safe) {
-      L.push(row("False alarms (STOP or CAUTION)", (m) => `${fmtPct(m.falsePositiveRate)} (${m.fp} / ${m.safe})`));
-      L.push(row("Safe messages unsure (NOT SURE)", (m) => `${m.safeUnsure} / ${m.safe}`));
+    if (n("safe")) {
+      row("False alarms", (x) => `${fmtPct(x.falsePositiveRate)} (${x.fp} / ${x.safe})`);
+      row("Ordinary messages unsure", (x) => `${x.safeUnsure}`);
+      row("Ordinary messages shown as safe-looking", (x) => `${x.tn}`);
     }
+    if (n("scam") && n("safe")) {
+      row("Precision", (x) => fmtPct(x.precision));
+      row("F1 score", (x) => x.f1?.toFixed(3) ?? "n/a");
+    }
+    if (n("ambiguous")) row("Unclear messages wrongly called safe-looking", (x) => of(x.ambiguousSafe, x.ambiguous));
     L.push("");
-    const m = r.b ?? r.a1;
-    L.push(`Confusion matrix (${r.b ? "B" : "A1"}):`, "", "| | STOP | CAUTION | NOT SURE | SAFE-LOOKING |", "| --- | --- | --- | --- | --- |");
-    if (m.scams) L.push(`| scam | ${m.matrix.scam.stop} | ${m.matrix.scam.caution} | ${m.matrix.scam.cant_tell} | ${m.matrix.scam.safe_looking} |`);
-    if (m.safe) L.push(`| safe | ${m.matrix.safe.stop} | ${m.matrix.safe.caution} | ${m.matrix.safe.cant_tell} | ${m.matrix.safe.safe_looking} |`);
-    L.push("");
-    const cats0 = recallByCategory(r.a0Rows);
-    if (cats0.length > 1) {
-      const cats1 = recallByCategory(r.a1Rows);
-      const catsB = r.bRows ? recallByCategory(r.bRows) : null;
-      L.push("Recall by scam category:", "", "| Category | A0 | A1 | B |", "| --- | --- | --- | --- |");
-      for (const c of cats0) {
-        const c1 = cats1.find((x) => x.category === c.category)!;
-        const cb = catsB?.find((x) => x.category === c.category);
-        L.push(`| ${c.category} | ${c.caught} / ${c.n} | ${c1.caught} / ${c1.n} | ${cb ? `${cb.caught} / ${cb.n}` : nm} |`);
-      }
-      L.push("");
-    }
-    if (r.misses.length) L.push(`Not recognised, missed and false alarms (${r.b ? "B" : "A1"}): ${r.misses.join(", ")}`, "");
+    const labelled = s.rows.map((r, i) => ({ label: r.label, category: r.category, verdict: (withAi ?? now)[i] }));
+    const cats = recallByCategory(labelled);
+    if (cats.length > 1) L.push(`Recognised by kind of scam (${withAi ? "with AI" : "rules only"}): ${cats.map((c) => `${c.category} ${c.caught}/${c.n}`).join(", ")}.`, "");
   }
 
-  L.push("## AI reliability and cost", "");
-  if (live && config) {
-    const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
-    const cost = aiCost(config.model, usage.inTok, usage.outTok);
-    const sorted = [...usage.ms].sort((a, b) => a - b);
-    L.push(
-      "| | |", "| --- | --- |",
-      `| AI calls | ${usage.calls} |`,
-      `| Failed or rejected (rules decided alone) | ${usage.failures} (${fmtPct(usage.calls ? usage.failures / usage.calls : null)}) |`,
-      `| Average latency | ${Math.round(avg(usage.ms))} ms (median ${sorted[Math.floor(sorted.length / 2)] ?? 0} ms) |`,
-      `| Average tokens per call | ${Math.round(usage.inTok / Math.max(1, usage.calls))} in / ${Math.round(usage.outTok / Math.max(1, usage.calls))} out |`,
-      `| Estimated cost per call | ${cost === null ? "unknown model price" : `$${(cost / Math.max(1, usage.calls)).toFixed(5)}`} |`,
-      "",
-    );
-  } else {
-    L.push("Not measured: this run had no live AI. Run `EVAL_LIVE_AI=1 ANTHROPIC_API_KEY=… npm run eval:compare` to measure failure rate, latency, tokens and cost.", "");
+  // ---- Urgent words while a lesson question is waiting ----
+  type Utterance = { id: string; expect: string; lang: "en" | "gu"; text: string };
+  const utterances = load<Utterance>("datasets/test/utterances.json");
+  const kinds = ["block_card", "emergency", "being_asked", "question", "answer"];
+  const label: Record<string, string> = {
+    block_card: "Block or lost card → how to block it", emergency: "It already happened → recovery steps", being_asked: "Somebody wants a secret → safety flow",
+    question: "Own question → answered, not graded", answer: "Lesson answer → graded",
+  };
+  const right: Record<string, number> = Object.fromEntries(kinds.map((k) => [k, 0]));
+  let sameLanguage = 0;
+  for (const u of utterances) {
+    const r = respond(lessonContext(u.lang, "otp"), { text: u.text }, { dueIds: [] });
+    const graded = r.turns.some((t) => t.evaluation) || r.effects.length > 0 || Boolean(r.ctx.followUp);
+    const safety = r.ctx.mode === "safety" || r.turns.some((t) => t.safety);
+    const card = r.turns[0].sources?.some((x) => x.id === "helpline_1930") ?? false;
+    const got = graded ? "answer" : safety ? (r.turns[0].safety?.postIncident ? "emergency" : "being_asked") : card ? "block_card" : "question";
+    if (got === u.expect) right[u.expect]++;
+    if (r.turns.every((t) => /[\u0A80-\u0AFF]/.test(t.text) === (u.lang === "gu"))) sameLanguage++;
   }
+  const b = baseline.utterances_in_a_lesson;
+  L.push("## Urgent words and questions during a lesson (TEST)", "", `${utterances.length} things a person might say or type while a lesson question waits, in English, Gujarati and mixed language. No AI is used here.`, "");
+  L.push("| | Samjho 2.0 | Sprint 1 (Talk only) | Now (Talk and typed) |", "| --- | --- | --- | --- |");
+  for (const k of kinds) {
+    const n = utterances.filter((u) => u.expect === k).length;
+    L.push(`| ${label[k]} | ${b.samjho_2_0[k]} / ${n} | ${b.sprint_1[k]} / ${n} | ${right[k]} / ${n} |`);
+  }
+  L.push("", `Replies in the app's language: ${of(sameLanguage, utterances.length)}. In 2.0 and Sprint 1 the typed box on the lesson page graded all of these as quiz answers.`, "");
+
+  L.push("## AI failures, speed and cost", "");
+  if (live) L.push(...CallLog.header, log.row(), "", `Cost of this run: ${log.cost === null ? "unknown price" : `$${log.cost.toFixed(4)}`}.`, "");
+  else L.push("Not measured. See [AI_MEASUREMENT.md](AI_MEASUREMENT.md) for how to run it.", "");
+
+  L.push("## First result on the test messages", "", readFileSync("scripts/eval/first-test-run.md", "utf8").trim(), "");
   L.push(
-    "## Limitations",
-    "",
-    "- Synthetic text only; no real users' messages, and the outsider-written held-out set (`datasets/heldout/`) is still empty.",
-    "- B measures the **text** AI path (`/api/understand`). The screenshot path adds image reading by a vision model, which this script does not measure.",
-    "- Small sets: one case moves a percentage by several points.",
-    "- The rules are English/Gujarati keyword rules; other languages go through translation first and are not measured here.",
+    "## What this cannot tell you", "",
+    "- How often Samjho is right about real messages. All cases are synthetic, and one case moves a percentage by one to three points.",
+    "- Anything about spoken input: speech recognition errors are not included.",
+    "- Languages other than English, Gujarati and romanised mixes.",
   );
-
-  const out = L.join("\n") + "\n";
-  writeFileSync("docs/EVAL_COMPARISON.md", out);
-  process.stdout.write("\n" + out);
+  mkdirSync(outDir, { recursive: true });
+  const out = `${L.join("\n")}\n`;
+  writeFileSync(join(outDir, "EVAL_COMPARISON.md"), out);
+  process.stdout.write(`\n${out}`);
 });
