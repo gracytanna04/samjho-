@@ -270,3 +270,22 @@
 }
 
 @media (prefers-reduced-motion: reduce) { .status::before { animation: none !important; } }
+
+/* ---------- v4: the Samjho guide leads the conversation (Dec 2026 "too basic" feedback) ---------- */
+.head {
+  padding: 16px; border-radius: 26px; background: linear-gradient(135deg, #fdeccd 0%, #fbf1df 100%);
+  border: 1px solid #f3dfba;
+}
+.hero { flex: 1 1 18rem; min-width: 0; }
+.hero > div { min-width: 0; }
+.hero .title { overflow-wrap: break-word; color: var(--ink-warm); font-weight: 800; }
+.orb {
+  width: 76px; height: 76px; background: var(--white); box-shadow: 0 8px 20px rgba(120, 80, 20, 0.14);
+}
+.orbListening { background: #dcf1e8; box-shadow: 0 8px 22px rgba(22, 125, 120, 0.3); }
+.orb::after { inset: -5px; border-width: 3px; }
+/* Samjho's replies (now up to 60 words) read like a friend's note: a warm edge, roomy text. */
+.samjho { max-width: min(92%, 40rem); border-left: 5px solid var(--marigold); line-height: 1.55; }
+.you { max-width: min(85%, 32rem); }
+.samjho .who::before { background: var(--teal); }
+@media (prefers-reduced-motion: reduce) { .orbTalking::after, .orbListening::after { animation: none; } }

@@ -51,6 +51,7 @@ import { SourcesList } from "../companion/SourcesList";
 import { getTalkStrings } from "@/i18n/talk";
 import { SAFETY_STRINGS } from "@/i18n/safety";
 import styles from "./TalkScreen.module.css";
+import { SamjhoGuide } from "../guide/SamjhoGuide";
 
 type Message =
   | { id: number; role: "you"; text: string; redacted: boolean }
@@ -436,7 +437,7 @@ export function TalkScreen() {
       <header className={styles.head}>
         <div className={styles.hero}>
           <span className={`${styles.orb} ${speaking ? styles.orbTalking : ""} ${voice === "LISTENING" ? styles.orbListening : ""}`} aria-hidden="true">
-            <span className={styles.orbCore} />
+            <SamjhoGuide size={68} mood={voice === "LISTENING" ? "listening" : busy ? "thinking" : "happy"} />
           </span>
           <div>
             <h1 className={styles.title} data-testid="talk-hello">
