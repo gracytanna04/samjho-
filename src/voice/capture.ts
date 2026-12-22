@@ -26,7 +26,7 @@ export type CaptureOptions = {
   onAutoStop?: (blob: Blob) => void;
   /** Called whenever recording starts or ends. */
   onChange?: (recording: boolean, analyser: AnalyserNode | null) => void;
-  /** Stop by itself ~1.2 s after the user stops talking (tap-to-stop still works). */
+  /** Stop by itself ~0.7 s after the user stops talking (tap-to-stop still works). */
   endOfSpeech?: boolean;
   /**
    * Long recordings are cut into separate, complete audio files of this length,
@@ -71,6 +71,7 @@ export class AudioCaptureService {
     }
     this.mimeType = pickMimeType();
     this.recorder = this.newRecorder();
+    this.recorder.start(); // before anything optional, so the first word is not lost
     let analyser: AnalyserNode | null = null;
     try {
       this.context = new AudioContext();
@@ -82,7 +83,6 @@ export class AudioCaptureService {
       analyser = null; // the level meter is optional
     }
 
-    this.recorder.start();
     this.options.onChange?.(true, analyser);
     this.timer = setTimeout(() => this.recorder?.state === "recording" && this.recorder.stop(), this.options.maxMs);
 
@@ -126,20 +126,20 @@ export class AudioCaptureService {
     old.stop();
   }
 
-  /** Ends the recording ~1.2 s after the user stops talking. */
+  /** Ends the recording ~0.7 s after the user stops talking. */
   private watchForEndOfSpeech() {
     const context = this.context!;
     const node = context.createAnalyser();
-    node.fftSize = 1024;
+    node.fftSize = 2048; // ≈ 43 ms, so readings 50 ms apart miss almost nothing
     try {
       context.createMediaStreamSource(this.stream!).connect(node);
     } catch {
       return;
     }
     const detector = createSilenceDetector();
-    const buf = new Uint8Array(node.fftSize);
+    const buf = new Float32Array(node.fftSize);
     this.vadTimer = setInterval(() => {
-      node.getByteTimeDomainData(buf);
+      node.getFloatTimeDomainData(buf);
       if (detector.update(rmsOf(buf), performance.now()) && this.recorder?.state === "recording") {
         this.recorder.stop(); // → onAutoStop with the audio
       }

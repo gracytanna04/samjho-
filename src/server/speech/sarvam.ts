@@ -38,7 +38,7 @@ export function errorFromStatus(status: number): SpeechError {
 }
 
 /** fetch with a timeout; failures become SpeechErrors (never raw provider text). */
-async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: number, fetchImpl: typeof fetch): Promise<Response> {
+export async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: number, fetchImpl: typeof fetch): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -85,7 +85,7 @@ export type SttResult = {
   ms: number;
 };
 
-/** Provider-independent speech-to-text. STT_PROVIDER picks the implementation. */
+/** Provider-independent speech-to-text. STT_PROVIDER picks the implementation (createSttProvider in groqStt.ts). */
 export interface SttProvider {
   readonly name: string;
   /** `lang` is a Sarvam/BCP-47 code such as "gu-IN", or "unknown" to auto-detect. */
@@ -123,14 +123,6 @@ export class SarvamSttProvider implements SttProvider {
       ...(typeof data?.language_probability === "number" ? { languageProbability: data.language_probability } : {}),
       ms: Date.now() - started,
     };
-  }
-}
-
-/** Picks the STT implementation named by STT_PROVIDER (only "sarvam" today; see docs/STT_PROVIDERS.md). */
-export function createSttProvider(name: "sarvam", config: SarvamSettings, fetchImpl: typeof fetch = fetch): SttProvider {
-  switch (name) {
-    case "sarvam":
-      return new SarvamSttProvider(config, fetchImpl);
   }
 }
 
@@ -229,7 +221,7 @@ async function providerFailure(res: Response, kind: "stt" | "tts", mime?: string
   return errorFromStatus(res.status);
 }
 
-function extensionFor(mime: string): string {
+export function extensionFor(mime: string): string {
   if (mime.includes("webm")) return ".webm";
   if (mime.includes("ogg")) return ".ogg";
   if (mime.includes("mp4") || mime.includes("m4a")) return ".m4a";

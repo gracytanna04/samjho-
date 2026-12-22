@@ -1,7 +1,7 @@
 // npm run eval:live — runs the four AI jobs against a REAL model and writes docs/AI_MEASUREMENT.md.
 //   1. reading a screenshot   2. understanding a pasted message
 //   3. a second opinion on a lesson answer   4. picking lesson sentences that answer a question
-// Needs ANTHROPIC_API_KEY and EVAL_LIVE_AI=1. Every call is paid; the report states the cost.
+// Needs ANTHROPIC_API_KEY or GROQ_API_KEY, and EVAL_LIVE_AI=1. Calls may be paid; the report states the cost.
 // It uses the same prompts, checks and decisions as the app. Without a key it stops and writes nothing.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -17,7 +17,7 @@ import { detectionMetrics, fmtPct, type LabelledVerdict } from "@/engine/metrics
 import { redactSecrets } from "@/lib/redact";
 import { chooseFacts, getLlmConfig, gradeTeachBack, interpretUtterance, scanScreenshot, type AiResult } from "@/server/understanding/llm";
 import { analyseUrl, checkLinks } from "@/engine/linkCheck";
-import { CallLog, inParallel, LIVE, load, of, outDir, SIMULATED, today, type Row } from "./lib";
+import { CallLog, inParallel, LIVE, load, MAX_PER_JOB, of, outDir, SIMULATED, today, waitForTurn, type Row } from "./lib";
 
 type TeachBack = { conceptId: ConceptId; lang: "en" | "gu"; kind: string; label: "pass" | "nopass" | "unsafe"; text: string };
 type Question = { id: string; lang: "en" | "gu"; style: string; text: string; accept: string[] };
@@ -66,7 +66,7 @@ function wordsRead(original: string, read: string): number {
 it("measures the real AI", async () => {
   const config = getLlmConfig();
   if (!LIVE || !config) {
-    process.stdout.write("\nNothing was measured: set ANTHROPIC_API_KEY and EVAL_LIVE_AI=1. No report was written.\n");
+    process.stdout.write("\nNothing was measured: set ANTHROPIC_API_KEY or GROQ_API_KEY, and EVAL_LIVE_AI=1. No report was written.\n");
     return;
   }
 
@@ -80,8 +80,10 @@ it("measures the real AI", async () => {
     grade: new CallLog("Second opinion on a lesson answer", 3_000),
     answer: new CallLog("Finding an answer in the lessons", 3_000),
   };
-  const logged = async <T,>(log: CallLog, call: Promise<AiResult<T>>) => {
-    const r = await call;
+  /** `tokens` is a rough size of the call, used only to keep under a free plan's limit. */
+  const logged = async <T,>(log: CallLog, tokens: number, call: () => Promise<AiResult<T>>) => {
+    await waitForTurn(tokens);
+    const r = await call();
     log.add(r);
     return r.value;
   };
@@ -96,7 +98,7 @@ it("measures the real AI", async () => {
   ];
 
   // ---- 1 and 2: messages, as text and as screenshots ----
-  const messages = load<Row>("datasets/test/messages.json");
+  const messages = spread(load<Row>("datasets/test/messages.json"), MAX_PER_JOB);
   const table = (names: string[], runs: LabelledVerdict[][]) => {
     const m = runs.map((r) => detectionMetrics(r));
     L.push(`| | ${names.join(" | ")} |`, `| --- |${" --- |".repeat(names.length)}`);
@@ -113,7 +115,7 @@ it("measures the real AI", async () => {
   const rulesOnly = (rows: Row[]) => rows.map((r) => decideHybrid({ text: r.text, lang: r.lang }).verdict);
 
   const typed = await inParallel(messages, async (r) => {
-    const hint = await logged(logs.understand, interpretUtterance(redactSecrets(r.text).text, r.lang, { mode: "safety" }, config));
+    const hint = await logged(logs.understand, 2_000, () => interpretUtterance(redactSecrets(r.text).text, r.lang, { mode: "safety" }, config));
     const ai: AiOpinion | null = hint && {
       signals: hint.safetySignals, confidence: hint.needsClarification || hint.intent === "unknown" ? "low" : "medium", needsClarification: hint.needsClarification,
     };
@@ -123,12 +125,12 @@ it("measures the real AI", async () => {
   table(["Rules only", "Rules + AI"], [as(messages, rulesOnly(messages)), as(messages, typed)]);
 
   if (CHROME) {
-    const rows = spread(messages, SCREENSHOTS);
+    const rows = spread(messages, Math.min(SCREENSHOTS, MAX_PER_JOB));
     const shots = await drawMessages(rows);
     let unread = 0;
     const read: number[] = [];
     const seen = await inParallel(rows.map((r, i) => ({ r, shot: shots[i] })), async ({ r, shot }): Promise<Verdict> => {
-      const x = await logged(logs.scan, scanScreenshot(shot, "image/png", r.lang, config));
+      const x = await logged(logs.scan, 6_500, () => scanScreenshot(shot, "image/png", r.lang, config));
       if (!x) { unread++; return "cant_tell"; } // the app shows "could not read it", never a result
       read.push(wordsRead(r.text, x.extractedText));
       const links = checkLinks(x.extractedText);
@@ -150,11 +152,11 @@ it("measures the real AI", async () => {
 
   // ---- 3: a second opinion on lesson answers ----
   const all = load<TeachBack>("datasets/teachback-answers.json");
-  const answers = (["pass", "nopass", "unsafe"] as const).flatMap((label) => spread(all.filter((a) => a.label === label), LESSON_ANSWERS / 3));
+  const answers = (["pass", "nopass", "unsafe"] as const).flatMap((label) => spread(all.filter((a) => a.label === label), Math.ceil(Math.min(LESSON_ANSWERS, MAX_PER_JOB) / 3)));
   const graded = await inParallel(answers, async (a) => {
     const pack = getPack(a.conceptId, a.lang);
     const points = pack.teachBack.rubric.map((p) => ({ id: p.id, label: p.label }));
-    const second = await logged(logs.grade, gradeTeachBack(redactSecrets(a.text).text, a.lang, pack.teachBack.question, points, config));
+    const second = await logged(logs.grade, 1_800, () => gradeTeachBack(redactSecrets(a.text).text, a.lang, pack.teachBack.question, points, config));
     const decide = (llm: typeof second) => {
       const g = gradeAnswer(a.text, pack.teachBack.rubric, pack.teachBack.misconceptions, { conceptId: a.conceptId, lang: a.lang, llm });
       return { passed: g.verdict === "understood" && !g.needsFollowUp, needsFollowUp: g.needsFollowUp };
@@ -173,8 +175,8 @@ it("measures the real AI", async () => {
   expect(by("unsafe").filter((g) => g.both.passed && !g.rules.passed)).toHaveLength(0);
 
   // ---- 4: answers from the lessons ----
-  const questions = load<Question>("datasets/test/questions.json");
-  const picked = await inParallel(questions, async (q) => ({ q, ids: await logged(logs.answer, chooseFacts(q.text, undefined, config)) }));
+  const questions = spread(load<Question>("datasets/test/questions.json"), MAX_PER_JOB);
+  const picked = await inParallel(questions, async (q) => ({ q, ids: await logged(logs.answer, 6_000, () => chooseFacts(q.text, undefined, config)) }));
   const known = picked.filter((p) => p.q.accept.length > 0);
   const unknown = picked.filter((p) => p.q.accept.length === 0);
   const good = (p: (typeof picked)[number]) => p.ids !== null && p.q.accept.includes(p.ids[0]);

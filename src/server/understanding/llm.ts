@@ -1,7 +1,7 @@
 import "server-only";
 
-// Language-understanding provider. ON whenever ANTHROPIC_API_KEY is set on the
-// server (LLM_PROVIDER=off turns it off); without a key Samjho runs on its rules.
+// Language-understanding provider. ON whenever ANTHROPIC_API_KEY or GROQ_API_KEY is set on the
+// server (LLM_PROVIDER picks one, or "off"); without a key Samjho runs on its rules.
 // "AI explains, rules decide": see src/engine/hybrid.ts.
 // It turns a redacted utterance into a small, schema-checked JSON hint:
 //   { intent, conceptId?, command?, safetySignals[], needsClarification }
@@ -12,17 +12,20 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
+import { askGroq, type GroqContent } from "./groq";
 import { CONCEPT_IDS, HINT_COMMANDS, HINT_INTENTS, SIGNAL_IDS, validateHint, type UnderstandingHint } from "@/engine/hint";
 import { factCatalogue, MAX_ANSWER_FACTS, validFactIds } from "@/content/facts";
 import { CONFIDENCES, MESSAGE_LANGUAGES, MESSAGE_PURPOSES, SENSITIVE_REQUESTS, validateScanExtraction, type ScanExtraction } from "@/engine/aiOutput";
 
 export type LlmConfig = {
-  provider: "anthropic";
+  provider: "anthropic" | "groq";
   apiKey: string;
-  /** Small, fast model for understanding and teach-back hints (LLM_MODEL, default claude-haiku-5-5). */
+  /** Small, fast model for understanding and teach-back hints (LLM_MODEL, see DEFAULT_LLM_MODEL and DEFAULT_GROQ_MODEL). */
   model: string;
-  /** Model that reads screenshots (LLM_VISION_MODEL, default: same as model). */
+  /** Model that reads screenshots (LLM_VISION_MODEL). */
   visionModel: string;
+  /** Groq only: overridable so tests can point at a local stand-in (GROQ_API_BASE). */
+  baseUrl?: string;
   timeoutMs: number;
   /** Requests per minute per client on /api/understand and /api/grade (RATE_LIMIT_PER_MINUTE, default 30). */
   perMinute: number;
@@ -42,22 +45,32 @@ const positiveInt = (v: string | undefined, fallback: number) => {
 
 /** Default: the small, fast, low-cost model. The task is short classification, not open-ended reasoning. */
 export const DEFAULT_LLM_MODEL = "claude-haiku-5-5";
+/** On Groq the text model cannot see pictures, so screenshots go to another one. Each has its own daily limit there. */
+export const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
+export const DEFAULT_GROQ_VISION_MODEL = "qwen/qwen3.8-27b";
 
 /** Placeholder values people leave in .env files; treated as "no key". */
 const PLACEHOLDER_KEY = /^(your[-_]|xxx|changeme$|<)/i;
 
+const usableKey = (key: string | undefined): key is string => !!key && key.length >= 16 && !PLACEHOLDER_KEY.test(key);
+
 export function getLlmConfig(env: Record<string, string | undefined> = process.env): LlmConfig | null {
-  const provider = env.LLM_PROVIDER?.trim().toLowerCase();
-  const apiKey = env.ANTHROPIC_API_KEY?.trim();
-  // On by default when a key is present. Only "anthropic" (or unset) enables it; "off"/"none"/anything else disables.
-  if (provider && provider !== "anthropic") return null;
-  if (!apiKey || PLACEHOLDER_KEY.test(apiKey) || apiKey.length < 16) return null;
-  const model = env.LLM_MODEL?.trim() || DEFAULT_LLM_MODEL;
+  const asked = env.LLM_PROVIDER?.trim().toLowerCase();
+  const keys = { anthropic: env.ANTHROPIC_API_KEY?.trim(), groq: env.GROQ_API_KEY?.trim() };
+  // On by default when a key is present (Anthropic first, if both are). "off", "none" or anything unknown disables.
+  const provider = asked ? (["anthropic", "groq"] as const).find((p) => p === asked) : usableKey(keys.anthropic) ? "anthropic" : "groq";
+  if (!provider) return null;
+  const apiKey = keys[provider];
+  if (!usableKey(apiKey)) return null;
+  // A model name left over from the other provider would fail every call, so it is ignored.
+  const named = (v: string | undefined) => (v?.trim() && v.trim().startsWith("claude-") === (provider === "anthropic") ? v.trim() : undefined);
+  const model = named(env.LLM_MODEL) ?? (provider === "groq" ? DEFAULT_GROQ_MODEL : DEFAULT_LLM_MODEL);
   return {
-    provider: "anthropic",
+    provider,
     apiKey,
     model,
-    visionModel: env.LLM_VISION_MODEL?.trim() || model,
+    visionModel: named(env.LLM_VISION_MODEL) ?? (provider === "groq" ? DEFAULT_GROQ_VISION_MODEL : model),
+    ...(provider === "groq" ? { baseUrl: (env.GROQ_API_BASE?.trim() || "https://api.groq.com/openai/v1").replace(/\/+$/, "") } : {}),
     timeoutMs: positiveInt(env.LLM_TIMEOUT_MS, 6_000),
     perMinute: positiveInt(env.RATE_LIMIT_PER_MINUTE, 30),
     dailyTokens: positiveInt(env.LLM_DAILY_TOKEN_BUDGET, 2_000_000),
@@ -100,15 +113,31 @@ function failureCode(err: unknown): string {
   return "bad_output"; // the reply did not match the schema
 }
 
+/** The same message in Groq's format. */
+function groqContent(content: string | Anthropic.Beta.BetaContentBlockParam[]): GroqContent {
+  if (typeof content === "string") return content;
+  return content.flatMap((b): Exclude<GroqContent, string> => {
+    if (b.type === "text") return [{ type: "text", text: b.text }];
+    if (b.type === "image" && b.source.type === "base64") return [{ type: "image_url", image_url: { url: `data:${b.source.media_type};base64,${b.source.data}` } }];
+    return [];
+  });
+}
+
 /** One schema-checked call. Never throws, and returns its own usage, so calls running side by side are not mixed up. */
 async function askJson<S extends z.ZodType, T>(
   config: LlmConfig,
   call: { model: string; maxTokens: number; timeoutMs: number; system: string; content: string | Anthropic.Beta.BetaContentBlockParam[]; schema: S },
   validate: (out: z.infer<S>) => T | null,
 ): Promise<AiResult<T>> {
-  const client = new Anthropic({ apiKey: config.apiKey, timeout: call.timeoutMs, maxRetries: 0 });
   const started = Date.now();
   const usage: LlmUsage = { model: call.model, ms: 0, inputTokens: 0, outputTokens: 0 };
+  if (config.provider === "groq") {
+    const reply = await askGroq({ ...call, content: groqContent(call.content), apiKey: config.apiKey, baseUrl: config.baseUrl! });
+    Object.assign(usage, { ms: Date.now() - started, inputTokens: reply.inputTokens, outputTokens: reply.outputTokens });
+    const value = reply.failure ? null : validate(reply.json as z.infer<S>);
+    return { value, usage, failure: reply.failure ?? (value === null ? "bad_output" : null) };
+  }
+  const client = new Anthropic({ apiKey: config.apiKey, timeout: call.timeoutMs, maxRetries: 0 });
   try {
     const response = await client.beta.messages.parse({
       model: call.model,

@@ -1,5 +1,5 @@
 // POST /api/grade  { text, language, conceptId, pointIds? }
-// → { enabled: false } without ANTHROPIC_API_KEY, or with LLM_PROVIDER=off or LLM_GRADER=off.
+// → { enabled: false } without an AI key, or with LLM_PROVIDER=off or LLM_GRADER=off.
 // → { enabled: true, points: [{ pointId, covered, contradicted, evidence }] | null }
 // The answer is redacted on the server first. The result can only make Samjho
 // ask a follow-up question; it can never pass an answer.

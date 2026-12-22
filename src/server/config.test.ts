@@ -28,6 +28,16 @@ describe("server config", () => {
     expect(c.problems).toEqual([]);
   });
 
+  it("STT_PROVIDER=groq needs its own key, and says so when it is missing", () => {
+    const on = parseServerConfig({ SARVAM_API_KEY: KEY, STT_PROVIDER: "groq", GROQ_API_KEY: "gsk-test-not-real-0123" });
+    expect(on).toMatchObject({ sttProvider: "groq", groqStt: { model: "whisper-large-v3", apiBase: "https://api.groq.com/openai/v1" } });
+    const off = parseServerConfig({ SARVAM_API_KEY: KEY, STT_PROVIDER: "groq" });
+    expect(off).toMatchObject({ sttProvider: "sarvam", groqStt: null });
+    expect(off.problems.some((p) => p.includes("GROQ_API_KEY"))).toBe(true);
+    // Adding the key alone (for the AI) must not send voices anywhere new.
+    expect(parseServerConfig({ SARVAM_API_KEY: KEY, GROQ_API_KEY: "gsk-test-not-real-0123" }).groqStt).toBeNull();
+  });
+
   it("VOICE_MODE=demo forces demo even with a key", () => {
     expect(parseServerConfig({ SARVAM_API_KEY: KEY, VOICE_MODE: "demo" }).voiceMode).toBe("demo");
   });

@@ -1,6 +1,6 @@
-# Measures the AI with a real Anthropic key. Only runs when somebody asks for it, because every run is paid.
+# Measures the AI with a real key (Anthropic, or Groq's free plan). Only runs when somebody asks for it, because runs are paid or use up a day's free calls.
 # Start it by adding the label "measure-ai" to a pull request, or (once this file is on main) from Actions → measure-ai → Run workflow.
-# Needs the repository secret ANTHROPIC_API_KEY (Settings → Secrets and variables → Actions → New repository secret).
+# Needs the repository secret ANTHROPIC_API_KEY or GROQ_API_KEY (Settings → Secrets and variables → Actions → New repository secret).
 # The key is given to the two measuring steps only. The reports appear on the run's summary page and as a download.
 name: measure-ai
 on:
@@ -15,7 +15,9 @@ jobs:
   measure:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.label.name == 'measure-ai' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
+    env:
+      HAS_ANTHROPIC: ${{ secrets.ANTHROPIC_API_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,19 +25,24 @@ jobs:
       - run: npm ci
       - name: Is there a key?
         env:
-          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.GROQ_API_KEY != '' }}
         run: |
           if [ "$HAS_KEY" != "true" ]; then
-            echo "::error::Add the repository secret ANTHROPIC_API_KEY first (Settings, Secrets and variables, Actions)."
+            echo "::error::Add the repository secret ANTHROPIC_API_KEY or GROQ_API_KEY first (Settings, Secrets and variables, Actions)."
             exit 1
           fi
       - name: Measure the four AI jobs
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          # Groq's free plan allows about 100 calls a day and 8,000 tokens a minute for each model.
+          EVAL_MAX_PER_JOB: ${{ secrets.ANTHROPIC_API_KEY == '' && '24' || '' }}
+          EVAL_TOKENS_PER_MINUTE: ${{ secrets.ANTHROPIC_API_KEY == '' && '7000' || '' }}
           EVAL_LIVE_AI: "1"
           EVAL_OUT: measurement
         run: npm run eval:live
-      - name: Compare detection with and without the AI
+      - name: Compare detection with and without the AI (Anthropic only, too many calls for a free plan)
+        if: ${{ env.HAS_ANTHROPIC == 'true' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           EVAL_LIVE_AI: "1"

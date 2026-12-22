@@ -26,6 +26,8 @@ export const PATTERNS = [
   // Sarvam-style key shape: sk_<8>_<20+>
   { name: "sk_ key shape", re: /\b(sk_[A-Za-z0-9]{6,12}_[A-Za-z0-9]{20,})\b/g },
   // Other common providers, while we are at it
+  { name: "Groq key shape", re: /\b(gsk_[A-Za-z0-9]{20,})\b/g },
+  { name: "GROQ_API_KEY assignment", re: /GROQ_API_KEY\s*[=:]\s*["']?([A-Za-z0-9_\-]{16,})/g },
   { name: "Anthropic key shape", re: /\b(sk-ant-[A-Za-z0-9_\-]{20,})\b/g },
   { name: "ANTHROPIC_API_KEY assignment", re: /ANTHROPIC_API_KEY\s*[=:]\s*["']?([A-Za-z0-9_\-]{16,})/g },
 ];

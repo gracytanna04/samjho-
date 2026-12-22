@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
-import { DEFAULT_LLM_MODEL, fallbackParams, getLlmConfig, wrapUntrusted } from "./llm";
+import { DEFAULT_GROQ_MODEL, DEFAULT_GROQ_VISION_MODEL, DEFAULT_LLM_MODEL, fallbackParams, getLlmConfig, wrapUntrusted } from "./llm";
 
 const KEY = "sk-ant-test-0123456789abcdef";
 
@@ -19,6 +19,18 @@ describe("AI layer configuration", () => {
   it("lets the models be changed", () => {
     const c = getLlmConfig({ ANTHROPIC_API_KEY: KEY, LLM_MODEL: "claude-sonnet-5-5", LLM_VISION_MODEL: "claude-opus-5-5" });
     expect(c).toMatchObject({ model: "claude-sonnet-5-5", visionModel: "claude-opus-5-5" });
+  });
+  it("runs on Groq when that is the only key, or when asked to", () => {
+    const groq = "gsk-test-not-real-0123";
+    expect(getLlmConfig({ GROQ_API_KEY: groq })).toMatchObject({ provider: "groq", apiKey: groq, model: DEFAULT_GROQ_MODEL, visionModel: DEFAULT_GROQ_VISION_MODEL });
+    expect(getLlmConfig({ GROQ_API_KEY: groq, ANTHROPIC_API_KEY: KEY })?.provider).toBe("anthropic");
+    expect(getLlmConfig({ GROQ_API_KEY: groq, ANTHROPIC_API_KEY: KEY, LLM_PROVIDER: "groq" })?.apiKey).toBe(groq);
+    expect(getLlmConfig({ GROQ_API_KEY: groq, LLM_PROVIDER: "off" })).toBeNull();
+    expect(getLlmConfig({ ANTHROPIC_API_KEY: KEY, LLM_PROVIDER: "groq" })).toBeNull();
+  });
+  it("ignores a model name left over from the other provider", () => {
+    expect(getLlmConfig({ GROQ_API_KEY: "gsk-test-not-real-0123", LLM_MODEL: "claude-haiku-5-5" })?.model).toBe(DEFAULT_GROQ_MODEL);
+    expect(getLlmConfig({ ANTHROPIC_API_KEY: KEY, LLM_MODEL: "openai/gpt-oss-20b" })?.model).toBe(DEFAULT_LLM_MODEL);
   });
   it("only asks for server-side refusal fallback on models that have it", () => {
     expect(fallbackParams("claude-haiku-5-5")).toEqual({});

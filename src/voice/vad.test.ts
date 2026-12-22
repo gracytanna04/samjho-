@@ -27,8 +27,36 @@ describe("end-of-speech detection", () => {
   it("does not stop on silence alone (user hasn't spoken yet)", () => {
     expect(run([[0.005, 5000]])).toBeNull();
   });
-  it("does not stop after a tiny noise burst", () => {
-    expect(run([[0.005, 300], [0.3, 150], [0.005, 3000]])).toBeNull();
+  it("does not stop after a knock", () => {
+    expect(run([[0.005, 300], [0.3, 50], [0.005, 3000]])).toBeNull();
+  });
+  it('stops after a very short answer like "હા" (it used to listen for a whole minute)', () => {
+    const at = run([[0.005, 600], [0.2, 200], [0.005, 5000]]);
+    expect(at).not.toBeNull();
+    expect(at!).toBeLessThanOrEqual(800 + 1300);
+  });
+  it("the start beep is not an answer: someone may still be thinking", () => {
+    expect(run([[0.05, 350], [0.005, 10_000]])).toBeNull();
+    const at = run([[0.05, 250], [0.005, 3000], [0.2, 250], [0.005, 5000]]);
+    expect(at!).toBeGreaterThan(3500);
+  });
+  it("a short first word followed by the rest is not cut off", () => {
+    expect(run([[0.005, 300], [0.2, 200], [0.005, 900], [0.2, 800]])).toBeNull();
+  });
+  it("still stops when a fan or TV starts after the mic opens", () => {
+    for (const noise of [0.03, 0.07]) {
+      const at = run([[0.003, 500], [noise, 1500], [0.3, 1500], [noise, 5000]]);
+      expect(at).not.toBeNull();
+      expect(at!).toBeGreaterThanOrEqual(3500 + 600);
+      expect(at!).toBeLessThanOrEqual(3500 + 1500);
+    }
+  });
+  it("a fan alone is not an answer", () => {
+    expect(run([[0.003, 1000], [0.05, 10_000]])).toBeNull();
+  });
+  it("hears a quiet speaker to the end", () => {
+    const at = run([[0.003, 300], [0.02, 1500], [0.003, 3000]]);
+    expect(at!).toBeGreaterThanOrEqual(1800 + 600);
   });
   it("short pauses inside a sentence don't stop it", () => {
     expect(run([[0.005, 300], [0.2, 800], [0.005, 700], [0.2, 800], [0.005, 600]])).toBeNull();
@@ -49,8 +77,8 @@ describe("end-of-speech detection", () => {
     expect(fired).toBe(1);
   });
   it("rms of silence is 0 and of a full-scale wave is high", () => {
-    expect(rmsOf(new Uint8Array(64).fill(128))).toBe(0);
-    const wave = new Uint8Array(64).map((_, i) => (i % 2 ? 255 : 0));
+    expect(rmsOf(new Float32Array(64))).toBe(0);
+    const wave = new Float32Array(64).map((_, i) => (i % 2 ? 1 : -1));
     expect(rmsOf(wave)).toBeGreaterThan(0.9);
   });
 });

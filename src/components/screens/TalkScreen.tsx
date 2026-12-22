@@ -104,7 +104,7 @@ export function TalkScreen() {
   const segmentRef = useRef<(blob: Blob) => void>(() => {});
   const recorder = useRecorder({
     maxMs: 60_000, // up to a minute, sent as ≤25 s pieces
-    endOfSpeech: true, // stops ~2.5 s after the user goes quiet; tapping still works
+    endOfSpeech: true, // stops ~0.7 s after the user goes quiet; tapping still works
     segmentMs: 25_000,
     onSegment: (blob) => segmentRef.current(blob),
     onAutoStop: (blob) => sendRef.current(blob),

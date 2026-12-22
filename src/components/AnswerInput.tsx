@@ -50,7 +50,7 @@ export function AnswerInput({
       setBusy(false);
     }
   };
-  const recorder = useRecorder({ onAutoStop: (b) => void transcribe(b) });
+  const recorder = useRecorder({ endOfSpeech: true, onAutoStop: (b) => void transcribe(b) });
 
   async function onMic() {
     setError(null);
