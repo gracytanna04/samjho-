@@ -89,7 +89,7 @@ async function check(message, lang, port) {
 const verdict = (page) => page.$eval("[data-testid=check-verdict]", (e) => e.dataset.verdict).catch(() => null);
 
 try {
-  await startApp(ON_PORT, { ANTHROPIC_API_KEY: "stand-in-key-not-real-0000", ANTHROPIC_BASE_URL: `http://127.0.0.1:${AI_PORT}` });
+  await startApp(ON_PORT, { ANTHROPIC_API_KEY: "fake-key-for-the-stand-in", ANTHROPIC_BASE_URL: `http://127.0.0.1:${AI_PORT}` });
   await startApp(OFF_PORT, { ANTHROPIC_API_KEY: "" });
 
   // ---- Check: the four outcomes ----
