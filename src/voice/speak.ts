@@ -10,6 +10,7 @@ import { HttpSpeechOutput } from "@/providers/browser/httpSpeech";
 import { playQueue } from "@/lib/audioPlayer";
 import { splitIntoChunks } from "./chunk";
 import { getCachedAudio, putCachedAudio } from "./audioCache";
+import { getPace } from "./pace";
 import { markChunk } from "./timing";
 import { SpeechError } from "@/lib/speechErrors";
 import { isVoiceResting, noteVoiceFailure, voiceRestingReason } from "./voiceHealth";
@@ -17,7 +18,8 @@ import { isVoiceResting, noteVoiceFailure, voiceRestingReason } from "./voiceHea
 const tts = new HttpSpeechOutput();
 
 async function produce(chunk: string, language: LanguageCode, signal?: AbortSignal): Promise<Blob> {
-  const cached = await getCachedAudio(language, chunk);
+  const pace = getPace();
+  const cached = await getCachedAudio(language, chunk, pace);
   if (cached) {
     markChunk(true);
     return cached;
@@ -26,13 +28,13 @@ async function produce(chunk: string, language: LanguageCode, signal?: AbortSign
   if (isVoiceResting()) throw new SpeechError(voiceRestingReason() ?? "provider_error");
   let audio: Blob;
   try {
-    audio = await tts.speak(chunk, language, signal);
+    audio = await tts.speak(chunk, language, signal, pace);
   } catch (err) {
     if (err instanceof SpeechError) noteVoiceFailure(err.code);
     throw err;
   }
   markChunk(false);
-  void putCachedAudio(language, chunk, audio);
+  void putCachedAudio(language, chunk, audio, pace);
   return audio;
 }
 
@@ -48,11 +50,12 @@ export function speakText(text: string | string[], language: LanguageCode, signa
  */
 export async function prefetchSpeech(text: string, language: LanguageCode): Promise<void> {
   if (isVoiceResting()) return;
+  const pace = getPace();
   for (const chunk of splitIntoChunks(text)) {
-    if (await getCachedAudio(language, chunk)) continue;
+    if (await getCachedAudio(language, chunk, pace)) continue;
     try {
-      const audio = await tts.speak(chunk, language);
-      void putCachedAudio(language, chunk, audio);
+      const audio = await tts.speak(chunk, language, undefined, pace);
+      void putCachedAudio(language, chunk, audio, pace);
     } catch {
       return; // the tap will simply fetch it then
     }

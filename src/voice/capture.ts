@@ -71,6 +71,7 @@ export class AudioCaptureService {
     }
     this.mimeType = pickMimeType();
     this.recorder = this.newRecorder();
+    this.recorder.start(); // before anything optional, so the first word is not lost
     let analyser: AnalyserNode | null = null;
     try {
       this.context = new AudioContext();
@@ -82,7 +83,6 @@ export class AudioCaptureService {
       analyser = null; // the level meter is optional
     }
 
-    this.recorder.start();
     this.options.onChange?.(true, analyser);
     this.timer = setTimeout(() => this.recorder?.state === "recording" && this.recorder.stop(), this.options.maxMs);
 

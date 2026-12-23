@@ -7,6 +7,7 @@
 import { answerFromFacts, validFactIds, type GroundedAnswer } from "@/content/facts";
 import { llmEnabled } from "./llmEnabled";
 import type { LanguageCode } from "@/i18n/languages";
+import { safeReply } from "@/engine/aiReply";
 import { validateHint, type UnderstandingHint } from "@/engine/hint";
 
 export type RecentLine = { who: "person" | "samjho"; text: string };
@@ -57,9 +58,19 @@ export async function getLlmGrade(
     .slice(0, 10);
 }
 
-/** An answer to the person's own question, made only of sentences from Samjho's lessons. Null: nothing fits, or no AI. */
-export async function findAnswer(text: string, language: LanguageCode, recent: RecentLine[] = []): Promise<GroundedAnswer | null> {
-  const data = await ask("/api/answer", { text, recent }, AI_WAIT_MS);
-  const ids = data ? validFactIds(data.factIds) : null;
-  return ids?.length ? answerFromFacts(ids, language) : null;
+/**
+ * An answer to what the person asked or told us: sentences from Samjho's lessons when they fit, otherwise a short
+ * answer the AI wrote (`ai: true`). Null: it was not for this (a lesson answer, a possible scam), or there is no AI.
+ */
+export async function findAnswer(
+  text: string,
+  language: LanguageCode,
+  context: { recent?: RecentLine[]; question?: string; topic?: string } = {},
+): Promise<GroundedAnswer | null> {
+  const data = await ask("/api/answer", { text, language, ...context }, AI_WAIT_MS);
+  if (!data) return null;
+  const ids = validFactIds(data.factIds);
+  if (ids?.length) return answerFromFacts(ids, language);
+  const reply = safeReply(data.reply, language);
+  return reply ? { text: reply, sources: [], ai: true } : null;
 }

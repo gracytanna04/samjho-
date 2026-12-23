@@ -1,19 +1,24 @@
-// POST /api/answer  { text, recent? }
+// POST /api/answer  { text, language, recent?, question?, topic? }
 // → { enabled: false } when no language model is configured
-// → { enabled: true, factIds: string[] | null }   [] = no lesson sentence answers it; null = the model failed
-// The model only picks sentences that are already in Samjho's lessons (src/content/facts.ts).
-// The browser says those sentences, so no text written by the model is ever shown.
+// → { enabled: true, factIds: string[] | null, reply: string | null }
+//   factIds: lesson sentences that answer it (src/content/facts.ts); null = the model failed
+//   reply:   the AI's own short answer when no lesson sentence fits, already checked by safeReply();
+//            null = it is a lesson answer, a possible scam, unclear, or it broke a rule
+// The browser checks both again and marks an AI-written answer as one.
 
 import { connection, NextResponse } from "next/server";
-import { chooseFacts, getLlmConfig, LLM_MAX_OUTPUT_TOKENS } from "@/server/understanding/llm";
+import { ANSWER_SYSTEM, answerPerson, getLlmConfig, LLM_MAX_OUTPUT_TOKENS } from "@/server/understanding/llm";
 import { readRecent } from "@/server/understanding/recent";
 import { recordAiCall } from "@/server/aiMetrics";
 import { reserveAiTokens } from "@/server/aiBudget";
-import { factCatalogue } from "@/content/facts";
+import { getConcept, type ConceptId } from "@/content/concepts";
+import { topicFacts } from "@/content/facts";
+import { askedConcept } from "@/engine/learner";
+import { LANGUAGES } from "@/i18n/languages";
 import { redactSecrets } from "@/lib/redact";
 import { allowRequest, clientKey, estimateLlmTokens } from "@/server/speech/limits";
 
-const PROMPT_CHARS = factCatalogue().length + 2_500;
+const MAX_TOPICS = 2;
 
 export async function POST(request: Request) {
   await connection();
@@ -22,12 +27,21 @@ export async function POST(request: Request) {
   if (!allowRequest(`llm:${clientKey(request)}`, config.perMinute)) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const { text } = redactSecrets(typeof body?.text === "string" ? body.text.slice(0, 500) : "");
-  if (text.trim().length < 2) return NextResponse.json({ enabled: true, factIds: [] });
+  if (text.trim().length < 2) return NextResponse.json({ enabled: true, factIds: [], reply: null });
   const recent = readRecent(body?.recent);
-  const chars = PROMPT_CHARS + text.length + recent.reduce((n, r) => n + r.text.length, 0);
+  const question = typeof body?.question === "string" ? redactSecrets(body.question.slice(0, 300)).text : undefined;
+  const language = LANGUAGES.find((l) => l.code === body?.language) ?? LANGUAGES.find((l) => l.code === "en")!;
+  // What they name now, then the lesson that is open, then what was said just before.
+  const named = [askedConcept(text), typeof body?.topic === "string" && getConcept(body.topic) ? (body.topic as ConceptId) : null, ...recent.map((r) => askedConcept(r.text)).reverse()];
+  const topics = [...new Set(named.filter((id): id is ConceptId => id !== null))].slice(0, MAX_TOPICS);
+
+  const chars = ANSWER_SYSTEM.length + topicFacts(topics).length + 500 + text.length + recent.reduce((n, r) => n + r.text.length, 0);
   const refused = await reserveAiTokens(request, estimateLlmTokens(chars, LLM_MAX_OUTPUT_TOKENS), config);
   if (refused) return NextResponse.json({ error: refused }, { status: 429 });
-  const result = await chooseFacts(text, recent, config);
+  const result = await answerPerson(text, { lang: language.code, langName: language.englishName, question, topics, recent }, config);
   recordAiCall("answer", result);
-  return NextResponse.json({ enabled: true, factIds: result.value }, { headers: { "cache-control": "no-store" } });
+  return NextResponse.json(
+    { enabled: true, factIds: result.value?.factIds ?? null, reply: result.value?.reply ?? null },
+    { headers: { "cache-control": "no-store" } },
+  );
 }

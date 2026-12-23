@@ -47,6 +47,7 @@ import { visibleConcepts } from "@/content/visible";
 import { summariseProgress } from "@/lib/progress";
 import { redactSecrets } from "@/lib/redact";
 import { takeCheckedMessage } from "@/lib/checkHandoff";
+import { AiNote } from "../companion/AiNote";
 import { SourcesList } from "../companion/SourcesList";
 import { getTalkStrings } from "@/i18n/talk";
 import { SAFETY_STRINGS } from "@/i18n/safety";
@@ -90,7 +91,7 @@ export function TalkScreen() {
   /** The last few lines (redacted), so the AI can understand "it" and "that man". Kept in memory only. */
   const recentRef = useRef<RecentLine[]>([]);
   const remember = (who: RecentLine["who"], text: string) => {
-    recentRef.current = [...recentRef.current, { who, text }].slice(-4);
+    recentRef.current = [...recentRef.current, { who, text }].slice(-6);
   };
   const abortRef = useRef<AbortController | null>(null);
   const lastSpokenRef = useRef("");
@@ -115,6 +116,8 @@ export function TalkScreen() {
   useEffect(() => {
     learningRef.current = learning;
   });
+  /** What this person has learnt already, so answers start from there. It stays on the phone. */
+  const deps = () => ({ dueIds: dueIds(), known: learningRef.current.progress.concepts });
   const dueIds = () => summariseProgress(learningRef.current.progress, learningRef.current.now()).dueIds;
 
   // SPEAKING only when audio is really playing.
@@ -188,20 +191,20 @@ export function TalkScreen() {
         const engineText = await toEngineText(text, lang);
         if (moved()) return;
         const input = { text: engineText, lowConfidence: opts.lowConfidence };
-        // 1. The rules, at once. An emergency, a command or a clear answer never waits for the AI.
-        const byRules = respond(ctx, input, { dueIds: dueIds() });
+        // 1. The rules, at once. An emergency, a command, a repeated question or a clear answer never waits for the AI.
+        const byRules = respond(ctx, input, deps());
         const urgent = byRules.turns.some((x) => x.safety?.level === "high_risk" || x.safety?.postIncident);
         const evaluation = byRules.turns.find((x) => x.evaluation)?.evaluation;
-        if (opts.lowConfidence || urgent || detectCommand(engineText)) return apply(byRules);
+        if (opts.lowConfidence || urgent || byRules.settled || (detectCommand(engineText) && !byRules.openQuestion)) return apply(byRules);
         // 2. Optional AI, side by side, ≤ 3 s in all: what the person means, whether a lesson answer is clear, and
-        //    whether a lesson sentence answers their question. It can ask a follow-up, raise a warning or pick that sentence.
+        //    an answer to what they asked. It can ask a follow-up, raise a warning, pick lesson sentences or write a short reply.
         const [hint, llmGrade, answer] = await Promise.all([
           evaluation?.covered.length ? null : getUnderstandingHint(text, lang, { mode: ctx.mode, question: ctx.question?.text, recent }),
           evaluation && ctx.conceptId && !ctx.followUp ? getLlmGrade(text, lang, ctx.conceptId, ctx.question?.pointIds) : null,
-          byRules.openQuestion ? findAnswer(text, language, recent) : null,
+          byRules.openQuestion ? findAnswer(text, lang, { recent, question: ctx.question?.text, topic: ctx.conceptId }) : null,
         ]);
         if (moved()) return;
-        apply(hint || llmGrade || answer ? respond(ctx, { ...input, hint, llmGrade, answer }, { dueIds: dueIds() }) : byRules);
+        apply(hint || llmGrade || answer ? respond(ctx, { ...input, hint, llmGrade, answer }, deps()) : byRules);
       })();
     },
     [apply, lang, language],
@@ -224,7 +227,7 @@ export function TalkScreen() {
         setMessages([{ id: nextId++, role: "you", text: checked.text, redacted: false }]);
         remember("person", checked.text);
         apply(startFromCheck(ctx, checked), { speakIt: false });
-      } else if (start?.learn) apply(startLesson(ctx, start.learn), { speakIt: false });
+      } else if (start?.learn) apply(startLesson(ctx, start.learn, undefined, deps()), { speakIt: false });
       else if (start?.mode === "revise") apply(startRevision(ctx, dueIds()), { speakIt: false });
       else if (start?.mode === "safety") apply(startSafety(ctx), { speakIt: false });
       else {
@@ -490,6 +493,7 @@ export function TalkScreen() {
               ) : (
                 <p lang={htmlLang(lang)} className={styles.turnText}>{m.turn.text}</p>
               )}
+              {m.turn.aiWritten && <AiNote />}
               {m.turn.sources && <SourcesList sources={m.turn.sources} />}
               {m.turn.safety?.showReporting && (
                 <div className={styles.report}>

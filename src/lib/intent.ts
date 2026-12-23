@@ -46,7 +46,9 @@ const KEYWORDS: { id: ConceptId; words: Keyword[] }[] = [
   },
 ];
 
-const matches = (text: string, k: Keyword) => (Array.isArray(k) ? k.every((w) => text.includes(w)) : text.includes(k));
+/** Short Latin words must start a word: "pin" is not in "shopping". */
+const hasWord = (text: string, w: string) => (/^[a-z]{2,4}$/.test(w) ? new RegExp(`(?<![a-z])${w}`).test(text) : text.includes(w));
+const matches = (text: string, k: Keyword) => (Array.isArray(k) ? k.every((w) => hasWord(text, w)) : hasWord(text, k));
 
 export type DetectedIntent = { conceptId: ConceptId | null; confidence: number };
 

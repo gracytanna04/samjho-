@@ -6,6 +6,7 @@ import { isSpeechErrorCode, SpeechError } from "@/lib/speechErrors";
 import type { SpeechInputProvider, SpeechOutputProvider, Transcript } from "../types";
 import { noteVoiceFailure } from "@/voice/voiceHealth";
 import { recordingToWav } from "@/voice/wav";
+import type { Pace } from "@/voice/pace";
 
 async function readError(res: Response): Promise<SpeechError> {
   const data = (await res.json().catch(() => null)) as { error?: unknown } | null;
@@ -55,11 +56,11 @@ export class HttpSpeechOutput implements SpeechOutputProvider {
     return true;
   }
 
-  async speak(text: string, language: LanguageCode, signal?: AbortSignal): Promise<Blob> {
+  async speak(text: string, language: LanguageCode, signal?: AbortSignal, pace: Pace = "normal"): Promise<Blob> {
     const res = await safeFetch("/api/tts", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text, languageCode: language }),
+      body: JSON.stringify({ text, languageCode: language, pace }),
       signal,
     });
     if (!res.ok) {

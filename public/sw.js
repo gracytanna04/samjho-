@@ -7,7 +7,7 @@ const STATIC = "samjho-static-v1";
 const AUDIO = "samjho-audio-v1"; // pre-generated lesson audio (/audio/*)
 const PREFS = "samjho-prefs-v1"; // the opt-in reminder choice (a service worker can't read localStorage)
 const PREFS_URL = "/__samjho/reminder.json";
-const KEEP = [SHELL, STATIC, AUDIO, PREFS, "samjho-tts-v1"]; // samjho-tts-v1 = on-device lesson audio cache
+const KEEP = [SHELL, STATIC, AUDIO, PREFS, "samjho-tts-v2"]; // samjho-tts-v2 = on-device lesson audio cache
 const CORE = [
   "/", "/talk", "/today", "/learn", "/revise", "/check", "/ruko", "/settings", "/family",
   "/privacy", "/about", "/welcome", "/manifest.webmanifest",

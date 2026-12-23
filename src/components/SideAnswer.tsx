@@ -6,6 +6,7 @@
 import { Phone } from "lucide-react";
 import { useSettings } from "./SettingsProvider";
 import { ListenButton } from "./ListenButton";
+import { AiNote } from "./companion/AiNote";
 import { SourcesList } from "./companion/SourcesList";
 import { contentLanguage } from "@/content/concepts";
 import { stepSources } from "@/content/sources";
@@ -29,6 +30,7 @@ export function SideAnswer({ turn, lessonContinues = false }: { turn: Turn; less
       {turn.safety && (
         <a href="tel:1930" className="btn btn--danger-outline"><Phone size={18} aria-hidden="true" /> 1930</a>
       )}
+      {turn.aiWritten && <AiNote />}
       <SourcesList sources={sources} />
       {lessonContinues && !turn.safety && <p className="muted">{s.backToLesson}</p>}
     </div>

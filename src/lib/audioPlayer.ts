@@ -1,29 +1,35 @@
 "use client";
 
 import { SpeechError } from "./speechErrors";
+import { levelsFrom, type LevelSource } from "./audioLevels";
 
 // AudioPlaybackController: one shared player for the whole app, so RUKO can
 // always interrupt whatever is speaking.
 //
 // Supports a queue of audio chunks (generated one by one), buffering the next
 // chunk while the current one plays, pause/resume, and immediate stop.
+//
+// The sound goes straight from the audio element to the speaker. It is never routed through
+// Web Audio and never sped up here: on phones both can make a voice crackle, above all
+// after the microphone was used. The speaking speed is set where the voice is made
+// (src/voice/pace.ts), and the moving bars read a separate copy of the clip.
 
 export type PlaybackState = "idle" | "buffering" | "playing" | "paused";
-type Snapshot = { state: PlaybackState; playing: boolean; analyser: AnalyserNode | null };
+type Snapshot = { state: PlaybackState; playing: boolean; analyser: LevelSource | null };
 type Listener = (s: Snapshot) => void;
 
 const listeners = new Set<Listener>();
 let state: PlaybackState = "idle";
 let audio: HTMLAudioElement | null = null;
 let url: string | null = null;
-let context: AudioContext | null = null;
-let analyser: AnalyserNode | null = null;
+/** Loudness of the clip that is playing, for the moving bars. */
+let levels: LevelSource | null = null;
 /** Increases on every stop, so stale async work knows it was cancelled. */
 let generation = 0;
 let finishCurrent: (() => void) | null = null;
 
 function snapshot(): Snapshot {
-  return { state, playing: state === "playing", analyser: state === "playing" ? analyser : null };
+  return { state, playing: state === "playing", analyser: state === "playing" ? levels : null };
 }
 function setState(next: PlaybackState) {
   state = next;
@@ -41,21 +47,7 @@ function releaseElement() {
   if (url) URL.revokeObjectURL(url);
   audio = null;
   url = null;
-}
-
-function ensureContext() {
-  if (!context) {
-    try {
-      context = new AudioContext();
-      analyser = context.createAnalyser();
-      analyser.fftSize = 64;
-      analyser.connect(context.destination);
-    } catch {
-      context = null;
-      analyser = null;
-    }
-  }
-  void context?.resume();
+  levels = null;
 }
 
 /** Plays one blob. Resolves when it ends or is stopped; rejects on playback error. */
@@ -63,16 +55,13 @@ function playOne(blob: Blob, gen: number): Promise<void> {
   releaseElement();
   url = URL.createObjectURL(blob);
   const el = new Audio(url);
-  el.playbackRate = playbackRate;
-  // Keep the voice natural (no chipmunk / slow-motion pitch) when slowed down.
-  (el as HTMLAudioElement & { preservesPitch?: boolean }).preservesPitch = true;
   audio = el;
-  ensureContext();
-  try {
-    if (context && analyser) context.createMediaElementSource(el).connect(analyser);
-  } catch {
-    // The level meter is optional.
-  }
+  levels = null;
+  void levelsFrom(blob, () => el.currentTime).then((found) => {
+    if (audio !== el) return;
+    levels = found;
+    if (state === "playing") setState("playing"); // the bars start moving
+  });
   return new Promise((resolve, reject) => {
     finishCurrent = resolve;
     el.onplaying = () => gen === generation && setState("playing");
@@ -157,15 +146,4 @@ export function getPlaybackState(): PlaybackState {
 export function subscribeAudio(listener: Listener): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
-}
-
-// ---------- Speech speed (elder comfort setting) ----------
-let playbackRate = 1.1;
-/** Speech speed for everything Samjho says. Normal (1.1) is the default; "slow" is 0.95. */
-export function setPlaybackRate(rate: number) {
-  playbackRate = Math.min(1.25, Math.max(0.6, rate));
-  if (audio) audio.playbackRate = playbackRate;
-}
-export function getPlaybackRate(): number {
-  return playbackRate;
 }

@@ -8,6 +8,7 @@
 //   providers/browser/keywordUnderstanding.ts deterministic topic detection
 
 import type { LanguageCode } from "@/i18n/languages";
+import type { Pace } from "@/voice/pace";
 
 /** True for simulated/demo providers, so the UI can label them clearly. */
 type ProviderBase = {
@@ -29,7 +30,7 @@ export interface SpeechInputProvider extends ProviderBase {
 /** Text-to-speech (TTS). A separate capability from STT. */
 export interface SpeechOutputProvider extends ProviderBase {
   supportsLanguage(language: LanguageCode): boolean;
-  speak(text: string, language: LanguageCode, signal?: AbortSignal): Promise<Blob>;
+  speak(text: string, language: LanguageCode, signal?: AbortSignal, pace?: Pace): Promise<Blob>;
 }
 
 /** What the user is asking about, e.g. which banking concept. */
