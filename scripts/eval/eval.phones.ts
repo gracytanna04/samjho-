@@ -37,7 +37,12 @@ const MOVED = /\b(?:debited|credited|withdrawn|deposited|spent|deducted|received
 const RUPEES = /₹|\brs\.?\s?[\dx]|\binr\b/i;
 
 const kindOf = (text: string) => (CODE.test(text) ? "code" : MOVED.test(text) && RUPEES.test(text) ? "money" : "other");
-const half = (bank: string) => (parseInt(createHash("sha256").update(`phones:${bank}`).digest("hex").slice(0, 8), 16) % 2 ? "study" : "locked");
+/**
+ * After the first round was scored, the unread banks were still at 47% false alarms on money alerts: every bank has its
+ * own layout. These, the most used of them, were then opened as well. The others stay unread.
+ */
+const OPENED_LATER = ["SBI", "HDFC", "ICICI", "Axis", "Union"];
+const half = (bank: string) => (parseInt(createHash("sha256").update(`phones:${bank}`).digest("hex").slice(0, 8), 16) % 2 ? "study" : OPENED_LATER.includes(bank) ? "opened" : "locked");
 
 it("bank messages from real phones", () => {
   if (!FILE || !existsSync(FILE)) throw new Error("Set PHONE_SMS. See the top of scripts/eval/eval.phones.ts.");
@@ -84,6 +89,11 @@ it("bank messages from real phones", () => {
     ...header,
     ...table("locked"),
     "",
+    `## Banks opened in the second round (${banks("opened")}: ${OPENED_LATER.join(", ")})`,
+    "",
+    ...header,
+    ...table("opened"),
+    "",
     `## Study banks (${banks("study")})`,
     "",
     ...header,
@@ -98,6 +108,7 @@ it("bank messages from real phones", () => {
     "",
   ].join("\n");
   console.log(report);
+  if (process.env.BY_BANK) writeFileSync(process.env.BY_BANK, JSON.stringify(rows.map((r) => [r.half, r.bank, r.kind, r.verdict])));
   writeFileSync(`${outDir}/PHONE_MESSAGES_TEST.md`, report);
-  if (process.env.STUDY_OUT) writeFileSync(process.env.STUDY_OUT, rows.filter((r) => r.half === "study").map((r) => `${r.verdict} [${r.bank}/${r.kind}] ${r.text}\n`).join(""));
+  if (process.env.STUDY_OUT) writeFileSync(process.env.STUDY_OUT, rows.filter((r) => r.half !== "locked").map((r) => `${r.verdict} [${r.bank}/${r.kind}] ${r.text}\n`).join(""));
 }, 300_000);

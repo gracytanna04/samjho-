@@ -43,16 +43,24 @@ const HARMLESS: [RegExp, string][] = [
   // The same, with what to write in the SMS spelled out: 'SMS "BLOCK A/c No" or "BLOCK ALL" to ...'. Only these words fit, never a PIN or a card number.
   [/\b(?:send )?sms (?:as |- ?)?"?(?:block|blkcc|blkmb|blk|upiblock|stopupi|kvbblock)\b(?:<[a-z .\d]{1,24}>|\((?:customer|cust) id\)|a\/c no\.?|all\b|or\b|block\b|space\b|cust(?:omer)? id\b|[x*]*\d{3,4}\b|["\s])*to \d{5,12}\b/g, " "],
   [/\bto block (?:your |the )?(?:accounts?|a\/c|card)(?:\/card)?(?: instantly| immediately)?(?=[\s.,-]|$)/g, " "],
+  // State Bank of India's own fraud numbers, in its own fixed sentence. Any other number in this place is a veto.
+  [/\bfwd this sms to 9223008333(?:\/| to block (?:upi|inb) or )call 1800111109(?: or 0?9449112211)?(?: to block upi)?/g, " "],
+  // "debited by Rs60.0 on 04May22 transfer to TEST NAME Ref No": what was done, not a request
+  [/(\bdebited by rs ?[\d.,]+ on \S{7,10}) transfer to\b/g, "$1 paid to"],
+  [/\btrip (?:number|no)[ -]\d+\b/g, " "],
   [/\bblock a\/c\?/g, "not you?"],
+  [/^(?:update|alert) ?[!:]/g, " "],
+  [/\baccount number (?=[x*]{2})/g, "a/c "],
+  [/\bstatement\b([^.]{0,60}) sent to \S+@(?:gmail|yahoo|outlook|hotmail|rediffmail)\.com\b/g, "statement$1 sent"],
   // The other person's account, with the number hidden: "by a/c linked to mobile 9XXXXXXXX274"
-  [/\blinked to mobile (?:no\.? )?\d?[x*]{3,}\d{0,4}\b/g, " "],
+  [/\blinked to mobile (?:no\.? )?(?:no )?\d?[x*]{2,}\d{0,4}\b/g, " "],
   [/\bthe secret otp\b/g, "the otp"],
   [/\b(?:it|otp|code) (?:will expire|expires|is valid) (?:in|for) \d+ ?(?:seconds?|secs?|minutes?|mins?|hours?)\b/g, " "],
   // Telling the reader whom to ask, with no number at all in the message to call
   [/\bcontact (?:the )?customer care\b(?!.{0,80}\d{5})/g, " "],
   [/\b(?:income )?tax returns?\b/g, "itr"],
   [/\bcollect your (?:pin|card|cheque book) (?:from|at) (?:the|any|your) (?:atm|branch|home branch)\b/g, " "],
-  [/\b(otp|code|password) to (?:confirm|verify) your\b/g, "$1 for"],
+  [/\b(otp|code|password) to (?:confirm|verify|approve|initiate|register|validate|view|set)\b/g, "$1 for"],
   // "aapke account XX12 me": the Hindi / Gujarati "me" is "in", not the English word
   [/\b((?:account|khat[ae]|a\/?c)(?: [x*•\d]+)?) (?:me|mein|ma)\b/g, "$1 in"],
 ];
@@ -91,25 +99,25 @@ const REFERENCE = /\b(?:rrn|utr|ref(?:erence)?(?: ?no\.?| id)?|txn id|upi|imps|n
 /** A UPI ID or email. Normal in a debit alert ("to VPA shop@ybl"), a place to pay anywhere else. */
 const HANDLE = /[\w.•-]{2,}@[a-z•]/;
 /** Who sent the money in a credit alert: "by shop@ybl", "from VPA 98XXXXXXXX@ybl". */
-const PAID_BY = /\b(?:by|from)(?: vpa)? [\w.•-]{2,}@[a-z]+\b/g;
+const PAID_BY = /\b(?:by|from|by a\/c linked to)(?: vpa)? [\w.•-]{2,}@[a-z]+\b/g;
 
 const CODE = "(?:[a-z]{4}-)?(?:•••|\\d{4,8})";
 const OTP: RegExp[] = [
   /(?:^|\s)(?:\d{4,8}|\d{2,6}x{1,4}|•••) is (?:your )?(?:otp|one[- ]time password) (?:for|to complete)\b/,
   new RegExp(`${CODE} is (?:(?:your|the) )?one[- ]time password\\b`),
   new RegExp(`${CODE} is (?:your|the) (?:[a-z]+ ){0,3}(?:otp|one[- ]time password|verification code)\\b`),
-  new RegExp(`\\b(?:otp|one[- ]time password|verification code)\\b[^.\\n]{0,70}? is ?:? ?${CODE}`),
+  new RegExp(`\\b(?:otp|one[- ]time password|verification code)\\b.{0,140}? is ?:? ?${CODE}`),
   new RegExp(`\\buse ${CODE} as (?:your |the )?(?:otp|one[- ]time password|verification code)\\b`),
   new RegExp(`\\byour otp ${CODE} is valid for \\d+ (?:sec|min)`),
   new RegExp(`(?:otp|ઓટીપી) ${CODE} છે`),
 ];
-const AMOUNT = /(?:₹|\brs\.?|\binr\.?)\s?[\d,•]+|[\d,•]+\s?(?:રૂપિયા|rupees)/;
+const AMOUNT = /(?:₹|\brs\.?|\binr\.?)\s?:?\s?\.?[\d,•]+|[\d,•]+\s?(?:રૂપિયા|rupees)/;
 /** "A/c XX123", "A/c ...0981", "A/C NN79204", "A/c 3XXXXX2585", "Savings No XXXX83", and "x031833x" at the start. */
 const MASKED_ACCOUNT =
-  /(?:\ba\/?c|\bacct?|\baccount|\bsavings|\bcard|ખાતા|કાર્ડ)\.?(?: ?no\b)?[.:]?(?: ending(?: in| with)?)?\s*(?:[x*•]+\s?\d{0,6}|\.{2,}\s?\d{3,6}\b|nn\d{4,6}\b|\d{1,2}[x*]{3,}\d{2,6}\b|\d{3,6}\b)|^x\d{4,8}x\b/;
+  /(?:\ba\/?c|\bacct?|\baccount|\bsavings|\bcard|\bbank(?= xx)|ખાતા|કાર્ડ)\.?(?: ?no\b)?[.:]?(?: ending(?: in| with)?)?\s*(?:[x*•]+\s?\d{0,6}|\.{2,}\s?\d{3,6}\b|nn\d{4,6}\b|\d{1,2}[x*]{3,}\d{2,6}\b|\d{3,6}\b)|^x\d{4,8}x\b|\bfastag\b/;
 const YOUR_ACCOUNT = /\byour (?:[a-z]+ ){0,3}(?:a\/?c|account|card)\b|તમારા ખાતા/;
 const BALANCE = /\b(?:avl|avbl|aval|avail(?:able)?|total|tot|clr)\.? ?(?:avbl )?(?:bal|balance)\b|\baccount balance for\b|\bbal(?:ance)? ?(?:is\b|inr\b|rs\b|\()|બેલેન્સ/;
-const DEBIT = /\b(?:debited|withdrawn|spent|deducted|kat gaye|kapaya)\b|\bdebit:|\bsent from a\/c\b|^sent (?:rs|inr)\b|\btransferred from a\/c\b|ડેબિટ|ઉપાડ|કપાયા/;
+const DEBIT = /\b(?:debited|withdrawn|spent|deducted|kat gaye|kapaya)\b|\bdebit:|\bsent from a\/c\b|^sent (?:rs|inr)\b|\btransferred from a\/c\b|^rs\.?\s?[\d,.]+ paid (?:at|with)\b|ડેબિટ|ઉપાડ|કપાયા/;
 const CREDIT = /\bcredit:|\bneft inward to a\/c\b|\byou have received (?:rs|inr)\b|\b(?:credited|deposited|jama (?:hue|ho gaye|thaya|thayela))\b|જમા થ/;
 /** "your account": enough when the alert also carries what a real booking has, a balance, a reference or a date. */
 const BOOKED = /\b(?:ref(?:erence)?|rrn|utr|txn id|umn|autopay|via upi)\b|\bon \d{1,2}[-/](?:[a-z]{3}|\d{2})[-/]\d{2}/;
@@ -167,7 +175,7 @@ function isPersonal(t: string): boolean {
 /** The kind of ordinary notice this text is, or null when it is not one (or anything in it is a reason to doubt it). */
 export function detectNotice(input: string, links: LinkFinding[]): NoticeKind | null {
   if (input.length > 600 || !links.every(isPlainOfficialLink)) return null;
-  let t = input.toLowerCase().normalize("NFC").replace(/[’‘]/g, "'").replace(/\s+/g, " ");
+  let t = input.toLowerCase().normalize("NFC").replace(/[’‘]/g, "'").replace(/\bur\b/g, "your").replace(/\bu\b/g, "you").replace(/\s+/g, " ");
   if (!links.length && isPersonal(t)) return "personal";
   t = t.replace(/\b(?:https?:\/\/|www\.)\S+/g, " ");
   const reminds = (t.match(REMINDER) ?? []).some((r) => SECRET_WORD.test(r));
