@@ -32,3 +32,15 @@ Use the collection sheet (the project owner has it). Its first tab has the steps
 - Do not change Samjho's rules to fit the collected messages or the **locked** half of the public set. Learn from the **study** half, write new examples in the tuning sets, fix against those, then run this again.
 - While the first public set was being prepared, 14 messages from the whole set were looked at to understand the format, so a few of the locked ones may have been seen. The rules were not changed after that.
 - 100 messages give a rough range, not an exact rate. The report prints the range.
+
+## Results so far on the public set (rules only)
+
+| When | Study half warned | Locked half warned | Locked half called normal-looking |
+| --- | --- | --- | --- |
+| First score, 23 Dec 2026 | 800 of 940 (85.1%) | 820 of 944 (86.9%) | 5 |
+| After adding `src/engine/scamShape.ts`, 23 Dec 2026 | 869 of 940 (92.4%) | 853 of 944 (90.4%) | 4 |
+
+The new rules were written from the study half only, and the locked half was scored once after they were finished.
+None of the made-up genuine messages in `datasets/` changed its answer. That is not proof about real genuine messages: we have none yet.
+Some of the study messages still marked NOT SURE are cut off ("Dear SBI user your SBI …") or hold no scam at all ("Hey there! I am using WhatsApp"), so 100% is not the goal.
+Six of the 40 messages in `datasets/genuine-lookalikes.json` get a false alarm, as they did before this change: a due bill, cashback, a refund, an overdue EMI, SIM papers and a court date.

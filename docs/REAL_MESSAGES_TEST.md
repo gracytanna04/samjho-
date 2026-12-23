@@ -6,14 +6,14 @@ Made by `npm run eval:real`. Samjho's rules alone, with no AI. Counts only: no m
 
 | Scams | Messages | STOP | CAUTION | NOT SURE | Looks normal | Warned (STOP or CAUTION) |
 | --- | --- | --- | --- | --- | --- | --- |
-| All | 1884 | 241 | 1379 | 257 | 7 | 86.0% |
-| Locked half (never read) | 944 | 123 | 697 | 119 | 5 | 86.9% |
-| Study half | 940 | 118 | 682 | 138 | 2 | 85.1% |
-| Kind: banking | 1247 | 218 | 925 | 97 | 7 | 91.7% |
-| Kind: delivery | 15 | 4 | 9 | 2 | 0 | 86.7% |
-| Kind: government | 54 | 0 | 44 | 10 | 0 | 81.5% |
-| Kind: others | 324 | 14 | 193 | 117 | 0 | 63.9% |
-| Kind: telecom | 244 | 5 | 208 | 31 | 0 | 87.3% |
+| All | 1884 | 276 | 1446 | 158 | 4 | 91.4% |
+| Locked half (never read) | 944 | 136 | 717 | 87 | 4 | 90.4% |
+| Study half | 940 | 140 | 729 | 71 | 0 | 92.4% |
+| Kind: banking | 1247 | 222 | 954 | 67 | 4 | 94.3% |
+| Kind: delivery | 15 | 6 | 8 | 1 | 0 | 93.3% |
+| Kind: government | 54 | 1 | 46 | 7 | 0 | 87.0% |
+| Kind: others | 324 | 42 | 220 | 62 | 0 | 80.9% |
+| Kind: telecom | 244 | 5 | 218 | 21 | 0 | 91.4% |
 
 What this does not show:
 
