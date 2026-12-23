@@ -8,19 +8,19 @@ Made by `npm run eval:phones`. Rules only, no AI. Counts only: no message text i
 
 | Messages | Count | Looks normal | NOT SURE | CAUTION | STOP | False alarm |
 | --- | --- | --- | --- | --- | --- | --- |
-| Money moved | 1145 | 376 | 150 | 159 | 460 | 54.1% (likely 51–57%) |
-| A code (OTP) | 265 | 42 | 0 | 0 | 223 | 84.2% (likely 79–88%) |
-| Everything else: offers, reminders, notices | 1359 | 8 | 181 | 799 | 371 | 86.1% (likely 84–88%) |
-| **All** | 2769 | 426 | 331 | 958 | 1054 | 72.7% (likely 71–74%) |
+| Money moved | 1145 | 484 | 119 | 154 | 388 | 47.3% (likely 44–50%) |
+| A code (OTP) | 265 | 50 | 0 | 0 | 215 | 81.1% (likely 76–85%) |
+| Everything else: offers, reminders, notices | 1359 | 34 | 173 | 781 | 371 | 84.8% (likely 83–87%) |
+| **All** | 2769 | 568 | 292 | 935 | 974 | 68.9% (likely 67–71%) |
 
 ## Study banks (21)
 
 | Messages | Count | Looks normal | NOT SURE | CAUTION | STOP | False alarm |
 | --- | --- | --- | --- | --- | --- | --- |
-| Money moved | 903 | 372 | 254 | 157 | 120 | 30.7% (likely 28–34%) |
-| A code (OTP) | 81 | 19 | 0 | 0 | 62 | 76.5% (likely 66–84%) |
-| Everything else: offers, reminders, notices | 420 | 97 | 126 | 135 | 62 | 46.9% (likely 42–52%) |
-| **All** | 1404 | 488 | 380 | 292 | 244 | 38.2% (likely 36–41%) |
+| Money moved | 903 | 808 | 16 | 22 | 57 | 8.7% (likely 7–11%) |
+| A code (OTP) | 81 | 50 | 0 | 0 | 31 | 38.3% (likely 28–49%) |
+| Everything else: offers, reminders, notices | 420 | 144 | 93 | 123 | 60 | 43.6% (likely 39–48%) |
+| **All** | 1404 | 1002 | 109 | 145 | 148 | 20.9% (likely 19–23%) |
 
 What this does not show:
 

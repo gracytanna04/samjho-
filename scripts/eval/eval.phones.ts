@@ -99,5 +99,5 @@ it("bank messages from real phones", () => {
   ].join("\n");
   console.log(report);
   writeFileSync(`${outDir}/PHONE_MESSAGES_TEST.md`, report);
-  if (process.env.SHOW_STUDY) for (const r of rows) if (r.half === "study" && r.verdict !== "safe_looking") console.log(`${r.verdict} [${r.bank}/${r.kind}] ${r.text}`);
+  if (process.env.STUDY_OUT) writeFileSync(process.env.STUDY_OUT, rows.filter((r) => r.half === "study").map((r) => `${r.verdict} [${r.bank}/${r.kind}] ${r.text}\n`).join(""));
 }, 300_000);
