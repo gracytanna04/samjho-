@@ -41,9 +41,10 @@ const HARMLESS: [RegExp, string][] = [
   // Only this fixed form, a keyword sent by SMS. A number to CALL is still checked below.
   [/\b(?:to block upi send )?sms (?:block|blkcc|blk|upiblock|stopupi)\b(?: ?<[^>]{1,12}>|[^.;]{0,24}?) ?\bto \d{10,11}\b/g, " "],
   // The same, with what to write in the SMS spelled out: 'SMS "BLOCK A/c No" or "BLOCK ALL" to ...'. Only these words fit, never a PIN or a card number.
-  [/\b(?:send )?sms (?:as |- ?)?"?(?:block|blkcc|blkmb|blk|upiblock|stopupi|kvbblock)\b(?:<[a-z .\d]{1,24}>|\((?:customer|cust) id\)|a\/c no\.?|all\b|or\b|block\b|space\b|cust(?:omer)? id\b|[x*]*\d{3,4}\b|["\s])*to \d{5,12}\b/g, " "],
+  [/\b(?:send )?sms (?:as |- ?)?"?(?:blockupi|block|blkcc|blkmb|blk|upiblock|stopupi|kvbblock|suspect)\b(?:<[a-z .\d]{1,24}>|\((?:customer|cust) id\)|a\/c no\.?|all\b|or\b|block\b|space\b|cust(?:omer)? id\b|[x*]*\d{3,4}\b|["\s])*to \d{5,12}\b/g, " "],
   [/\bto block (?:your |the )?(?:accounts?|a\/c|card)(?:\/card)?(?: instantly| immediately)?(?=[\s.,-]|$)/g, " "],
-  // State Bank of India's own fraud numbers, in its own fixed sentence. Any other number in this place is a veto.
+  // State Bank of India's fraud numbers, in its own fixed sentence. Any other number in this place is a veto. 1800111109 is on
+  // SBI's website; the other two come from about 850 alerts on 21 real phones, all with a State Bank sender name.
   [/\bfwd this sms to 9223008333(?:\/| to block (?:upi|inb) or )call 1800111109(?: or 0?9449112211)?(?: to block upi)?/g, " "],
   // "debited by Rs60.0 on 04May22 transfer to TEST NAME Ref No": what was done, not a request
   [/(\bdebited by rs ?[\d.,]+ on \S{7,10}) transfer to\b/g, "$1 paid to"],
@@ -114,11 +115,11 @@ const OTP: RegExp[] = [
 const AMOUNT = /(?:₹|\brs\.?|\binr\.?)\s?:?\s?\.?[\d,•]+|[\d,•]+\s?(?:રૂપિયા|rupees)/;
 /** "A/c XX123", "A/c ...0981", "A/C NN79204", "A/c 3XXXXX2585", "Savings No XXXX83", and "x031833x" at the start. */
 const MASKED_ACCOUNT =
-  /(?:\ba\/?c|\bacct?|\baccount|\bsavings|\bcard|\bbank(?= xx)|ખાતા|કાર્ડ)\.?(?: ?no\b)?[.:]?(?: ending(?: in| with)?)?\s*(?:[x*•]+\s?\d{0,6}|\.{2,}\s?\d{3,6}\b|nn\d{4,6}\b|\d{1,2}[x*]{3,}\d{2,6}\b|\d{3,6}\b)|^x\d{4,8}x\b|\bfastag\b/;
+  /(?:\ba\/?c|\bacct?|\baccount|\bsavings|\bcard|\bbank(?= xx)|ખાતા|કાર્ડ)\.?(?: ?no\b)?[.:]?(?: ending(?: in| with)?)?\s*(?:[x*•]+\s?\d{0,6}|\.{2,}\s?\d{3,6}\b|nn\d{4,6}\b|\d{1,2}[x*]{2,}\d{2,6}\b|\d{3,6}\b)|^x\d{4,8}x\b|\bfastag\b/;
 const YOUR_ACCOUNT = /\byour (?:[a-z]+ ){0,3}(?:a\/?c|account|card)\b|તમારા ખાતા/;
 const BALANCE = /\b(?:avl|avbl|aval|avail(?:able)?|total|tot|clr)\.? ?(?:avbl )?(?:bal|balance)\b|\baccount balance for\b|\bbal(?:ance)? ?(?:is\b|inr\b|rs\b|\()|બેલેન્સ/;
-const DEBIT = /\b(?:debited|withdrawn|spent|deducted|kat gaye|kapaya)\b|\bdebit:|\bsent from a\/c\b|^sent (?:rs|inr)\b|\btransferred from a\/c\b|^rs\.?\s?[\d,.]+ paid (?:at|with)\b|ડેબિટ|ઉપાડ|કપાયા/;
-const CREDIT = /\bcredit:|\bneft inward to a\/c\b|\byou have received (?:rs|inr)\b|\b(?:credited|deposited|jama (?:hue|ho gaye|thaya|thayela))\b|જમા થ/;
+const DEBIT = /\b(?:debited|withdrawn|spent|deducted|kat gaye|kapaya)\b|\bdebit:|\bsent from a\/c\b|^sent (?:rs|inr)\b|\btransferred from a\/c\b|^rs\.?\s?[\d,.]+ paid (?:at|with|thru a\/c)\b|ડેબિટ|ઉપાડ|કપાયા/;
+const CREDIT = /\bcredit:|\bneft inward to a\/c\b|\b(?:^|you have )received (?:rs|inr)\b|\b(?:credited|deposited|jama (?:hue|ho gaye|thaya|thayela))\b|જમા થ/;
 /** "your account": enough when the alert also carries what a real booking has, a balance, a reference or a date. */
 const BOOKED = /\b(?:ref(?:erence)?|rrn|utr|txn id|umn|autopay|via upi)\b|\bon \d{1,2}[-/](?:[a-z]{3}|\d{2})[-/]\d{2}/;
 /** A payment the person set up earlier: "E-Mandate! Rs 299 will be deducted on 15/04/26". */
@@ -132,6 +133,8 @@ const INFO: RegExp[] = [
   /\breceived your payment\b/,
   /\byou have successfully (?:created|revoked) a mandate\b/,
   /\btransaction\b.{0,80}\bis (?:approved|declined due to insufficient funds)\b/,
+  /\btxn of (?:rs|inr)\b.{0,100}\bfailed due to (?:insufficient funds|suspect fraud risk)\b/,
+  /\b(?:services|channels|functionalities)\b.{0,30}\bwill not be available on\b.{0,60}\bdue to planned activity\b/,
   /\b(?:avg|average)\.? bal(?:ance)?\b.{0,80}\bbelow (?:the )?(?:min|required)/,
   /\bcheque\b.{0,80}\b(?:cleared|dispatched)\b/,
   /\bcard\b.{0,40}\bdispatched to your registered address\b/,

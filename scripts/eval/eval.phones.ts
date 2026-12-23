@@ -38,10 +38,11 @@ const RUPEES = /₹|\brs\.?\s?[\dx]|\binr\b/i;
 
 const kindOf = (text: string) => (CODE.test(text) ? "code" : MOVED.test(text) && RUPEES.test(text) ? "money" : "other");
 /**
- * After the first round was scored, the unread banks were still at 47% false alarms on money alerts: every bank has its
- * own layout. These, the most used of them, were then opened as well. The others stay unread.
+ * After the first round, the unread banks were still at 47% false alarms on money alerts (54% before): every bank has its own
+ * layout. The first five here, the most used, were then opened. That moved the rest only from 66% to 65%, so Paytm and Canara,
+ * which made up most of the rest, were opened too. The banks still locked are small ones: too few to stand for all banks.
  */
-const OPENED_LATER = ["SBI", "HDFC", "ICICI", "Axis", "Union"];
+const OPENED_LATER = ["SBI", "HDFC", "ICICI", "Axis", "Union", "Paytm", "Canara"];
 const half = (bank: string) => (parseInt(createHash("sha256").update(`phones:${bank}`).digest("hex").slice(0, 8), 16) % 2 ? "study" : OPENED_LATER.includes(bank) ? "opened" : "locked");
 
 it("bank messages from real phones", () => {
@@ -89,7 +90,7 @@ it("bank messages from real phones", () => {
     ...header,
     ...table("locked"),
     "",
-    `## Banks opened in the second round (${banks("opened")}: ${OPENED_LATER.join(", ")})`,
+    `## Banks opened in the second and third round (${banks("opened")}: ${OPENED_LATER.join(", ")})`,
     "",
     ...header,
     ...table("opened"),
@@ -101,6 +102,7 @@ it("bank messages from real phones", () => {
     "",
     "What this does not show:",
     "",
+    "- **Results on the banks we read say nothing about other banks.** Before any of them was read, the first round of fixes moved the 15 unread banks from 54.1% to 47.3% false alarms on money alerts. Expect that kind of result on a bank that is not in this list.",
     "- Nobody labelled these messages. A message counts as genuine because its registered sender name belongs to a bank.",
     "- They are from 2022, from delivery riders. They are not from older people, and banks have changed some wordings since.",
     "- An offer with a link counts as a false alarm here when Samjho warns about it, although some care with such links is good advice.",

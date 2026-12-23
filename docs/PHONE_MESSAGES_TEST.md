@@ -4,23 +4,23 @@ Made by `npm run eval:phones`. Rules only, no AI. Counts only: no message text i
 
 4173 different wordings from 36 Indian banks and wallets, out of 100243 messages on 93 phones of delivery riders ([SMS-Data on Kaggle](https://www.kaggle.com/datasets/dshah1612/sms-data), CC0, 2022).
 
-## Locked banks (10, never read)
+## Locked banks (8, never read)
 
 | Messages | Count | Looks normal | NOT SURE | CAUTION | STOP | False alarm |
 | --- | --- | --- | --- | --- | --- | --- |
-| Money moved | 528 | 86 | 96 | 7 | 339 | 65.5% (likely 61–69%) |
-| A code (OTP) | 172 | 20 | 0 | 0 | 152 | 88.4% (likely 83–92%) |
-| Everything else: offers, reminders, notices | 1020 | 15 | 91 | 657 | 257 | 89.6% (likely 88–91%) |
-| **All** | 1720 | 121 | 187 | 664 | 748 | 82.1% (likely 80–84%) |
+| Money moved | 118 | 33 | 64 | 3 | 18 | 17.8% (likely 12–26%) |
+| A code (OTP) | 24 | 9 | 0 | 0 | 15 | 62.5% (likely 43–79%) |
+| Everything else: offers, reminders, notices | 694 | 13 | 31 | 560 | 90 | 93.7% (likely 92–95%) |
+| **All** | 836 | 55 | 95 | 563 | 123 | 82.1% (likely 79–85%) |
 
-## Banks opened in the second round (5: SBI, HDFC, ICICI, Axis, Union)
+## Banks opened in the second and third round (7: SBI, HDFC, ICICI, Axis, Union, Paytm, Canara)
 
 | Messages | Count | Looks normal | NOT SURE | CAUTION | STOP | False alarm |
 | --- | --- | --- | --- | --- | --- | --- |
-| Money moved | 617 | 588 | 8 | 3 | 18 | 3.4% (likely 2–5%) |
-| A code (OTP) | 93 | 56 | 0 | 0 | 37 | 39.8% (likely 30–50%) |
-| Everything else: offers, reminders, notices | 339 | 43 | 76 | 113 | 107 | 64.9% (likely 60–70%) |
-| **All** | 1049 | 687 | 84 | 116 | 162 | 26.5% (likely 24–29%) |
+| Money moved | 1027 | 744 | 37 | 7 | 239 | 24.0% (likely 21–27%) |
+| A code (OTP) | 241 | 67 | 0 | 0 | 174 | 72.2% (likely 66–77%) |
+| Everything else: offers, reminders, notices | 665 | 67 | 114 | 210 | 274 | 72.8% (likely 69–76%) |
+| **All** | 1933 | 878 | 151 | 217 | 687 | 46.8% (likely 45–49%) |
 
 ## Study banks (21)
 
@@ -33,6 +33,7 @@ Made by `npm run eval:phones`. Rules only, no AI. Counts only: no message text i
 
 What this does not show:
 
+- **Results on the banks we read say nothing about other banks.** Before any of them was read, the first round of fixes moved the 15 unread banks from 54.1% to 47.3% false alarms on money alerts. Expect that kind of result on a bank that is not in this list.
 - Nobody labelled these messages. A message counts as genuine because its registered sender name belongs to a bank.
 - They are from 2022, from delivery riders. They are not from older people, and banks have changed some wordings since.
 - An offer with a link counts as a false alarm here when Samjho warns about it, although some care with such links is good advice.
