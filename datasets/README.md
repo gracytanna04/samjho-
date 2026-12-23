@@ -17,6 +17,8 @@ of real complaints and real answers. None of it is real users' words, so no resu
 | `test/questions.json` | **Test**: people's own questions, with the lesson sentences that answer them (or none). Never run against a model yet. | 26 | `eval:live` |
 | `test/people.json` | **Test**: three kinds of learner (knows banking but mixes things up, knows a little, knows nothing) × English, Gujarati and Gujarati in English letters × 10 topics × 7 disturbances (words lost, misheard, interrupted, TV in the room, starting again, searching for words, and a quiet room). In each question case the person asks, asks again, then says only the word. Made by `scripts/make-people-set.mjs`. Scored before the answers were changed, then read and corrected for, so it is used up too. | 630 (504 questions, 126 dangers) | `npm run eval:people` → [docs/PEOPLE_TEST.md](../docs/PEOPLE_TEST.md) |
 | `heldout/` | Cases written by people outside the project. **Still empty: the most useful thing to add next.** | 0 | `npm run eval:heldout`, `eval:compare` |
+| `real/` | 1,884 real scams that people reported, from a public research set (English only, no genuine messages). See `docs/REAL_MESSAGES_KIT.md`. | 1,884 | `npm run eval:real` |
+| `genuine-lookalikes.json` | Made-up genuine messages that share words with real scams (power cuts, money credited, SIM papers). Written before the rules for those scams, to catch false alarms. | 40 safe | `src/engine/scamShape.test.ts` |
 
 Rule for new sets: write and commit the test file first, score it once, write the result down, and only then read the misses. From then on it is
 a validation set and the next test needs new cases, best from somebody who did not write the rules.

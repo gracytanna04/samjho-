@@ -48,3 +48,6 @@ docs/probe/SIMULATED_REPORT.md
 
 # Output of simulated evaluation runs
 /eval-out/
+
+# real messages collected from people: this repository is public, so they never go in it
+/datasets/private/

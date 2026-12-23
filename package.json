@@ -22,6 +22,8 @@
     "verify": "npm run lint && next typegen && tsc --noEmit && npm test && npm run check:secrets && npm run build",
     "eval:heldout": "vitest run --config scripts/heldout/vitest.heldout.mts",
     "eval:people": "vitest run --config scripts/eval/vitest.eval.mts eval.people",
+    "eval:real": "vitest run --config scripts/eval/vitest.eval.mts eval.real",
+    "eval:genuine": "vitest run --config scripts/eval/vitest.eval.mts eval.genuine",
     "eval:compare": "vitest run --config scripts/eval/vitest.eval.mts eval.compare",
     "e2e:ai": "node scripts/e2e/ai-layer.mjs",
     "eval:live": "vitest run --config scripts/eval/vitest.eval.mts eval.live",
