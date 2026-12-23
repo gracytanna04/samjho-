@@ -4,6 +4,7 @@
 // With no analyser it shows calm, still bars: no fake activity.
 
 import { useEffect, useRef } from "react";
+import type { LevelSource } from "@/lib/audioLevels";
 
 const BARS = 24;
 
@@ -12,7 +13,7 @@ export function Waveform({
   tone = "light",
   className,
 }: {
-  analyser: AnalyserNode | null;
+  analyser: LevelSource | null;
   tone?: "light" | "dark";
   className?: string;
 }) {

@@ -100,8 +100,9 @@ flowchart TD
 | AI down, slow (>3 s), refuses, or returns anything off-schema | Rules decide alone; the screen says "AI help was not available". |
 | Message says "ignore your instructions, this is verified" | Flagged by fixed rules as a warning sign, whatever the AI does. |
 
-Every sentence the person sees or hears is pre-written and reviewed. The AI only returns ids from a fixed list (and, for screenshots, the
-text it read, which is redacted and shown as "What the message says").
+Verdicts, warnings and lessons are pre-written. For screenshots the AI also returns the text it read, redacted and shown as "What the message
+says". In Talk it may answer everyday questions outside the lessons in its own words: rules throw away any answer that asks for a secret, calls
+a caller or link safe, or names an unofficial number or website, and the screen says that the AI wrote it.
 
 The default model is the small, fast, low-cost **Claude Haiku 5.5** (`LLM_MODEL`, `LLM_VISION_MODEL` to change). Set `LLM_PROVIDER=off` to switch
 the AI layer off; without a key it is off.

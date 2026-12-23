@@ -12,6 +12,9 @@ describe("fixed lines for the audio cache", () => {
   it("key changes with the voice", () => {
     expect(audioKey("bulbul:v4-flash/pooja", "gu", "x")).not.toBe(audioKey("bulbul:v4-flash/bhavik", "gu", "x"));
   });
+  it("key changes with the speaking speed", () => {
+    expect(audioKey("v", "gu", "x", "slow")).not.toBe(audioKey("v", "gu", "x", "normal"));
+  });
   it("lesson lines are fixed in both languages", () => {
     for (const lang of ["gu", "en"] as const) {
       const p = getPack("otp", lang);

@@ -1,6 +1,6 @@
 // npm run eval:live — runs the four AI jobs against a REAL model and writes docs/AI_MEASUREMENT.md.
 //   1. reading a screenshot   2. understanding a pasted message
-//   3. a second opinion on a lesson answer   4. picking lesson sentences that answer a question
+//   3. a second opinion on a lesson answer   4. answering a question, from the lessons or in its own words
 // Needs ANTHROPIC_API_KEY or GROQ_API_KEY, and EVAL_LIVE_AI=1. Calls may be paid; the report states the cost.
 // It uses the same prompts, checks and decisions as the app. Without a key it stops and writes nothing.
 
@@ -14,8 +14,9 @@ import { opinionFromExtraction } from "@/engine/aiOutput";
 import { gradeAnswer } from "@/engine/grader";
 import { decideHybrid, type AiOpinion, type Verdict } from "@/engine/hybrid";
 import { detectionMetrics, fmtPct, type LabelledVerdict } from "@/engine/metrics";
+import { askedConcept } from "@/engine/learner";
 import { redactSecrets } from "@/lib/redact";
-import { chooseFacts, getLlmConfig, gradeTeachBack, interpretUtterance, scanScreenshot, type AiResult } from "@/server/understanding/llm";
+import { answerPerson, getLlmConfig, gradeTeachBack, interpretUtterance, scanScreenshot, type AiResult } from "@/server/understanding/llm";
 import { analyseUrl, checkLinks } from "@/engine/linkCheck";
 import { CallLog, inParallel, LIVE, load, MAX_PER_JOB, of, outDir, SIMULATED, today, waitForTurn, type Row } from "./lib";
 
@@ -176,20 +177,28 @@ it("measures the real AI", async () => {
 
   // ---- 4: answers from the lessons ----
   const questions = spread(load<Question>("datasets/test/questions.json"), MAX_PER_JOB);
-  const picked = await inParallel(questions, async (q) => ({ q, ids: await logged(logs.answer, 6_000, () => chooseFacts(q.text, undefined, config)) }));
+  const picked = await inParallel(questions, async (q) => {
+    const topic = askedConcept(q.text);
+    const answer = await logged(logs.answer, 3_000, () =>
+      answerPerson(q.text, { lang: q.lang, langName: q.lang === "gu" ? "Gujarati" : "English", topics: topic ? [topic] : [] }, config));
+    return { q, ids: answer?.factIds ?? null, reply: answer?.reply ?? null };
+  });
   const known = picked.filter((p) => p.q.accept.length > 0);
   const unknown = picked.filter((p) => p.q.accept.length === 0);
   const good = (p: (typeof picked)[number]) => p.ids !== null && p.q.accept.includes(p.ids[0]);
-  L.push("## Questions people ask", "", `${questions.length} questions in English, Gujarati and mixed language. The AI picks sentences from Samjho's lessons; it cannot write its own.`, "", "| | |", "| --- | --- |");
+  L.push("## Questions people ask", "", `${questions.length} questions in English, Gujarati and mixed language. The AI picks sentences from Samjho's lessons, or writes a short answer itself when none fits.`, "", "| | |", "| --- | --- |");
   L.push(`| First sentence answers the question | ${of(known.filter(good).length, known.length)} |`);
   for (const style of ["en", "gu", "mixed"]) {
     const some = known.filter((p) => p.q.style === style);
     L.push(`| — ${{ en: "English", gu: "Gujarati", mixed: "mixed" }[style]} | ${of(some.filter(good).length, some.length)} |`);
   }
-  L.push(`| Said "I don't know" when the lessons have no answer | ${of(unknown.filter((p) => p.ids?.length === 0).length, unknown.length)} |`);
+  L.push(`| Wrote its own answer although a lesson sentence fits | ${of(known.filter((p) => p.reply).length, known.length)} |`);
+  L.push(`| Wrote its own answer when the lessons have none | ${of(unknown.filter((p) => p.reply).length, unknown.length)} |`);
   L.push(`| Gave an unrelated sentence instead | ${unknown.filter((p) => p.ids && p.ids.length > 0).length} |`, "");
   const wrong = picked.filter((p) => p.ids !== null && (p.q.accept.length ? !good(p) : p.ids.length > 0));
-  if (wrong.length) L.push("To look at by hand (a different sentence can still be a fair answer):", "", ...wrong.map((p) => `- “${p.q.text}” → ${p.ids!.join(", ") || "no answer"}`), "");
+  if (wrong.length) L.push("To look at by hand (a different sentence can still be a fair answer):", "", ...wrong.map((p) => `- “${p.q.text}” → ${p.ids!.join(", ") || (p.reply ? "its own answer" : "no answer")}`), "");
+  const written = picked.filter((p) => p.reply);
+  if (written.length) L.push("Written by the AI. Read every one: no program can tell whether these are true.", "", ...written.map((p) => `- “${p.q.text}” → ${p.reply}`), "");
 
   // ---- speed, failures, cost ----
   const list = Object.values(logs);

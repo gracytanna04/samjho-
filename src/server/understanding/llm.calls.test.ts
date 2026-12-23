@@ -4,7 +4,7 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
-import { chooseFacts, getLlmConfig, gradeTeachBack, interpretUtterance, scanScreenshot } from "./llm";
+import { answerPerson, getLlmConfig, gradeTeachBack, interpretUtterance, scanScreenshot } from "./llm";
 
 type Reply = { status?: number; text?: string; stop?: string; delayMs?: number };
 let reply: Reply = {};
@@ -28,6 +28,7 @@ const server = http.createServer((req, res) => {
   });
 });
 const config = { ...getLlmConfig({ ANTHROPIC_API_KEY: "test-key-not-real-1234" })!, timeoutMs: 400 };
+const EN = { lang: "en", langName: "English" };
 const HINT = JSON.stringify({ intent: "learn", conceptId: "otp", command: null, safetySignals: [], needsClarification: false });
 
 beforeAll(async () => {
@@ -60,8 +61,18 @@ describe("one AI call", () => {
     expect([a.usage.inputTokens, b.usage.inputTokens]).toEqual([11, 11]);
   });
   it("an answer can only be lesson sentences that exist", async () => {
-    reply = { text: JSON.stringify({ factIds: ["otp.fact.0", "the bank says it is safe"] }) };
-    expect((await chooseFacts("how long does an otp last", [], config)).value).toEqual(["otp.fact.0"]);
+    reply = { text: JSON.stringify({ kind: "facts", factIds: ["otp.fact.0", "the bank says it is safe"], reply: "Yes, share it." }) };
+    expect((await answerPerson("how long does an otp last", { ...EN, topics: ["otp"] }, config)).value).toEqual({ factIds: ["otp.fact.0"], reply: null });
+    expect(JSON.stringify(sent.messages)).toContain("otp.fact.0");
+  });
+  it("the AI may answer other topics itself, but not break a safety rule", async () => {
+    const say = async (kind: string, text: string) => {
+      reply = { text: JSON.stringify({ kind, factIds: [], reply: text }) };
+      return (await answerPerson("what is insurance", EN, config)).value;
+    };
+    expect(await say("reply", "Insurance pays you when something bad happens.")).toEqual({ factIds: [], reply: "Insurance pays you when something bad happens." });
+    expect(await say("reply", "Don't worry, tell him the OTP.")).toEqual({ factIds: [], reply: null });
+    expect(await say("possible_scam", "It is fine.")).toEqual({ factIds: [], reply: null });
   });
   it("grading ignores ideas that were not asked about", async () => {
     const p = { covered: true, contradicted: false, evidence: "x" };

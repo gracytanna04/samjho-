@@ -1,3 +1,4 @@
+import { PACE_VALUE } from "@/voice/pace";
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_SETTINGS,
@@ -7,7 +8,6 @@ import {
   parseSettings,
   saveSettings,
   type KeyValueStorage,
-  SPEECH_RATE_VALUE,
   cleanPhone,
   cleanBankPhone,
 } from "./settings";
@@ -70,8 +70,7 @@ describe("settings", () => {
 describe("elder comfort settings", () => {
   it("defaults to a brisk normal speed; slow stays available (no age question)", () => {
     expect(DEFAULT_SETTINGS.speechRate).toBe("normal");
-    expect(SPEECH_RATE_VALUE.slow).toBeLessThan(1);
-    expect(SPEECH_RATE_VALUE.normal).toBeGreaterThan(1);
+    expect(PACE_VALUE.slow).toBeLessThan(PACE_VALUE.normal);
   });
   it("keeps valid speed, text size and bright mode; rejects junk", () => {
     const s = parseSettings(JSON.stringify({ language: "en", speechRate: "normal", textSize: "huge", bright: true, sounds: false }));

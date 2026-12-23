@@ -78,6 +78,16 @@ describe("SarvamTtsProvider", () => {
     expect(JSON.parse(f.mock.calls[0][1].body)).toMatchObject({ model: "bulbul:v3", language_code: code, speaker });
   });
 
+  it("the voice service sets the speaking speed: normal, or slow when asked", async () => {
+    const f = vi.fn().mockImplementation(async () => tts());
+    const provider = new SarvamTtsProvider(settings, f, noSleep);
+    await provider.synthesize("Test.", "en");
+    await provider.synthesize("Test.", "en", { pace: "slow" });
+    const [normal, slow] = f.mock.calls.map(([, init]) => JSON.parse(init.body).pace);
+    expect(normal).toBeGreaterThan(slow);
+    expect(slow).toBe(1);
+  });
+
   it("redacts OTPs, PINs, card numbers and passwords BEFORE calling the provider", async () => {
     const f = vi.fn().mockResolvedValue(tts());
     const r = await new SarvamTtsProvider(settings, f, noSleep).synthesize("Your OTP is 482913, card 4111 1111 1111 1111, password Ram@1985. Call 1930.", "en");

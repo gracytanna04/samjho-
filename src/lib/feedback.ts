@@ -15,6 +15,7 @@ export function feedbackTick(kind: "start" | "stop", enabled = true): void {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return;
     ctx ??= new AC();
+    void ctx.resume();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "sine";
@@ -26,6 +27,9 @@ export function feedbackTick(kind: "start" | "stop", enabled = true): void {
     osc.connect(gain).connect(ctx.destination);
     osc.start(t);
     osc.stop(t + 0.18);
+    // Left running, it holds the phone's sound output at the speed it had before the microphone opened.
+    const beep = ctx;
+    osc.onended = () => void beep.suspend().catch(() => {});
   } catch {
     // audio not available
   }

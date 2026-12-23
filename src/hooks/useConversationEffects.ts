@@ -16,8 +16,8 @@ import { daysSinceLearned, recordLevelSeen, recordRecall, recordTeachBack, REVIE
 import { trackLearning } from "@/lib/learningEvents";
 import { getPack } from "@/content/packs";
 import { useSettings } from "@/components/SettingsProvider";
-import { setPlaybackRate } from "@/lib/audioPlayer";
-import { SPEECH_RATE_VALUE, TEXT_SIZES } from "@/lib/settings";
+import { setPace } from "@/voice/pace";
+import { TEXT_SIZES } from "@/lib/settings";
 
 export function useConversationEffects(opts: { speakCelebration?: boolean } = {}) {
   const { update, progress, now } = useLearning();
@@ -59,7 +59,7 @@ export function useConversationEffects(opts: { speakCelebration?: boolean } = {}
         } else if (e.type === "setting") {
           if (e.change === "slower" || e.change === "normal_speed") {
             const rate = e.change === "slower" ? "slow" : "normal";
-            setPlaybackRate(SPEECH_RATE_VALUE[rate]); // the confirmation is already spoken at the new speed
+            setPace(rate); // the confirmation is already spoken at the new speed
             updateSettings({ speechRate: rate });
           } else if (e.change === "bright") {
             updateSettings({ bright: true });

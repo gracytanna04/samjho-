@@ -9,6 +9,7 @@ import { CONVERSATION_STRINGS, type ConvLang } from "@/i18n/conversation";
 import { SAFETY_STRINGS } from "@/i18n/safety";
 import { SCAN_STRINGS } from "@/i18n/scan";
 import { splitIntoChunks } from "./chunk";
+import { PACE_VALUE, type Pace } from "./pace";
 
 /** FNV-1a 32-bit hash as 8 hex chars: short, stable cache keys. */
 export function hashKey(input: string): string {
@@ -20,8 +21,8 @@ export function hashKey(input: string): string {
   return h.toString(16).padStart(8, "0");
 }
 
-export function audioKey(voice: string, lang: string, chunk: string): string {
-  return hashKey(`${voice}|${lang}|${chunk}`);
+export function audioKey(voice: string, lang: string, chunk: string, pace: Pace = "normal"): string {
+  return hashKey(`${voice}|${PACE_VALUE[pace]}|${lang}|${chunk}`);
 }
 
 function packLines(id: ConceptId, lang: ConvLang): string[] {
