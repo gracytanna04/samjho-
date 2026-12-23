@@ -19,6 +19,7 @@ export type NoticeKind = "otp" | "debit" | "credit" | "info" | "personal";
 
 /** "Do not share this with anyone", "bank never asks for your OTP": removed before looking for requests. */
 const SAFE_ADVICE: RegExp[] = [
+  /\botps? (?:is|are) secret\b\.?(?: do not disclose\b)?/g,
   /\b(?:do not|don't|dont|never|should not) (?:share|disclose|reveal|give|tell|forward)(?: (?:it|this|the|your|any))?(?: (?:otp|code|pin|cvv|password)s?)*(?: (?:with|to) (?:anyone|anybody))?/g,
   /\bnever (?:calls?|asks?)(?: you)?(?: to ask)?(?: for)?(?: (?:your|the|an|any))? (?:otp|pin|cvv|password)\b/g,
   /(?:(?:otp|ઓટીપી|કોડ) )?કોઈને (?:પણ )?(?:આપશો નહીં|ન આપો|ન આપશો|જણાવશો નહીં|શેર કરશો નહીં|શેર ન કરો|કહેશો નહીં|ન કહો)/g,
@@ -26,6 +27,12 @@ const SAFE_ADVICE: RegExp[] = [
 
 /** Fixed phrases that hold a veto word but ask for nothing. Replaced before the vetoes run. */
 const HARMLESS: [RegExp, string][] = [
+  // How to stop a payment you did not make, as banks write it: "SMS BLOCK 123 to 92XXXXXXXX", "To Block UPI send SMS UPIBLOCK ... to ...".
+  // Only this fixed form, a keyword sent by SMS. A number to CALL is still checked below.
+  [/\b(?:to block upi send )?sms (?:block|blkcc|blk|upiblock|stopupi)\b(?: ?<[^>]{1,12}>|[^.;]{0,24}?) ?\bto \d{10,11}\b/g, " "],
+  [/\bblock a\/c\?/g, "not you?"],
+  // Telling the reader whom to ask, with no number at all in the message to call
+  [/\bcontact (?:the )?customer care\b(?!.{0,80}\d{5})/g, " "],
   [/\b(?:income )?tax returns?\b/g, "itr"],
   [/\bcollect your (?:pin|card|cheque book) (?:from|at) (?:the|any|your) (?:atm|branch|home branch)\b/g, " "],
   [/\b(otp|code|password) to (?:confirm|verify) your\b/g, "$1 for"],
@@ -59,25 +66,33 @@ const SECRET_WORD = /\b(?:otp|pin|cvv|password|passcode|aadhaar|aadhar|pan (?:ca
 
 const CONTACT = /\b(?:call|contact|dial|ring|reach|sms|helpline|helpdesk|phone|mobile|number|not you|not done by you|if not|did not|didn't)\b|ફોન|કૉલ|કોલ|સંપર્ક|નંબર/g;
 /** 1800 / 1860 numbers belong to registered businesses; any other number to call is a veto. */
-const TOLL_FREE = /^\D{0,30}?(?:1800|1860)[\s-]?\d{3}[\s-]?\d{3,4}(?!\d)/;
+const TOLL_FREE = /^\D{0,30}?(?:1800|1860)[\s-]?\d{3,4}(?:[\s-]?\d{3,4})?(?!\d)/;
 const ANY_NUMBER = /^[^.\n]{0,40}?(?:•••|\d[\d\s-]{4,}\d)/;
 const PHONE = /(?<!\d)(?:(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}|0\d{2,4}[\s-]\d{3,4}[\s-]?\d{4})(?!\d)/;
+/** Reference numbers can look like a mobile number: "NEFT RRN ZX9876543210", "UPI:568069174081". */
+const REFERENCE = /\b(?:rrn|utr|ref(?:erence)?(?: no\.?| id)?|txn id|upi)\b[\s.:]*[a-z]{0,6}\d{8,}/g;
 /** A UPI ID or email. Normal in a debit alert ("to VPA shop@ybl"), a place to pay anywhere else. */
 const HANDLE = /[\w.•-]{2,}@[a-z•]/;
 
 const CODE = "(?:•••|\\d{4,8})";
 const OTP: RegExp[] = [
+  /(?:^|\s)(?:\d{4,8}|\d{2,6}x{1,4}|•••) is (?:your )?(?:otp|one[- ]time password) for\b/,
   new RegExp(`${CODE} is (?:your|the) (?:[a-z]+ ){0,3}(?:otp|one[- ]time password|verification code)\\b`),
   new RegExp(`\\b(?:otp|one[- ]time password|verification code)\\b[^.\\n]{0,70}? is ${CODE}`),
   new RegExp(`\\buse ${CODE} as (?:your |the )?(?:otp|one[- ]time password|verification code)\\b`),
   new RegExp(`(?:otp|ઓટીપી) ${CODE} છે`),
 ];
 const AMOUNT = /(?:₹|\brs\.?|\binr)\s?[\d,•]+|[\d,•]+\s?(?:રૂપિયા|rupees)/;
-const MASKED_ACCOUNT = /(?:\ba\/?c|\bacct|\baccount|\bcard|ખાતા|કાર્ડ)(?: no\.?)?(?: ending(?: in| with)?)?\s*(?:[x*•]+\s?\d{0,6}|\d{3,6}\b)/;
-const YOUR_ACCOUNT = /\byour (?:[a-z]+ ){0,2}(?:a\/?c|account|card)\b|તમારા ખાતા/;
+const MASKED_ACCOUNT = /(?:\ba\/?c|\bacct?|\baccount|\bcard|ખાતા|કાર્ડ)(?: no\.?)?(?: ending(?: in| with)?)?\s*(?:[x*•]+\s?\d{0,6}|\d{3,6}\b)/;
+const YOUR_ACCOUNT = /\byour (?:[a-z]+ ){0,3}(?:a\/?c|account|card)\b|તમારા ખાતા/;
 const BALANCE = /\b(?:avl|avail(?:able)?)\.? ?(?:bal|balance)\b|બેલેન્સ/;
-const DEBIT = /\b(?:debited|withdrawn|spent|deducted|kat gaye|kapaya)\b|ડેબિટ|ઉપાડ|કપાયા/;
-const CREDIT = /\b(?:credited|deposited|jama (?:hue|ho gaye|thaya|thayela))\b|જમા થ/;
+const DEBIT = /\b(?:debited|withdrawn|spent|deducted|kat gaye|kapaya)\b|\bdebit:|\bsent from a\/c\b|^sent (?:rs|inr)\b|ડેબિટ|ઉપાડ|કપાયા/;
+const CREDIT = /\bcredit:|\b(?:credited|deposited|jama (?:hue|ho gaye|thaya|thayela))\b|જમા થ/;
+/** "your account": enough when the alert also carries what a real booking has, a balance, a reference or a date. */
+const BOOKED = /\b(?:ref(?:erence)?|rrn|utr|txn id|umn|autopay|via upi)\b|\bon \d{1,2}[-/](?:[a-z]{3}|\d{2})[-/]\d{2}/;
+/** A payment the person set up earlier: "E-Mandate! Rs 299 will be deducted on 15/04/26". */
+const MANDATE = /\b(?:e-?mandate|auto ?pay|auto ?debit|emi)\b/;
+const WILL_DEBIT = /\bwill be (?:debited|deducted)\b/;
 const INFO: RegExp[] = [
   /\bstatement\b.{0,80}\b(?:has been sent|is ready|due date)\b/,
   /\b(?:emi|premium|bill)\b.{0,120}\b(?:is due on|due date|due on)\b/,
@@ -139,11 +154,12 @@ export function detectNotice(input: string, links: LinkFinding[]): NoticeKind | 
     if (ANY_NUMBER.test(after) && !TOLL_FREE.test(after)) return null;
   }
   // Phone numbers, wherever they are (long reference numbers have more digits and are not matched).
-  if (PHONE.test(t.replace(/(?:1800|1860)[\s-]?\d{3}[\s-]?\d{3,4}/g, " "))) return null;
+  if (PHONE.test(t.replace(REFERENCE, " ").replace(/(?:1800|1860)[\s-]?\d{3}[\s-]?\d{3,4}/g, " "))) return null;
 
-  const account = MASKED_ACCOUNT.test(t) || (YOUR_ACCOUNT.test(t) && BALANCE.test(t));
+  const account = MASKED_ACCOUNT.test(t) || (YOUR_ACCOUNT.test(t) && (BALANCE.test(t) || BOOKED.test(t))) || (/\bwallet\b/.test(t) && /\bbal\b/.test(t));
   const moved = AMOUNT.test(t) && account;
-  const debit = moved && DEBIT.test(t) && !SECRET_WORD.test(t);
+  const planned = AMOUNT.test(t) && MANDATE.test(t) && WILL_DEBIT.test(t);
+  const debit = (moved || planned) && DEBIT.test(t) && !SECRET_WORD.test(t);
   if (HANDLE.test(t) && !debit) return null;
   if (OTP.some((re) => re.test(t))) return "otp";
   if (SECRET_WORD.test(t)) return null;
