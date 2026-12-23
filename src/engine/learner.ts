@@ -50,6 +50,19 @@ const WORDS: { id: BankWord; words: RegExp }[] = [
   { id: "balance", words: /\bbalance\b|બેલેન્સ/ },
 ];
 
+/**
+ * Ordinary words that also name a scam lesson: "what is a loan?" is not a question about fake loan apps.
+ * The lesson stays the answer when there is no AI, but the AI may have a better one.
+ */
+const WIDER: Partial<Record<ConceptId, RegExp>> = {
+  "fake-loan-app": /\bapps?\b|instant|fake|fraud|scam|ઍપ|એપ|નકલી|ખોટી|છેતર/,
+  "sim-swap": /swap|e-?sim|upgrade|fraud|scam|સ્વેપ|સ્વૅપ|અપગ્રેડ|છેતર/,
+};
+export const isWiderQuestion = (text: string, id: ConceptId): boolean => {
+  const own = WIDER[id];
+  return own !== undefined && !own.test(normaliseText(text));
+};
+
 /** Core lessons named in the text, the most often named first, then the first one said. */
 export function coreTopics(text: string): ConceptId[] {
   const t = normaliseText(text);
@@ -113,6 +126,19 @@ export function wantsToUnderstand(text: string, lang: SafetyLang, clearly = fals
   const t = normaliseText(text).replace(EVERYONE, " ").replace(HESITATION, " ");
   if (!(clearly ? CLEARLY_ASKING : ASKING).test(t) || SOMEONE_ELSE.test(t) || !askedTopic(text)) return false;
   if (SECRET.test(t) && DEMAND.test(t)) return false;
+  const a = analyseSituation(text, lang);
+  return !a.postIncident && a.detected.every((d) => ONLY_THE_WORD.includes(d));
+}
+
+const HOW_TO =
+  /^(?:(?:please |tell me |can you tell me |i want to know )*)(?:how (?:do|can|should|could) (?:i|we)|how to|where (?:do|can) (?:i|we)|can (?:i|we))\b|\b(?:kevi rite|kai rite|kaise)\b|કેવી રીતે|કઈ રીતે/;
+/** Paying to get something, or for a stranger's reason, is a situation even when it is asked as "how do I…". */
+const PAY_FOR = /\b(?:fees?|charges?|penalty|fine|tax|release|unlock|claim|task|deposit|invest\w*|double|link|request)\b|ફી|દંડ|ટેક્સ|રિક્વેસ્ટ|રોકાણ/;
+
+/** "How do I send money to my son?": they want to do it themselves, and nobody else is in the story. */
+export function asksHowTo(text: string, lang: SafetyLang): boolean {
+  const t = normaliseText(text);
+  if (text.length > 160 || !HOW_TO.test(t) || SOMEONE_ELSE.test(t) || PAY_FOR.test(t) || (SECRET.test(t) && DEMAND.test(t))) return false;
   const a = analyseSituation(text, lang);
   return !a.postIncident && a.detected.every((d) => ONLY_THE_WORD.includes(d));
 }

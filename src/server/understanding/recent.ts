@@ -6,8 +6,8 @@ import "server-only";
 import { redactSecrets } from "@/lib/redact";
 import type { RecentTurn } from "./llm";
 
-const MAX_TURNS = 4;
-const MAX_CHARS = 240;
+const MAX_TURNS = 6;
+const MAX_CHARS = 300;
 
 export function readRecent(raw: unknown): RecentTurn[] {
   if (!Array.isArray(raw)) return [];

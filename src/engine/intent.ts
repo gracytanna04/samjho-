@@ -5,7 +5,8 @@
 // matching, in this order:
 //   emergency    it already happened ("I shared my OTP"), or it is happening now
 //   being_asked  somebody wants a secret or money ("someone is asking for my UPI PIN")
-//   block_card   a lost card, or a card they want stopped
+//   block_card   a lost or stuck card, or a card they want stopped
+//   sim_dead     their own SIM or network suddenly stopped
 //   question     anything else they want to know
 //   none         an answer, a command, or a description for the safety check
 // Fixed rules, no AI: these replies must work offline and at once.
@@ -13,16 +14,17 @@
 import { detectConcept } from "@/lib/intent";
 import { NOTHING_COVERED, normaliseText, type Evaluation } from "./evaluate";
 import { analyseSituation } from "./safety";
-import { asksToBlockCard, isBeingAsked, isOwnQuestion, needsSafetyNow } from "./sideQuestion";
+import { asksToBlockCard, isBeingAsked, isOwnQuestion, needsSafetyNow, simIsDead } from "./sideQuestion";
 import { wantsToUnderstand } from "./learner";
 import type { SafetyLang, SignalId } from "@/i18n/safety";
 
-export type Intent = "emergency" | "being_asked" | "block_card" | "question" | "none";
+export type Intent = "emergency" | "being_asked" | "block_card" | "sim_dead" | "question" | "none";
 
 /** `evaluation` is what the text would score as an answer to the waiting question (nothing, when no question is waiting). */
 export function readIntent(text: string, lang: SafetyLang, evaluation: Evaluation = NOTHING_COVERED): Intent {
   if (needsSafetyNow(text, lang, evaluation)) return "emergency";
   if (asksToBlockCard(text)) return "block_card";
+  if (simIsDead(text)) return "sim_dead";
   // "Why does the bank send the OTP?" has the word a thief wants, but nobody is asking for it.
   const answering = evaluation !== NOTHING_COVERED;
   const wrongAnswer = evaluation.misconceptions.length > 0 && !/\?\s*$/.test(text.trim());

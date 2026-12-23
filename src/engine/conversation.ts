@@ -26,7 +26,7 @@ import type { Verdict as CheckVerdict } from "./hybrid";
 import { withName } from "@/lib/withName";
 import { asksToBlockCard, asksWhereToReport } from "./sideQuestion";
 import { COMMAND_PHRASE, type UnderstandingHint } from "./hint";
-import { askedConcept, asksWordMeaning, isOnlyTheWord, sameQuestion, topicKey, wantsToUnderstand, type Topic } from "./learner";
+import { askedConcept, asksHowTo, asksWordMeaning, isOnlyTheWord, isWiderQuestion, sameQuestion, topicKey, wantsToUnderstand, type Topic } from "./learner";
 import { explainLesson, explainWord, MAX_LESSON_WORDS, wordCount, type Known } from "./explain";
 
 export { MAX_LESSON_WORDS };
@@ -66,12 +66,16 @@ export type ConvContext = {
   /** Samjho was unsure and asked one yes/no follow-up; this is what the first answer already covered. */
   /** A message the person just checked and now asks about (redacted text). */
   checked?: CheckedMessage;
+  /** The last reply was the AI's own: "yes" or "tell me more" now belongs to that, not to a lesson. */
+  chatting?: boolean;
+  /** The lesson they left to talk about something else, for "ask me a question". */
+  paused?: ConceptId;
   followUp?: { pointId: string; priorCovered: string[]; scope?: string[] };
 };
 
 export type CheckedMessage = { text: string; verdict: CheckVerdict };
-/** Sentences from the lessons that answer a question (src/content/facts.ts), chosen by the AI when it is on. */
-export type FoundAnswer = { text: string; sources: Source[] };
+/** Sentences from the lessons (src/content/facts.ts), or with `ai` a short answer the AI wrote, already checked (aiReply.ts). */
+export type FoundAnswer = { text: string; sources: Source[]; ai?: true };
 
 export type Turn = {
   role: "samjho";
@@ -84,6 +88,8 @@ export type Turn = {
   sources?: Source[];
   /** A safety read-back ("You told me that … Is that right?"): the UI offers Yes / Fix. */
   readback?: boolean;
+  /** Written by the AI, not by the lessons: the screen says so. */
+  aiWritten?: true;
 };
 
 export type Effect =
@@ -107,7 +113,7 @@ export type ComfortChange = "slower" | "normal_speed" | "bigger" | "smaller" | "
 
 export type Result = { ctx: ConvContext; turns: Turn[]; effects: Effect[];
   /**
-   * The person asked something and the fixed rules had no exact answer. When the AI is on, the caller may look
+   * The person asked or told us something and the fixed rules had no exact answer. When the AI is on, the caller may look
    * for one and call the same function again with `answer`. Without it, the turns here already stand on their own.
    */
   openQuestion?: boolean;
@@ -198,7 +204,8 @@ function containsPhrase(userTokens: string[], phrase: string): boolean {
 
 /** Finds the first (most specific) voice command in an utterance, matching whole words only. */
 export function detectCommand(text: string): Command | null {
-  const t = tokens(text);
+  // "My phone stopped working" tells us something; it is not "stop!".
+  const t = tokens(text).filter((w) => !/^stop(?:ped|s|ping)$/.test(w));
   for (const { id, phrases } of COMMANDS) {
     if (phrases.some((p) => containsPhrase(t, p))) return id;
   }
@@ -207,9 +214,13 @@ export function detectCommand(text: string): Command | null {
 
 /** "Stop!" is a command. "He needs my OTP to stop a fraud" is somebody in danger, and must get the warning. */
 function saysStop(text: string, lang: ConvLang): boolean {
-  if (detectCommand(text) !== "stop") return false;
+  if (detectCommand(text) !== "stop" || asksHowTo(text, lang)) return false;
   return tokens(text).length <= 5 || analyseSituation(text, lang).detected.length === 0;
 }
+
+/** A command is short. "My bank has no branch near me" has the word "no", but it is talk. */
+const COMMAND_WORDS = 5;
+const isTalk = (text: string) => tokens(text).length > COMMAND_WORDS;
 
 const LEARN_VERBS = [
   "samjav", "સમજાવ", "explain", "teach", "શીખ", "shikh", "vishe", "વિશે", "એટલે શું", "atle shu", "etle shu",
@@ -290,6 +301,16 @@ function asksAgain(ctx: ConvContext, topic: Topic, text: string): boolean {
 
 function helpTurn(ctx: ConvContext): Turn {
   return { role: "samjho", text: STR(ctx).help, kind: "help" };
+}
+
+/** What was found for a question. The AI's own words are marked, so the screen can say so. */
+function foundTurn(found: FoundAnswer): Turn {
+  return { role: "samjho", text: found.text, kind: "explanation", ...(found.ai ? { aiWritten: true } : { sources: found.sources }) };
+}
+
+/** The AI's own reply ends the turn: it may have asked something, so nothing is added after it. */
+function chat(ctx: ConvContext, found: FoundAnswer): Result {
+  return finish({ ...idleCtx(ctx), chatting: true, paused: ctx.paused }, [foundTurn(found)]);
 }
 
 /** Input that matches no topic, command or warning sign: say what Samjho knows and point to the bank. */
@@ -607,6 +628,11 @@ function directReply(
   if (intent === "block_card") {
     return { turn: { role: "samjho", text: s.blockCard, kind: "explanation", sources: [SOURCES.rbi, SOURCES.helpline_1930] }, openQuestion: false };
   }
+  if (intent === "sim_dead") {
+    const { steps } = SAFETY_STRINGS[ctx.lang];
+    const sim = getPack("sim-swap", ctx.lang);
+    return { turn: { role: "samjho", text: `${steps.call_operator} ${sim.facts[2]} ${sim.facts[0]} ${sim.safetyNotes[2]}`, kind: "explanation", sources: [SOURCES.helpline_1930] }, openQuestion: false };
+  }
   if (intent !== "question") return null;
   // They believe something wrong: the lesson's correction is the best answer.
   // (Not the general "never do that" line for somebody who only asks why the bank sends an OTP.)
@@ -620,7 +646,7 @@ function directReply(
   const about = askedConcept(text);
   const topic: Topic | null = about && { kind: "lesson", id: about };
   if (found) {
-    return { turn: { role: "samjho", text: found.text, kind: "explanation", sources: found.sources }, openQuestion: false, ctx: topic ? countExplained(ctx, topic, text) : ctx };
+    return { turn: foundTurn(found), openQuestion: false, ctx: topic ? countExplained(ctx, topic, text) : ctx };
   }
   const word = sayWord(ctx, text);
   if (word) return { ...word, openQuestion: false, settled: true };
@@ -636,6 +662,11 @@ function directReply(
     settled: again,
     ctx: countExplained(ctx, topic, text),
   };
+}
+
+/** A sentence that covers nothing of the lesson question may not be an answer at all. The rules grade it; the AI may know better. */
+function mayBeTalk(ctx: ConvContext, text: string, evaluation: Evaluation): boolean {
+  return !ctx.followUp && !looksLikeAnswer(evaluation) && detectCommand(text) === null && tokens(text).length >= 3;
 }
 
 /**
@@ -654,8 +685,11 @@ function beforeGrading(ctx: ConvContext, text: string, redacted: boolean, deps: 
   const again = !ctx.followUp && askedConcept(text) === ctx.conceptId && asksAgain(ctx, topic, text) &&
     (evaluation.covered.length === 0 || !isOnlyTheWord(text));
   if (again && ctx.mode === "learning") return { ...startLesson(ctx, ctx.conceptId!, text, deps), settled: true };
-  if (!again && intent !== "block_card" && !WEAK_COMMANDS.includes(detectCommand(text))) return null;
-  const reply = directReply(ctx, text, redacted, again ? "question" : intent, again ? undefined : evaluation, found, deps);
+  if (!again && intent !== "block_card" && intent !== "sim_dead" && !WEAK_COMMANDS.includes(detectCommand(text))) return null;
+  // They left the lesson for something else ("I am scared of the ATM"): go with them, do not pull them back to the quiz.
+  if (found?.ai && ctx.mode === "learning" && askedConcept(text) !== ctx.conceptId) return chat({ ...ctx, paused: ctx.conceptId }, found);
+  const own = again || (found && mayBeTalk(ctx, text, evaluation));
+  const reply = directReply(ctx, text, redacted, own ? "question" : intent, again ? undefined : evaluation, found, deps);
   if (!reply) return null;
 
   const s = STR(ctx);
@@ -927,6 +961,21 @@ function respondSafety(ctx: ConvContext, text: string, redacted: boolean, hinted
   return readback(ctx, a, redacted || a.redacted) ?? safetyGuidance(ctx, a, redacted || a.redacted);
 }
 
+/**
+ * While Samjho checks a situation they may ask something else ("what is insurance?"). Answer it, then come back to
+ * the check exactly where it was. A lost card or a dead SIM cannot wait. Null: it belongs to the check.
+ */
+function asideInSafety(ctx: ConvContext, text: string, redacted: boolean, deps: ConvDeps, input: ConvInput): Result | null {
+  const intent = readIntent(text, ctx.lang);
+  const a = analyseSituation(text, ctx.lang);
+  if (a.postIncident) return null;
+  if (intent === "block_card" || intent === "sim_dead" || asksHowTo(text, ctx.lang)) return respondIdle(idleCtx(ctx), text, redacted, deps, input.answer);
+  const warned = (input.hint?.safetySignals.length ?? 0) > 0;
+  if (intent !== "question" || a.detected.length > 0 || warned) return null;
+  if (!input.answer) return { ...respondSafety(ctx, text, redacted), openQuestion: true };
+  return { ctx, turns: [foundTurn(input.answer), { role: "samjho", text: ctx.lastSpoken ?? SAFETY_STRINGS[ctx.lang].clarify.what, kind: "confirm", readback: ctx.pendingConfirm === "safety" }], effects: [] };
+}
+
 // ---------- Entry points ----------
 
 export function greet(ctx: ConvContext, opts: { dueIds: ConceptId[]; name?: string }): Result {
@@ -960,7 +1009,7 @@ function respondAboutChecked(ctx: ConvContext, checked: CheckedMessage, found?: 
   const next: ConvContext = { ...idleCtx(ctx), checked };
   if (found) {
     return finish(next, [
-      { role: "samjho", text: found.text, kind: "explanation", sources: found.sources },
+      foundTurn(found),
       { role: "samjho", text: `${STR(ctx).stillChecked} ${line}`, kind: "help" },
     ]);
   }
@@ -982,14 +1031,16 @@ function respondIdle(ctx: ConvContext, text: string, redacted: boolean, deps: Co
   const a = analyseSituation(text, ctx.lang);
   if (a.postIncident) return safetyGuidance({ ...idleCtx(ctx), mode: "safety" }, a, redacted || a.redacted);
   const intent = readIntent(text, ctx.lang);
-  if (intent === "block_card" || (intent === "question" && asksWhereToReport(text))) {
+  if (intent === "block_card" || intent === "sim_dead" || (intent === "question" && asksWhereToReport(text))) {
     return finish(idleCtx(ctx), [directReply(ctx, text, redacted, intent)!.turn, { role: "samjho", text: s.anythingElse, kind: "help" }]);
   }
   const learner = wantsToUnderstand(text, ctx.lang);
-  const plain = learner || isPlainBankingQuestion(text, ctx.lang);
-  if (found && !ctx.checked) {
+  const plain = learner || isPlainBankingQuestion(text, ctx.lang) || asksHowTo(text, ctx.lang);
+  const wider = concept !== null && isWiderQuestion(text, concept);
+  if (found?.ai && !ctx.checked && wider && plain) return chat(ctx, found);
+  if (found && !found.ai && !ctx.checked) {
     return finish(concept ? countExplained(idleCtx(ctx), { kind: "lesson", id: concept }, text) : idleCtx(ctx), [
-      { role: "samjho", text: found.text, kind: "explanation", sources: found.sources },
+      foundTurn(found),
       { role: "samjho", text: s.anythingElse, kind: "help" },
     ]);
   }
@@ -997,7 +1048,7 @@ function respondIdle(ctx: ConvContext, text: string, redacted: boolean, deps: Co
   if (concept && !ctx.checked && again) return { ...startLesson(ctx, concept, text, deps), settled: true };
   const word = ctx.checked ? null : sayWord(ctx, text);
   if (word) return { ...finish(idleCtx(word.ctx), [word.turn, { role: "samjho", text: s.anythingElse, kind: "help" }]), settled: true };
-  if (concept && hasLearnVerb(text)) return { ...startLesson(ctx, concept, text, deps), settled: true };
+  if (concept && hasLearnVerb(text)) return { ...startLesson(ctx, concept, text, deps), ...(wider && plain ? { openQuestion: true } : { settled: true }) };
   if (command === "revise") return startRevision(ctx, deps.dueIds);
 
   // Urgency words alone ("today", "આજે") are too common in small talk to start the safety flow.
@@ -1008,11 +1059,17 @@ function respondIdle(ctx: ConvContext, text: string, redacted: boolean, deps: Co
     return respondSafety({ ...idleCtx(ctx), mode: "safety", safetyText: before, safetyClarifyCount: 0 }, text, redacted);
   }
   if (ctx.checked && command !== "repeat") return respondAboutChecked(ctx, ctx.checked, found);
-  if (concept) return { ...startLesson(ctx, concept, text, deps), openQuestion: plain && !/^what(?:'s| is| are)\b/i.test(text.trim()) };
-  if (command === "repeat" && ctx.lastSpoken) {
-    return finish(idleCtx(ctx), [{ role: "samjho", text: ctx.lastSpoken, kind: "explanation" }]);
+  if (command === "ask_question" && ctx.paused) {
+    const back = teachbackCtx(ctx, ctx.paused, "simple");
+    return finish(back, [questionTurn(back, s.backToLesson)]);
   }
-  if (command) return finish(idleCtx(ctx), [helpTurn(ctx)]);
+  if (found?.ai && command !== "repeat") return chat(ctx, found);
+  // Only the name of a topic asks for its lesson. In a longer sentence it may be about something else.
+  if (concept) return { ...startLesson(ctx, concept, text, deps), openQuestion: !isOnlyTheWord(text) && !/^what(?:'s| is| are)\b/i.test(text.trim()) };
+  if (command === "repeat" && ctx.lastSpoken) {
+    return finish({ ...idleCtx(ctx), chatting: ctx.chatting, paused: ctx.paused }, [{ role: "samjho", text: ctx.lastSpoken, kind: "explanation" }]);
+  }
+  if (command && !isTalk(text)) return { ...finish(idleCtx(ctx), [helpTurn(ctx)]), openQuestion: ctx.chatting };
   // The same list of topics twice helps nobody: the second time, say plainly who can answer.
   const list = outOfScopeTurn(ctx);
   const turn: Turn = ctx.lastSpoken === list.text ? { ...list, text: s.sideUnknown } : list;
@@ -1032,7 +1089,7 @@ function applyHint(ctx: ConvContext, text: string, hint: UnderstandingHint | nul
     return respond(ctx, { text: COMMAND_PHRASE[hint.command] }, deps);
   }
   if (ctx.mode !== "idle" || ctx.pendingConfirm || ctx.checked) return null;
-  if (readIntent(text, ctx.lang) === "block_card") return null;
+  if (["block_card", "sim_dead"].includes(readIntent(text, ctx.lang)) || asksHowTo(text, ctx.lang)) return null;
   if (detectConcept(text).conceptId) return null; // keywords already know the topic
   if (hint.intent === "learn" && hint.conceptId) return startLesson(ctx, hint.conceptId, text, deps);
   if (hint.intent === "revise") return startRevision(ctx, deps.dueIds);
@@ -1059,15 +1116,21 @@ export function respond(ctx: ConvContext, input: ConvInput, deps: ConvDeps): Res
     if (ctx.question && ctx.mode !== "idle") turns.push({ role: "samjho", text: ctx.question.text, kind: "question" });
     return finish(ctx, turns, [{ type: "setting", change: comfort }]);
   }
-  const hinted = applyHint(ctx, text, input.hint, deps);
+  // A warning sign the AI noticed always comes first. Otherwise its own answer to these words beats its guess at a topic.
+  const warned = input.hint?.intent === "safety" && input.hint.safetySignals.length > 0;
+  const hinted = input.answer?.ai && ctx.mode === "idle" && !warned ? null : applyHint(ctx, text, input.hint, deps);
   if (hinted) return hinted;
   switch (ctx.mode) {
     case "learning":
-      return beforeGrading(ctx, text, redacted, deps, input.answer) ?? respondLearning(ctx, text, deps, input.llmGrade);
-    case "revision":
-      return beforeGrading(ctx, text, redacted, deps, input.answer) ?? respondRevision(ctx, text, input.llmGrade);
+    case "revision": {
+      const before = beforeGrading(ctx, text, redacted, deps, input.answer);
+      if (before) return before;
+      const graded = ctx.mode === "learning" ? respondLearning(ctx, text, deps, input.llmGrade) : respondRevision(ctx, text, input.llmGrade);
+      const evaluation = graded.turns.find((t) => t.evaluation)?.evaluation;
+      return evaluation && mayBeTalk(ctx, text, evaluation) ? { ...graded, openQuestion: true } : graded;
+    }
     case "safety":
-      return respondSafety(ctx, text, redacted, input.hint?.safetySignals ?? []);
+      return asideInSafety(ctx, text, redacted, deps, input) ?? respondSafety(ctx, text, redacted, input.hint?.safetySignals ?? []);
     default:
       return respondIdle(ctx, text, redacted, deps, input.answer);
   }
