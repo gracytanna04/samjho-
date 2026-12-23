@@ -21,6 +21,7 @@ import { BACKUP_GU_DRAFT, getBackupStrings } from "@/i18n/backup";
 import { METRICS_GU_DRAFT, METRICS_STRINGS } from "@/i18n/metrics";
 import { DEMO_GU_DRAFT, DEMO_STRINGS } from "@/i18n/demo";
 import { FOLLOWUP_GU_DRAFT, FOLLOWUP_STRINGS } from "@/i18n/followups";
+import { BASICS_GU_DRAFT, BASICS_STRINGS } from "@/i18n/basics";
 import { SCAN_GU_DRAFT, SCAN_STRINGS } from "@/i18n/scan";
 import { ELDER_GU_DRAFT, ELDER_STRINGS } from "@/i18n/elder";
 
@@ -71,6 +72,7 @@ export const STRING_FILES: { prefix: string; label: string; gu: unknown; en: unk
   { prefix: "talk", label: "Talk screen", gu: TALK_GU_DRAFT, en: TALK_STRINGS.en },
   { prefix: "safety", label: "SAFETY check and RUKO (needs banking review)", gu: SAFETY_GU_DRAFT, en: SAFETY_STRINGS.en },
   { prefix: "safety.followup", label: "Teach-back follow-up questions (needs banking review)", gu: FOLLOWUP_GU_DRAFT, en: FOLLOWUP_STRINGS.en },
+  { prefix: "safety.basics", label: "Plainest answers and bank words (needs banking review)", gu: BASICS_GU_DRAFT, en: BASICS_STRINGS.en },
   { prefix: "safety.examples", label: "SAFETY example situations (needs banking review)", gu: SAFETY_EXAMPLES_GU_DRAFT, en: SAFETY_EXAMPLES.en },
   { prefix: "scan", label: "SAFETY verdicts and message check (needs banking review)", gu: SCAN_GU_DRAFT, en: SCAN_STRINGS.en },
   { prefix: "family", label: "Family voice", gu: FAMILY_GU_DRAFT, en: getFamilyStrings("en") },

@@ -65,7 +65,7 @@ describe("Gujarati OTP lesson", () => {
   it("starts with the simple explanation, then offers an example (one idea per turn)", () => {
     const r = respond(gu(), { text: "મને OTP સમજાવો" }, noDue);
     expect(r.turns).toHaveLength(2);
-    expect(r.turns[0].text).toBe(pack.simple);
+    expect(r.turns[0].text.startsWith(pack.simple)).toBe(true);
     expect(r.turns[1].text).toBe(CONVERSATION_STRINGS.gu.wantExample);
     expect(r.effects).toEqual([{ type: "levelSeen", conceptId: "otp", style: "simple" }]);
     expect(r.ctx.mode).toBe("learning");
@@ -165,12 +165,12 @@ describe("Gujarati OTP lesson", () => {
     expect(r.ctx.lastStyle).toBe("story");
   });
 
-  it("example command cycles alternatives", () => {
+  it("example command gives the everyday example, then another one", () => {
     let r = startLesson(gu(), "otp");
     r = respond(r.ctx, { text: "ઉદાહરણ આપો" }, noDue);
-    expect(r.turns[0].text).toContain(pack.alternatives[0]);
+    expect(r.turns[0].text).toContain(pack.analogy);
     r = respond(r.ctx, { text: "બીજું ઉદાહરણ" }, noDue);
-    expect(r.turns[0].text).toContain(pack.alternatives[1]);
+    expect(r.turns[0].text).toContain(pack.alternatives[0]);
   });
 
   it("repeat says the last thing again", () => {
@@ -210,7 +210,7 @@ describe("Gujarati OTP lesson", () => {
     let r = startLesson(gu(), "otp");
     r = respond(r.ctx, { text: "hve KYC samjavo" }, noDue);
     expect(r.ctx.conceptId).toBe("kyc");
-    expect(r.turns[0].text).toBe(getPack("kyc", "gu").simple);
+    expect(r.turns[0].text.startsWith(getPack("kyc", "gu").simple)).toBe(true);
   });
 
   it("gives up gracefully after several failed attempts", () => {
@@ -225,7 +225,7 @@ describe("English lesson", () => {
   it("runs in English", () => {
     const pack = getPack("upi-pin", "en");
     let r = respond(en(), { text: "Explain UPI PIN" }, noDue);
-    expect(r.turns[0].text).toBe(pack.simple);
+    expect(r.turns[0].text.startsWith(pack.simple)).toBe(true);
     r = respond(r.ctx, { text: pack.teachBack.examples.good[0] }, noDue);
     expect(r.effects[0]).toMatchObject({ verdict: "understood", conceptId: "upi-pin" });
   });
