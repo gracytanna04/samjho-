@@ -88,25 +88,31 @@ and the scam check and screenshot check also use it through the hybrid decision 
    description to check. **The safety level always comes from `safety.ts`.**
 4. Any failure, refusal or timeout (3 s on the browser side) → no hint → keyword rules.
 
-The rules run first. Urgent words and commands never wait for the AI. The last four lines of the conversation go along, redacted, so that
+The rules run first. Urgent words and commands never wait for the AI. The last six lines of the conversation go along, redacted, so that
 "it" or "that man" can be understood.
 
 **One intent layer** (`src/engine/intent.ts`) reads every typed or spoken text in Talk, in a lesson and in Check, before anything is graded:
 money or a secret already lost → recovery steps; block a card → how to block it; somebody wants a secret now → the safety flow;
 the person's own question → an answer; otherwise the lesson answer.
 
-**Answers to questions** (`/api/answer`, `src/content/facts.ts`): the model gets the numbered sentences of Samjho's own lessons and returns
-up to three ids, or none. Samjho says those sentences with their source, so no text written by a model is ever shown. No fitting sentence → "I
-don't know" and who to ask.
+**Answers to anything else** (`/api/answer`, `src/content/facts.ts`, `src/engine/aiReply.ts`): the model first looks for sentences of Samjho's own
+lessons that answer the question, and returns their ids; Samjho says them word for word with their source. When none fits, it writes two or three
+short sentences itself, in the app language. `safeReply()` checks them on the server and again in the browser, and throws the answer away if it
+hands over a secret, calls a caller or link safe, asks for a personal number, or names an unofficial phone number, website or rate. The screen
+says that the AI wrote it. A lesson answer or a possible scam is never answered this way: the rules grade the one and check the other. If the AI
+is off, slow or out of its daily limit, Samjho says it does not know and who to ask. No program can tell whether a written answer is true, so the
+answers have to be read by people.
 
 **Limits** (`src/server/aiBudget.ts`): requests per minute, tokens per visitor per day and tokens per day for everyone. Visitors are counted
 under a hash that changes daily. Counts live in memory, or in a shared Redis store if one is configured. Each call leaves one log line with
 its kind, time, tokens and failure code, never any text.
 
-The model never writes what Samjho says, and nothing it returns is stored.
+The model never decides whether something is safe, and nothing it returns is stored.
 
 ## Speech
 
+- **Playing:** clips go straight from the audio element to the speaker (`src/lib/audioPlayer.ts`), at the speed the voice service made them (`src/voice/pace.ts`). Never
+  route them through Web Audio or change their speed in the browser: on phones that can crackle. The moving bars read a decoded copy (`src/lib/audioLevels.ts`).
 - **STT:** Sarvam Saaras v4 REST, `mode=transcribe`, language `gu-IN` / `en-IN`.
   Recordings stop automatically ~1.2 s after the user goes quiet (energy-based
   VAD with background-noise calibration; tapping still works). Recordings up to

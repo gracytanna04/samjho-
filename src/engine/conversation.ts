@@ -680,6 +680,11 @@ function beforeGrading(ctx: ConvContext, text: string, redacted: boolean, deps: 
   if (intent === "emergency" || intent === "being_asked") {
     return respondSafety({ ...idleCtx(ctx), mode: "safety", safetyText: "", safetyClarifyCount: 0 }, text, redacted);
   }
+  // Their SIM just died: the steps, at once, and no quiz after them.
+  if (ctx.mode === "learning" && intent === "sim_dead") {
+    const r = respondIdle(idleCtx(ctx), text, redacted, deps);
+    return { ...r, ctx: { ...r.ctx, paused: ctx.conceptId } };
+  }
   // The word of this lesson again, or the question they asked a moment ago: not an answer to ours.
   const topic: Topic = { kind: "lesson", id: ctx.conceptId! };
   const again = !ctx.followUp && askedConcept(text) === ctx.conceptId && asksAgain(ctx, topic, text) &&
@@ -1032,7 +1037,7 @@ function respondIdle(ctx: ConvContext, text: string, redacted: boolean, deps: Co
   if (a.postIncident) return safetyGuidance({ ...idleCtx(ctx), mode: "safety" }, a, redacted || a.redacted);
   const intent = readIntent(text, ctx.lang);
   if (intent === "block_card" || intent === "sim_dead" || (intent === "question" && asksWhereToReport(text))) {
-    return finish(idleCtx(ctx), [directReply(ctx, text, redacted, intent)!.turn, { role: "samjho", text: s.anythingElse, kind: "help" }]);
+    return { ...finish(idleCtx(ctx), [directReply(ctx, text, redacted, intent)!.turn, { role: "samjho", text: s.anythingElse, kind: "help" }]), settled: true };
   }
   const learner = wantsToUnderstand(text, ctx.lang);
   const plain = learner || isPlainBankingQuestion(text, ctx.lang) || asksHowTo(text, ctx.lang);
