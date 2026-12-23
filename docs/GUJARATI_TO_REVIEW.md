@@ -82,6 +82,21 @@ Said when somebody asks the same thing again, finds a lesson hard, or asks about
 | `safety.basics.words.netbanking.plain` | It is your bank on a phone or computer. You open it with a password. The password is secret. Tell nobody. | તે ફોન કે કમ્પ્યુટર પર તમારી બેંક છે. તે પાસવર્ડથી ખૂલે છે. પાસવર્ડ ગુપ્ત છે. કોઈને ન કહો. |
 | `safety.basics.words.netbanking.example` | Think of a bank counter inside your own house. The password is the key to the door. So give the key to nobody. | વિચારો કે બેંકની બારી તમારા ઘરમાં જ છે. પાસવર્ડ તેના દરવાજાની ચાવી છે. એટલે ચાવી કોઈને ન આપો. |
 
+## Help for people new to phones (8)
+
+The word on the Home button, the spoken tour of Home, and the picture guide to copying a message. Please check that the colour words (પીળું, ગુલાબી, લીલું) match what people would call the tiles.
+
+| Id | English | Gujarati draft |
+| --- | --- | --- |
+| `easy.homeLabel` | Home | હોમ |
+| `easy.tourBtn` | Hear what I can do | હું શું કરી શકું, સાંભળો |
+| `easy.tourSpoken` | Here is what you can do. The big yellow button: talk to me, and ask anything about banking. The pink box: check a call or message that worries you. The green box: learn banking words, one at a time. If you feel worried, press the red RUKO button at the bottom. | તમે આ કરી શકો છો. મોટું પીળું બટન: મારી સાથે વાત કરો અને બેંક વિશે કંઈ પણ પૂછો. ગુલાબી ખાનું: ચિંતા કરાવતો ફોન કે મેસેજ તપાસો. લીલું ખાનું: બેંકના શબ્દો એક પછી એક શીખો. ચિંતા થાય તો નીચેનું લાલ RUKO બટન દબાવો. |
+| `easy.copyHelpTitle` | How do I copy a message? | મેસેજ કૉપી કેવી રીતે કરું? |
+| `easy.copySteps.0` | Open the message. Press and hold it with your finger. | મેસેજ ખોલો. તેના પર આંગળી દબાવી રાખો. |
+| `easy.copySteps.1` | Tap Copy. | કૉપી દબાવો. |
+| `easy.copySteps.2` | Come back here. Tap Paste, or press and hold the box and tap Paste. | અહીં પાછા આવો. પેસ્ટ દબાવો, અથવા ખાના પર આંગળી દબાવી રાખી પેસ્ટ દબાવો. |
+| `easy.copyOr` | Hard to do? Just tell me what happened in your own words. | અઘરું લાગે છે? જે થયું તે તમારા શબ્દોમાં કહો. |
+
 ## Lessons told with the learner's own people (49)
 
 Each lesson's everyday example can name somebody the learner added, such as a grandson or a neighbour. `{name}` is the person's name and `{who}` is the relation plus the name (for example તમારો પૌત્ર રાજુ). Please check two things: that the possessive (તમારો / તમારી / તમારા / તમારાં) agrees with each relation, and that each sentence still reads naturally with a short name filled in. The stories also need somebody who knows banking.
