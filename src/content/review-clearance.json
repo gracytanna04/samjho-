@@ -21,6 +21,7 @@
       "safety.followup": false,
       "safety.examples": false,
       "personal.story": false,
+      "safety.basics": false,
       "conversation": false,
       "companion": false,
       "learning": false,
@@ -37,6 +38,6 @@
       "ui": false
     },
     "reviewedRows": 15,
-    "totalRows": 1478
+    "totalRows": 1542
   }
 }
