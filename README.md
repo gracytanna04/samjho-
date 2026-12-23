@@ -162,6 +162,20 @@ Genuine messages about deliveries or that mention a PIN can still get a warning.
 **Limits.** All text is synthetic; no real users' messages. The outsider-written held-out set is still empty. Small sets: one case moves a
 percentage by several points. B measures the text AI path; the screenshot path's image reading is not measured here.
 
+## Datasets
+
+Everything Samjho is tested on is in **[datasets/](datasets/README.md)**. Three sets come from real life. All three are in English:
+
+| Dataset | What it is | File here | Source |
+| --- | --- | --- | --- |
+| Messages from Indian phones | About 59,000 different messages from 93 phones of delivery riders (2022). We test on 4,173 bank wordings from 36 banks and wallets. | [137 wordings, personal details removed](datasets/phone-messages/bank-wordings.csv) ([about it](datasets/phone-messages/README.md)) | [SMS-Data on Kaggle](https://www.kaggle.com/datasets/dshah1612/sms-data), CC0 |
+| Real scams reported in public | 1,884 scam messages from Indian numbers | [public-scams-india.json](datasets/real/public-scams-india.json) | IMC 2025 research set, CC BY 4.0 (details in the file) |
+| Bank alert layouts | 399 alerts from the tests of an open-source app, with sample details | none: its licence is AGPL, so nothing is copied | [PennyWise](https://github.com/sarim2000/pennywiseai-tracker) |
+
+**Results, rules only, no AI.** Real scams: 91.4% get a warning ([report](docs/REAL_MESSAGES_TEST.md)). False alarms on bank messages from
+real phones: 17% when money moved, 45% over everything banks send, offers included ([report](docs/PHONE_MESSAGES_TEST.md)). Most of these
+banks were read while fixing the rules, so expect more false alarms on a bank that is not among them.
+
 ## Languages: deep in one, ready for many
 
 We built Samjho **Gujarati first** on purpose. A safety app that says the wrong thing is worse than no app, so we went deep
@@ -280,9 +294,10 @@ flowchart LR
 
 | What | Command | Notes |
 | --- | --- | --- |
-| Unit tests | `npm test` | 1,035 tests: engines, safety rules, hybrid decision, link and injection checks, adversarial suite, redaction, routes (incl. /api/scan), review gate, metrics |
+| Unit tests | `npm test` | 1,170 tests: engines, safety rules, hybrid decision, link and injection checks, adversarial suite, redaction, routes (incl. /api/scan), review gate, metrics |
 | Detection compared with earlier versions | `npm run eval:compare` | writes docs/EVAL_COMPARISON.md; AI column needs `EVAL_LIVE_AI=1` + a key (spends money) |
 | The real AI: screenshots, wording, lesson answers, questions | `npm run eval:live`, or the label `measure-ai` on a pull request | writes docs/AI_MEASUREMENT.md; needs a key (spends money) |
+| False alarms on bank messages from real phones | `PHONE_SMS=<folder>/SMS-Data.csv npm run eval:phones` | writes docs/PHONE_MESSAGES_TEST.md; needs the [Kaggle file](https://www.kaggle.com/datasets/dshah1612/sms-data) |
 | Held-out evaluation | `npm run eval:heldout` | sets written by outsiders, never used to tune rules; **empty until outsiders write them** ([datasets/heldout](datasets/heldout/README.md)) |
 | Type check and lint | `npx tsc --noEmit` · `npm run lint` | |
 | Key safety | `npm run check:secrets` · `npm run build && npm run check:bundle` | also runs as a pre-commit hook |

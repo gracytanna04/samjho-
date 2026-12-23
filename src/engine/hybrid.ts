@@ -17,6 +17,7 @@ import { analyseSituation, raiseWithSignals, type SafetyAssessment, type SafetyL
 import { checkLinks, hasStrongLinkSign, type LinkFinding } from "./linkCheck";
 import { detectInjection, type InjectionFinding } from "./injection";
 import { detectNotice, type NoticeKind } from "./notice";
+import { detectScamShape } from "./scamShape";
 
 /** "cant_tell" is not a warning and not reassurance: the rules found nothing either way. */
 export type Verdict = "stop" | "caution" | "cant_tell" | "safe_looking";
@@ -119,14 +120,23 @@ function noticeAssessment(a: SafetyAssessment, lang: SafetyLang): SafetyAssessme
   };
 }
 
+/** A message shaped like a reported scam is at least suspicious, and says which warning signs it has. */
+function withShape(a: SafetyAssessment, shape: SignalId[], lang: SafetyLang): SafetyAssessment {
+  if (!shape.length) return a;
+  const raised = atLeast(raiseWithSignals(a, shape, lang), "suspicious", lang);
+  const extra = shape.filter((id) => !raised.detected.includes(id));
+  return { ...raised, detected: [...raised.detected, ...extra], warningSigns: [...raised.warningSigns, ...extra.map((id) => SAFETY_STRINGS[lang].signals[id])] };
+}
+
 export function decideHybrid(input: HybridInput): HybridResult {
   const { lang } = input;
   const ruleText = input.engineText ?? input.text;
   const links = input.links ?? checkLinks(input.text);
   // Message mode (rules, not AI): a plain notice is not judged by the rules for a person's description.
-  const notice = detectNotice(ruleText, links);
+  const shape = [...new Set([ruleText, input.translatedText ?? ""].flatMap(detectScamShape))];
+  const notice = shape.length ? null : detectNotice(ruleText, links);
   const described = analyseSituation(ruleText, lang);
-  const rules = notice ? noticeAssessment(described, lang) : described;
+  const rules = notice ? noticeAssessment(described, lang) : withShape(described, shape, lang);
   let a = rules;
 
   // ---- The same rules on the English version of a message in another language ----
