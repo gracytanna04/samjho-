@@ -44,3 +44,22 @@ The new rules were written from the study half only, and the locked half was sco
 None of the made-up genuine messages in `datasets/` changed its answer. That is not proof about real genuine messages: we have none yet.
 Some of the study messages still marked NOT SURE are cut off ("Dear SBI user your SBI …") or hold no scam at all ("Hey there! I am using WhatsApp"), so 100% is not the goal.
 Six of the 40 messages in `datasets/genuine-lookalikes.json` get a false alarm, as they did before this change: a due bill, cashback, a refund, an overdue EMI, SIM papers and a court date.
+
+## False alarms on the wording of genuine bank messages (rules only)
+
+`npm run eval:genuine` reads 399 alerts in the wording of Indian banks from the tests of the open-source app PennyWise. See `docs/GENUINE_MESSAGES_TEST.md`.
+
+| When | Banks we studied | Locked banks |
+| --- | --- | --- |
+| First score, 23 Dec 2026 | 61 of 129 (47.3%) | 127 of 270 (47.0%) |
+| After teaching the rules how banks write alerts, 23 Dec 2026 | 27 of 129 (20.9%) | 99 of 270 (36.7%) |
+
+The scores on real scams did not change. Alerts that ask the reader to call an ordinary phone number keep their warning on purpose, because fake alerts do the same.
+
+## Other sets we looked at and did not use
+
+- `junioralive/india-spam-sms-classification` (Kaggle and GitHub, MIT): 2,267 messages. The genuine ones are chats and share-market talk, with almost no bank messages, and "spam" mixes adverts with scams.
+- IIIT-Delhi SMS set from 2011 (2,000 messages): jokes, chats and adverts.
+- `CloveAI/india-spam-sms` (20,000) and `scam_ham_india_14_languages` (14,000, 1,000 of them Gujarati): made by templates or marked synthetic, so they cannot show how Samjho does on real messages.
+- "Spam SMS in Hindi Language" on IEEE DataPort (3,894, collected by students): needs a paid subscription.
+- We found no public set of real Gujarati bank or scam messages.
