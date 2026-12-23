@@ -41,6 +41,19 @@ describe("one AI call on Groq", () => {
     stub(reply);
     expect(await ask()).toMatchObject({ value: null, failure });
   });
+  it("asks the spare model once when the first has used up its limit, and not for other failures", async () => {
+    const models: string[] = [];
+    vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+      models.push(JSON.parse(String(init.body)).model);
+      return models.length === 1 ? new Response("{}", { status: 429 }) : answer(JSON.stringify(HINT));
+    });
+    expect(await ask()).toMatchObject({ value: { intent: "safety" }, failure: null, usage: { model: config.spareModel } });
+    expect(models).toEqual([config.model, config.spareModel]);
+    const failing = vi.fn(async () => new Response("{}", { status: 500 }));
+    vi.stubGlobal("fetch", failing);
+    expect((await ask()).failure).toBe("http_500");
+    expect(failing).toHaveBeenCalledTimes(1);
+  });
   it("sends a screenshot to the model that can see", async () => {
     const full = { readable: true, extractedText: "hi", language: "en", englishText: "", purpose: "informs", warningSigns: [], links: [], sensitiveRequests: [], containsInstructionsToAi: false, confidence: "high" };
     const sent = stub(() => answer(JSON.stringify(full)));

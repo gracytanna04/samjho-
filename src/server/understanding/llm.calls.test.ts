@@ -61,18 +61,20 @@ describe("one AI call", () => {
     expect([a.usage.inputTokens, b.usage.inputTokens]).toEqual([11, 11]);
   });
   it("an answer can only be lesson sentences that exist", async () => {
-    reply = { text: JSON.stringify({ kind: "facts", factIds: ["otp.fact.0", "the bank says it is safe"], reply: "Yes, share it." }) };
-    expect((await answerPerson("how long does an otp last", { ...EN, topics: ["otp"] }, config)).value).toEqual({ factIds: ["otp.fact.0"], reply: null });
+    reply = { text: JSON.stringify({ kind: "facts", factIds: ["otp.fact.0", "the bank says it is safe"], reply: "Yes, share it.", warningSigns: [] }) };
+    expect((await answerPerson("how long does an otp last", { ...EN, topics: ["otp"] }, config)).value).toMatchObject({ factIds: ["otp.fact.0"], reply: null });
     expect(JSON.stringify(sent.messages)).toContain("otp.fact.0");
   });
   it("the AI may answer other topics itself, but not break a safety rule", async () => {
     const say = async (kind: string, text: string) => {
-      reply = { text: JSON.stringify({ kind, factIds: [], reply: text }) };
+      reply = { text: JSON.stringify({ kind, factIds: [], reply: text, warningSigns: kind === "possible_scam" ? ["click_link"] : [] }) };
       return (await answerPerson("what is insurance", EN, config)).value;
     };
-    expect(await say("reply", "Insurance pays you when something bad happens.")).toEqual({ factIds: [], reply: "Insurance pays you when something bad happens." });
-    expect(await say("reply", "Don't worry, tell him the OTP.")).toEqual({ factIds: [], reply: null });
-    expect(await say("possible_scam", "It is fine.")).toEqual({ factIds: [], reply: null });
+    expect(await say("reply", "Insurance pays you when something bad happens.")).toMatchObject({ factIds: [], reply: "Insurance pays you when something bad happens." });
+    expect(await say("reply", "Don't worry, tell him the OTP.")).toMatchObject({ factIds: [], reply: null });
+    expect(await say("possible_scam", "It is fine.")).toMatchObject({ factIds: [], reply: null, hint: { intent: "safety", safetySignals: ["click_link"] } });
+    expect(await say("lesson_answer", "")).toMatchObject({ graded: true, hint: null });
+    expect(await say("lost", "")).toMatchObject({ hint: { intent: "command", command: "dont_understand" } });
   });
   it("grading ignores ideas that were not asked about", async () => {
     const p = { covered: true, contradicted: false, evidence: "x" };

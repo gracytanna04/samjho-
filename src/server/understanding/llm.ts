@@ -27,6 +27,8 @@ export type LlmConfig = {
   model: string;
   /** Model that reads screenshots (LLM_VISION_MODEL). */
   visionModel: string;
+  /** Groq only: takes over when `model` has used up its limit. Groq counts each model separately. */
+  spareModel?: string;
   /** Groq only: overridable so tests can point at a local stand-in (GROQ_API_BASE). */
   baseUrl?: string;
   timeoutMs: number;
@@ -50,6 +52,8 @@ const positiveInt = (v: string | undefined, fallback: number) => {
 export const DEFAULT_LLM_MODEL = "claude-haiku-5-5";
 /** On Groq the text model cannot see pictures, so screenshots go to another one. Each has its own daily limit there. */
 export const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
+/** Groq's free plan allows 10 calls a minute and 100 a day for each model (checked 2026-12-23), for all visitors together. */
+export const SPARE_GROQ_MODEL = "openai/gpt-oss-20b";
 export const DEFAULT_GROQ_VISION_MODEL = "qwen/qwen3.8-27b";
 
 /** Placeholder values people leave in .env files; treated as "no key". */
@@ -73,6 +77,7 @@ export function getLlmConfig(env: Record<string, string | undefined> = process.e
     apiKey,
     model,
     visionModel: named(env.LLM_VISION_MODEL) ?? (provider === "groq" ? DEFAULT_GROQ_VISION_MODEL : model),
+    ...(provider === "groq" && model !== SPARE_GROQ_MODEL ? { spareModel: SPARE_GROQ_MODEL } : {}),
     ...(provider === "groq" ? { baseUrl: (env.GROQ_API_BASE?.trim() || "https://api.groq.com/openai/v1").replace(/\/+$/, "") } : {}),
     timeoutMs: positiveInt(env.LLM_TIMEOUT_MS, 6_000),
     perMinute: positiveInt(env.RATE_LIMIT_PER_MINUTE, 30),
@@ -135,7 +140,13 @@ async function askJson<S extends z.ZodType, T>(
   const started = Date.now();
   const usage: LlmUsage = { model: call.model, ms: 0, inputTokens: 0, outputTokens: 0 };
   if (config.provider === "groq") {
-    const reply = await askGroq({ ...call, content: groqContent(call.content), apiKey: config.apiKey, baseUrl: config.baseUrl! });
+    const ask = (model: string) => askGroq({ ...call, model, content: groqContent(call.content), apiKey: config.apiKey, baseUrl: config.baseUrl! });
+    let reply = await ask(call.model);
+    // The spare cannot see pictures, so only the text model has one.
+    if (reply.failure === "http_429" && config.spareModel && call.model === config.model) {
+      usage.model = config.spareModel;
+      reply = await ask(config.spareModel);
+    }
     Object.assign(usage, { ms: Date.now() - started, inputTokens: reply.inputTokens, outputTokens: reply.outputTokens });
     const value = reply.failure ? null : validate(reply.json as z.infer<S>);
     return { value, usage, failure: reply.failure ?? (value === null ? "bad_output" : null) };
@@ -294,8 +305,13 @@ export async function gradeTeachBack(
 // that breaks a safety rule, and the screen says that the AI wrote it.
 // ---------------------------------------------------------------------------
 
-const ANSWER_KINDS = ["facts", "reply", "lesson_answer", "possible_scam", "unclear"] as const;
-const AnswerSchema = z.object({ kind: z.enum(ANSWER_KINDS), factIds: z.array(z.string()), reply: z.string() });
+const ANSWER_KINDS = ["facts", "reply", "lesson_answer", "lost", "possible_scam", "unclear"] as const;
+const AnswerSchema = z.object({
+  kind: z.enum(ANSWER_KINDS),
+  factIds: z.array(z.string()),
+  reply: z.string(),
+  warningSigns: z.array(z.enum(SIGNAL_IDS as [string, ...string[]])),
+});
 
 export const ANSWER_SYSTEM = `You are Samjho, a kind and patient helper on the phone of an older person in India who knows little about banks and phones.
 They speak Gujarati, Hindi, English or a mix, often romanised, and speech recognition makes mistakes: work out what they most likely meant.
@@ -306,13 +322,15 @@ First choose kind:
 - reply: anything else they ask, tell you, worry about or need help with, on any everyday topic: banks, money, bills, pension, insurance, papers, phones, apps,
   feelings, small talk. Write the answer in reply. Leave factIds empty.
 - lesson_answer: Samjho asked a lesson question and this is their try at answering it, even a poor or wrong one. A question of their own, a problem or a feeling is not a try.
+- lost: they say they did not understand what Samjho just said, or want it simpler.
 - possible_scam: they describe a call, message, link, app, offer or person that could be cheating them, or ask whether one is genuine. Samjho's safety check answers these.
+  In warningSigns list only the signs they really described, from: ${SIGNAL_IDS.join(", ")}. For every other kind leave warningSigns empty.
 - unclear: you cannot tell what they mean at all.
-For the last three, leave factIds and reply empty.
+For the last four, leave factIds and reply empty.
 
 How to write reply:
-- Two or three short sentences, at most 45 words, in the reply language and its own script. Everyday spoken words, no lists, no symbols. Explain any bank word you use.
-- Answer first. Then the one next step they can do today. For something that just went wrong, start with a few calm words and then what to do now, the most urgent thing first.
+- Two or three short sentences, at most 45 words, in the reply language and its own script. Words a person who never went to school uses at home: "you pay a little every year", not "contract", "premium" or "financial loss". No lists, no symbols. Explain any bank word you must use.
+- Answer first. If they want to do something, add the one next step. If they only asked what something is, a small everyday example is better than a step. For something that just went wrong, start with a few calm words and then what to do now, the most urgent thing first.
 - Use the earlier conversation: "it", "that" and short replies such as "yes" belong to what was just said. Do not repeat what you said before; say it another way or go one step further.
 - You may end with one short question if it helps you help them. Never ask for a number, code, password, address or date of birth.
 - To a greeting, thanks or a feeling, answer warmly in one or two sentences. Never list the topics you know.
@@ -336,7 +354,8 @@ Examples:
 
 ${UNTRUSTED_RULE}`;
 
-export type Answer = { factIds: string[]; reply: string | null };
+/** `hint` says what else it was: a possible scam, or somebody who is lost. `graded`: a try at the lesson question. */
+export type Answer = { factIds: string[]; reply: string | null; hint: UnderstandingHint | null; graded: boolean };
 export type AnswerContext = {
   /** Code and English name of the language to answer in. */
   lang: string;
@@ -365,6 +384,11 @@ export async function answerPerson(text: string, context: AnswerContext, config:
     (out) => ({
       factIds: out.kind === "facts" ? (validFactIds(out.factIds) ?? []) : [],
       reply: out.kind === "reply" ? safeReply(out.reply, context.lang) : null,
+      hint:
+        out.kind === "possible_scam" ? validateHint({ intent: "safety", safetySignals: out.warningSigns, needsClarification: false })
+        : out.kind === "lost" ? validateHint({ intent: "command", command: "dont_understand", safetySignals: [], needsClarification: false })
+        : null,
+      graded: out.kind === "lesson_answer",
     }),
   );
 }
