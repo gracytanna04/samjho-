@@ -43,16 +43,28 @@ const OFFICIAL_SUFFIXES = [
   "sbi", "onlinesbi.sbi", "sbi.co.in", "hdfcbank.com", "hdfc.bank.in", "icicibank.com", "axisbank.com", "kotak.com", "pnbindia.in", "sbicard.com",
   "bankofbaroda.in", "canarabank.com", "unionbankofindia.co.in", "yesbank.in", "idfcfirstbank.com", "indusind.com", "rbi.org.in",
   "npci.org.in", "paytm.com", "phonepe.com", "pay.google.com", "bhimupi.org.in", "uidai.gov.in", "incometax.gov.in", "epfindia.gov.in",
-  "indiapost.gov.in", "gov.in", "nic.in", "bank.in", "cybercrime.gov.in",
+  "indiapost.gov.in", "gov.in", "nic.in", "bank.in", "amazon.in", "cybercrime.gov.in",
 ];
 
 // A URL with a scheme, or "www.", or a bare domain with a known-looking ending followed by a path.
 const URL_RE = /\b(?:https?:\/\/[^\s<>"'()]+|www\.[^\s<>"'()]+|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>"'()]*)?)/gi;
 
 /** Bank alerts often leave out the space after a full stop ("credited.IMPS", "EMI.Avl Bal", "A/c No.XXXX1111"). None of these is a web ending. */
-const RUN_ON = /\.(?:avl|avb|aval|bal|current|final|not|if|imps|neft|rtgs|upi|ref|x{2,})$/i;
+const RUN_ON = /\.(?:avl|avb|aval|bal|current|final|not|if|imps|neft|rtgs|upi|ref|x{2,}|the|this|do|never|pls|please|available|helpline|register|npci|rzp|utr|otps?)$/i;
 /** "Avl Bal Rs. 1,248.78.To dispute": an amount and the next word. */
 const AMOUNT_THEN_WORD = /^\d{1,3}\.\d{2}\.[a-z]+$/i;
+/** "1:25:10 PM.info :UPI", "By.ECOM EXPRESS", "Ref.No:2129": a time, "by" or "ref", then the next word. */
+const TIME_THEN_WORD = /^(?:am|pm|by|ref)\.[a-z]+$/i;
+/** "12:57:53.EMPID", "18000000000.Bandhan": a number, then a word that is not a common web ending. */
+const NUMBER_THEN_WORD = /^\d+\.(?!(?:com|in|net|org|co|io|me|to|cc|app|biz)$)([a-z]+)$/i;
+
+/** "on 25-APR-22.Thank you": a date, then the next word. */
+const DATE_THEN_WORD = /^\d{1,2}-(?:[a-z]{3}|\d{2})-\d{2,4}\.[a-z]+$/i;
+
+function isRunOn(raw: string): boolean {
+  const word = raw.match(NUMBER_THEN_WORD)?.[1].toLowerCase();
+  return RUN_ON.test(raw) || AMOUNT_THEN_WORD.test(raw) || TIME_THEN_WORD.test(raw) || DATE_THEN_WORD.test(raw) || (word !== undefined && !ODD_TLDS.has(word));
+}
 
 function isOfficial(host: string): boolean {
   return OFFICIAL_SUFFIXES.some((s) => host === s || host.endsWith(`.${s}`));
@@ -68,7 +80,7 @@ export function checkLinks(text: string): LinkFinding[] {
     if (!/^(https?:\/\/|www\.)/i.test(raw) && !/\.[a-z]{2,}(\/|$)/i.test(raw)) continue;
     const bare = !/^(?:https?:\/\/|www\.)/i.test(raw) && !raw.includes("/");
     // A UPI ID such as "shop.one@axl" is not a link; what comes after the @ is still checked on its own.
-    if (bare && (RUN_ON.test(raw) || AMOUNT_THEN_WORD.test(raw) || text[m.index + m[0].length] === "@")) continue;
+    if (bare && (isRunOn(raw) || text[m.index + m[0].length] === "@")) continue;
     const finding = analyseUrl(raw);
     if (!finding || seen.has(finding.host + finding.reasons.join())) continue;
     seen.add(finding.host + finding.reasons.join());

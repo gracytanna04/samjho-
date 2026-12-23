@@ -6,9 +6,9 @@ Made by `npm run eval:genuine`. Rules only, no AI. Counts only: no message text 
 
 | Messages | Count | Looks normal | NOT SURE | CAUTION | STOP | False alarm |
 | --- | --- | --- | --- | --- | --- | --- |
-| All | 399 | 171 | 102 | 49 | 77 | 31.6% (likely 27–36%) |
-| Locked banks (never read) | 270 | 94 | 77 | 36 | 63 | 36.7% (likely 31–43%) |
-| Study banks | 129 | 77 | 25 | 13 | 14 | 20.9% (likely 15–29%) |
+| All | 399 | 219 | 75 | 40 | 65 | 26.3% (likely 22–31%) |
+| Locked banks (never read) | 270 | 133 | 58 | 28 | 51 | 29.3% (likely 24–35%) |
+| Study banks | 129 | 86 | 17 | 12 | 14 | 20.2% (likely 14–28%) |
 
 The shapes in `src/engine/scamShape.ts` touch 1 of them.
 
