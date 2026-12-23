@@ -39,7 +39,7 @@ export function asksWhereToReport(text: string): boolean {
 }
 
 const CARD = /\b(?:card|atm|debit|credit)\b|કાર્ડ/;
-const CARD_GONE = /\b(?:lost|stolen|missing|misplaced|can't find|cannot find|kho (?:ga|di)\w*|khov\w*|chor(?:i|ai)\w*|gum)\b|ખોવા|ચોરા|ચોરી|નથી મળ|જડતું નથી/;
+const CARD_GONE = /\b(?:lost|stolen|missing|misplaced|stuck|swallowed|can't find|cannot find|kho (?:ga|di)\w*|khov\w*|chor(?:i|ai)\w*|gum|fasa(?:i|y)\w*|atva(?:i|y)\w*|phas gaya)\b|ખોવા|ફસાઈ|ફસાઇ|ફસાયું|અટવા|ગળી ગ|ચોરા|ચોરી|નથી મળ|જડતું નથી/;
 const BLOCK_WORD = /\bstop (?:my|the) (?:[a-z]+ )?card\b|\b(?:block|freeze|deactivate|cancel|band|bandh)\b|બ્લોક|બ્લૉક|બંધ/;
 const WANTS = /\b(?:how|want|need|please|help|can i|should i|where|kevi rite|kaise|kar(?:vu|avvu|avu|na|vana|ana|o|wana)|my card (?:block|freeze))\b|કેવી રીતે|કઈ રીતે|કરાવ|કરવું|કરવો|કરો|^(?:block|freeze)\b/;
 /** Somebody else says the card "will be blocked": that is a threat to check, not a request. */
@@ -52,9 +52,22 @@ export function asksToBlockCard(text: string): boolean {
   return CARD_GONE.test(t) || (BLOCK_WORD.test(t) && WANTS.test(t));
 }
 
+const SIM = /\b(?:sim|network|signal)\b|સિમ|નેટવર્ક|સિગ્નલ/;
+const DEAD = /\b(?:stopped|not working|isn't working|dead|gone|disappeared|no (?:network|signal)|bandh? (?:thai|padi|ho) ga\w*|jatu rahyu|nathi (?:aa?vtu|chaltu)|chala gaya)\b|બંધ (?:થઈ|પડી) ગ|જતું રહ્યું|ગયું|નથી (?:આવતું|ચાલતું|પકડ)/;
+/** Theirs, now: "network" alone could be a lesson answer. */
+const MINE = /\b(?:my|maru|mara|maro|mera|mere) (?:\w+ )?(?:sim|network|signal|phone)\b|માર(?:ું|ા|ો|ી) (?:\S+ )?(?:સિમ|નેટવર્ક|સિગ્નલ|ફોન|મોબાઇલ)/;
+
+/** "My SIM stopped working suddenly": it may be a SIM swap, and then every minute counts. */
+export function simIsDead(text: string): boolean {
+  const t = normaliseText(text);
+  return SIM.test(t) && DEAD.test(t) && MINE.test(t) && !TOLD.test(t) && !IMAGINED_NOW.test(t);
+}
+
 const HAPPENED =
   /\bi (?:have |just |already |also |had |think i )*(?:shared|gave|told|sent|paid|clicked|installed|lost|entered|filled|submitted|transferred)\b|\bi've (?:just |already )?(?:shared|given|told|sent|paid|clicked|installed|lost)\b|\bmy (?:money|balance|savings|pension)\b.*\b(?:gone|lost|taken|stolen|cut|debited|deducted)\b|\bfrom my (?:bank )?account\b|(?:આપી|કહી|મોકલી|બતાવી|નાખી|ભરી|શેર કરી) દીધ|મારા (?:ખાતામાંથી|પૈસા)|(?:aapi|kahi|mokli|nakhi|bhari) didh|(?:de|bata|bhej) di(?:ya|ye)\b/;
 const HAPPENING = /\b(?:right now|just now|is on the (?:phone|line)|is calling|is asking me|are calling|are asking me)\b|હમણાં|અત્યારે|abhi/;
+/** Someone thinking aloud about what could happen. "Not" is left out: "not working" is real. */
+const IMAGINED_NOW = /\b(?:if|when|would|will|suppose|imagine|agar)\b|(?:^|\s)(?:જો|જ્યારે)(?=\s|$)/;
 const IMAGINED = /\b(?:if|would|will|never|not|don't|didn't|won't|suppose|imagine|example|story|means)\b|(?:^|\s)(?:જો|નહીં|નહિ|ન|ઉદાહરણ)(?=\s|$)|\bagar\b/;
 
 const ASKING_NOW =

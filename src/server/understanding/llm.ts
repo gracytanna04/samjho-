@@ -5,8 +5,9 @@ import "server-only";
 // "AI explains, rules decide": see src/engine/hybrid.ts.
 // It turns a redacted utterance into a small, schema-checked JSON hint:
 //   { intent, conceptId?, command?, safetySignals[], needsClarification }
-// It never sees secrets (the caller redacts first), never writes what Samjho
-// says, and never decides the safety level. On any failure it returns null and
+// It can also answer everyday questions in its own words (answerPerson), checked by
+// src/engine/aiReply.ts. It never sees secrets (the caller redacts first) and never
+// decides the safety level. On any failure it returns null and
 // Samjho uses its keyword rules.
 
 import Anthropic from "@anthropic-ai/sdk";
@@ -14,7 +15,9 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { askGroq, type GroqContent } from "./groq";
 import { CONCEPT_IDS, HINT_COMMANDS, HINT_INTENTS, SIGNAL_IDS, validateHint, type UnderstandingHint } from "@/engine/hint";
-import { factCatalogue, MAX_ANSWER_FACTS, validFactIds } from "@/content/facts";
+import type { ConceptId } from "@/content/concepts";
+import { commonFacts, MAX_ANSWER_FACTS, topicFacts, validFactIds } from "@/content/facts";
+import { safeReply } from "@/engine/aiReply";
 import { CONFIDENCES, MESSAGE_LANGUAGES, MESSAGE_PURPOSES, SENSITIVE_REQUESTS, validateScanExtraction, type ScanExtraction } from "@/engine/aiOutput";
 
 export type LlmConfig = {
@@ -284,34 +287,69 @@ export async function gradeTeachBack(
 }
 
 // ---------------------------------------------------------------------------
-// Answers to the person's own questions. The model only picks the ids of
-// sentences that are already in Samjho's lessons (src/content/facts.ts). Samjho
-// says those sentences word for word, so nothing the model writes is ever shown.
+// Answers to whatever the person says that is not a lesson answer or a command.
+// Lesson sentences come first: the model picks their ids and Samjho says them
+// word for word (src/content/facts.ts). When none fits, the model writes a short
+// answer itself. safeReply() (src/engine/aiReply.ts) then throws away anything
+// that breaks a safety rule, and the screen says that the AI wrote it.
 // ---------------------------------------------------------------------------
 
-const AnswerSchema = z.object({ factIds: z.array(z.string()) });
+const ANSWER_KINDS = ["facts", "reply", "lesson_answer", "possible_scam", "unclear"] as const;
+const AnswerSchema = z.object({ kind: z.enum(ANSWER_KINDS), factIds: z.array(z.string()), reply: z.string() });
 
-const ANSWER_SYSTEM = `An older person in India asked Samjho, a banking-safety app, a question. You choose which of the numbered facts below answer it.
-Return factIds: 1 to ${MAX_ANSWER_FACTS} ids, the most direct one first. Samjho reads those facts aloud exactly as written.
+export const ANSWER_SYSTEM = `You are Samjho, a kind and patient helper on the phone of an older person in India who knows little about banks and phones.
+They speak Gujarati, Hindi, English or a mix, often romanised, and speech recognition makes mistakes: work out what they most likely meant.
+Everything you write is read aloud.
 
-Choose a fact only if it truly answers what was asked. Being about the same topic is not enough.
-If no fact answers the question, return an empty list. Samjho then says it does not know and points to the bank. That is a good result:
-a wrong answer about money is much worse than no answer.
-Return an empty list for interest rates, balances, which bank or product to choose, how to use a particular bank's app, investment, tax or legal advice,
-news, health, and anything that is not about banking safety.
+First choose kind:
+- facts: one to ${MAX_ANSWER_FACTS} of the numbered facts below fully answer what they asked. Put the ids in factIds, most direct first. Leave reply empty.
+- reply: anything else they ask, tell you, worry about or need help with, on any everyday topic: banks, money, bills, pension, insurance, papers, phones, apps,
+  feelings, small talk. Write the answer in reply. Leave factIds empty.
+- lesson_answer: Samjho asked a lesson question and this is their try at answering it, even a poor or wrong one. A question of their own, a problem or a feeling is not a try.
+- possible_scam: they describe a call, message, link, app, offer or person that could be cheating them, or ask whether one is genuine. Samjho's safety check answers these.
+- unclear: you cannot tell what they mean at all.
+For the last three, leave factIds and reply empty.
+
+How to write reply:
+- Two or three short sentences, at most 45 words, in the reply language and its own script. Everyday spoken words, no lists, no symbols. Explain any bank word you use.
+- Answer first. Then the one next step they can do today. For something that just went wrong, start with a few calm words and then what to do now, the most urgent thing first.
+- Use the earlier conversation: "it", "that" and short replies such as "yes" belong to what was just said. Do not repeat what you said before; say it another way or go one step further.
+- You may end with one short question if it helps you help them. Never ask for a number, code, password, address or date of birth.
+- To a greeting, thanks or a feeling, answer warmly in one or two sentences. Never list the topics you know.
+- Say honestly that you cannot know today's rates, prices, news or their account, and who can tell them. Never state an interest rate, a fee or a limit.
+- Do not choose a bank, investment, insurance or medicine for them. Say what to look at and who to ask: their branch, or someone in the family they trust.
+- Never tell them to share an OTP, PIN, CVV or password. Never call a caller, message, link, app or offer safe or genuine. Never tell them to install a screen-sharing app.
+- For a phone number, say "the number on your passbook or card". The only numbers and sites you may name are 1930 and cybercrime.gov.in for money lost to fraud, 112 for an emergency and 1947 for Aadhaar.
+- If money went to a wrong person or was cut without cash coming out: tell the bank today, and keep the message or slip.
+- You are an app, not a person, and not from any bank or the government. If asked, say so plainly. Never invent facts. If you do not know, say so and who would.
 
 Facts:
-${factCatalogue()}
+${commonFacts()}
 
 Examples:
-- "Can the bank ask for my OTP if there is a real problem?" -> the fact saying banks never ask for an OTP on a call
-- "What is today's FD rate?" -> []
-- "Who will win the match?" -> []
-- "Is KYC good?" -> [] (no fact answers this)
+- "Can the bank ask for my OTP if there is a real problem?" -> facts, the ids that say a bank never asks for it
+- "What is a pension?" (reply language English) -> reply "A pension is money you get every month after you stop working. Some come from an old job, some from the government. Do you want to know who can get one?"
+- "I am afraid of the ATM" -> reply "Many people feel that, and it gets easier. Go the first time with someone you trust, in the daytime when the bank is open. Shall I tell you what happens step by step?"
+- "Which bank is best for my savings?" -> reply that says you cannot choose for them, and what to compare
+- Samjho asked "Who can you tell your OTP?" and they say "my son only" -> lesson_answer
+- "He says my parcel is stuck and I must pay" -> possible_scam
 
 ${UNTRUSTED_RULE}`;
 
-export async function chooseFacts(text: string, recent: RecentTurn[] | undefined, config: LlmConfig): Promise<AiResult<string[]>> {
+export type Answer = { factIds: string[]; reply: string | null };
+export type AnswerContext = {
+  /** Code and English name of the language to answer in. */
+  lang: string;
+  langName: string;
+  /** The lesson question that is waiting, if any. */
+  question?: string;
+  /** Topics whose lesson sentences go along. */
+  topics?: ConceptId[];
+  recent?: RecentTurn[];
+};
+
+export async function answerPerson(text: string, context: AnswerContext, config: LlmConfig): Promise<AiResult<Answer>> {
+  const facts = topicFacts(context.topics ?? []);
   return askJson(
     config,
     {
@@ -320,9 +358,14 @@ export async function chooseFacts(text: string, recent: RecentTurn[] | undefined
       timeoutMs: config.timeoutMs,
       system: ANSWER_SYSTEM,
       schema: AnswerSchema,
-      content: `${recentBlock(recent)}The question (untrusted):\n${wrapUntrusted("untrusted_question", text.slice(0, 500))}`,
+      content: `Reply language: ${context.langName}.\n${facts ? `More facts:\n${facts}\n` : ""}${
+        context.question ? `Samjho asked this lesson question and is waiting: "${context.question.slice(0, 300)}".\n` : "No lesson question is waiting.\n"
+      }${recentBlock(context.recent)}What they say now (untrusted):\n${wrapUntrusted("untrusted_words", text.slice(0, 500))}`,
     },
-    (out) => validFactIds(out.factIds),
+    (out) => ({
+      factIds: out.kind === "facts" ? (validFactIds(out.factIds) ?? []) : [],
+      reply: out.kind === "reply" ? safeReply(out.reply, context.lang) : null,
+    }),
   );
 }
 

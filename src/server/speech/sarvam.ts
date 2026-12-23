@@ -22,6 +22,7 @@ import bankingTerms from "@/config/banking-terms.json";
 import type { SarvamSettings } from "@/server/config";
 import { voiceFor, type Voice } from "./config";
 import { logEvent } from "@/server/monitor";
+import { PACE_VALUE, type Pace } from "@/voice/pace";
 
 export const TTS_CHUNK_CHARS = 500; // well under Sarvam's 2,500; smaller pieces start playing sooner
 export const STT_KEYTERMS: readonly string[] = bankingTerms.keyterms;
@@ -135,7 +136,7 @@ export class SarvamTtsProvider {
   constructor(private config: SarvamSettings, private fetchImpl: typeof fetch = fetch, private sleep: Sleep = realSleep) {}
 
   /** `langId` is a matrix id such as "gu" or "ml". Text is redacted here, before anything is sent. */
-  async synthesize(text: string, langId: string, opts: { speaker?: string } = {}): Promise<TtsResult> {
+  async synthesize(text: string, langId: string, opts: { speaker?: string; pace?: Pace } = {}): Promise<TtsResult> {
     const started = Date.now();
     const entry = matrixEntry(langId);
     const base = voiceFor(this.config, langId);
@@ -158,7 +159,7 @@ export class SarvamTtsProvider {
               language_code: entry.ttsCode,
               model: v.model,
               speaker: v.speaker,
-              pace: 1.1, // a little brisker than default; listeners can still slow it in Comfort settings
+              pace: PACE_VALUE[opts.pace ?? "normal"], // "slow" is in Comfort settings
               output_audio_codec: "mp3",
               enable_preprocessing: true,
               ...(this.config.dictId ? { dict_id: this.config.dictId } : {}),

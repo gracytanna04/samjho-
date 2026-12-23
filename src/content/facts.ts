@@ -1,9 +1,9 @@
-// The sentences Samjho may use to answer a person's own question.
+// The lesson sentences Samjho may use to answer a person's own question.
 //
 // They are the facts, corrections and safety notes already written in the lessons,
 // plus the safety steps. The AI only picks ids from this list; Samjho says the
 // sentences word for word, in the person's language, and shows where they come from.
-// If nothing fits, Samjho says it does not know and points to the bank.
+// They come first. Only when none fits may the AI write a short answer itself (src/engine/aiReply.ts).
 
 import { CONCEPTS, type ConceptId } from "./concepts";
 import { packAllowed } from "./contentGate";
@@ -37,10 +37,18 @@ export function allFacts(lang: LanguageCode): Fact[] {
 
 const KNOWN = new Set(allFacts("en").map((f) => f.id));
 
-/** The list the model chooses from (English; the ids are what matters). */
-export function factCatalogue(): string {
-  return allFacts("en").map((f) => `${f.id}: ${f.text}`).join("\n");
+/** What every topic is, and the safety steps: the same for every question, so the AI service can reuse it. */
+export function commonFacts(): string {
+  return factLines((f) => f.id.startsWith("step.") || f.id.endsWith(".meaning"));
 }
+
+/** Everything the lessons say about these topics. Kept apart so that a question does not carry all thirteen lessons. */
+export function topicFacts(topics: ConceptId[]): string {
+  return factLines((f) => !f.id.endsWith(".meaning") && topics.some((id) => f.id.startsWith(`${id}.`)));
+}
+
+/** In English; the ids are what matters. */
+const factLines = (keep: (f: Fact) => boolean) => allFacts("en").filter(keep).map((f) => `${f.id}: ${f.text}`).join("\n");
 
 /** Keeps known ids only, without repeats, at most three. An empty list means "Samjho does not know". */
 export function validFactIds(raw: unknown): string[] | null {
@@ -48,7 +56,7 @@ export function validFactIds(raw: unknown): string[] | null {
   return [...new Set(raw as string[])].filter((id) => KNOWN.has(id)).slice(0, MAX_ANSWER_FACTS);
 }
 
-export type GroundedAnswer = { text: string; sources: Source[] };
+export type GroundedAnswer = { text: string; sources: Source[]; /** Written by the AI, not taken from a lesson. */ ai?: true };
 
 /** The chosen sentences in the person's language, with their public sources. Null when nothing was chosen. */
 export function answerFromFacts(ids: string[], lang: LanguageCode): GroundedAnswer | null {

@@ -5,13 +5,14 @@
 // server has a speech API key, so it is checked at runtime (see useVoiceStatus).
 
 import { DEFAULT_LANGUAGE, isAvailableLanguage, type LanguageCode } from "@/i18n/languages";
+import type { Pace } from "@/voice/pace";
 
-export type SpeechRate = "slow" | "normal";
+export type SpeechRate = Pace;
 export type TextSize = "large" | "xl" | "huge";
 
 export type Settings = {
   language: LanguageCode;
-  /** Slow (0.85×) is the default for everyone: no age question needed. */
+  /** Normal for everyone; slow is one tap or "speak slowly" away. */
   speechRate: SpeechRate;
   textSize: TextSize;
   /** Extra-high contrast for reading outdoors. */
@@ -27,7 +28,6 @@ export type Settings = {
   familyAlertOff?: true;
 };
 
-export const SPEECH_RATE_VALUE: Record<SpeechRate, number> = { slow: 0.95, normal: 1.1 };
 export const TEXT_SIZES: TextSize[] = ["large", "xl", "huge"];
 
 /** Indian mobile numbers: 10 digits starting 6–9, optional +91 / 0 prefix. Returns digits or null. */

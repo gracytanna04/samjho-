@@ -94,7 +94,7 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
     const answer = await toEngineText(raw, lang);
     let r = answerTeachBack(lesson, answer, lastStyle);
     if (r.openQuestion) {
-      const found = await findAnswer(raw, settings.language);
+      const found = await findAnswer(raw, settings.language, { question: lesson.question?.text, topic: conceptId });
       if (found) r = answerTeachBack(lesson, answer, lastStyle, found);
     }
     setAside(r.aside ?? null);

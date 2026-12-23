@@ -4,6 +4,7 @@ import "server-only";
 
 import { isAvailableLanguage, type LanguageCode } from "@/i18n/languages";
 import { LANGUAGE_MATRIX, matrixEntry } from "@/config/languages";
+import { SCRIPT } from "@/lib/script";
 import { SpeechError } from "@/lib/speechErrors";
 
 export const MAX_AUDIO_SECONDS = 30; // Sarvam's REST STT is meant for clips under 30 s
@@ -91,11 +92,6 @@ export function validateText(value: unknown): string {
   if (!text || text.length > MAX_TTS_CHARS) throw new SpeechError("bad_request");
   return text;
 }
-
-const SCRIPT: Record<string, RegExp> = {
-  hi: /[ऀ-ॿ]/, mr: /[ऀ-ॿ]/, bn: /[ঀ-৿]/, pa: /[਀-੿]/, gu: /[઀-૿]/,
-  od: /[଀-୿]/, ta: /[஀-௿]/, te: /[ఀ-౿]/, kn: /[ಀ-೿]/, ml: /[ഀ-ൿ]/,
-};
 
 /**
  * A preview language shows unlocked safety lines in English (+ locked Hindi), never as an

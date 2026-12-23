@@ -6,7 +6,7 @@ import "server-only";
 //
 //   POST /api/stt  multipart: audio (or file), language (id, BCP-47 or "unknown"), durationMs?
 //                  → { transcript, languageCode, languageProbability?, ms, redacted }
-//   POST /api/tts  JSON: { text, languageCode (or language), speaker? }
+//   POST /api/tts  JSON: { text, languageCode (or language), speaker?, pace?: "slow" | "normal" }
 //                  → audio/mpeg, headers x-tts-ms, x-tts-chunks, x-redacted
 //
 // Never stores audio. Never logs transcripts or text (only codes, counts, timings).
@@ -19,6 +19,7 @@ import { SarvamTtsProvider } from "./sarvam";
 import { createSttProvider } from "./groqStt";
 import { errorResponse } from "./respond";
 import { logEvent } from "@/server/monitor";
+import { isPace } from "@/voice/pace";
 import { allowRequest, clientKey, spendChars, spendStt } from "./limits";
 import { validateAudio, validateSpeaker, validateSttLanguage, validateText, validateTtsLanguage, voiceLanguageFor, spokenText } from "./validate";
 
@@ -72,7 +73,7 @@ export async function handleTts(request: Request, fetchImpl: typeof fetch = fetc
     const speaker = langId === asked ? validateSpeaker(body.speaker) : undefined;
     if (!spendChars(text.length, config.limits.dailyChars)) throw new SpeechError("budget_exhausted");
 
-    const out = await new SarvamTtsProvider(config.sarvam!, fetchImpl).synthesize(text, langId, { speaker });
+    const out = await new SarvamTtsProvider(config.sarvam!, fetchImpl).synthesize(text, langId, { speaker, pace: isPace(body.pace) ? body.pace : undefined });
     logEvent("info", "tts.ok", { ms: out.ms, chars: out.chars, chunks: out.chunks });
     return new Response(out.audio as BodyInit, {
       headers: {

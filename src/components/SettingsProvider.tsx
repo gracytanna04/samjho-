@@ -10,8 +10,8 @@ import { createContext, useCallback, useContext, useEffect, useState, useSyncExt
 import { bundlesVersion, loadLanguage, subscribeBundles } from "@/i18n/extra/registry";
 import { getUiStrings, type UiStrings } from "@/i18n/ui";
 import type { LanguageCode } from "@/i18n/languages";
-import { DEFAULT_SETTINGS, SPEECH_RATE_VALUE, deleteAllData, loadSettings, saveSettings, type Settings } from "@/lib/settings";
-import { setPlaybackRate } from "@/lib/audioPlayer";
+import { DEFAULT_SETTINGS, deleteAllData, loadSettings, saveSettings, type Settings } from "@/lib/settings";
+import { setPace } from "@/voice/pace";
 
 export type VoiceMode = "checking" | "demo" | "live";
 
@@ -103,7 +103,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     root.dataset.textSize = settings.textSize;
     if (settings.bright) root.dataset.contrast = "bright";
     else delete root.dataset.contrast;
-    setPlaybackRate(SPEECH_RATE_VALUE[settings.speechRate]);
+    setPace(settings.speechRate);
   }, [settings.textSize, settings.bright, settings.speechRate]);
 
   const updateSettings = useCallback((patch: Partial<Omit<Settings, "language">>) => {
