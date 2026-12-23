@@ -14,7 +14,8 @@ import { SpeechError, speechErrorMessage, type SpeechErrorCode } from "@/lib/spe
 
 /**
  * iconOnly: a round speaker button with no visible words ("read nothing" screens, Part A2):
- * one tap reads the block aloud. `label` names it for screen readers.
+ * one tap reads the block aloud. `label` names it for screen readers;
+ * on the full button it replaces the word "Listen".
  */
 export function ListenButton({ text, compact = false, iconOnly = false, label }: { text: string; compact?: boolean; iconOnly?: boolean; label?: string }) {
   const { t, settings, voiceMode } = useSettings();
@@ -84,7 +85,7 @@ export function ListenButton({ text, compact = false, iconOnly = false, label }:
         ) : (
           <Volume2 size={18} aria-hidden="true" />
         )}
-        {state === "loading" ? l.loadingAudio : state === "playing" ? l.stopListening : l.listen}
+        {state === "loading" ? l.loadingAudio : state === "playing" ? l.stopListening : (label ?? l.listen)}
       </button>
       {error && (
         <span className="error-text small" role="alert">

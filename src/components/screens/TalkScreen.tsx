@@ -52,6 +52,7 @@ import { getTalkStrings } from "@/i18n/talk";
 import { SAFETY_STRINGS } from "@/i18n/safety";
 import styles from "./TalkScreen.module.css";
 import { SamjhoGuide } from "../guide/SamjhoGuide";
+import { ConceptArt } from "../illustrations";
 
 type Message =
   | { id: number; role: "you"; text: string; redacted: boolean }
@@ -548,8 +549,9 @@ export function TalkScreen() {
           <h2 className={styles.smallTitle}>{s.startTitle}</h2>
           <div className={styles.chips}>
             {visibleConcepts(lang).slice(0, showAllTopics ? undefined : 3).map((c) => (
-              <button key={c.id} type="button" className="chip" onClick={() => apply(startLesson(ctxRef.current, c.id))} disabled={busy}>
-                {s.learnTopic}: {c.text[lang].title}
+              <button key={c.id} type="button" className={`chip ${styles.topicCard}`} onClick={() => apply(startLesson(ctxRef.current, c.id))} disabled={busy}>
+                <span className={styles.topicArt} aria-hidden="true"><ConceptArt conceptId={c.id} /></span>
+                <span>{s.learnTopic}: {c.text[lang].title}</span>
               </button>
             ))}
             {visibleConcepts(lang).length > 3 && (
@@ -562,8 +564,8 @@ export function TalkScreen() {
                 <RotateCcw size={16} aria-hidden="true" /> {s.reviseNow} ({due.length})
               </button>
             )}
-            <button type="button" className="chip" onClick={() => apply(startSafety(ctxRef.current))} disabled={busy}>
-              <ShieldAlert size={16} aria-hidden="true" /> {s.checkSituation}
+            <button type="button" className={`chip ${styles.safetyCard}`} onClick={() => apply(startSafety(ctxRef.current))} disabled={busy}>
+              <ShieldAlert size={22} aria-hidden="true" /> {s.checkSituation}
             </button>
           </div>
         </section>

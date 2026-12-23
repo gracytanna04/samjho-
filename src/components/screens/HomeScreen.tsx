@@ -10,12 +10,14 @@ import Link from "next/link";
 import { ChevronRight, HeartHandshake, LifeBuoy, Mic, Phone } from "lucide-react";
 import { getScanStrings } from "@/i18n/scan";
 import { getPersonalStrings } from "@/i18n/personal";
+import { getEasyStrings } from "@/i18n/easy";
 import { usePeople } from "@/lib/usePeople";
 import { SamjhoGuide } from "../guide/SamjhoGuide";
 import { CheckArt, LearnArt } from "../guide/TileArt";
 import { PeopleSetup } from "../lesson/PeopleSetup";
 import { PersonAvatar } from "../lesson/PersonAvatar";
 import { useSettings } from "../SettingsProvider";
+import { ListenButton } from "../ListenButton";
 import { useLearning } from "../LearningProvider";
 import { useCompanion } from "../CompanionProvider";
 import { ChaiPassbookScene, JhulaScene } from "../scenes";
@@ -142,7 +144,10 @@ function ReturningHome() {
       {/* Samjho greets you like a friend: its face and a speech bubble. */}
       <section className="hx-hero">
         <SamjhoGuide size={92} mood="happy" className="hx-hero__guide" />
-        <div className="hx-bubble"><Greeting lede={t.homeLede} /></div>
+        <div className="hx-bubble">
+          <Greeting lede={t.homeLede} />
+          <HomeTour />
+        </div>
       </section>
       <WelcomeBack />
       <FamilyNoteCard />
@@ -237,5 +242,20 @@ function HomePeople() {
       </span>
       <ChevronRight size={22} aria-hidden="true" />
     </button>
+  );
+}
+
+/**
+ * One tap reads the whole screen aloud, tile by tile, for people who find
+ * reading hard. Live voice only; in demo mode there is no audio, so no button.
+ */
+function HomeTour() {
+  const { settings, voiceMode } = useSettings();
+  const easy = getEasyStrings(settings.language);
+  if (voiceMode !== "live") return null;
+  return (
+    <div className="hx-tour" data-testid="home-tour">
+      <ListenButton text={easy.tourSpoken} label={easy.tourBtn} />
+    </div>
   );
 }

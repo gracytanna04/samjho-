@@ -35,9 +35,10 @@
       "talk": false,
       "scan": false,
       "demo": false,
+      "easy": false,
       "ui": false
     },
     "reviewedRows": 15,
-    "totalRows": 1542
+    "totalRows": 1550
   }
 }

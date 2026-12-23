@@ -1651,3 +1651,16 @@ body:has(.page--home) { background: linear-gradient(180deg, #fdeccd 0px, #fbf3e4
 .story-link { border-radius: 22px; background: linear-gradient(135deg, #fde9c4 0%, #fdf3df 100%); border-color: #f3dfba; min-height: 76px; }
 .learn-summary { border-radius: 22px; }
 .learn-summary .lesson-progress { height: 12px; }
+
+/* --------------------------------------------------------------------------
+   Easier for people new to phones (Dec 2026). Away from Home the logo also
+   says "Home" in words, and Home can read itself aloud.
+   -------------------------------------------------------------------------- */
+.brand__home {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px 0 10px; border-radius: 999px;
+  background: var(--deep-navy); color: var(--white); font-weight: 800; font-size: 1rem; white-space: nowrap;
+}
+.brand--away .brand__text { display: none; }
+.brand--away > svg { display: none; }
+.hx-tour { margin-top: 10px; }
+.hx-tour .btn { min-height: 48px; border-radius: 999px; }
