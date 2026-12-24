@@ -336,8 +336,9 @@
 .log > *, .log > :last-child { scroll-margin-bottom: 24px; }
 @media (max-width: 480px) {
   .stageOrb { width: 120px; height: 120px; }
-  .stageOrb :global(svg) { width: 96px; height: 96px; }
+  .stageOrb :global(svg) { width: 112px; height: 112px; }
   .stage { padding: 14px 12px 12px; gap: 6px; }
 }
 /* Few lines at a time, so the log no longer needs its own scroll box. */
 .log { max-height: none; min-height: 0; overflow: visible; }
+.stageOrb { background: radial-gradient(circle at 50% 40%, #ffffff 0%, #fff6e2 100%); }

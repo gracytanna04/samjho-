@@ -449,7 +449,7 @@ export function TalkScreen() {
       {/* The call: Samjho's face in the middle, one plain line saying whose turn it is. */}
       <header className={`${styles.head} ${styles.stage}`}>
         <span className={`${styles.orb} ${styles.stageOrb} ${speaking ? styles.orbTalking : ""} ${voice === "LISTENING" ? styles.orbListening : ""}`} aria-hidden="true">
-          <SamjhoGuide size={132} mood={voice === "LISTENING" ? "listening" : busy ? "thinking" : "happy"} />
+          <SamjhoGuide size={132} mood={voice === "LISTENING" ? "listening" : speaking ? "talking" : busy ? "thinking" : "happy"} />
         </span>
         <h1 className={styles.title} data-testid="talk-hello">
           {companionLoaded && companion.name ? `${t.greeting}, ${companion.name}` : s.title}

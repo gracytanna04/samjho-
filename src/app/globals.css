@@ -1704,10 +1704,29 @@ body:has(.page--home) { background: linear-gradient(180deg, #fdeccd 0px, #fbf3e4
 /* On phones the call card stays compact, so "Check a call or message" still shows on the first screen. */
 @media (max-width: 480px) {
   .hx-call { gap: 8px; padding: 14px 14px 14px; }
-  .hx-call__guide { width: 76px; height: 76px; }
+  .hx-call__guide { width: 92px; height: 92px; }
   .hx-call__ring { width: 96px; height: 96px; }
   .hx-call__ring svg { width: 38px; height: 38px; }
   .hx-call__btn { gap: 6px; padding: 4px 10px; }
   .hx-call__hello .home-greeting__title { font-size: var(--fs-h3); }
   .hx-or { margin-top: 0; }
+}
+
+/* Samjho's face moves with the call: breathes, blinks, nods while listening,
+   and its mouth moves while it talks. All of it stops with reduced motion. */
+.guide { overflow: visible; }
+.guide__eyes { transform-box: view-box; transform-origin: 60px 49px; }
+.guide__body { transform-box: view-box; transform-origin: 60px 100px; animation: guideBreathe 4.2s ease-in-out infinite; }
+@keyframes guideBreathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-1.5px) scale(1.012); } }
+.guide--listening .guide__body { animation: guideNod 2.4s ease-in-out infinite; }
+@keyframes guideNod { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(-3deg) translateY(2px); } }
+.guide__mouth { transform-box: view-box; transform-origin: 60px 66px; }
+.guide--talking .guide__mouth { animation: guideTalk 0.42s ease-in-out infinite alternate; }
+@keyframes guideTalk { from { transform: scaleY(0.45); } to { transform: scaleY(1.05); } }
+.guide__dots circle { animation: guideDots 1.2s ease-in-out infinite; }
+.guide__dots circle:nth-child(2) { animation-delay: 0.2s; }
+.guide__dots circle:nth-child(3) { animation-delay: 0.4s; }
+@keyframes guideDots { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .guide__body, .guide--listening .guide__body, .guide--talking .guide__mouth, .guide__dots circle { animation: none; }
 }
