@@ -1,0 +1,23 @@
+{
+ "note": "SYNTHETIC. Written by Claude on 2026-12-24 before the first run and after the change they test, to see whether Samjho answers banking questions in general and not only the ones it was fixed for. Two questions in one, mixed languages and speech mistakes are on purpose. Not from real users. Gujarati and Hindi not reviewed by a fluent speaker.",
+ "questions": [
+  { "id": "g1", "lang": "en", "text": "mane kaho ne how can I change the phone number in my bank and what papers I need" },
+  { "id": "g2", "lang": "en", "text": "my passbook is full so where do I get new one and can my son go for me" },
+  { "id": "g3", "lang": "en", "text": "I want to stop the messages of loan coming daily, also is it bad if I open them" },
+  { "id": "g4", "lang": "en", "text": "bank wala said minimum balance is low, su karvu and will they cut my money" },
+  { "id": "g5", "lang": "en", "text": "how do I make a UPI for the first time and which password I should keep" },
+  { "id": "g6", "lang": "en", "text": "I sent money to wrong number by mistake what now" },
+  { "id": "g7", "lang": "en", "text": "what is difference between NEFT and that other fast one" },
+  { "id": "g8", "lang": "en", "text": "ATM gave torn note what can I do with it" },
+  { "id": "g9", "lang": "en", "text": "can two people have same account like me and my wife and who can take out money" },
+  { "id": "g10", "lang": "en", "text": "the app is asking to set a new mpin again and again I am tired of it" },
+  { "id": "g11", "lang": "gu", "text": "મારે ચેકબુક જોઈએ છે તો કેવી રીતે મંગાવું અને કેટલા દિવસમાં આવે" },
+  { "id": "g12", "lang": "gu", "text": "મોબાઈલમાં બેંકની એપ નાખવી છે પણ બીક લાગે છે, સાચી કઈ કહેવાય" },
+  { "id": "g13", "lang": "gu", "text": "મારા ગુજરી ગયેલા પતિના ખાતાના પૈસા મને કેવી રીતે મળે" },
+  { "id": "g14", "lang": "gu", "text": "account ma thi paisa kapai gaya pan ATM ma thi nikalya nahi" },
+  { "id": "g15", "lang": "gu", "text": "એટીએમનો પિન ભૂલી ગયો છું ને કાર્ડ પણ જૂનું થઈ ગયું છે" },
+  { "id": "g16", "lang": "gu", "text": "વ્યાજ શું હોય અને બેંક આપણને કેમ આપે" },
+  { "id": "g17", "lang": "gu", "text": "દીકરી વિદેશથી પૈસા મોકલે તો મારે શું આપવું પડે એને" },
+  { "id": "g18", "lang": "gu", "text": "net banking no password bhuli gayo chu to navo kem banavvo" }
+ ]
+}

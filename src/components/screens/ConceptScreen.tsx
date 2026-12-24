@@ -17,7 +17,7 @@ import { CONCEPT_ICONS } from "./LearnScreen";
 import { contentLanguage, type ConceptId } from "@/content/concepts";
 import { getPack } from "@/content/packs";
 import type { Evaluation } from "@/engine/evaluate";
-import { answerTeachBack, lessonContext, type ConvContext, type Turn } from "@/engine/conversation";
+import { answerTeachBack, askOnceMore, lessonContext, type ConvContext, type Turn } from "@/engine/conversation";
 import { understand } from "@/providers/browser/llmUnderstanding";
 import { SideAnswer } from "../SideAnswer";
 import { useConversationEffects } from "@/hooks/useConversationEffects";
@@ -96,6 +96,7 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
     if (r.openQuestion || r.gradable) {
       const more = await understand(raw, settings.language, { question: lesson.question?.text, topic: conceptId, pointIds: lesson.question?.pointIds });
       if (more) r = answerTeachBack(lesson, answer, lastStyle, r.openQuestion ? more.answer : null, more);
+      if (more?.missed) r = askOnceMore(r, lang);
     }
     setAside(r.aside ?? null);
     if (r.aside) {

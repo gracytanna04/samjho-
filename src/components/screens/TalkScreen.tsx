@@ -39,7 +39,7 @@ import { getUnderstandingHint, understand, type RecentLine } from "@/providers/b
 import { markDone, markMicStop, markText } from "@/voice/timing";
 import { nextVoiceState, type VoiceState } from "@/voice/conversationState";
 import {
-  correctSafety, detectCommand, greet, initialContext, respond, startFromCheck, startLesson, startRevision, startSafety,
+  askOnceMore, correctSafety, detectCommand, greet, initialContext, respond, startFromCheck, startLesson, startRevision, startSafety,
   type ConvContext, type Result, type Turn,
 } from "@/engine/conversation";
 import { contentLanguage, getConcept, type ConceptId } from "@/content/concepts";
@@ -196,15 +196,16 @@ export function TalkScreen() {
         const urgent = byRules.turns.some((x) => x.safety?.level === "high_risk" || x.safety?.postIncident);
         const { openQuestion, gradable } = byRules;
         if (opts.lowConfidence || urgent || byRules.settled || (detectCommand(engineText) && !openQuestion && !gradable)) return apply(byRules);
-        // 2. Optional AI, one call, ≤ 3 s: what the person means. For a lesson answer, which ideas are in it and a warm sentence about it;
+        // 2. Optional AI, one call, ≤ 5 s: what the person means. For a lesson answer, which ideas are in it and a warm sentence about it;
         //    otherwise an answer to what they asked, a warning sign, or that they are lost.
         if (openQuestion || gradable) {
           const offering = ctx.step === "offer_example" || ctx.step === "offer_question"; // no lesson question was asked yet
           const more = await understand(text, lang, { recent, topic: ctx.conceptId, ...(offering ? {} : { question: ctx.question?.text, pointIds: ctx.question?.pointIds }) });
           if (moved()) return;
           if (!more) return apply(byRules);
-          const { llmGrade, reaction } = more;
-          return apply(respond(ctx, { ...input, llmGrade, reaction, ...(openQuestion ? { hint: more.hint, answer: more.answer } : {}) }, deps()));
+          const { llmGrade, reaction, missed } = more;
+          const told = respond(ctx, { ...input, llmGrade, reaction, ...(openQuestion ? { hint: more.hint, answer: more.answer } : {}) }, deps());
+          return apply(missed ? askOnceMore(told, lang) : told);
         }
         const hint = await getUnderstandingHint(text, lang, { mode: ctx.mode, question: ctx.question?.text, recent });
         if (moved()) return;
