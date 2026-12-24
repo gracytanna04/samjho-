@@ -159,6 +159,9 @@ try {
   page = await open("/talk?learn=otp");
   await sleep(1_000);
   await say(page, "How long does an OTP work?");
+  // The call screen folds earlier lines away; open them so the whole lesson is read.
+  await page.$eval("[data-testid=talk-show-whole]", (e) => e.getAttribute("aria-expanded") === "false" && e.click()).catch(() => {});
+  await sleep(300);
   ok("talk: a question gets a lesson sentence", /minutes/i.test(await text(page, "main")));
   await say(page, "What is the FD rate?");
   ok("talk: no lesson sentence fits → says it does not know", /don't know/i.test(await text(page, "main")));
