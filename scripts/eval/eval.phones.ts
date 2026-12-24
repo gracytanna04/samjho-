@@ -76,7 +76,7 @@ it("bank messages from real phones", () => {
     "",
     "What this does not show:",
     "",
-    "- **Results on the banks we read say nothing about other banks.** Before any of them was read, the first round of fixes moved the 15 unread banks from 54.1% to 47.3% false alarms on money alerts. Expect that kind of result on a bank that is not in this list.",
+    "- **Results on the banks we read say nothing about other banks.** Before any of them was read, the first round of fixes moved the 15 unread banks from 54.1% to 47.3% false alarms on money alerts. Expect that kind of result on a bank that is not in this list. The fourth round (official links, PIN notices) cut false alarms on the opened banks from 46.8% to 18.6%, and on the locked ones only from 82.1% to 80.3%.",
     "- Nobody labelled these messages. A message counts as genuine because its registered sender name belongs to a bank.",
     "- They are from 2022, from delivery riders. They are not from older people, and banks have changed some wordings since.",
     "- An offer with a link counts as a false alarm here when Samjho warns about it, although some care with such links is good advice.",

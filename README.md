@@ -173,9 +173,10 @@ Everything Samjho is tested on is in **[datasets/](datasets/README.md)**. Three 
 | Real scams reported in public | 1,884 scam messages from Indian numbers | [public-scams-india.json](datasets/real/public-scams-india.json) | IMC 2025 research set, CC BY 4.0 (details in the file) |
 | Bank alert layouts | 399 alerts from the tests of an open-source app, with sample details | none: its licence is AGPL, so nothing is copied | [PennyWise](https://github.com/sarim2000/pennywiseai-tracker) |
 
-**Results, rules only, no AI.** Real scams: 91.4% get a warning ([report](docs/REAL_MESSAGES_TEST.md)). False alarms on bank messages from
-real phones: 17% when money moved, 45% over everything banks send, offers included ([report](docs/PHONE_MESSAGES_TEST.md)). Most of these
-banks were read while fixing the rules, so expect more false alarms on a bank that is not among them.
+**Results, rules only, no AI.** Real scams: 91.3% get a warning ([report](docs/REAL_MESSAGES_TEST.md)). False alarms on bank messages from
+real phones: 5% when money moved, 30% over everything banks send, offers included ([report](docs/PHONE_MESSAGES_TEST.md)). Most of these
+banks were read while fixing the rules. On the 8 banks nobody read, it is 13% when money moved and 80% over everything, so expect more
+false alarms on a bank that is not among them.
 
 ## Languages: deep in one, ready for many
 

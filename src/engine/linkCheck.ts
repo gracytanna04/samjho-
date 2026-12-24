@@ -44,7 +44,18 @@ const OFFICIAL_SUFFIXES = [
   "bankofbaroda.in", "canarabank.com", "unionbankofindia.co.in", "yesbank.in", "idfcfirstbank.com", "indusind.com", "rbi.org.in",
   "npci.org.in", "paytm.com", "phonepe.com", "pay.google.com", "bhimupi.org.in", "uidai.gov.in", "incometax.gov.in", "epfindia.gov.in",
   "indiapost.gov.in", "gov.in", "nic.in", "bank.in", "amazon.in", "cybercrime.gov.in",
+  // Short addresses that these companies own; other people cannot make links on them. On 93 real phones (docs/PHONE_MESSAGES_TEST.md)
+  // they came from the registered sender name of the same company. Banks' own old short addresses (hdfcbk.io, axbk.in) are left out
+  // on purpose: since October 2025 the RBI wants every bank on .bank.in, so somebody else may own the old ones one day.
+  "paytm.me", "p-y.tm", "pytm.biz", "airtel.in",
 ];
+
+/** Endings that a web address written without "https://" or "www." may have. Anything else after a dot is the next sentence. */
+const WEB_ENDINGS = new Set([
+  ...ODD_TLDS, "com", "in", "net", "org", "co", "io", "me", "to", "cc", "app", "biz", "ly", "gl", "gd", "tv", "ai", "ru", "cn", "pw", "su", "ws", "us", "uk", "eu", "im",
+  "st", "la", "pk", "bd", "np", "ng", "tm", "dev", "mobi", "pro", "vip", "club", "world", "life", "today", "space", "website", "web", "tech", "asia", "cloud", "digital",
+  "finance", "money", "group", "page", "one", "run", "ink", "art", "name", "download", "now", "bank", "example",
+]);
 
 // A URL with a scheme, or "www.", or a bare domain with a known-looking ending followed by a path.
 const URL_RE = /\b(?:https?:\/\/[^\s<>"'()]+|www\.[^\s<>"'()]+|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>"'()]*)?)/gi;
@@ -66,21 +77,33 @@ function isRunOn(raw: string): boolean {
   return RUN_ON.test(raw) || AMOUNT_THEN_WORD.test(raw) || TIME_THEN_WORD.test(raw) || DATE_THEN_WORD.test(raw) || (word !== undefined && !ODD_TLDS.has(word));
 }
 
+/** "secure.Now visit", "guidelines.Pls": two plain words with a full stop between them. Never when a bank's name, a digit or a hyphen is in it. */
+function isTwoSentences(raw: string): boolean {
+  const m = raw.match(/^([a-z]+)\.([a-z]+)$/i);
+  if (!m || BRANDS.some((b) => m[1].toLowerCase().includes(b))) return false;
+  return /^[A-Z][a-z]+$/.test(m[2]) || !WEB_ENDINGS.has(m[2].toLowerCase());
+}
+
 function isOfficial(host: string): boolean {
   return OFFICIAL_SUFFIXES.some((s) => host === s || host.endsWith(`.${s}`));
 }
+
+/** What the pattern picked up after the address: a full stop, or a signature ("yonosbi.com.-SBI" is signed SBI). */
+const trimUrl = (raw: string) => raw.replace(/\.-[a-z]+$/i, "").replace(/[.,;:!?)]+$/, "");
 
 /** Finds links in text and lists the warning signs of each. Max 10 links. */
 export function checkLinks(text: string): LinkFinding[] {
   const out: LinkFinding[] = [];
   const seen = new Set<string>();
   for (const m of text.matchAll(URL_RE)) {
-    const raw = m[0].replace(/[.,;:!?)]+$/, "");
+    const raw = trimUrl(m[0]);
     // Skip things like "Rs.500" or "e.g" that are not domains.
     if (!/^(https?:\/\/|www\.)/i.test(raw) && !/\.[a-z]{2,}(\/|$)/i.test(raw)) continue;
     const bare = !/^(?:https?:\/\/|www\.)/i.test(raw) && !raw.includes("/");
     // A UPI ID such as "shop.one@axl" is not a link; what comes after the @ is still checked on its own.
-    if (bare && (isRunOn(raw) || text[m.index + m[0].length] === "@")) continue;
+    if (bare && (isRunOn(raw) || isTwoSentences(raw) || text[m.index + m[0].length] === "@")) continue;
+    // "statement has been sent to name@gmail.com": the reader's own mailbox, not a link
+    if (bare && /^(?:gmail|yahoo|outlook|hotmail|rediffmail)\.com$/i.test(raw) && /\bsent to \S+@$/i.test(text.slice(Math.max(0, m.index - 80), m.index))) continue;
     const finding = analyseUrl(raw);
     if (!finding || seen.has(finding.host + finding.reasons.join())) continue;
     seen.add(finding.host + finding.reasons.join());
@@ -107,7 +130,7 @@ export function analyseUrl(raw: string): LinkFinding | null {
   }
   const host = url.hostname.toLowerCase().replace(/\.$/, "");
   if (!host.includes(".")) return null;
-  if (/^https?:\/\//i.test(raw) && url.protocol === "http:") reasons.add("not_https");
+  if (/^https?:\/\//i.test(raw) && url.protocol === "http:" && !isOfficial(host)) reasons.add("not_https");
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) reasons.add("ip_address");
   if (SHORTENERS.has(host)) reasons.add("shortener");
   if (host.split(".").some((part) => part.startsWith("xn--"))) reasons.add("punycode");
@@ -125,6 +148,22 @@ export function analyseUrl(raw: string): LinkFinding | null {
 /** A recognised official address with no warning sign at all. Not a promise: see OFFICIAL_SUFFIXES. */
 export function isPlainOfficialLink(l: LinkFinding): boolean {
   return l.reasons.length === 0 && isOfficial(l.host);
+}
+
+/** Takes recognised official addresses out of a text, with the "click here" that points at them, so that the rest can be read by itself. */
+export function withoutOfficialLinks(text: string): string {
+  let found = false;
+  const rest = text.replace(URL_RE, (raw) => {
+    const link = analyseUrl(trimUrl(raw));
+    if (!link || !isPlainOfficialLink(link)) return raw;
+    found = true;
+    return "\u0000";
+  });
+  if (!found) return text;
+  return rest
+    .replace(/(?:\b(?:please |kindly |pls )?click(?: here| on| the| this| below| link)*\s*[:@-]?\s*)?\u0000/gi, " ")
+    // "click the link to download the document": what it is for stays in the text and is still judged
+    .replace(/\b(?:please |kindly |pls )?click (?:on )?(?:the |this |below )*link(?= to (?:download|view|see|open)\b)/gi, "");
 }
 
 /** A link with any of these is a strong warning sign on its own. */
