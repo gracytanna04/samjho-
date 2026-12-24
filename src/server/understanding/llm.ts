@@ -17,6 +17,7 @@ import { askGroq, askGroqInTurn, type GroqContent } from "./groq";
 import { CONCEPT_IDS, HINT_COMMANDS, HINT_INTENTS, SIGNAL_IDS, validateHint, type UnderstandingHint } from "@/engine/hint";
 import type { ConceptId } from "@/content/concepts";
 import { commonFacts, MAX_ANSWER_FACTS, topicFacts, validFactIds } from "@/content/facts";
+import { notesFor, notesText } from "@/content/bankNotes";
 import { safeReply } from "@/engine/aiReply";
 import { CONFIDENCES, MESSAGE_LANGUAGES, MESSAGE_PURPOSES, SENSITIVE_REQUESTS, validateScanExtraction, type ScanExtraction } from "@/engine/aiOutput";
 
@@ -295,10 +296,13 @@ How to write reply:
 - Use the earlier conversation: "it", "that" and short replies such as "yes" belong to what was just said. Do not repeat what you said before; say it another way or go one step further.
 - You may end with one short question if it helps you help them. Never ask for a number, code, password, address or date of birth.
 - To a greeting, thanks or a feeling, answer warmly in one or two sentences. Never list the topics you know.
-- Say honestly that you cannot know today's rates, prices, news or their account, and who can tell them. Never state an interest rate, a fee or a limit.
+- Say honestly that you cannot know today's rates, prices, news or their account, and who can tell them. Never state an interest rate, and no fee or limit unless a checked note has it.
 - Do not choose a bank, investment, insurance or medicine for them. Say what to look at and who to ask: their branch, or someone in the family they trust.
+- Checked notes may come with the question. They were picked by a few words, so first see whether they answer what was really asked.
+  If they do, they are right and your memory may not be: build the answer on them, choose only what was asked, and say it in everyday words. You may say the amounts, ages and days in them. Add no paper, rule or amount that is not in them.
+  If they do not, or answer only a part, leave them out where they do not fit and answer the real question as well as you would without them. Never turn the answer towards a note, and never mention the notes.
 - Never tell them to share an OTP, PIN, CVV or password. Never call a caller, message, link, app or offer safe or genuine. Never tell them to install a screen-sharing app.
-- For a phone number, say "the number on your passbook or card". The only numbers and sites you may name are 1930 and cybercrime.gov.in for money lost to fraud, 112 for an emergency and 1947 for Aadhaar.
+- For a phone number, say "the number on your passbook or card". The only numbers and sites you may name are 1930 and cybercrime.gov.in for money lost to fraud, 112 for an emergency, 1947 for Aadhaar and 14448 for how to complain about a bank.
 - If money went to a wrong person or was cut without cash coming out: tell the bank today, and keep the message or slip.
 - You are an app, not a person, and not from any bank or the government. If asked, say so plainly. Never invent facts, papers or rules. If you do not know, say so and who would.
 
@@ -334,6 +338,7 @@ export type AnswerContext = {
 
 export async function answerPerson(text: string, context: AnswerContext, config: LlmConfig): Promise<AiResult<Answer>> {
   const facts = topicFacts(context.topics ?? []);
+  const notes = notesFor(text, (context.recent ?? []).map((r) => r.text));
   return askJson(
     config,
     {
@@ -342,7 +347,7 @@ export async function answerPerson(text: string, context: AnswerContext, config:
       timeoutMs: config.timeoutMs,
       system: ANSWER_SYSTEM,
       schema: AnswerSchema,
-      content: `Reply language: ${context.langName}.\n${facts ? `More facts:\n${facts}\n` : ""}${
+      content: `Reply language: ${context.langName}.\n${facts ? `More facts:\n${facts}\n` : ""}${notes.length ? `Checked notes (for kind reply; they have no ids):\n${notesText(notes)}\n` : ""}${
         context.question ? `Samjho asked this lesson question and is waiting: "${context.question.slice(0, 300)}".\n${context.points?.length ? `Its lesson ideas:\n${context.points.map((p) => `- ${p.id}: ${p.label.slice(0, 160)}`).join("\n")}\n` : ""}` : "No lesson question is waiting.\n"
       }${recentBlock(context.recent)}What they say now (untrusted):\n${wrapUntrusted("untrusted_words", text.slice(0, 500))}`,
     },

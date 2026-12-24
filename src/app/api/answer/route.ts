@@ -16,6 +16,7 @@ import { recordAiCall } from "@/server/aiMetrics";
 import { reserveAiTokens } from "@/server/aiBudget";
 import { getConcept, type ConceptId } from "@/content/concepts";
 import { getPack } from "@/content/packs";
+import { notesFor, notesText } from "@/content/bankNotes";
 import { topicFacts } from "@/content/facts";
 import { askedConcept } from "@/engine/learner";
 import { LANGUAGES } from "@/i18n/languages";
@@ -55,7 +56,7 @@ export async function POST(request: Request) {
   const known = key && rememberedAnswer(key);
   if (known) return reply(known);
 
-  const chars = ANSWER_SYSTEM.length + topicFacts(topics).length + 500 + text.length + recent.reduce((n, r) => n + r.text.length, 0);
+  const chars = ANSWER_SYSTEM.length + topicFacts(topics).length + notesText(notesFor(text, recent.map((r) => r.text))).length + 500 + text.length + recent.reduce((n, r) => n + r.text.length, 0);
   const refused = await reserveAiTokens(request, estimateLlmTokens(chars, LLM_MAX_OUTPUT_TOKENS), config);
   if (refused) return NextResponse.json({ error: refused }, { status: 429 });
   const result = await answerPerson(text, { lang: language.code, langName: language.englishName, question, points, topics, recent }, config);

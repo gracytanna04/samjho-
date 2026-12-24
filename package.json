@@ -25,6 +25,8 @@
     "eval:real": "vitest run --config scripts/eval/vitest.eval.mts eval.real",
     "eval:genuine": "vitest run --config scripts/eval/vitest.eval.mts eval.genuine",
     "eval:phones": "vitest run --config scripts/eval/vitest.eval.mts eval.phones",
+    "eval:indic": "vitest run --config scripts/eval/vitest.eval.mts eval.indic",
+    "eval:notes": "vitest run --config scripts/eval/vitest.eval.mts eval.notes",
     "eval:compare": "vitest run --config scripts/eval/vitest.eval.mts eval.compare",
     "e2e:ai": "node scripts/e2e/ai-layer.mjs",
     "eval:live": "vitest run --config scripts/eval/vitest.eval.mts eval.live",

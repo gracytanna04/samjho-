@@ -6,9 +6,10 @@
 //
 // Every shape needs two or three things together, because each one alone is ordinary: banks do write "credited",
 // "approved" and "bill". datasets/genuine-lookalikes.json holds the genuine messages these must not touch.
-// A shape can only raise a warning. English only so far: the study messages are all in English.
+// A shape can only raise a warning. The shapes here are English; Gujarati and Hindi ones are in indicMessages.ts.
 
 import type { SignalId } from "@/i18n/safety";
+import { indicScamShape } from "./indicMessages";
 
 /** Undoes common disguises: accents, 0 for o, | for i, and marks put inside a word ("dis-connected", "Bloc,ked"). */
 function plain(input: string): string {
@@ -74,5 +75,5 @@ const SHAPES: Shape[] = [
 /** The warning signs of every reported scam shape this message has. Empty when it has none. */
 export function detectScamShape(input: string): SignalId[] {
   const t = plain(input);
-  return [...new Set(SHAPES.filter((s) => s.all.every((re) => re.test(t))).flatMap((s) => s.signals))];
+  return [...new Set([...SHAPES.filter((s) => s.all.every((re) => re.test(t))).flatMap((s) => s.signals), ...indicScamShape(input)])];
 }
