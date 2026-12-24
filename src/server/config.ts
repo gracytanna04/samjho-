@@ -45,8 +45,8 @@ const EnvSchema = z.object({
   SAMJHO_ADMIN_TOKEN: z.string().min(16).optional().catch(undefined),
   /** Max characters sent to Sarvam's translator per day for this server instance. */
   SARVAM_DAILY_TRANSLATE_BUDGET: z.coerce.number().int().positive().default(400_000),
-  /** Requests per minute per IP on /api/stt and /api/tts. */
-  RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(30),
+  /** Requests per minute per IP: a family, a class or a jury on one Wi-Fi share it. /api/tts gets three times as many, because one reply is spoken in pieces. */
+  RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(60),
   ...Object.fromEntries(SPEAKER_ENV.map((l) => [`SARVAM_TTS_SPEAKER_${l}`, z.string().trim().min(1).optional()])),
 });
 

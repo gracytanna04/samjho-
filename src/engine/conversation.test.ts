@@ -148,7 +148,7 @@ describe("Gujarati OTP lesson", () => {
   });
 
   it("feedback openers vary between attempts", () => {
-    let r = startLesson(gu(), "otp");
+    let r = respond(startLesson(gu(), "otp").ctx, { text: "પ્રશ્ન પૂછો" }, noDue);
     r = respond(r.ctx, { text: "કંઈક બીજું જ" }, noDue);
     const first = r.turns[0].text;
     r = respond(r.ctx, { text: "ખબર નથી કંઈ" }, noDue);
@@ -214,7 +214,7 @@ describe("Gujarati OTP lesson", () => {
   });
 
   it("gives up gracefully after several failed attempts", () => {
-    let r = startLesson(gu(), "otp");
+    let r = respond(startLesson(gu(), "otp").ctx, { text: "પ્રશ્ન પૂછો" }, noDue);
     for (let i = 0; i < 4; i++) r = respond(r.ctx, { text: "ખબર નથી કંઈ" }, noDue);
     expect(r.ctx.mode).toBe("idle");
     expect(r.effects[0]).toMatchObject({ type: "teachBack", verdict: "not_yet" });

@@ -833,30 +833,30 @@ learning.inProgress,Lessons in progress,અધૂરા પાઠ,Lessons (app t
 learning.testModeBanner,Test mode: the date is simulated {1} days ahead (not the real date).,ટેસ્ટ મોડ: તારીખ {1} દિવસ આગળ ધારી છે (સાચી તારીખ નથી).,Lessons (app text) · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,04939f07
 learning.reviewedDraft,This content still needs review by a native Gujarati speaker and a banking expert.,આ લખાણની ગુજરાતી અને બેંકિંગ નિષ્ણાત દ્વારા સમીક્ષા બાકી છે.,Lessons (app text),,draft,,969a67da
 learning.voiceNeedsLive,Answering by voice needs live mode. Please type your answer for now.,બોલીને જવાબ આપવા માટે લાઇવ મોડ જોઈએ. હમણાં લખીને જવાબ આપો.,Lessons (app text),,draft,,0d8ad6e0
-conversation.greeting,Hello! I'm Samjho. Ask me anything about banking.,નમસ્તે! હું સમજો છું. બેંકિંગ વિશે કંઈ પણ પૂછો.,Voice conversation (spoken),,draft,,f1a57886
+conversation.greeting,Hello! I'm Samjho. It's lovely to talk with you. Ask me whatever is on your mind.,નમસ્તે! હું સમજો છું. તમારી સાથે વાત કરીને આનંદ થયો. મનમાં જે હોય તે પૂછો.,Voice conversation (spoken),,draft,,70391b2c
 conversation.greetingRevision,Hello! Shall we do one small question about {1} again today?,નમસ્તે! આજે આપણે {1} વિશે ફરી એક નાનો પ્રશ્ન કરીએ?,Voice conversation (spoken) · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,63690d6c
 conversation.help,"You can say: 'Explain OTP', 'Tell me a story', 'Ask me a question', 'Say that again', or tell me about a suspicious call.","તમે કહી શકો: 'OTP સમજાવો', 'મને વાર્તા કહો', 'મને પ્રશ્ન પૂછો', 'ફરી કહો', કે કોઈ શંકાસ્પદ ફોન વિશે જણાવો.",Voice conversation (spoken),,draft,,8526ace4
-conversation.lowConfidence,"Sorry, I didn't catch that clearly. Could you say it once more, slowly?","માફ કરજો, મને બરાબર સંભળાયું નહીં. ફરી એક વાર ધીમેથી કહેશો?",Voice conversation (spoken),,draft,,784b4824
+conversation.lowConfidence,"Sorry, I didn't catch that clearly. Could you say it once more? There's no hurry.","માફ કરજો, મને બરાબર સંભળાયું નહીં. ફરી એક વાર કહેશો? મને કોઈ ઉતાવળ નથી.",Voice conversation (spoken),,draft,,a113e302
 conversation.askAgainPrompt,Answer whenever you're ready.,તમે તૈયાર હો ત્યારે જવાબ આપો.,Voice conversation (spoken),,draft,,ddbe92d2
 conversation.analogyIntro,Let's understand it with an example.,એક ઉદાહરણથી સમજીએ.,Voice conversation (spoken),,draft,,01fcc518
 conversation.storyIntro,Here's a short story.,એક નાની વાર્તા સાંભળો.,Voice conversation (spoken),,draft,,a415f820
 conversation.exampleIntro,Let me put it another way.,બીજી રીતે સમજીએ.,Voice conversation (spoken),,draft,,ba84d26b
 conversation.simplerIntro,"No problem, let me say it more simply.","કોઈ વાંધો નહીં, વધુ સરળ રીતે કહું.",Voice conversation (spoken),,draft,,777a9d79
-conversation.teachBackIntro,Now it's your turn.,હવે તમારો વારો.,Voice conversation (spoken),,draft,,c8b199d3
-conversation.questionAgain,Here's the question again:,પ્રશ્ન ફરીથી:,Voice conversation (spoken),,draft,,76f0c567
-conversation.praise.0,Great!,સરસ!,Voice conversation (spoken),,draft,,eda83eca
+conversation.teachBackIntro,Now you tell me.,હવે તમે મને કહો.,Voice conversation (spoken),,draft,,65cc530f
+conversation.questionAgain,Let me ask you again:,હવે ફરી તમને પૂછું:,Voice conversation (spoken),,draft,,1e89a6b6
+conversation.praise.0,That was beautifully said!,"વાહ, કેટલું સરસ કહ્યું!",Voice conversation (spoken),,draft,,26717afd
 conversation.praise.1,"Very good, you've got it.","ખૂબ સરસ, તમે બરાબર સમજ્યા.",Voice conversation (spoken),,draft,,69f3f1cc
 conversation.praise.2,Exactly right!,"વાહ, એકદમ સાચું!",Voice conversation (spoken),,draft,,9a8f7623
 conversation.coveredIntro,You said:,તમે આ કહ્યું:,Voice conversation (spoken),,draft,,8a4922d3
 conversation.lessonDone,The {1} lesson is done. Tomorrow I'll remind you with one small question.,{1}નો પાઠ પૂરો થયો. કાલે હું તમને એક નાનો પ્રશ્ન યાદ કરાવીશ.,Voice conversation (spoken) · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,d8c6a7b4
-conversation.partialOpeners.0,That's a good start.,સારી શરૂઆત છે.,Voice conversation (spoken),,draft,,7f778513
-conversation.partialOpeners.1,You're on the right track.,તમે સાચી દિશામાં છો.,Voice conversation (spoken),,draft,,78b33ec5
-conversation.partialOpeners.2,Almost there.,લગભગ બરાબર છે.,Voice conversation (spoken),,draft,,afa97f24
-conversation.notYetOpeners.0,"No problem, let's go over it again.","કોઈ વાંધો નહીં, ચાલો ફરી સમજીએ.",Voice conversation (spoken),,draft,,dbe0c918
-conversation.notYetOpeners.1,"Don't worry, let's work it out together.","ચિંતા ન કરો, સાથે સમજીએ.",Voice conversation (spoken),,draft,,c9c9cc2f
-conversation.notYetOpeners.2,This one is tricky. Let's look again.,"આ થોડું અઘરું છે, ફરી જોઈએ.",Voice conversation (spoken),,draft,,0a10cc46
-conversation.rightPart,This part is right:,આ ભાગ સાચો છે:,Voice conversation (spoken),,draft,,231e9bf2
-conversation.differentQuestion,Here's a different question:,હવે એક બીજો પ્રશ્ન:,Voice conversation (spoken),,draft,,4d2e8c1b
+conversation.partialOpeners.0,"Lovely, you've understood a good part of it.","સરસ, તમે સારું સમજ્યા છો.",Voice conversation (spoken),,draft,,d56bcb91
+conversation.partialOpeners.1,"Yes, you're thinking the right way.","હા, તમારી વાત સાચી દિશામાં છે.",Voice conversation (spoken),,draft,,3252d0de
+conversation.partialOpeners.2,You're nearly there.,"બસ, થોડું જ બાકી છે.",Voice conversation (spoken),,draft,,00345ed8
+conversation.notYetOpeners.0,Thank you for telling me. Let's look at it together.,"તમે કહ્યું તે સારું કર્યું. ચાલો, સાથે ફરી જોઈએ.",Voice conversation (spoken),,draft,,c7fcc62b
+conversation.notYetOpeners.1,"Don't worry, I'm here with you.","ચિંતા ન કરો, હું તમારી સાથે છું.",Voice conversation (spoken),,draft,,68cb3c66
+conversation.notYetOpeners.2,Many people find this one hard. Let's take it slowly.,આ વાત ઘણાને અઘરી લાગે છે. શાંતિથી ફરી જોઈએ.,Voice conversation (spoken),,draft,,9cb341ee
+conversation.rightPart,You were right about this:,તમે આ સાચું કહ્યું:,Voice conversation (spoken),,draft,,fa9c8ea6
+conversation.differentQuestion,Now tell me this:,હવે મને આ કહો:,Voice conversation (spoken),,draft,,57b832a4
 conversation.giveUpForNow,You've worked hard on {1} today. Let's try again a bit later.,આજે {1} પર ઘણી મહેનત કરી. થોડી વાર પછી ફરી પ્રયત્ન કરીશું.,Voice conversation (spoken) · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,1bdb2998
 conversation.nothingDue,Nothing is due for revision right now. Shall we learn something new? Try 'Explain OTP'.,હમણાં યાદ કરવા માટે કંઈ બાકી નથી. કોઈ નવો વિષય શીખીએ? જેમ કે 'OTP સમજાવો'.,Voice conversation (spoken),,draft,,df9af7c5
 conversation.revisionIntro,Let's do {1} small questions.,"ચાલો, {1} નાના પ્રશ્નો કરીએ.",Voice conversation (spoken) · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,299f0d92
@@ -882,13 +882,13 @@ conversation.ordinals.5,Sixth,છઠ્ઠું,Voice conversation (spoken),,dr
 conversation.ordinals.6,Seventh,સાતમું,Voice conversation (spoken),,draft,,6d50bc42
 conversation.reporting,"If you lost money or think it's fraud, call 1930 or file a complaint at cybercrime.gov.in.","પૈસા ગયા હોય કે છેતરપિંડી લાગે, તો 1930 પર ફોન કરો અથવા cybercrime.gov.in પર ફરિયાદ કરો.",Voice conversation (spoken),,draft,,4db162c8
 conversation.uncertaintyShort,"Remember, Samjho cannot listen to or verify phone calls. If in doubt, call your bank yourself.","યાદ રાખો, સમજો ફોન કૉલ સાંભળી કે ચકાસી શકતું નથી. શંકા હોય તો બેંકને જાતે ફોન કરો.",Voice conversation (spoken),,draft,,f9c45087
-conversation.anythingElse,Anything else you'd like to ask?,બીજું કંઈ પૂછવું છે?,Voice conversation (spoken),,draft,,73e2a2e3
+conversation.anythingElse,Is there anything else on your mind?,બીજું કંઈ મનમાં છે? નિરાંતે પૂછો.,Voice conversation (spoken),,draft,,1efe6a24
 conversation.readbackIntro,Let me check I heard you right. You told me that,હું બરાબર સમજ્યો કે નહીં તે ચકાસું. તમે કહ્યું કે,Voice conversation (spoken),,draft,,4eab6138
 conversation.readbackQuestion,"Is that right? Say yes, or correct me.","બરાબર છે? હા કહો, અથવા સુધારો.",Voice conversation (spoken),,draft,,9c791ce8
 conversation.readbackJoin,", and ",", અને ",Voice conversation (spoken),,draft,,6e00d163
 conversation.readbackRetry,"Okay. Please tell me again what happened, in your own words.",ઠીક છે. શું થયું તે ફરીથી તમારા શબ્દોમાં કહો.,Voice conversation (spoken),,draft,,330ac4ec
 conversation.noAnswer,Okay. Ask me whatever you like.,સમજાયું. તમારે જે પૂછવું હોય તે પૂછો.,Voice conversation (spoken),,draft,,17451ca4
-conversation.okay,Okay.,બરાબર.,Voice conversation (spoken),,draft,,ae4b0f9d
+conversation.okay,"Yes, I'm listening.","હા, હું સાંભળું છું.",Voice conversation (spoken),,draft,,3007cf99
 conversation.stopping,Stopped. Please look at the safety steps now.,અટકી ગયા. હવે સલામતીનાં પગલાં જુઓ.,Voice conversation (spoken),,draft,,cf95c82a
 conversation.redactedNote,"I've hidden the numbers you said. Never tell anyone your OTP, PIN or CVV, not even me.","તમારી વાતમાંના નંબર મેં છુપાવી દીધા છે. OTP, PIN કે CVV ક્યારેય કોઈને ન કહો, મને પણ નહીં.",Voice conversation (spoken),,draft,,e1c499aa
 conversation.outOfScope,"I only know these topics: {1}. For this, please ask your bank using the number on your passbook or card.","હું ફક્ત આ વિષયો જાણું છું: {1}. આ માટે, તમારી પાસબુક કે કાર્ડ પર છાપેલા નંબર પર તમારી બેંકને પૂછો.",Voice conversation (spoken) · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,f7a64f58
@@ -896,7 +896,7 @@ conversation.wantExample,Want an example?,એક ઉદાહરણ સાંભ
 conversation.readyForQuestion,Shall I ask you one small question?,હવે એક નાનો પ્રશ્ન પૂછું?,Voice conversation (spoken),,draft,,fd456b5a
 conversation.sideKnown,Good question. This is what I know about {1}.,સારો પ્રશ્ન. {1} વિશે હું આટલું જાણું છું.,Voice conversation (spoken) · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,599c8fe6
 conversation.sideUnknown,"Good question, but I don't know the answer. Please ask your bank, using the number on your passbook or card.","સારો પ્રશ્ન, પણ તેનો જવાબ મને ખબર નથી. પાસબુક કે કાર્ડ પરના નંબર પર તમારી બેંકને પૂછો.",Voice conversation (spoken),,draft,,c126036a
-conversation.backToLesson,Now back to our lesson.,હવે આપણા પાઠ પર પાછા આવીએ.,Voice conversation (spoken),,draft,,d6481a1c
+conversation.backToLesson,Let's carry on where we were.,"ચાલો, આપણી વાત આગળ વધારીએ.",Voice conversation (spoken),,draft,,d1bb6213
 conversation.neverTell,"Don't tell them. No bank, police officer or company should ever ask you to tell them your PIN, OTP, CVV or password.","એ કોઈને ન કહેશો. બેંક, પોલીસ કે કોઈ કંપની તમને PIN, OTP, CVV કે પાસવર્ડ કહેવાનું ક્યારેય ન કહે.",Voice conversation (spoken),,draft,,d1772a91
 conversation.blockCard,"Call your bank now. Take the number from your passbook or the bank's official app. Say: please block my card. In many bank apps you can also block it yourself. Write down the complaint number they give you. If money has left your account, call 1930 too.",હમણાં જ બેંકને ફોન કરો. નંબર પાસબુક કે બેંકની સત્તાવાર ઍપમાંથી લો. કહો: મારું કાર્ડ બંધ કરો. ઘણી બેંકોની ઍપમાં તમે જાતે પણ કાર્ડ બંધ કરી શકો. બેંક જે ફરિયાદ નંબર આપે તે લખી લો. ખાતામાંથી પૈસા ગયા હોય તો 1930 પર પણ ફોન કરો.,Voice conversation (spoken),,draft,,4f46006e
 conversation.aboutChecked,I still have the message you just checked. My result was: {1}. What would you like to know about it?,તમે હમણાં તપાસેલો મેસેજ મારી પાસે છે. મારું પરિણામ હતું: {1}. તેના વિશે શું પૂછવું છે?,Voice conversation (spoken) · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,72f8ea8a

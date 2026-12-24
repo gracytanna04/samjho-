@@ -5,8 +5,11 @@
 //   b) Negation and contradiction: "Never… actually do share your OTP" fails.
 //      Any unsafe statement ("give the OTP to the bank") fails the item,
 //      however much else is right.
-//   c) Optional language-model opinion (server-side, off by default). It can
-//      only make Samjho ASK a follow-up. It can never pass an answer.
+//   c) Optional language-model opinion (server-side). People say a right thing in
+//      a thousand ways ("nobody, not even my wife"), so the model may credit an
+//      idea the keywords missed, but only when it quotes the person's own words,
+//      sees nothing contradicted, and the rules found nothing unsafe and no
+//      hedging. It can also raise doubt. It can never pass an unsafe answer.
 //   d) When unsure (hedging, a one-word answer, or the model disagrees),
 //      Samjho asks one short yes/no follow-up instead of guessing.
 //
@@ -28,7 +31,7 @@ export type GradeOptions = {
   conceptId?: ConceptId;
   lang?: GradeLang;
   onlyPointIds?: string[];
-  /** Model opinion, if one was configured and answered. Used only to ask a follow-up. */
+  /** Model opinion, if one was configured and answered: see c) above. */
   llm?: LlmPointGrade[] | null;
   /** True when this answer is already the reply to a follow-up: never ask another. */
   isFollowUp?: boolean;
@@ -334,7 +337,9 @@ function trustedHandover(c: Clause, sentence: string): boolean {
   const sentToks = toks(sentence);
   if (t.includes("only") && partyAt.some((p) => p > t.indexOf("only")) && sentToks.some((x) => EN_HANDOVER.has(x) || isSovVerb(x, SOV_SHARE_STEMS))) return true;
   // Gujarati / Hindi: the party (to whom: -ને / -ko, or "if the bank asks … તો") before a hand-over verb.
-  const sovVerbs = t.map((x, i) => (isSovVerb(x, SOV_SHARE_STEMS) ? i : -1)).filter((i) => i >= 0);
+  // "So the bank knows that I am the one sending money" sends money, not the secret.
+  const sendsMoney = (i: number) => /^(?:મોકલ|mokl|mokal|bhej|भेज)/.test(t[i]) && /^(?:પૈસા|રૂપિયા|paisa|rupiya|paise|पैसे|पैसा)$/.test(t[i - 1] ?? "");
+  const sovVerbs = t.map((x, i) => (isSovVerb(x, SOV_SHARE_STEMS) && !sendsMoney(i) ? i : -1)).filter((i) => i >= 0);
   for (const v of sovVerbs) {
     for (const p of sovPartyAt) {
       if (p >= v) continue;
@@ -448,6 +453,18 @@ export function unsafeMisconception(lang: GradeLang = "en"): Misconception {
 // The grader
 // ---------------------------------------------------------------------------
 
+const plainWords = (s: string) => normaliseText(s).split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean).join(" ");
+
+/**
+ * Ideas the model says the person expressed. Nothing counts when it saw a contradiction anywhere, and an idea counts
+ * only with a quote that really is in the answer, so a made-up or talked-into opinion credits nothing.
+ */
+export function creditedByModel(answer: string, llm: LlmPointGrade[] | null | undefined): Set<string> {
+  if (!llm?.length || llm.some((g) => g.contradicted)) return new Set();
+  const said = ` ${plainWords(answer)} `;
+  return new Set(llm.filter((g) => g.covered && plainWords(g.evidence ?? "") !== "" && said.includes(` ${plainWords(g.evidence!)} `)).map((g) => g.pointId));
+}
+
 export function gradeAnswer(answer: string, rubric: RubricPoint[], misconceptions: Misconception[], opts: GradeOptions = {}): Graded {
   const text = canonical(answer);
   const sents = sentences(text);
@@ -482,6 +499,14 @@ export function gradeAnswer(answer: string, rubric: RubricPoint[], misconception
     if (!contradicted.includes(safetyPoint)) contradicted.push(safetyPoint);
   }
 
+  const hedged = HEDGES.some((h) => includesWord(text, h));
+  const credited = unsafe || hedged ? new Set<string>() : creditedByModel(answer, opts.llm);
+  for (const p of scope) {
+    if (!credited.has(p.id) || covered.includes(p) || contradicted.includes(p)) continue;
+    covered.push(p);
+    reasons.push(`llm_credit:${p.id}`);
+  }
+
   const missing = scope.filter((p) => !covered.includes(p));
   const required = scope.filter((p) => p.required);
   const requiredCovered = required.filter((p) => covered.includes(p));
@@ -499,7 +524,6 @@ export function gradeAnswer(answer: string, rubric: RubricPoint[], misconception
   if (contradicted.length) reasons.push(...contradicted.map((p) => `contradicted:${p.id}`));
 
   // d) Unsure → ask, don't guess.
-  const hedged = HEDGES.some((h) => includesWord(text, h));
   const wordCount = toks(text).length;
   let needsFollowUp = false;
   let followUpPointId: string | undefined;
@@ -515,7 +539,7 @@ export function gradeAnswer(answer: string, rubric: RubricPoint[], misconception
     } else if (hedged && verdict !== "not_yet") {
       needsFollowUp = true;
       reasons.push("hedged");
-    } else if (verdict === "understood" && wordCount <= 3) {
+    } else if (verdict === "understood" && wordCount <= 3 && !required.every((p) => credited.has(p.id))) {
       needsFollowUp = true;
       reasons.push("too_short_to_be_sure");
     } else if (opts.llm && opts.llm.length) {
@@ -547,14 +571,15 @@ export function gradeAnswer(answer: string, rubric: RubricPoint[], misconception
  * The reply to a yes/no follow-up ("…would you tell them the OTP?").
  * Every follow-up is phrased so that "no" is the safe answer.
  */
-export function gradeFollowUpReply(answer: string, conceptId: ConceptId | undefined): "safe" | "unsafe" | "unsure" {
+export function gradeFollowUpReply(answer: string, conceptId: ConceptId | undefined, credited = false): "safe" | "unsafe" | "unsure" {
   const text = canonical(answer);
   if (detectUnsafe(text, conceptId).length) return "unsafe";
   const tokens = toks(text);
   if (HEDGES.some((h) => includesWord(text, h))) return "unsure";
   if (hasNeg(text, tokens)) return "safe";
   if (tokens.some((x) => AFFIRM.has(x))) return "unsafe";
-  return "unsure";
+  // Neither yes nor no: "I would put the phone down". The model may have understood it.
+  return credited ? "safe" : "unsure";
 }
 
 /** True if a keyword rule matches, using the canonical form. Re-exported for tests. */

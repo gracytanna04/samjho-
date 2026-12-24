@@ -1,10 +1,10 @@
-// Audit P1.5: the optional model routes (/api/understand, /api/grade) are rate limited and have a daily token budget.
+// Audit P1.5: the optional model routes (/api/understand, /api/answer) are rate limited and have a daily token budget.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/server", async (orig) => ({ ...(await orig<typeof import("next/server")>()), connection: async () => {} }));
 const nothing = { value: null, failure: "timeout", usage: { model: "m", ms: 1, inputTokens: 0, outputTokens: 0 } };
-const calls = { understand: 0, grade: 0 };
+const calls = { understand: 0, answer: 0 };
 vi.mock("@/server/understanding/llm", async (orig) => {
   const real = await orig<typeof import("@/server/understanding/llm")>();
   return {
@@ -13,18 +13,17 @@ vi.mock("@/server/understanding/llm", async (orig) => {
       calls.understand++;
       return nothing;
     },
-    gradeTeachBack: async () => {
-      calls.grade++;
+    answerPerson: async () => {
+      calls.answer++;
       return nothing;
     },
-    llmGraderEnabled: () => true,
   };
 });
 
 import { resetLimitsForTests as resetRates } from "@/server/speech/limits";
 import { resetAiBudgetForTests } from "@/server/aiBudget";
 import { POST as understand } from "./route";
-import { POST as grade } from "../grade/route";
+import { POST as answer } from "../answer/route";
 
 const resetLimitsForTests = () => { resetRates(); resetAiBudgetForTests(); };
 const req = (url: string, body: object, ip = "203.0.113.7") =>
@@ -33,7 +32,7 @@ const req = (url: string, body: object, ip = "203.0.113.7") =>
 beforeEach(() => {
   resetLimitsForTests();
   calls.understand = 0;
-  calls.grade = 0;
+  calls.answer = 0;
   vi.stubEnv("LLM_PROVIDER", "anthropic");
   vi.stubEnv("ANTHROPIC_API_KEY", "test-key-not-real");
 });
@@ -66,15 +65,15 @@ describe("model routes: rate limit and daily token budget", () => {
     expect(await (await ask("203.0.113.7")).json()).toEqual({ error: "visitor_limit" });
     expect((await ask("198.51.100.1")).status).toBe(200);
   });
-  it("/api/grade: rate limited and budgeted too", async () => {
+  it("/api/answer: rate limited and budgeted too", async () => {
     vi.stubEnv("RATE_LIMIT_PER_MINUTE", "1");
-    const body = { text: "never share it, it confirms my payment", language: "en", conceptId: "otp" };
-    expect((await grade(req("/api/grade", body))).status).toBe(200);
-    expect((await grade(req("/api/grade", body))).status).toBe(429);
+    const body = { text: "never share it, it confirms my payment", language: "en", topic: "otp" };
+    expect((await answer(req("/api/answer", body))).status).toBe(200);
+    expect((await answer(req("/api/answer", body))).status).toBe(429);
     resetLimitsForTests();
     vi.stubEnv("RATE_LIMIT_PER_MINUTE", "30");
     vi.stubEnv("LLM_DAILY_TOKEN_BUDGET", "100");
-    expect((await grade(req("/api/grade", body))).status).toBe(429);
-    expect(calls.grade).toBe(1);
+    expect((await answer(req("/api/answer", body))).status).toBe(429);
+    expect(calls.answer).toBe(1);
   });
 });

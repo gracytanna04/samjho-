@@ -20,7 +20,7 @@ import { contentLanguage, type ConceptId } from "@/content/concepts";
 import { getPack } from "@/content/packs";
 import type { Evaluation } from "@/engine/evaluate";
 import { answerTeachBack, lessonContext, type ConvContext, type Turn } from "@/engine/conversation";
-import { findAnswer } from "@/providers/browser/llmUnderstanding";
+import { understand } from "@/providers/browser/llmUnderstanding";
 import { SideAnswer } from "../SideAnswer";
 import { useConversationEffects } from "@/hooks/useConversationEffects";
 import { SourcesList } from "../companion/SourcesList";
@@ -95,9 +95,9 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
   async function onAnswer(raw: string) {
     const answer = await toEngineText(raw, lang);
     let r = answerTeachBack(lesson, answer, lastStyle);
-    if (r.openQuestion) {
-      const found = await findAnswer(raw, settings.language, { question: lesson.question?.text, topic: conceptId });
-      if (found) r = answerTeachBack(lesson, answer, lastStyle, found);
+    if (r.openQuestion || r.gradable) {
+      const more = await understand(raw, settings.language, { question: lesson.question?.text, topic: conceptId, pointIds: lesson.question?.pointIds });
+      if (more) r = answerTeachBack(lesson, answer, lastStyle, r.openQuestion ? more.answer : null, more);
     }
     setAside(r.aside ?? null);
     if (r.aside) {

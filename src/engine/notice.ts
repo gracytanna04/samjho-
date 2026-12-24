@@ -13,7 +13,7 @@
 // result always comes with a line saying what to do if the reader did not expect it.
 // Keep it strict. A missed notice is an unneeded warning; a missed veto could hide a scam.
 
-import { isPlainOfficialLink, type LinkFinding } from "./linkCheck";
+import { isPlainOfficialLink, withoutOfficialLinks, type LinkFinding } from "./linkCheck";
 
 export type NoticeKind = "otp" | "debit" | "credit" | "info" | "personal";
 
@@ -27,6 +27,7 @@ const REMINDER = new RegExp(`\\b(?:do not|don't|dont|never) (?:share|disclose)${
 const SAFE_ADVICE: RegExp[] = [
   REMINDER,
   /\bbank (?:will )?never (?:calls?|asks?)(?: you)? (?:to verify (?:otp|it)|(?:for )?(?:otp|such (?:info(?:rmation)?|details)|your confidential details))\b/g,
+  /\bnever share otp(?:\/password)? for emi postponement or any reason\b/g,
   /\bchange your pin\/pwd (?:regularly|periodically)\b/g,
   /\b(?:please )?keep this otp confidential\b|\botp is confidential\b/g,
   /\botps? (?:is|are) secret\b\.?(?: do not disclose\b)?/g,
@@ -48,6 +49,17 @@ const HARMLESS: [RegExp, string][] = [
   [/\bfwd this sms to 9223008333(?:\/| to block (?:upi|inb) or )call 1800111109(?: or 0?9449112211)?(?: to block upi)?/g, " "],
   // "debited by Rs60.0 on 04May22 transfer to TEST NAME Ref No": what was done, not a request
   [/(\bdebited by rs ?[\d.,]+ on \S{7,10}) transfer to\b/g, "$1 paid to"],
+  // News about a PIN or password that the reader has just set or typed. Only the past tense: "reset your PIN" stays a request.
+  [/\byou(?:'ve| have)? (?:successfully )?(?:set|changed|reset) (?:the |your )?(?:[a-z]+ ){0,3}(?:upi[ -]?pin|m?pin|password|passcode)\b/g, "security setting changed"],
+  [/\b(?:upi[ -]?pin|m?pin|password|passcode) (?:has been |was |is )?(?:successfully )?(?:reset successful|changed|set successfully)(?:ly)?\b/g, "security setting changed"],
+  [/\byou have entered (?:an? )?(?:invalid|incorrect|wrong)(?:\/(?:invalid|incorrect|wrong))? upi[ -]?pin\b(?:\. please try again or reset your upi[ -]?pin)?/g, "security setting refused"],
+  [/\byour change upi-pin for \S+ has failed due to invalid policies for upi-pin\. try another upi-pin which is not used before\b/g, "security setting refused"],
+  [/\bfollow (?:the )?instructions (?:on|in) (?:the )?welcome letter to generate your pin\b/g, " "],
+  // "If it is not you, call your bank immediately": the hurry belongs to somebody else's payment. A number to call is still checked below.
+  [/\b(if (?:it's|it is|this is|this was)? ?not (?:you|done by you)|if you have not (?:initiated|requested|done) (?:this|it)(?: request)?),? ?((?:kindly |please |pls )?(?:contact|call|visit)(?:[^.]|\bno\.){0,70}?) immediately\b/g, "$1 $2"],
+  [/\bregister for e-statement, ?if not done\b/g, " "],
+  // Paytm's daily count for shops
+  [/\bwill settle to your bank by \d{1,2} ?[ap]m (?:today|tomorrow)(?: or you can transfer now)?/g, "will settle to your bank"],
   [/\btrip (?:number|no)[ -]\d+\b/g, " "],
   [/\bblock a\/c\?/g, "not you?"],
   [/^(?:update|alert) ?[!:]/g, " "],
@@ -61,7 +73,7 @@ const HARMLESS: [RegExp, string][] = [
   [/\bcontact (?:the )?customer care\b(?!.{0,80}\d{5})/g, " "],
   [/\b(?:income )?tax returns?\b/g, "itr"],
   [/\bcollect your (?:pin|card|cheque book) (?:from|at) (?:the|any|your) (?:atm|branch|home branch)\b/g, " "],
-  [/\b(otp|code|password) to (?:confirm|verify|approve|initiate|register|validate|view|set)\b/g, "$1 for"],
+  [/\b(otp|code|password)\)? to (?:confirm|verify|approve|initiate|register|validate|view|set)\b/g, "$1 for"],
   // "aapke account XX12 me": the Hindi / Gujarati "me" is "in", not the English word
   [/\b((?:account|khat[ae]|a\/?c)(?: [x*•\d]+)?) (?:me|mein|ma)\b/g, "$1 in"],
 ];
@@ -73,7 +85,7 @@ const VETO: RegExp[] = [
   /\bwill (?:call|phone|ring|contact|visit)\b|\b(?:representative|staff|employee|manager)\b/,
   // A web address written so that link checks miss it
   /\b(?:hxxp|dot (?:com|in|top|xyz|net|org|site|online))\b|\[\.\]/,
-  /(?<!\b(?:by|via|upi|neft|imps|rtgs|bank|fund) )\btransfer\b/,
+  /(?<!\b(?:by|via|upi|neft|imps|rtgs|bank|funds?) )\btransfer\b/,
   /\b(?:bhej(?:o|en|iye|do)|bata(?:o|yen|yein|iye|do)|bharo|bhar(?:en|iye)|karo|kijiye|dabaye?n?|mokl(?:o|jo)|aapo)\b/,
   /મોકલો|મોકલી આપો|જણાવો|આપો|ખોલો|ખોલી|દબાવો|ક્લિક|ભરો|સ્કેન|ઇન્સ્ટ|ડાઉનલોડ|અપડેટ|વેરિફાય|માંગ/,
   // Pressure, threats, authority
@@ -106,8 +118,10 @@ const CODE = "(?:[a-z]{4}-)?(?:•••|\\d{4,8})";
 const OTP: RegExp[] = [
   /(?:^|\s)(?:\d{4,8}|\d{2,6}x{1,4}|•••) is (?:your )?(?:otp|one[- ]time password) (?:for|to complete)\b/,
   new RegExp(`${CODE} is (?:(?:your|the) )?one[- ]time password\\b`),
+  new RegExp(`(?:^|\\s)${CODE} one[- ]time password (?:to|for)\\b`),
   new RegExp(`${CODE} is (?:your|the) (?:[a-z]+ ){0,3}(?:otp|one[- ]time password|verification code)\\b`),
   new RegExp(`\\b(?:otp|one[- ]time password|verification code)\\b.{0,140}? is ?:? ?${CODE}`),
+  new RegExp(`\\botp\\b[^.?:]{0,80}: ?${CODE}(?![\\d-])`),
   new RegExp(`\\buse ${CODE} as (?:your |the )?(?:otp|one[- ]time password|verification code)\\b`),
   new RegExp(`\\byour otp ${CODE} is valid for \\d+ (?:sec|min)`),
   new RegExp(`(?:otp|ઓટીપી) ${CODE} છે`),
@@ -118,14 +132,16 @@ const MASKED_ACCOUNT =
   /(?:\ba\/?c|\bacct?|\baccount|\bsavings|\bcard|\bbank(?= xx)|ખાતા|કાર્ડ)\.?(?: ?no\b)?[.:]?(?: ending(?: in| with)?)?\s*(?:[x*•]+\s?\d{0,6}|\.{2,}\s?\d{3,6}\b|nn\d{4,6}\b|\d{1,2}[x*]{2,}\d{2,6}\b|\d{3,6}\b)|^x\d{4,8}x\b|\bfastag\b/;
 const YOUR_ACCOUNT = /\byour (?:[a-z]+ ){0,3}(?:a\/?c|account|card)\b|તમારા ખાતા/;
 const BALANCE = /\b(?:avl|avbl|aval|avail(?:able)?|total|tot|clr)\.? ?(?:avbl )?(?:bal|balance)\b|\baccount balance for\b|\bbal(?:ance)? ?(?:is\b|inr\b|rs\b|\()|બેલેન્સ/;
-const DEBIT = /\b(?:debited|withdrawn|spent|deducted|kat gaye|kapaya)\b|\bdebit:|\bsent from a\/c\b|^sent (?:rs|inr)\b|\btransferred from a\/c\b|^rs\.?\s?[\d,.]+ paid (?:at|with|thru a\/c)\b|ડેબિટ|ઉપાડ|કપાયા/;
-const CREDIT = /\bcredit:|\bneft inward to a\/c\b|\b(?:^|you have )received (?:rs|inr)\b|\b(?:credited|deposited|jama (?:hue|ho gaye|thaya|thayela))\b|જમા થ/;
+const DEBIT = /\b(?:debited|withdrawn|spent|deducted|kat gaye|kapaya)\b|\bdebit:|\bsent from a\/c\b|^sent (?:rs|inr)\b|\btransferred from a\/c\b|^paid rs\b|\btransferred from your (?:paytm )?wallet\b|^rs\.?\s?[\d,.]+ paid (?:at|with|thru a\/c)\b|ડેબિટ|ઉપાડ|કપાયા/;
+const CREDIT = /\bcredit:|\bpaid by\b.{0,60}\bwill settle to your bank\b|\bneft inward to a\/c\b|\b(?:^|you have )received (?:rs|inr)\b|\b(?:credited|deposited|jama (?:hue|ho gaye|thaya|thayela))\b|જમા થ/;
 /** "your account": enough when the alert also carries what a real booking has, a balance, a reference or a date. */
 const BOOKED = /\b(?:ref(?:erence)?|rrn|utr|txn id|umn|autopay|via upi)\b|\bon \d{1,2}[-/](?:[a-z]{3}|\d{2})[-/]\d{2}/;
 /** A payment the person set up earlier: "E-Mandate! Rs 299 will be deducted on 15/04/26". */
 const MANDATE = /\b(?:e-?mandate|auto ?pay|auto ?debit|emi)\b/;
 const WILL_DEBIT = /\bwill be (?:debited|deducted)\b/;
 const INFO: RegExp[] = [
+  /\bsecurity setting (?:changed|refused)\b/,
+  /\bcard\b.{0,40}\bdispatched on\b.{0,40}\bspeed post\b/,
   /\bstatement\b.{0,80}\b(?:has been sent|is ready|due date)\b/,
   /\b(?:emi|premium|bill)\b.{0,120}\b(?:is due on|due date|due on)\b/,
   /\b(?:payment|premium)\b.{0,100}\b(?:was successful|is successful|has been received)\b/,
@@ -178,7 +194,7 @@ function isPersonal(t: string): boolean {
 /** The kind of ordinary notice this text is, or null when it is not one (or anything in it is a reason to doubt it). */
 export function detectNotice(input: string, links: LinkFinding[]): NoticeKind | null {
   if (input.length > 600 || !links.every(isPlainOfficialLink)) return null;
-  let t = input.toLowerCase().normalize("NFC").replace(/[’‘]/g, "'").replace(/\bur\b/g, "your").replace(/\bu\b/g, "you").replace(/\s+/g, " ");
+  let t = (links.length ? withoutOfficialLinks(input) : input).toLowerCase().normalize("NFC").replace(/[’‘]/g, "'").replace(/\bur\b/g, "your").replace(/\bu\b/g, "you").replace(/\s+/g, " ");
   if (!links.length && isPersonal(t)) return "personal";
   t = t.replace(/\b(?:https?:\/\/|www\.)\S+/g, " ");
   const reminds = (t.match(REMINDER) ?? []).some((r) => SECRET_WORD.test(r));
@@ -196,7 +212,7 @@ export function detectNotice(input: string, links: LinkFinding[]): NoticeKind | 
   // A UPI ID can be made from a phone number ("98XXXXXXXX@ybl"); whether a UPI ID may be here is decided below.
   if (PHONE.test(noRefs.replace(/\b\d{10}(?=@[a-z])|\bby \d{10}[_ ](?:ybl|ibl|axl|apl|upi|payt|ok)[a-z]*\b/g, " ").replace(/(?:1800|1860)[\s-]?\d{3}[\s-]?\d{3,4}/g, " "))) return null;
 
-  const account = MASKED_ACCOUNT.test(t) || (YOUR_ACCOUNT.test(t) && (BALANCE.test(t) || BOOKED.test(t))) || (/\bwallet\b/.test(t) && /\bbal\b/.test(t));
+  const account = MASKED_ACCOUNT.test(t) || (YOUR_ACCOUNT.test(t) && (BALANCE.test(t) || BOOKED.test(t))) || (/\bwallet\b/.test(t) && /\bbal(?:ance)?\b/.test(t)) || /\bwill settle to your bank\b/.test(t);
   const moved = AMOUNT.test(t) && account;
   const planned = AMOUNT.test(t) && MANDATE.test(t) && WILL_DEBIT.test(t);
   const debit = (moved || planned) && DEBIT.test(t) && !SECRET_WORD.test(t);

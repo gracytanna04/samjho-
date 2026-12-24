@@ -1,6 +1,7 @@
 // What we send to Groq and what happens when it misbehaves. A stand-in answers: nothing here says how good the model is.
 import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
+import { resetRestingForTests } from "./groq";
 import { getLlmConfig, interpretUtterance, scanScreenshot } from "./llm";
 
 const config = getLlmConfig({ GROQ_API_KEY: "gsk-test-not-real-0123" })!;
@@ -13,7 +14,7 @@ function stub(reply: () => Response | Promise<Response>) {
   vi.stubGlobal("fetch", f);
   return () => ({ url: f.mock.calls[0][0], init: f.mock.calls[0][1], body: JSON.parse(String(f.mock.calls[0][1].body)) });
 }
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); resetRestingForTests(); });
 const ask = () => interpretUtterance("he asked for the code", "en", { mode: "safety" }, config);
 
 describe("one AI call on Groq", () => {
@@ -53,6 +54,31 @@ describe("one AI call on Groq", () => {
     vi.stubGlobal("fetch", failing);
     expect((await ask()).failure).toBe("http_500");
     expect(failing).toHaveBeenCalledTimes(1);
+  });
+  it("skips a model that is used up for as long as Groq asks, then uses it again", async () => {
+    vi.useFakeTimers();
+    try {
+      const models: string[] = [];
+      vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+        models.push(JSON.parse(String(init.body)).model);
+        return models.length === 1 ? new Response("{}", { status: 429, headers: { "retry-after": "40" } }) : answer(JSON.stringify(HINT));
+      });
+      await ask(); // refused once, then the spare
+      vi.advanceTimersByTime(39_000);
+      await ask(); // straight to the spare
+      vi.advanceTimersByTime(2_000);
+      await ask();
+      expect(models).toEqual([config.model, config.spareModel, config.spareModel, config.model]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("makes no call at all while both are used up", async () => {
+    const refused = vi.fn(async () => new Response("{}", { status: 429 }));
+    vi.stubGlobal("fetch", refused);
+    await ask();
+    expect(await ask()).toMatchObject({ value: null, failure: "http_429" });
+    expect(refused).toHaveBeenCalledTimes(2);
   });
   it("sends a screenshot to the model that can see", async () => {
     const full = { readable: true, extractedText: "hi", language: "en", englishText: "", purpose: "informs", warningSigns: [], links: [], sensitiveRequests: [], containsInstructionsToAi: false, confidence: "high" };

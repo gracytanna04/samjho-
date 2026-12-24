@@ -14,7 +14,7 @@ import { detectConcept } from "@/lib/intent";
 import { recallPassed, type ExplanationStyle, type Verdict } from "@/lib/progress";
 import { redactSecrets } from "@/lib/redact";
 import { normaliseText, type Evaluation } from "./evaluate";
-import { gradeAnswer, gradeFollowUpReply, type LlmPointGrade } from "./grader";
+import { creditedByModel, gradeAnswer, gradeFollowUpReply, type LlmPointGrade } from "./grader";
 import { FOLLOWUP_STRINGS } from "@/i18n/followups";
 import { ELDER_STRINGS } from "@/i18n/elder";
 import { analyseSituation, raiseWithSignals, type SafetyAssessment } from "./safety";
@@ -47,6 +47,8 @@ export type ConvContext = {
   repeats?: number;
   /** Teach-back attempts in this lesson. */
   attempt: number;
+  /** Ideas they have already explained in this lesson: never asked for again. */
+  got?: string[];
   /** The question we are waiting for an answer to. */
   question?: { text: string; pointIds?: string[] };
   revisionQueue: ConceptId[];
@@ -119,14 +121,21 @@ export type Result = { ctx: ConvContext; turns: Turn[]; effects: Effect[];
   openQuestion?: boolean;
   /** The rules know exactly what was asked and have the answer: there is nothing to ask the AI, so do not wait for it. */
   settled?: boolean;
+  /**
+   * The rules graded this as an answer and found nothing unsafe. When the AI is on, the caller may ask it what the person
+   * meant and call again with `llmGrade` and `reaction`. Without it, the turns here stand.
+   */
+  gradable?: boolean;
 };
 export type ConvInput = {
   text: string;
   lowConfidence?: boolean;
   /** Optional language-model hint, used only when the keyword rules find nothing. */
   hint?: UnderstandingHint | null;
-  /** Optional language-model opinion on a teach-back answer. It can only make Samjho ask a follow-up. */
+  /** Optional language-model opinion on a teach-back answer. It can credit an idea said in other words or raise doubt, never pass an unsafe answer. */
   llmGrade?: LlmPointGrade[] | null;
+  /** One warm sentence the AI wrote about what they just said, already checked (aiReply.ts). */
+  reaction?: string | null;
   /** An answer found for an open question. */
   answer?: FoundAnswer | null;
 };
@@ -349,11 +358,11 @@ function askFollowUp(ctx: ConvContext, evaluation: ReturnType<typeof gradeAnswer
  * unsafe statement fails it; anything unclear does not pass. Returns the merged
  * evaluation of the original answer plus this reply, and a short spoken lead-in.
  */
-function resolveFollowUp(ctx: ConvContext, text: string): { evaluation: Evaluation; lead: string; restored: ConvContext } {
+function resolveFollowUp(ctx: ConvContext, text: string, llm?: LlmPointGrade[] | null): { evaluation: Evaluation; lead: string; restored: ConvContext } {
   const fu = ctx.followUp!;
   const f = FOLLOWUP_STRINGS[ctx.lang];
   const pack = getPack(ctx.conceptId!, ctx.lang);
-  const reply = gradeFollowUpReply(text, ctx.conceptId);
+  const reply = gradeFollowUpReply(text, ctx.conceptId, creditedByModel(text, llm).has(fu.pointId));
   const scope = fu.scope ? pack.teachBack.rubric.filter((p) => fu.scope!.includes(p.id)) : pack.teachBack.rubric;
   const coveredIds = new Set(fu.priorCovered.filter((id) => id !== fu.pointId));
   if (reply === "safe") coveredIds.add(fu.pointId);
@@ -429,9 +438,20 @@ function explainThen(ctx: ConvContext, explanation: Turn, effects: Effect[], pre
   return finish({ ...ctx, step: "offer_question" }, [said, offer], effects);
 }
 
+const GO_ON = /^(?:(?:please|then|so|and) )?(?:go (?:on|ahead)|carry on|continue|please|tell me(?: more)?|why not|do tell)(?: (?:then|please|about it|more|it))*$|^(?:તો )?(?:બોલો|કહો|આગળ|ચલાવો|સંભળાવો|જરૂર)(?: (?:ને|બોલો|કહો|વધો))*$|^(?:bolo|kaho|aagal|jarur|zaroor|sambhlavo)(?: (?:ne|na|bolo|kaho|vadho))*$/i;
+const KNOW_IT = /\bi (?:already )?(?:know|knew) (?:this|that|it|all)\b|\bi already know\b|(?:મને |તો )(?:બધી |બધું )?(?:ખબર|આવડે) છે|\bmane khabar (?:che|chhe)\b/i;
+
+/** Other ways to say yes or no to an offer: "go on then", "I already know this". */
+function offerReply(text: string): Command | null {
+  const t = tokens(text).join(" ");
+  if (GO_ON.test(t)) return "yes";
+  return KNOW_IT.test(t) && !isTalk(text.replace(/\balready\b/i, "")) ? "no" : null;
+}
+
 /** Reply to "Want an example?" or "Shall I ask you a question?". Returns null when the reply is an answer. */
-function lessonOffer(ctx: ConvContext, command: Command | null): Result | null {
+function lessonOffer(ctx: ConvContext, said: Command | null, text: string): Result | null {
   const s = STR(ctx);
+  const command = said ?? offerReply(text);
   const pack = getPack(ctx.conceptId!, ctx.lang);
   if (ctx.step === "offer_example" && command === "yes") {
     // The example is the second simpler step, so asking once more goes on from there.
@@ -499,7 +519,7 @@ function learningCommand(ctx: ConvContext, command: Command): Result | null {
       if (ctx.repeats) return learningCommand({ ...ctx, repeats: 0 }, "dont_understand");
       return finish({ ...ctx, repeats: 1 }, [{ role: "samjho", text: ctx.lastSpoken ?? questionTurn(ctx).text, kind: "explanation" }]);
     case "ask_question":
-      return finish({ ...ctx, step: "teachback" }, [questionTurn(ctx, s.questionAgain)]);
+      return finish({ ...ctx, step: "teachback" }, [questionTurn(ctx, ctx.step === "teachback" ? s.questionAgain : s.teachBackIntro)]);
     case "help":
       return finish(ctx, [helpTurn(ctx), questionTurn(ctx, s.askAgainPrompt)]);
     default:
@@ -507,11 +527,12 @@ function learningCommand(ctx: ConvContext, command: Command): Result | null {
   }
 }
 
-function feedbackText(ctx: ConvContext, evaluation: Evaluation, attempt: number): string {
+/** `reacted`: the AI's sentence already said what was good, so only what is missing follows. */
+function feedbackText(ctx: ConvContext, evaluation: Evaluation, attempt: number, reacted = false): string {
   const s = STR(ctx);
   const parts: string[] = [];
-  parts.push(evaluation.verdict === "partial" ? pick(s.partialOpeners, attempt) : pick(s.notYetOpeners, attempt));
-  if (evaluation.covered.length) parts.push(`${s.rightPart} ${evaluation.covered.map((p) => p.label).join(", ")}.`);
+  if (!reacted) parts.push(evaluation.verdict === "partial" ? pick(s.partialOpeners, attempt) : pick(s.notYetOpeners, attempt));
+  if (evaluation.covered.length && !reacted) parts.push(`${s.rightPart} ${evaluation.covered.map((p) => p.label).join(", ")}.`);
   for (const m of evaluation.misconceptions) parts.push(m.correction);
   const missing = evaluation.missing.find((p) => p.required) ?? evaluation.missing[0];
   if (missing) parts.push(missing.explainIfMissing);
@@ -520,7 +541,25 @@ function feedbackText(ctx: ConvContext, evaluation: Evaluation, attempt: number)
 
 const MAX_LESSON_ATTEMPTS = 4;
 
-function answerLesson(ctx: ConvContext, answer: string, evaluation: Evaluation, lead = ""): Result {
+/** The AI's sentence about their answer, on its own turn so the screen can say who wrote it. Not used when the rules see it differently. */
+function reactionTurn(evaluation: Evaluation, input: Reaction | undefined): Turn | null {
+  if (!input?.reaction || evaluation.misconceptions.length > 0) return null;
+  const covered = new Set(evaluation.covered.map((p) => p.id));
+  const scope = new Set([...evaluation.covered, ...evaluation.missing].map((p) => p.id));
+  const agrees = (input.llmGrade ?? []).every((g) => !scope.has(g.pointId) || (g.covered === covered.has(g.pointId) && !g.contradicted));
+  return agrees ? { role: "samjho", text: input.reaction, kind: "feedback", aiWritten: true } : null;
+}
+type Reaction = Pick<ConvInput, "llmGrade" | "reaction">;
+
+/** The next question asks for something they have not said yet. */
+function nextRecall(pack: ConceptPack, got: string[], attempt: number) {
+  const n = pack.recall.length;
+  const inTurn = Array.from({ length: n }, (_, i) => pack.recall[(attempt + i) % n]);
+  const needed = pack.teachBack.rubric.filter((p) => p.required && !got.includes(p.id)).map((p) => p.id);
+  return inTurn.find((r) => r.rubricPointIds.some((id) => needed.includes(id))) ?? inTurn[0];
+}
+
+function answerLesson(ctx: ConvContext, evaluation: Evaluation, lead = "", input?: Reaction): Result {
   if ("needsFollowUp" in evaluation && (evaluation as ReturnType<typeof gradeAnswer>).needsFollowUp && !ctx.followUp) {
     return askFollowUp(ctx, evaluation as ReturnType<typeof gradeAnswer>);
   }
@@ -537,23 +576,28 @@ function answerLesson(ctx: ConvContext, answer: string, evaluation: Evaluation, 
     lastStyle: ctx.lastStyle,
   };
 
+  const reaction = reactionTurn(evaluation, input);
+  const opening = reaction ? [reaction] : [];
+
   if (evaluation.verdict === "understood") {
     const covered = evaluation.covered.map((p) => p.label).join(", ");
-    const text = `${lead ? `${lead} ` : ""}${pick(s.praise, attempt)} ${s.coveredIntro} ${covered}. ${s.lessonDone(pack.title)}`;
-    return finish({ ...idleCtx(ctx), step: undefined }, [{ role: "samjho", text, kind: "feedback", evaluation }], [effect]);
+    const praise = reaction ? "" : `${pick(s.praise, attempt)} ${s.coveredIntro} ${covered}. `;
+    const text = `${lead ? `${lead} ` : ""}${praise}${s.lessonDone(pack.title)}`;
+    return finish({ ...idleCtx(ctx), step: undefined }, [...opening, { role: "samjho", text, kind: "feedback", evaluation }], [effect]);
   }
 
-  const feedback: Turn = { role: "samjho", text: `${lead ? `${lead} ` : ""}${feedbackText(ctx, evaluation, attempt)}`, kind: "feedback", evaluation };
+  const feedback: Turn = { role: "samjho", text: `${lead ? `${lead} ` : ""}${feedbackText(ctx, evaluation, attempt, reaction !== null)}`, kind: "feedback", evaluation };
   if (attempt + 1 >= MAX_LESSON_ATTEMPTS || pack.recall.length === 0) {
     return finish(
       idleCtx(ctx),
-      [feedback, { role: "samjho", text: s.giveUpForNow(pack.title), kind: "feedback" }],
+      [...opening, feedback, { role: "samjho", text: s.giveUpForNow(pack.title), kind: "feedback" }],
       [effect],
     );
   }
-  const recall = pack.recall[attempt % pack.recall.length];
-  const next: ConvContext = { ...ctx, attempt: attempt + 1, question: { text: recall.question, pointIds: recall.rubricPointIds } };
-  return finish(next, [feedback, questionTurn(next, s.differentQuestion)], [effect]);
+  const got = evaluation.misconceptions.length ? [] : [...new Set([...(ctx.got ?? []), ...evaluation.covered.map((p) => p.id)])];
+  const recall = nextRecall(pack, got, attempt);
+  const next: ConvContext = { ...ctx, attempt: attempt + 1, got, question: { text: recall.question, pointIds: recall.rubricPointIds } };
+  return finish(next, [...opening, feedback, questionTurn(next, s.differentQuestion)], [effect]);
 }
 
 /**
@@ -567,6 +611,7 @@ export function answerTeachBack(
   answer: string,
   lastStyle?: ExplanationStyle,
   found?: FoundAnswer | null,
+  ai: Reaction = {},
 ): Result & { aside?: Turn } {
   if (ctx.mode !== "learning" || !ctx.conceptId) return { ctx, turns: [], effects: [] };
   const { text, redacted } = redactSecrets(answer);
@@ -575,10 +620,10 @@ export function answerTeachBack(
   if (reply) return { ctx, turns: [reply.turn], effects: [], aside: reply.turn, openQuestion: reply.openQuestion };
   const withStyle: ConvContext = { ...ctx, lastStyle: lastStyle ?? ctx.lastStyle };
   if (withStyle.followUp) {
-    const r = resolveFollowUp(withStyle, text);
-    return answerLesson(r.restored, text, r.evaluation, r.lead);
+    const r = resolveFollowUp(withStyle, text, ai.llmGrade);
+    return answerLesson(r.restored, r.evaluation, r.lead, ai);
   }
-  return answerLesson(withStyle, text, grade(withStyle, text));
+  return { ...answerLesson(withStyle, grade(withStyle, text, ai.llmGrade), "", ai), ...(evaluation.misconceptions.length ? {} : { gradable: true }) };
 }
 
 /**
@@ -666,7 +711,7 @@ function directReply(
 
 /** A sentence that covers nothing of the lesson question may not be an answer at all. The rules grade it; the AI may know better. */
 function mayBeTalk(ctx: ConvContext, text: string, evaluation: Evaluation): boolean {
-  return !ctx.followUp && !looksLikeAnswer(evaluation) && detectCommand(text) === null && tokens(text).length >= 3;
+  return !ctx.followUp && !looksLikeAnswer(evaluation) && detectCommand(text) === null && tokens(text).length >= 2;
 }
 
 /**
@@ -709,7 +754,7 @@ function beforeGrading(ctx: ConvContext, text: string, redacted: boolean, deps: 
   return { ...finish(ctx, [said, { role: "samjho", text: `${s.backToLesson} ${ctx.question?.text ?? ""}`, kind: "question" }]), openQuestion, settled };
 }
 
-function respondLearning(ctx: ConvContext, text: string, deps: ConvDeps, llm?: LlmPointGrade[] | null): Result {
+function respondLearning(ctx: ConvContext, text: string, deps: ConvDeps, input: Reaction): Result {
   const conceptId = ctx.conceptId!;
   const detected = askedConcept(text);
   if (detected && detected !== conceptId && hasLearnVerb(text)) return startLesson(ctx, detected, text, deps);
@@ -721,21 +766,28 @@ function respondLearning(ctx: ConvContext, text: string, deps: ConvDeps, llm?: L
       const r = learningCommand({ ...ctx }, command === "dont_understand" ? "repeat" : command);
       if (r) return r;
     }
-    const r = resolveFollowUp(ctx, text);
-    return answerLesson(r.restored, text, r.evaluation, r.lead);
+    const r = resolveFollowUp(ctx, text, input.llmGrade);
+    return answerLesson(r.restored, r.evaluation, r.lead, input);
   }
-  const evaluation = grade(ctx, text, llm);
-  if (!looksLikeAnswer(evaluation)) {
+  const offering = ctx.step === "offer_example" || ctx.step === "offer_question";
+  const evaluation = grade(ctx, text, input.llmGrade);
+  if (!looksLikeAnswer(evaluation) || (offering && evaluation.covered.length === 0 && offerReply(text))) {
     const command = detectCommand(text);
-    const offered = lessonOffer(ctx, command);
+    const offered = lessonOffer(ctx, command, text);
     if (offered) return offered;
     if (command === "revise") return startRevision(ctx, deps.dueIds);
     if (command) {
       const r = learningCommand(ctx, command);
       if (r) return r;
     }
+    // No question was asked yet, so there is nothing to mark: they are just talking.
+    if (offering) {
+      const s = STR(ctx);
+      const offer = ctx.step === "offer_example" ? s.wantExample : s.readyForQuestion;
+      return { ...finish(ctx, [{ role: "samjho", text: `${s.okay} ${offer}`, kind: "confirm" }]), openQuestion: true };
+    }
   }
-  return answerLesson(ctx, text, evaluation);
+  return answerLesson(ctx, evaluation, "", input);
 }
 
 // ---------- Revision ----------
@@ -775,7 +827,7 @@ function advanceRevision(ctx: ConvContext, turns: Turn[], effects: Effect[]): Re
   return { ...r, turns: [...turns, ...r.turns], effects, ctx: { ...r.ctx, lastSpoken: [...turns, ...r.turns].map((t) => t.text).join(" ") } };
 }
 
-function respondRevision(ctx: ConvContext, text: string, llm?: LlmPointGrade[] | null): Result {
+function respondRevision(ctx: ConvContext, text: string, input: Reaction): Result {
   const s = STR(ctx);
   const conceptId = ctx.conceptId!;
   const pack = getPack(conceptId, ctx.lang);
@@ -785,12 +837,12 @@ function respondRevision(ctx: ConvContext, text: string, llm?: LlmPointGrade[] |
     const command = detectCommand(text);
     if (command === "stop") return finish(ctx, [{ role: "samjho", text: s.stopping, kind: "help" }], [{ type: "showRuko" }]);
     if (command === "repeat") return finish(ctx, [{ role: "samjho", text: ctx.question?.text ?? "", kind: "question" }]);
-    const r = resolveFollowUp(ctx, text);
+    const r = resolveFollowUp(ctx, text, input.llmGrade);
     lead = r.lead;
     evaluation = r.evaluation;
     ctx = { ...r.restored, question: { text: pack.recall[0].question, pointIds: r.restored.question?.pointIds } };
   } else {
-    const g = grade(ctx, text, llm);
+    const g = grade(ctx, text, input.llmGrade);
     if (g.needsFollowUp) return askFollowUp(ctx, g);
     evaluation = g;
   }
@@ -817,16 +869,18 @@ function respondRevision(ctx: ConvContext, text: string, llm?: LlmPointGrade[] |
 
   // Only a clean "understood" (no unsafe statement, no misconception) advances the review interval.
   const passed = recallPassed(evaluation as Evaluation & { unsafe?: boolean });
+  const reaction = reactionTurn(evaluation, input);
+  const opening = reaction ? [reaction] : [];
 
   if (ctx.revisionFailedOnce) {
     // Practice question after a failed recall: feedback only, no second recall record.
     const fb = `${lead ? `${lead} ` : ""}${passed ? s.practiceFeedbackGood : `${feedbackText(ctx, evaluation, 1)} ${s.practiceFeedbackKeepGoing}`}`;
-    return advanceRevision(ctx, [{ role: "samjho", text: fb, kind: "feedback", evaluation }], []);
+    return advanceRevision(ctx, [...opening, { role: "samjho", text: fb, kind: "feedback", evaluation }], []);
   }
 
   if (passed) {
     const turn: Turn = { role: "samjho", text: `${lead ? `${lead} ` : ""}${pick(s.recallPassed, ctx.revisionQueue.length)}`, kind: "feedback", evaluation };
-    return advanceRevision(ctx, [turn], [{ type: "recall", conceptId, passed: true }]);
+    return advanceRevision(ctx, [...opening, turn], [{ type: "recall", conceptId, passed: true }]);
   }
 
   const missingText = evaluation.missing.map((p) => p.explainIfMissing).join(" ");
@@ -840,6 +894,7 @@ function respondRevision(ctx: ConvContext, text: string, llm?: LlmPointGrade[] |
   return finish(
     next,
     [
+      ...opening,
       { role: "samjho", text: [lead, s.recallFailed, corrections, pack.simple, missingText].filter(Boolean).join(" "), kind: "feedback", evaluation },
       { role: "samjho", text: `${s.practiceQuestion} ${practice.question}`, kind: "question" },
     ],
@@ -1129,9 +1184,12 @@ export function respond(ctx: ConvContext, input: ConvInput, deps: ConvDeps): Res
     case "revision": {
       const before = beforeGrading(ctx, text, redacted, deps, input.answer);
       if (before) return before;
-      const graded = ctx.mode === "learning" ? respondLearning(ctx, text, deps, input.llmGrade) : respondRevision(ctx, text, input.llmGrade);
+      const graded = ctx.mode === "learning" ? respondLearning(ctx, text, deps, input) : respondRevision(ctx, text, input);
       const evaluation = graded.turns.find((t) => t.evaluation)?.evaluation;
-      return evaluation && mayBeTalk(ctx, text, evaluation) ? { ...graded, openQuestion: true } : graded;
+      const asked = graded.ctx.followUp && !ctx.followUp; // Samjho was unsure and asked its yes/no question
+      // A clear yes or no to that question needs nobody's opinion.
+      const gradable = asked || (evaluation && !evaluation.misconceptions.length && (!ctx.followUp || gradeFollowUpReply(text, ctx.conceptId) === "unsure"));
+      return { ...graded, ...(gradable ? { gradable: true } : {}), ...(evaluation && mayBeTalk(ctx, text, evaluation) ? { openQuestion: true } : {}) };
     }
     case "safety":
       return asideInSafety(ctx, text, redacted, deps, input) ?? respondSafety(ctx, text, redacted, input.hint?.safetySignals ?? []);

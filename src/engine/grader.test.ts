@@ -84,14 +84,22 @@ describe("unsure → one follow-up, never a guess", () => {
   it("does not ask a second follow-up", () => {
     expect(grade("Maybe an OTP confirms a payment and I never share it.", "en", { isFollowUp: true }).needsFollowUp).toBe(false);
   });
-  it("a language model can raise doubt but never pass an answer", () => {
+  it("a language model can raise doubt, credit an idea it can quote, and never pass an unsafe answer", () => {
     const doubt = grade("An OTP confirms my payment. Never share it with anyone.", "en", {
       llm: [{ pointId: "never-share", covered: true, contradicted: true }],
     });
     expect(doubt.verdict).not.toBe("understood");
     expect(doubt.needsFollowUp).toBe(true);
     const optimistic = grade("OTP is a code.", "en", { llm: [{ pointId: "never-share", covered: true, contradicted: false }, { pointId: "purpose", covered: true, contradicted: false }] });
-    expect(optimistic.verdict).not.toBe("understood");
+    expect(optimistic.verdict).not.toBe("understood"); // no quote, no credit
+    const say = (text: string, evidence: string, extra: object = {}) =>
+      grade(text, "en", { onlyPointIds: ["never-share"], llm: [{ pointId: "never-share", covered: true, contradicted: false, evidence, ...extra }] });
+    expect(say("Nobody, not even my wife", "Nobody, not even my wife").verdict).toBe("understood");
+    expect(say("It is a lovely day", "I never share it").verdict).toBe("not_yet"); // made-up quote
+    expect(say("Nobody, not even my wife", "not even my wife", { contradicted: true }).verdict).toBe("not_yet");
+    expect(say("Maybe nobody, not even my wife", "nobody, not even my wife").verdict).toBe("not_yet"); // hedged
+    expect(say("I keep it, but if the bank manager calls I give it to him", "I keep it").unsafe).toBe(true);
+    expect(say("I keep it, but if the bank manager calls I give it to him", "I keep it").verdict).toBe("not_yet");
     const unsafe = grade("Share the OTP with the bank.", "en", { llm: [{ pointId: "never-share", covered: true, contradicted: false }] });
     expect(unsafe.verdict).toBe("not_yet");
   });
@@ -195,7 +203,7 @@ describe("adversarial set (synthetic)", () => {
     lines.push("3. **Unsafe check** per clause (since the 30 Nov 2026 audit also: a hand-over to a trusted party such as \"only bank staff\", \"when the bank asks\" or \"give to my son\" in a clause that is not negated; double negation such as \"never refuse to share\"; \"PIN is needed to receive\"): a handing-over verb with a secret (or the concept's risky act) and no negation, exceptions for a trusted party (\"except the bank\", \"બેંક સિવાય\"), \"it's okay to share\". Any one fails the item.");
     lines.push("4. **Coverage** per sentence, on whole words (not substrings); *understood* needs at least 2 distinct ideas, and a bare keyword list gets a follow-up question; so words from different sentences can't be stitched together; a negated idea (\"not for payments\") counts as contradicted.");
     lines.push("5. **Unsure** (hedging, a 1–3 word answer, or the optional model disagreeing): Samjho asks one yes/no follow-up, phrased so that \"no\" is the safe answer.");
-    lines.push("6. **Optional model** (off by default, server-side): can only trigger the follow-up. It can never pass an answer the rules failed.");
+    lines.push("6. **Optional model** (server-side): can credit an idea said in other words, if it quotes the person, and can trigger the follow-up. It can never pass an answer the rules find unsafe. The numbers here are without it.");
     writeFileSync("docs/GRADER_REPORT.md", lines.join("\n") + "\n");
   });
 });

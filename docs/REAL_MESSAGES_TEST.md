@@ -6,14 +6,14 @@ Made by `npm run eval:real`. Samjho's rules alone, with no AI. Counts only: no m
 
 | Scams | Messages | STOP | CAUTION | NOT SURE | Looks normal | Warned (STOP or CAUTION) |
 | --- | --- | --- | --- | --- | --- | --- |
-| All | 1884 | 276 | 1446 | 158 | 4 | 91.4% |
+| All | 1884 | 276 | 1445 | 159 | 4 | 91.3% |
 | Locked half (never read) | 944 | 136 | 717 | 87 | 4 | 90.4% |
-| Study half | 940 | 140 | 729 | 71 | 0 | 92.4% |
+| Study half | 940 | 140 | 728 | 72 | 0 | 92.3% |
 | Kind: banking | 1247 | 222 | 954 | 67 | 4 | 94.3% |
 | Kind: delivery | 15 | 6 | 8 | 1 | 0 | 93.3% |
 | Kind: government | 54 | 1 | 46 | 7 | 0 | 87.0% |
 | Kind: others | 324 | 42 | 220 | 62 | 0 | 80.9% |
-| Kind: telecom | 244 | 5 | 218 | 21 | 0 | 91.4% |
+| Kind: telecom | 244 | 5 | 217 | 22 | 0 | 91.0% |
 
 What this does not show:
 

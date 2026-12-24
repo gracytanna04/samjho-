@@ -85,7 +85,7 @@ describe("SarvamTtsProvider", () => {
     await provider.synthesize("Test.", "en", { pace: "slow" });
     const [normal, slow] = f.mock.calls.map(([, init]) => JSON.parse(init.body).pace);
     expect(normal).toBeGreaterThan(slow);
-    expect(slow).toBe(1);
+    expect(normal).toBe(1); // what the voice service advises for conversation
   });
 
   it("redacts OTPs, PINs, card numbers and passwords BEFORE calling the provider", async () => {
