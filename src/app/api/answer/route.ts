@@ -4,6 +4,7 @@
 //   factIds: lesson sentences that answer it (src/content/facts.ts); null = the model failed
 //   reply:   the AI's own short answer when no lesson sentence fits, already checked by safeReply();
 //            for a lesson answer, one warm sentence about it; null = a possible scam, unclear, or it broke a rule
+//   withheld: which safety rule the AI's answer broke, when that is why there is none
 //   hint:    a possible scam (with its warning signs), or "I did not understand"
 //   points:  it is a try at the waiting lesson question, and these ideas are in it. gradeAnswer() decides what that counts for
 // One call says all of this, because a free AI plan allows few calls. The browser checks everything again and marks an AI-written answer as one.
@@ -26,7 +27,7 @@ const MAX_TOPICS = 2;
 
 const reply = (a: Answer | null) =>
   NextResponse.json(
-    { enabled: true, factIds: a?.factIds ?? null, reply: a?.reply ?? null, hint: a?.hint ?? null, points: a?.points ?? null },
+    { enabled: true, factIds: a?.factIds ?? null, reply: a?.reply ?? null, hint: a?.hint ?? null, points: a?.points ?? null, ...(a?.withheld ? { withheld: a.withheld } : {}) },
     { headers: { "cache-control": "no-store" } },
   );
 
@@ -59,7 +60,7 @@ export async function POST(request: Request) {
   const refused = await reserveAiTokens(request, estimateLlmTokens(chars, LLM_MAX_OUTPUT_TOKENS), config);
   if (refused) return NextResponse.json({ error: refused }, { status: 429 });
   const result = await answerPerson(text, { lang: language.code, langName: language.englishName, question, points, topics, recent }, config);
-  recordAiCall("answer", result);
+  recordAiCall("answer", result.value?.withheld ? { ...result, failure: `withheld_${result.value.withheld}` } : result);
   // Only a real answer is kept, not "unclear" or one that broke a rule.
   if (key && result.value && (result.value.reply || result.value.factIds.length)) rememberAnswer(key, result.value);
   return reply(result.value);

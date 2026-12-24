@@ -36,12 +36,12 @@ import { getTalkStrings } from "@/i18n/talk";
 import { getScanStrings } from "@/i18n/scan";
 import { decideHybrid, type AiOpinion, type HybridResult } from "@/engine/hybrid";
 import { opinionFromExtraction } from "@/engine/aiOutput";
-import { findAnswer, getUnderstandingHint } from "@/providers/browser/llmUnderstanding";
+import { getUnderstandingHint, understand } from "@/providers/browser/llmUnderstanding";
 import { llmEnabled } from "@/providers/browser/llmEnabled";
 import type { ScanResponse } from "@/providers/browser/scan";
 import { ScreenshotCheck } from "../check/ScreenshotCheck";
 import { HybridDetails } from "../check/HybridDetails";
-import { answerInsteadOfCheck, type Turn } from "@/engine/conversation";
+import { answerInsteadOfCheck, askOnceMore, type Turn } from "@/engine/conversation";
 import { SideAnswer } from "../SideAnswer";
 import { FamilyAlert } from "../check/FamilyAlert";
 import { QuickFeedback } from "../check/QuickFeedback";
@@ -139,9 +139,10 @@ export function CheckScreen() {
     // A plain question gets an answer, not a verdict.
     const reply = answerInsteadOfCheck(engineText, lang);
     if (reply) {
-      const found = reply.openQuestion ? await findAnswer(description, lang) : null;
+      const more = reply.openQuestion ? await understand(description, lang) : null;
       if (id !== checkIdRef.current) return;
-      const turn = (found && answerInsteadOfCheck(engineText, lang, found)?.turn) || reply.turn;
+      const answered = (more?.answer && answerInsteadOfCheck(engineText, lang, more.answer)?.turn) || reply.turn;
+      const turn = more?.missed ? askOnceMore({ turns: [answered] }, lang).turns[0] : answered;
       setResult(null);
       setHybrid(null);
       setAside(turn);

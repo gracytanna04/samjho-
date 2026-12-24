@@ -60,6 +60,8 @@ export type ConversationStrings = {
   /** The person asked something of their own during a lesson. */
   sideKnown: (title: string) => string;
   sideUnknown: string;
+  /** The AI could not be reached, or its answer was not used. */
+  sideMissed: string;
   backToLesson: string;
   /** Said at once when somebody wants a secret, before anything is checked. */
   neverTell: string;
@@ -122,6 +124,7 @@ const gu: ConversationStrings = {
   readyForQuestion: "હવે એક નાનો પ્રશ્ન પૂછું?",
   sideKnown: (title) => `સારો પ્રશ્ન. ${title} વિશે હું આટલું જાણું છું.`,
   sideUnknown: "સારો પ્રશ્ન, પણ તેનો જવાબ મને ખબર નથી. પાસબુક કે કાર્ડ પરના નંબર પર તમારી બેંકને પૂછો.",
+  sideMissed: "માફ કરજો, આનો જવાબ મને હમણાં ન મળ્યો. થોડી વારમાં ફરી પૂછજો. ઉતાવળ હોય તો પાસબુક પરના નંબર પર બેંકને પૂછો.",
   backToLesson: "ચાલો, આપણી વાત આગળ વધારીએ.",
   neverTell: "એ કોઈને ન કહેશો. બેંક, પોલીસ કે કોઈ કંપની તમને PIN, OTP, CVV કે પાસવર્ડ કહેવાનું ક્યારેય ન કહે.",
   blockCard:
@@ -182,6 +185,7 @@ const en: ConversationStrings = {
   readyForQuestion: "Shall I ask you one small question?",
   sideKnown: (title) => `Good question. This is what I know about ${title}.`,
   sideUnknown: "Good question, but I don't know the answer. Please ask your bank, using the number on your passbook or card.",
+  sideMissed: "Sorry, I could not get the answer just now. Please ask me again in a moment. If it is urgent, ask your bank on the number on your passbook.",
   backToLesson: "Let's carry on where we were.",
   neverTell: "Don't tell them. No bank, police officer or company should ever ask you to tell them your PIN, OTP, CVV or password.",
   blockCard:
