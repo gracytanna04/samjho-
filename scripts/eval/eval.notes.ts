@@ -22,6 +22,13 @@ ourselves (datasets/banking-questions.json). They were scored once on 24 Dec 202
 
 **The first look is the honest guess for new questions.** The misses were then corrected for, so the table below only shows that this holds.
 When no note is found, the AI answers from memory, as it did before.
+
+## Questions the notes were not written for
+
+On the same day another 18 questions, written for a different change and not seen while the notes were made, were tried once. For 7 the note answered the
+question, or most of it. For 7 a note came along that is only about something near it (a loan note for "stop the loan messages", an ATM note for a forgotten
+PIN). For 4 no note was found. In two of those 11 cases a fitting note existed and was missed: an account for two people, and cash that did not come out. Nothing was corrected to fit these questions. Instead the AI is now
+told to leave a note out when it does not answer what was asked. **How well the AI follows that has not been measured yet.**
 `.split("\n");
 
 it("banking notes", () => {
