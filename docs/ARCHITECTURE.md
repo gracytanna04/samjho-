@@ -103,6 +103,10 @@ says that the AI wrote it. A lesson answer or a possible scam is never answered 
 is off, slow or out of its daily limit, Samjho says it does not know and who to ask. No program can tell whether a written answer is true, so the
 answers have to be read by people.
 
+**One call for each open question.** Groq's free plan allows 10 calls a minute and 100 a day for each model, for all visitors together. So the same
+reply also says whether it was a try at the lesson question, a possible scam (with its warning signs) or somebody who is lost, and a second
+model (`SPARE_GROQ_MODEL`) takes over when the first has used up its limit.
+
 **Limits** (`src/server/aiBudget.ts`): requests per minute, tokens per visitor per day and tokens per day for everyone. Visitors are counted
 under a hash that changes daily. Counts live in memory, or in a shared Redis store if one is configured. Each call leaves one log line with
 its kind, time, tokens and failure code, never any text.

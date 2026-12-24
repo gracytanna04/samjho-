@@ -406,9 +406,11 @@ describe("robustness", () => {
     expect(r.turns[0].kind).toBe("help");
   });
 
-  it("out-of-scope question names the topics and sends the person to their bank (P1.2)", () => {
-    const r = respond(en(), { text: "How do I get a new cheque book?" }, noDue);
+  it("out-of-scope question sends the person to their bank, and names the topics when asked again (P1.2)", () => {
+    let r = respond(en(), { text: "How do I get a new cheque book?" }, noDue);
     expect(r.turns[0].kind).toBe("help");
+    expect(r.turns[0].text).toMatch(/I don't know the answer. Please ask your bank/);
+    r = respond(r.ctx, { text: "How do I get a new cheque book?" }, noDue);
     expect(r.turns[0].text).toMatch(/^I only know these topics: /);
     expect(r.turns[0].text).toContain("OTP");
     expect(r.turns[0].text).toContain("please ask your bank using the number on your passbook or card");

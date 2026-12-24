@@ -132,9 +132,10 @@ describe("a question to learn is not a scam, and a scam is not a question to lea
     expect(scams.length).toBeGreaterThan(100);
     expect(scams.filter((c) => wantsToUnderstand(c.text, c.lang) || asksWordMeaning(c.text, c.lang)).map((c) => c.id)).toEqual([]);
   });
-  it("something unknown, asked twice, does not get the same list twice", () => {
+  it("something unknown, asked twice, does not get the same reply twice", () => {
     const first = say(initialContext("en"), "Tell me about cricket scores");
-    expect(say(first.ctx, "Tell me about cricket scores").turns[0].text).toBe(CONVERSATION_STRINGS.en.sideUnknown);
+    expect(first.turns[0].text).toBe(CONVERSATION_STRINGS.en.sideUnknown);
+    expect(say(first.ctx, "Tell me about cricket scores").turns[0].text).not.toBe(first.turns[0].text);
   });
   it("'to stop a fraud' is not the command stop", () => {
     const r = say(initialContext("en"), "The bank manager is on the phone, he needs my OTP to stop a fraud, that is the correct process?");

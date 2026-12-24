@@ -58,19 +58,32 @@ export async function getLlmGrade(
     .slice(0, 10);
 }
 
-/**
- * An answer to what the person asked or told us: sentences from Samjho's lessons when they fit, otherwise a short
- * answer the AI wrote (`ai: true`). Null: it was not for this (a lesson answer, a possible scam), or there is no AI.
- */
-export async function findAnswer(
+export type Understood = {
+  /** Sentences from Samjho's lessons when they fit, otherwise a short answer the AI wrote (`ai: true`). */
+  answer: GroundedAnswer | null;
+  /** It was not for an answer: a possible scam, or somebody who is lost. */
+  hint: UnderstandingHint | null;
+  /** It was a try at the lesson question. */
+  graded: boolean;
+};
+
+/** One call for whatever the person asked or told us outside the rules. Null: no AI, or it failed. */
+export async function understand(
   text: string,
   language: LanguageCode,
   context: { recent?: RecentLine[]; question?: string; topic?: string } = {},
-): Promise<GroundedAnswer | null> {
+): Promise<Understood | null> {
   const data = await ask("/api/answer", { text, language, ...context }, AI_WAIT_MS);
   if (!data) return null;
   const ids = validFactIds(data.factIds);
-  if (ids?.length) return answerFromFacts(ids, language);
   const reply = safeReply(data.reply, language);
-  return reply ? { text: reply, sources: [], ai: true } : null;
+  return {
+    answer: ids?.length ? answerFromFacts(ids, language) : reply ? { text: reply, sources: [], ai: true } : null,
+    hint: validateHint(data.hint),
+    graded: data.graded === true,
+  };
+}
+
+export async function findAnswer(...args: Parameters<typeof understand>): Promise<GroundedAnswer | null> {
+  return (await understand(...args))?.answer ?? null;
 }
