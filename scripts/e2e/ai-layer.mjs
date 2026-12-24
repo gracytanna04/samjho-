@@ -39,7 +39,7 @@ const ai = http.createServer((req, res) => {
     if (mode === "down") return res.writeHead(529, { "content-type": "application/json" }).end('{"type":"error","error":{"type":"overloaded_error","message":"busy"}}');
     if (mode === "slow") await sleep(5_000);
     const out = fields.includes("extractedText") ? scan
-      : fields.includes("factIds") ? /FD rate/.test(said) ? { kind: "unclear", factIds: [], reply: "" } : { kind: "facts", factIds: ["otp.fact.0"], reply: "" }
+      : fields.includes("factIds") ? /FD rate/.test(said) ? { kind: "unclear", factIds: [], reply: "", warningSigns: [] } : { kind: "facts", factIds: ["otp.fact.0"], reply: "", warningSigns: [] }
       : fields.includes("points") ? { points: [] }
       : { intent: "safety", conceptId: null, command: null, safetySignals: [], needsClarification: false };
     res.setHeader("content-type", "application/json");

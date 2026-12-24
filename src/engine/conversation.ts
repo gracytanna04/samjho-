@@ -626,7 +626,7 @@ function directReply(
     return { turn: intent === "being_asked" ? { ...turn, text: `${s.neverTell} ${turn.text}` } : turn, openQuestion: false };
   }
   if (intent === "block_card") {
-    return { turn: { role: "samjho", text: s.blockCard, kind: "explanation", sources: [SOURCES.rbi, SOURCES.helpline_1930] }, openQuestion: false };
+    return { turn: { role: "samjho", text: s.blockCard, kind: "explanation", sources: [SOURCES.rbi, SOURCES.helpline_1930] }, openQuestion: false, settled: true };
   }
   if (intent === "sim_dead") {
     const { steps } = SAFETY_STRINGS[ctx.lang];
@@ -1075,9 +1075,8 @@ function respondIdle(ctx: ConvContext, text: string, redacted: boolean, deps: Co
     return finish({ ...idleCtx(ctx), chatting: ctx.chatting, paused: ctx.paused }, [{ role: "samjho", text: ctx.lastSpoken, kind: "explanation" }]);
   }
   if (command && !isTalk(text)) return { ...finish(idleCtx(ctx), [helpTurn(ctx)]), openQuestion: ctx.chatting };
-  // The same list of topics twice helps nobody: the second time, say plainly who can answer.
-  const list = outOfScopeTurn(ctx);
-  const turn: Turn = ctx.lastSpoken === list.text ? { ...list, text: s.sideUnknown } : list;
+  // Say plainly who can answer. A second time in a row, also say what Samjho does know.
+  const turn: Turn = ctx.lastSpoken === s.sideUnknown ? outOfScopeTurn(ctx) : { role: "samjho", text: s.sideUnknown, kind: "help" };
   return { ...finish(idleCtx(ctx), [turn]), openQuestion: true };
 }
 

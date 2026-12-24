@@ -35,7 +35,7 @@ import { SpeechError, speechErrorMessage, type SpeechErrorCode } from "@/lib/spe
 import { HttpSpeechInput } from "@/providers/browser/httpSpeech";
 import { speakText } from "@/voice/speak";
 import { helloSpokenRecently, markHelloSpoken } from "@/voice/hello";
-import { findAnswer, getLlmGrade, getUnderstandingHint, type RecentLine } from "@/providers/browser/llmUnderstanding";
+import { getLlmGrade, getUnderstandingHint, understand, type RecentLine } from "@/providers/browser/llmUnderstanding";
 import { markDone, markMicStop, markText } from "@/voice/timing";
 import { nextVoiceState, type VoiceState } from "@/voice/conversationState";
 import {
@@ -198,13 +198,15 @@ export function TalkScreen() {
         const urgent = byRules.turns.some((x) => x.safety?.level === "high_risk" || x.safety?.postIncident);
         const evaluation = byRules.turns.find((x) => x.evaluation)?.evaluation;
         if (opts.lowConfidence || urgent || byRules.settled || (detectCommand(engineText) && !byRules.openQuestion)) return apply(byRules);
-        // 2. Optional AI, side by side, ≤ 3 s in all: what the person means, whether a lesson answer is clear, and
+        // 2. Optional AI, ≤ 3 s a call: what the person means, whether a lesson answer is clear, and
         //    an answer to what they asked. It can ask a follow-up, raise a warning, pick lesson sentences or write a short reply.
-        const [hint, llmGrade, answer] = await Promise.all([
-          evaluation?.covered.length ? null : getUnderstandingHint(text, lang, { mode: ctx.mode, question: ctx.question?.text, recent }),
-          evaluation && ctx.conceptId && !ctx.followUp ? getLlmGrade(text, lang, ctx.conceptId, ctx.question?.pointIds) : null,
-          byRules.openQuestion ? findAnswer(text, lang, { recent, question: ctx.question?.text, topic: ctx.conceptId }) : null,
-        ]);
+        const grade = () => (evaluation && ctx.conceptId && !ctx.followUp ? getLlmGrade(text, lang, ctx.conceptId, ctx.question?.pointIds) : null);
+        const more = byRules.openQuestion ? await understand(text, lang, { recent, question: ctx.question?.text, topic: ctx.conceptId }) : null;
+        const answer = more?.answer;
+        // Each AI call counts against a small daily limit, so an open question asks once and the rest only when it is needed.
+        const [hint, llmGrade] = byRules.openQuestion
+          ? [more?.hint ?? null, more?.graded ? await grade() : null]
+          : await Promise.all([evaluation ? null : getUnderstandingHint(text, lang, { mode: ctx.mode, question: ctx.question?.text, recent }), grade()]);
         if (moved()) return;
         apply(hint || llmGrade || answer ? respond(ctx, { ...input, hint, llmGrade, answer }, deps()) : byRules);
       })();
