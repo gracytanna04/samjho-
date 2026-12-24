@@ -77,8 +77,8 @@ export function SettingsScreen() {
         </ul>
         {availableLanguages().some((l) => !l.nativeReviewed && l.code !== "en") && <p className="muted small">{t.draftNote}</p>}
         {availableLanguages().some((l) => l.machine) && <p className="muted small">{t.machineNote}</p>}
-        <h3 className="settings-sub">{t.langStatusPlanned}</h3>
-        <ul className="lang-status lang-status--planned">
+        {plannedLanguages().length > 0 && <h3 className="settings-sub">{t.langStatusPlanned}</h3>}
+        {plannedLanguages().length > 0 && <ul className="lang-status lang-status--planned">
           {plannedLanguages().map((lang) => (
             <li key={lang.code}>
               <span className="lang-status__name">
@@ -88,7 +88,7 @@ export function SettingsScreen() {
               <span className="status-pill status-pill--new">{lang.phase}</span>
             </li>
           ))}
-        </ul>
+        </ul>}
       </section>
 
       <section className="card">

@@ -1403,7 +1403,7 @@ demo.hearGujarati,Hear the Gujarati voice,ગુજરાતી અવાજ સ
 demo.hearGujaratiLine,"નમસ્તે. હું સમજો છું. તમારો OTP ક્યારેય કોઈને ન કહો, બેંકને પણ નહીં.","નમસ્તે. હું સમજો છું. તમારો OTP ક્યારેય કોઈને ન કહો, બેંકને પણ નહીં.",Judge demo page,,draft,,b3a4a500
 demo.hearDemo,Demo mode: voice is off.,ડેમો મોડ: અવાજ બંધ છે.,Judge demo page,,draft,,d1fc9675
 demo.langTitle,Language,ભાષા,Judge demo page,,draft,,92cacf4f
-demo.langStatus,Gujarati reviewed by native speakers; {2} more languages in preview (machine translated).,ગુજરાતી મૂળ ભાષીઓએ તપાસેલું; બીજી {2} ભાષાઓ પ્રિવ્યૂમાં (મશીન અનુવાદ).,Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,23cbaf55
+demo.langStatus,Gujarati reviewed by native speakers; Hindi in preview (machine translated).,ગુજરાતી મૂળ ભાષીઓએ તપાસેલું; હિન્દી પ્રિવ્યૂમાં (મશીન અનુવાદ).,Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,56dcc7bd
 demo.evidenceTitle,Testing with people,લોકો સાથેની ચકાસણી,Judge demo page,,draft,,72a186ac
 demo.evidencePending,No formal user study yet. Planned by {1}.,હજી ઔપચારિક ચકાસણી થઈ નથી. {1} સુધીમાં કરવાનું આયોજન છે.,Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,dc86260c
 demo.evidenceSome,Tested with {1} people (with consent),{1} લોકો સાથે ચકાસણી (સંમતિ સાથે),Judge demo page · template: {1} {2} are filled in by the app; wording edits need a code change,,draft,,10709707

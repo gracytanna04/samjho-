@@ -5,7 +5,7 @@
 //  - the voice mode: "live" if the server has a speech API key, else "demo"
 
 import { clearAudioCache } from "@/voice/audioCache";
-import { htmlLang } from "@/i18n/languages";
+import { htmlLang, LAUNCH_LANGUAGES } from "@/i18n/languages";
 import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { bundlesVersion, loadLanguage, subscribeBundles } from "@/i18n/extra/registry";
 import { getUiStrings, type UiStrings } from "@/i18n/ui";
@@ -56,7 +56,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       .then((d: { live?: boolean; previewLangs?: string[] }) => {
         if (cancelled) return;
         setVoiceMode(d.live ? "live" : "demo");
-        setPreviewLangs(Array.isArray(d.previewLangs) ? d.previewLangs : []);
+        setPreviewLangs(Array.isArray(d.previewLangs) ? d.previewLangs.filter((c) => (LAUNCH_LANGUAGES as string[]).includes(c)) : []);
       })
       .catch(() => !cancelled && setVoiceMode("demo"));
     return () => {
