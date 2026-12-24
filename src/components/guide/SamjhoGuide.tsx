@@ -1,19 +1,24 @@
-// Samjho's face: a warm, round friend shaped like the logo's speech bubble.
-// Kind eyes with brows, rosy cheeks and a mouth that moves when it talks, so
-// the call feels like someone is there with you. It is deliberately a drawn
-// character, not a photo-like person, so nobody takes it for a real bank
-// employee (scammers pretend to be those). Purely decorative (aria-hidden).
+// Samjho's face: a little diya, a warm lamp flame with a kind face, sitting in
+// a clay lamp. Samjho brings light to confusing bank words. Plainly a cartoon,
+// not a photo-like person, so nobody takes it for a real bank employee
+// (scammers pretend to be those). Eyes blink, the mouth moves when it talks,
+// and waves show when it listens. Purely decorative (aria-hidden).
 
 import { useId } from "react";
 
 export type GuideMood = "happy" | "listening" | "thinking" | "talking" | "proud";
 
+const NAVY = "#10243a";
+const TEAL = "#167d78";
+const MARIGOLD = "#f3b04a";
+
 export function SamjhoGuide({ size = 96, mood = "happy", className }: { size?: number; mood?: GuideMood; className?: string }) {
   const id = useId().replace(/:/g, "");
-  const skin = `sg-skin-${id}`;
-  const glow = `sg-glow-${id}`;
+  const flame = `sg-flame-${id}`;
+  const halo = `sg-halo-${id}`;
   // Where the eyes look: up and to the side while thinking.
-  const look = mood === "thinking" ? { x: -2.5, y: -3 } : { x: 0, y: 0 };
+  const look = mood === "thinking" ? { x: -2, y: -3 } : { x: 0, y: 0 };
+  const smiling = mood === "happy" || mood === "proud";
   return (
     <svg
       width={size}
@@ -24,120 +29,90 @@ export function SamjhoGuide({ size = 96, mood = "happy", className }: { size?: n
       className={`guide guide--${mood}${className ? ` ${className}` : ""}`}
     >
       <defs>
-        <radialGradient id={skin} cx="38%" cy="30%" r="80%">
-          <stop offset="0%" stopColor="#ffd98f" />
-          <stop offset="55%" stopColor="#f3b04a" />
-          <stop offset="100%" stopColor="#e08e2b" />
+        <radialGradient id={flame} cx="50%" cy="70%" r="70%">
+          <stop offset="0%" stopColor="#fff3b0" />
+          <stop offset="50%" stopColor="#ffc43d" />
+          <stop offset="100%" stopColor="#ff8a2a" />
         </radialGradient>
-        <radialGradient id={glow} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#fff3d6" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="#fff3d6" stopOpacity="0" />
+        <radialGradient id={halo} cx="50%" cy="50%" r="50%">
+          <stop offset="50%" stopColor="#ffd27a" stopOpacity={mood === "proud" ? 0.75 : 0.5} />
+          <stop offset="100%" stopColor="#ffd27a" stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      {/* soft shadow on the ground */}
-      <ellipse cx="60" cy="113" rx="28" ry="4.5" fill="#10243a" opacity="0.1" className="guide__shadow" />
+      {/* warm glow around the flame */}
+      <circle cx="60" cy="54" r="54" fill={`url(#${halo})`} />
 
       <g className="guide__body">
-        {/* warm halo behind the head */}
-        <circle cx="60" cy="54" r="54" fill={`url(#${glow})`} />
-        {/* the round face, with the logo's little speech-bubble tail */}
-        <path
-          d="M60 10c25 0 44 18 44 42s-19 42-44 42c-5 0-10-.7-14-2l-14 10c-2.4 1.7-5.4-.4-4.8-3.2l2.6-12C19 79 16 66 16 52 16 28 35 10 60 10z"
-          fill={`url(#${skin})`}
-        />
-        {/* light falling on the top of the head */}
-        <path d="M33 30c8-11 22-15 34-13-15 2-27 8-34 20z" fill="#ffffff" opacity="0.35" />
-        {/* the logo's teal dot, worn like a small bindi */}
-        <circle cx="60" cy="27" r="3.6" fill="#167d78" />
-
-        {/* brows: raised when listening, a little tilt when thinking */}
-        <g className="guide__brows" stroke="#7a4410" strokeWidth="3.2" strokeLinecap="round" fill="none">
-          {mood === "listening" ? (
-            <>
-              <path d="M37 36q7-6 14-2" />
-              <path d="M69 34q7-4 14 2" />
-            </>
-          ) : mood === "thinking" ? (
-            <>
-              <path d="M37 39q7-4 14-1" />
-              <path d="M69 35q7-3 14 1" />
-            </>
-          ) : (
-            <>
-              <path d="M37 39q7-5 14-2" />
-              <path d="M69 37q7-3 14 2" />
-            </>
-          )}
-        </g>
+        {/* the flame, which is Samjho's face */}
+        <path d="M60 5q30 31 30 55a30 30 0 0 1-60 0q0-24 30-55z" fill={`url(#${flame})`} />
+        <path d="M52 22q-9 14-11 26" stroke="#ffffff" strokeOpacity="0.45" strokeWidth="4" fill="none" strokeLinecap="round" />
 
         {/* eyes */}
         <g className="guide__eyes">
-          {mood === "proud" || mood === "happy" ? (
-            mood === "proud" ? (
-              <g stroke="#10243a" strokeWidth="3.6" strokeLinecap="round" fill="none">
-                <path d="M38 50q6-7 12 0" />
-                <path d="M70 50q6-7 12 0" />
-              </g>
-            ) : (
-              <>
-                <ellipse cx="44" cy="49" rx="6.6" ry="7.4" fill="#ffffff" />
-                <ellipse cx="76" cy="49" rx="6.6" ry="7.4" fill="#ffffff" />
-                <circle cx="44.5" cy="50" r="4.6" fill="#10243a" />
-                <circle cx="76.5" cy="50" r="4.6" fill="#10243a" />
-                <circle cx="46.2" cy="48" r="1.7" fill="#ffffff" />
-                <circle cx="78.2" cy="48" r="1.7" fill="#ffffff" />
-              </>
-            )
+          {smiling ? (
+            <g stroke={NAVY} strokeWidth="4.4" strokeLinecap="round" fill="none">
+              <path d="M41 58q7-9 14 0" />
+              <path d="M65 58q7-9 14 0" />
+            </g>
           ) : (
             <>
-              <ellipse cx="44" cy="49" rx="6.8" ry="7.8" fill="#ffffff" />
-              <ellipse cx="76" cy="49" rx="6.8" ry="7.8" fill="#ffffff" />
-              <circle cx={44.5 + look.x} cy={50 + look.y} r="4.8" fill="#10243a" />
-              <circle cx={76.5 + look.x} cy={50 + look.y} r="4.8" fill="#10243a" />
-              <circle cx={46.2 + look.x} cy={48 + look.y} r="1.8" fill="#ffffff" />
-              <circle cx={78.2 + look.x} cy={48 + look.y} r="1.8" fill="#ffffff" />
+              <circle cx={48 + look.x} cy={56 + look.y} r="6" fill={NAVY} />
+              <circle cx={72 + look.x} cy={56 + look.y} r="6" fill={NAVY} />
+              <circle cx={50 + look.x} cy={54 + look.y} r="2.1" fill="#ffffff" />
+              <circle cx={74 + look.x} cy={54 + look.y} r="2.1" fill="#ffffff" />
             </>
           )}
         </g>
 
         {/* rosy cheeks */}
-        <ellipse cx="34" cy="62" rx="7" ry="4.6" fill="#e8705a" opacity="0.35" />
-        <ellipse cx="86" cy="62" rx="7" ry="4.6" fill="#e8705a" opacity="0.35" />
+        <ellipse cx="39" cy="66" rx="6" ry="4" fill="#ff8f8f" opacity="0.6" />
+        <ellipse cx="81" cy="66" rx="6" ry="4" fill="#ff8f8f" opacity="0.6" />
 
         {/* mouth */}
         <g className="guide__mouth">
           {mood === "talking" ? (
             <>
-              <path d="M50 64q10 0 20 0q-1 12-10 12t-10-12z" fill="#7a2e1e" />
-              <path d="M54 72q6 4 12 0" fill="#f08a7a" />
+              <ellipse cx="60" cy="73" rx="7" ry="6.5" fill="#7a2e1e" />
+              <ellipse cx="60" cy="76" rx="4.5" ry="2.6" fill="#f07c6c" />
             </>
           ) : mood === "listening" ? (
-            <path d="M53 66q7 5 14 0" stroke="#7a2e1e" strokeWidth="3.4" fill="none" strokeLinecap="round" />
+            <path d="M54 70q6 6 12 0" stroke={NAVY} strokeWidth="3.8" fill="none" strokeLinecap="round" />
           ) : mood === "thinking" ? (
-            <path d="M53 68q4-3 8 0t7 0" stroke="#7a2e1e" strokeWidth="3.2" fill="none" strokeLinecap="round" />
+            <path d="M54 72q3-3 6 0t6 0" stroke={NAVY} strokeWidth="3.4" fill="none" strokeLinecap="round" />
           ) : (
-            <>
-              <path d="M44 61q16 19 32 0q-16 6-32 0z" fill="#7a2e1e" />
-              <path d="M51 69q9 5 18 0" fill="#f08a7a" />
-            </>
+            <path d="M50 70q10 10 20 0" stroke={NAVY} strokeWidth="3.8" fill="none" strokeLinecap="round" />
           )}
         </g>
       </g>
 
-      {/* listening: sound waves arriving at the ear */}
+      {/* the clay lamp */}
+      <path d="M14 90q46 14 92 0q-6 22-46 22t-46-22z" fill="#c8562f" />
+      <path d="M14 90q46 14 92 0" stroke={TEAL} strokeWidth="4" fill="none" strokeLinecap="round" />
+      <circle cx="40" cy="102" r="2.6" fill={MARIGOLD} />
+      <circle cx="60" cy="105" r="2.6" fill={MARIGOLD} />
+      <circle cx="80" cy="102" r="2.6" fill={MARIGOLD} />
+
+      {/* listening: sound waves arriving */}
       {mood === "listening" && (
-        <g stroke="#167d78" strokeWidth="3.6" strokeLinecap="round" fill="none" className="guide__waves">
-          <path d="M108 42q5 9 0 18" />
-          <path d="M115 36q8 15 0 30" opacity="0.55" />
+        <g stroke={TEAL} strokeWidth="3.6" strokeLinecap="round" fill="none" className="guide__waves">
+          <path d="M100 40q6 10 0 20" />
+          <path d="M107 34q8 16 0 32" opacity="0.55" />
         </g>
       )}
       {/* thinking: three little dots */}
       {mood === "thinking" && (
-        <g fill="#167d78" className="guide__dots">
-          <circle cx="98" cy="18" r="3.2" />
-          <circle cx="107" cy="12" r="3.2" />
-          <circle cx="116" cy="6" r="3.2" />
+        <g fill={TEAL} className="guide__dots">
+          <circle cx="92" cy="18" r="3.2" />
+          <circle cx="101" cy="12" r="3.2" />
+          <circle cx="110" cy="6" r="3.2" />
+        </g>
+      )}
+      {/* proud: little sparkles */}
+      {mood === "proud" && (
+        <g fill={MARIGOLD}>
+          <path d="M18 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" />
+          <path d="M100 22l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z" />
         </g>
       )}
     </svg>

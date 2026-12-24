@@ -1715,12 +1715,12 @@ body:has(.page--home) { background: linear-gradient(180deg, #fdeccd 0px, #fbf3e4
 /* Samjho's face moves with the call: breathes, blinks, nods while listening,
    and its mouth moves while it talks. All of it stops with reduced motion. */
 .guide { overflow: visible; }
-.guide__eyes { transform-box: view-box; transform-origin: 60px 49px; }
-.guide__body { transform-box: view-box; transform-origin: 60px 100px; animation: guideBreathe 4.2s ease-in-out infinite; }
-@keyframes guideBreathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-1.5px) scale(1.012); } }
+.guide__eyes { transform-box: view-box; transform-origin: 60px 56px; }
+.guide__body { transform-box: view-box; transform-origin: 60px 90px; animation: guideBreathe 3.2s ease-in-out infinite; }
+@keyframes guideBreathe { 0%, 100% { transform: scale(1) rotate(0deg); } 30% { transform: scale(1.015, 1.03) rotate(-1deg); } 65% { transform: scale(0.995, 1.01) rotate(1deg); } }
 .guide--listening .guide__body { animation: guideNod 2.4s ease-in-out infinite; }
-@keyframes guideNod { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(-3deg) translateY(2px); } }
-.guide__mouth { transform-box: view-box; transform-origin: 60px 66px; }
+@keyframes guideNod { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(-2deg) translateY(1.5px); } }
+.guide__mouth { transform-box: view-box; transform-origin: 60px 73px; }
 .guide--talking .guide__mouth { animation: guideTalk 0.42s ease-in-out infinite alternate; }
 @keyframes guideTalk { from { transform: scaleY(0.45); } to { transform: scaleY(1.05); } }
 .guide__dots circle { animation: guideDots 1.2s ease-in-out infinite; }
