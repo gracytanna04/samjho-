@@ -385,7 +385,7 @@ own copy (needs your accounts; no `vercel.json` is needed, Vercel detects Next.j
 | `VOICE_MODE` | no | unset | `demo` forces demo mode even with a key. |
 | `SARVAM_TTS_DICT_ID` | no | unset | Pronunciation dictionary id (`p_xxxxxxxx`) from the probe. |
 | `SARVAM_DAILY_CHAR_BUDGET` | no | `200000` | Max TTS characters per day per server instance. |
-| `RATE_LIMIT_PER_MINUTE` | no | `30` | Per person, on /api/stt and /api/tts. |
+| `RATE_LIMIT_PER_MINUTE` | no | `60` | Per internet connection, on the voice and AI routes. /api/tts allows three times as many. |
 | `SARVAM_TTS_SPEAKER_GU` | no | `pooja_gu_conversational` | Changing it invalidates cached audio automatically. |
 | `SARVAM_TTS_SPEAKER_EN` | no | `sanchita_en_companion` | |
 | `SARVAM_TRANSLATE` | no | `on` | `off` hides the 9 machine-translated languages. |
@@ -398,7 +398,7 @@ own copy (needs your accounts; no `vercel.json` is needed, Vercel detects Next.j
 | `LLM_VISION_MODEL` | no | same as `LLM_MODEL` (Groq: `qwen/qwen3.8-27b`) | Model that reads screenshots. |
 | `LLM_GRADER` | no | on | `off` stops the AI reading lesson answers. When on, it can credit an idea said in other words and ask a follow-up; the rules still fail every unsafe answer they find. |
 | `LLM_DAILY_TOKEN_BUDGET` | no | `2000000` | Estimated AI tokens per day for everyone together. |
-| `LLM_VISITOR_DAILY_TOKENS` | no | `200000` | Estimated AI tokens per day for one visitor. |
+| `LLM_VISITOR_DAILY_TOKENS` | no | `1000000` | Estimated AI tokens per day for one visitor. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | no | set by Vercel → Storage → Upstash | Shared counter for the two limits. Without it each server copy counts on its own. |
 | `NEXT_PUBLIC_PARTNER_NAME` / `_HELPLINE` / `_URL` | no | unset | White-label partner shown on About (see docs/BUSINESS.md). Public by design: no secrets here. |
 

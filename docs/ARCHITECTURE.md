@@ -111,13 +111,16 @@ question, nothing is marked: the person is just talking.
 
 **One call for each open question.** Groq's free plan allows 10 calls a minute and 100 a day for each model, for all visitors together. So the same
 reply also says whether it was a try at the lesson question (and what was in it), a possible scam (with its warning signs) or somebody who is lost, and a second
-model (`SPARE_GROQ_MODEL`) takes over when the first has used up its limit.
+model (`SPARE_GROQ_MODEL`) takes over when the first has used up its limit. A model that is used up is skipped for as long as Groq asks, so
+nobody waits for a call that will be refused. When both are used up, the rules answer alone. A first question that somebody already asked today in
+the same words gets the AI's same answer again, without a new call (`src/server/understanding/remembered.ts`).
 
 **Limits** (`src/server/aiBudget.ts`): requests per minute, tokens per visitor per day and tokens per day for everyone. Visitors are counted
 under a hash that changes daily. Counts live in memory, or in a shared Redis store if one is configured. Each call leaves one log line with
 its kind, time, tokens and failure code, never any text.
 
-The model never decides whether something is safe, and nothing it returns is stored.
+The model never decides whether something is safe. Nothing it returns is stored, except answers to first questions: those stay in the server's memory
+for up to a day, next to a hash of the question.
 
 ## Speech
 

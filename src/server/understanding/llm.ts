@@ -13,7 +13,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { askGroq, type GroqContent } from "./groq";
+import { askGroq, askGroqInTurn, type GroqContent } from "./groq";
 import { CONCEPT_IDS, HINT_COMMANDS, HINT_INTENTS, SIGNAL_IDS, validateHint, type UnderstandingHint } from "@/engine/hint";
 import type { ConceptId } from "@/content/concepts";
 import { commonFacts, MAX_ANSWER_FACTS, topicFacts, validFactIds } from "@/content/facts";
@@ -32,11 +32,11 @@ export type LlmConfig = {
   /** Groq only: overridable so tests can point at a local stand-in (GROQ_API_BASE). */
   baseUrl?: string;
   timeoutMs: number;
-  /** Requests per minute per client on each AI route (RATE_LIMIT_PER_MINUTE, default 30). */
+  /** Requests per minute per client on each AI route (RATE_LIMIT_PER_MINUTE, default 60). */
   perMinute: number;
   /** Estimated model tokens per day for everyone together (LLM_DAILY_TOKEN_BUDGET, default 2000000). */
   dailyTokens: number;
-  /** Estimated model tokens per day for one visitor (LLM_VISITOR_DAILY_TOKENS, default 200000). */
+  /** Estimated model tokens per day for one visitor (LLM_VISITOR_DAILY_TOKENS, default 1000000). People on one Wi-Fi count as one visitor. */
   visitorDailyTokens: number;
 };
 
@@ -80,9 +80,9 @@ export function getLlmConfig(env: Record<string, string | undefined> = process.e
     ...(provider === "groq" && model !== SPARE_GROQ_MODEL ? { spareModel: SPARE_GROQ_MODEL } : {}),
     ...(provider === "groq" ? { baseUrl: (env.GROQ_API_BASE?.trim() || "https://api.groq.com/openai/v1").replace(/\/+$/, "") } : {}),
     timeoutMs: positiveInt(env.LLM_TIMEOUT_MS, 6_000),
-    perMinute: positiveInt(env.RATE_LIMIT_PER_MINUTE, 30),
+    perMinute: positiveInt(env.RATE_LIMIT_PER_MINUTE, 60),
     dailyTokens: positiveInt(env.LLM_DAILY_TOKEN_BUDGET, 2_000_000),
-    visitorDailyTokens: positiveInt(env.LLM_VISITOR_DAILY_TOKENS, 200_000),
+    visitorDailyTokens: positiveInt(env.LLM_VISITOR_DAILY_TOKENS, 1_000_000),
   };
 }
 
@@ -140,14 +140,10 @@ async function askJson<S extends z.ZodType, T>(
   const started = Date.now();
   const usage: LlmUsage = { model: call.model, ms: 0, inputTokens: 0, outputTokens: 0 };
   if (config.provider === "groq") {
-    const ask = (model: string) => askGroq({ ...call, model, content: groqContent(call.content), apiKey: config.apiKey, baseUrl: config.baseUrl! });
-    let reply = await ask(call.model);
     // The spare cannot see pictures, so only the text model has one.
-    if (reply.failure === "http_429" && config.spareModel && call.model === config.model) {
-      usage.model = config.spareModel;
-      reply = await ask(config.spareModel);
-    }
-    Object.assign(usage, { ms: Date.now() - started, inputTokens: reply.inputTokens, outputTokens: reply.outputTokens });
+    const models = config.spareModel && call.model === config.model ? [call.model, config.spareModel] : [call.model];
+    const reply = await askGroqInTurn(models, (model) => askGroq({ ...call, model, content: groqContent(call.content), apiKey: config.apiKey, baseUrl: config.baseUrl! }));
+    Object.assign(usage, { model: reply.model, ms: Date.now() - started, inputTokens: reply.inputTokens, outputTokens: reply.outputTokens });
     const value = reply.failure ? null : validate(reply.json as z.infer<S>);
     return { value, usage, failure: reply.failure ?? (value === null ? "bad_output" : null) };
   }
