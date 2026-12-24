@@ -38,6 +38,9 @@ export type LanguageInfo = {
 
 const APP_CODES: LanguageCode[] = ["gu", "en", "hi", "mr", "bn", "ta", "te", "kn", "pa", "ml", "od"];
 
+/** Samjho starts with these three only. Other languages stay in the matrix for later but are not offered or listed. */
+export const LAUNCH_LANGUAGES: LanguageCode[] = ["gu", "en", "hi"];
+
 /** Built from the language matrix (src/config/languages.ts): the single source of truth. */
 export const LANGUAGES: LanguageInfo[] = APP_CODES.map((code) => {
   const m = LANGUAGE_MATRIX.find((l) => l.id === code);
@@ -49,7 +52,7 @@ export const LANGUAGES: LanguageInfo[] = APP_CODES.map((code) => {
     nativeName: m.nativeName,
     englishName: m.englishName,
     phase: m.phase,
-    available: contentReady,
+    available: contentReady && LAUNCH_LANGUAGES.includes(code),
     nativeReviewed: m.contentStatus === "native_reviewed",
     machine: m.contentStatus === "machine_draft",
     contentReady,
@@ -68,8 +71,9 @@ export function availableLanguages(): LanguageInfo[] {
   return LANGUAGES.filter((l) => l.available && l.contentReady);
 }
 
+/** Launch languages that are not ready yet (for example Gujarati held back by review). Later languages are not listed. */
 export function plannedLanguages(): LanguageInfo[] {
-  return LANGUAGES.filter((l) => !l.available || !l.contentReady);
+  return LANGUAGES.filter((l) => LAUNCH_LANGUAGES.includes(l.code) && (!l.available || !l.contentReady));
 }
 
 export function isAvailableLanguage(value: unknown): value is LanguageCode {

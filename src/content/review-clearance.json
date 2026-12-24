@@ -20,10 +20,12 @@
     "files": {
       "safety.followup": false,
       "safety.examples": false,
+      "personal.story": false,
       "safety.basics": false,
       "conversation": false,
       "companion": false,
       "learning": false,
+      "personal": false,
       "metrics": false,
       "stories": false,
       "safety": false,
@@ -33,9 +35,10 @@
       "talk": false,
       "scan": false,
       "demo": false,
+      "easy": false,
       "ui": false
     },
     "reviewedRows": 15,
-    "totalRows": 1494
+    "totalRows": 1561
   }
 }

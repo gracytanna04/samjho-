@@ -82,6 +82,77 @@ Said when somebody asks the same thing again, finds a lesson hard, or asks about
 | `safety.basics.words.netbanking.plain` | It is your bank on a phone or computer. You open it with a password. The password is secret. Tell nobody. | તે ફોન કે કમ્પ્યુટર પર તમારી બેંક છે. તે પાસવર્ડથી ખૂલે છે. પાસવર્ડ ગુપ્ત છે. કોઈને ન કહો. |
 | `safety.basics.words.netbanking.example` | Think of a bank counter inside your own house. The password is the key to the door. So give the key to nobody. | વિચારો કે બેંકની બારી તમારા ઘરમાં જ છે. પાસવર્ડ તેના દરવાજાની ચાવી છે. એટલે ચાવી કોઈને ન આપો. |
 
+## Help for people new to phones (8)
+
+The word on the Home button, the spoken tour of Home, and the picture guide to copying a message. Please check that the colour words (પીળું, ગુલાબી, લીલું) match what people would call the tiles.
+
+| Id | English | Gujarati draft |
+| --- | --- | --- |
+| `easy.homeLabel` | Home | હોમ |
+| `easy.tourBtn` | Hear what I can do | હું શું કરી શકું, સાંભળો |
+| `easy.tourSpoken` | Here is what you can do. The big yellow button: talk to me, and ask anything about banking. The pink box: check a call or message that worries you. The green box: learn banking words, one at a time. If you feel worried, press the red RUKO button at the bottom. | તમે આ કરી શકો છો. મોટું પીળું બટન: મારી સાથે વાત કરો અને બેંક વિશે કંઈ પણ પૂછો. ગુલાબી ખાનું: ચિંતા કરાવતો ફોન કે મેસેજ તપાસો. લીલું ખાનું: બેંકના શબ્દો એક પછી એક શીખો. ચિંતા થાય તો નીચેનું લાલ RUKO બટન દબાવો. |
+| `easy.copyHelpTitle` | How do I copy a message? | મેસેજ કૉપી કેવી રીતે કરું? |
+| `easy.copySteps.0` | Open the message. Press and hold it with your finger. | મેસેજ ખોલો. તેના પર આંગળી દબાવી રાખો. |
+| `easy.copySteps.1` | Tap Copy. | કૉપી દબાવો. |
+| `easy.copySteps.2` | Come back here. Tap Paste, or press and hold the box and tap Paste. | અહીં પાછા આવો. પેસ્ટ દબાવો, અથવા ખાના પર આંગળી દબાવી રાખી પેસ્ટ દબાવો. |
+| `easy.copyOr` | Hard to do? Just tell me what happened in your own words. | અઘરું લાગે છે? જે થયું તે તમારા શબ્દોમાં કહો. |
+
+## Lessons told with the learner's own people (49)
+
+Each lesson's everyday example can name somebody the learner added, such as a grandson or a neighbour. `{name}` is the person's name and `{who}` is the relation plus the name (for example તમારો પૌત્ર રાજુ). Please check two things: that the possessive (તમારો / તમારી / તમારા / તમારાં) agrees with each relation, and that each sentence still reads naturally with a short name filled in. The stories also need somebody who knows banking.
+
+| Id | English | Gujarati draft |
+| --- | --- | --- |
+| `personal.story.otp` | When you pay for something yourself, the bank sends a one-time code to make sure it is really you. If anyone calls and asks for that code, even if they say {name} sent them, say no. Call {who} yourself, then your bank. | તમે જાતે પેમેન્ટ કરો ત્યારે બેંક એક વખતનો કોડ મોકલે છે, જેથી ખાતરી થાય કે એ તમે જ છો. કોઈ ફોન કરીને એ કોડ માંગે, ભલે કહે કે {name}એ મોકલ્યા છે, તો ના પાડો. જાતે {name}ને અને પછી બેંકને ફોન કરો. |
+| `personal.story.upi-pin` | Your UPI PIN is like the key to your cupboard. When {who} sends you money, you don't type any PIN to receive it. You only type it when you are paying. | તમારો UPI PIN તમારા કબાટની ચાવી જેવો છે. {who} તમને પૈસા મોકલે, તો લેવા માટે કોઈ PIN નાખવાનો હોતો નથી. PIN ફક્ત પૈસા આપતી વખતે જ નખાય. |
+| `personal.story.kyc` | KYC is the bank checking that you are really you, the way {name} knows your voice on the phone. Do it only at your branch or in the bank's own app, never through a link someone sends. | KYC એટલે બેંક ખાતરી કરે કે તમે જ તમે છો, જેમ {name} ફોન પર તમારો અવાજ ઓળખી લે. KYC ફક્ત શાખામાં કે બેંકની સાચી એપમાં કરો, કોઈએ મોકલેલી લિંકથી ક્યારેય નહીં. |
+| `personal.story.cvv` | The 3 numbers on the back of your card are like the code to your front-door lock. Never tell them to a caller. Even {name} never needs them from you. | કાર્ડની પાછળના 3 આંકડા ઘરના તાળાના કોડ જેવા છે. ફોન કરનારને એ ક્યારેય ન કહો. {name}ને પણ એની જરૂર નથી. |
+| `personal.story.account-blocked` | If a caller says your account will be blocked tonight, stop. Put the phone down and call your bank on the number in your passbook. Ask {name} to sit with you if you like. | કોઈ ફોન પર કહે કે આજે રાત્રે તમારું ખાતું બ્લોક થશે, તો રોકાઓ. ફોન મૂકી દો અને પાસબુક પરના નંબર પર બેંકને જાતે ફોન કરો. ગમે તો {name}ને સાથે બેસાડો. |
+| `personal.story.upi-collect` | When {who} sends you money, it simply arrives. A request that asks you to approve and type your PIN takes money out of your account. | {who} તમને પૈસા મોકલે, તો પૈસા સીધા આવી જાય છે. જે વિનંતી "મંજૂર કરો" અને PIN નાખવાનું કહે, તે તમારા ખાતામાંથી પૈસા લઈ જાય છે. |
+| `personal.story.qr-scam` | Scanning a QR code is for paying. If someone says "scan this and you will get money", it is a trick. When {name} sends you money, you never scan anything. | QR કોડ સ્કેન કરવો એટલે પૈસા આપવા. કોઈ કહે કે "આ સ્કેન કરો, પૈસા મળશે", તો તે છેતરપિંડી છે. {name} પૈસા મોકલે ત્યારે તમારે કંઈ સ્કેન કરવાનું હોતું નથી. |
+| `personal.story.screen-share` | A screen-sharing app lets someone see your whole phone, like a stranger reading over your shoulder. If you need help, ask {name} to help in person. Never install an app because a caller asked. | સ્ક્રીન શેર એપથી સામેવાળો તમારો આખો ફોન જોઈ શકે, જાણે કોઈ અજાણ્યું તમારા ખભા પરથી વાંચતું હોય. મદદ જોઈએ તો {name}ને રૂબરૂ બોલાવો. ફોન કરનારના કહેવાથી કોઈ એપ ન નાખો. |
+| `personal.story.fake-loan-app` | A real loan never asks for a fee first. If an app asks for money, or for all your photos and contacts, show it to {name} before you do anything. | સાચી લોનમાં પહેલાં ફી ભરવાની હોતી નથી. કોઈ એપ પહેલાં પૈસા, કે તમારા બધા ફોટા અને નંબર માંગે, તો કંઈ કરતાં પહેલાં {name}ને બતાવો. |
+| `personal.story.sim-swap` | If your phone suddenly loses signal and it does not come back, call your mobile company and your bank quickly. Borrow a phone from {name} if you need to. | ફોનનું નેટવર્ક અચાનક જતું રહે અને પાછું ન આવે, તો તરત મોબાઇલ કંપની અને બેંકને ફોન કરો. જરૂર પડે તો {name}નો ફોન લઈને કરો. |
+| `personal.story.fake-customer-care` | A number found on Google can be fake. Take your bank's number from your card or passbook. Ask {name} to help you save the real number in your phone today. | Google પર મળેલો નંબર ખોટો હોઈ શકે. બેંકનો નંબર કાર્ડ કે પાસબુક પરથી જ લો. આજે જ {name}ની મદદથી સાચો નંબર ફોનમાં સાચવી લો. |
+| `personal.story.digital-arrest` | Real police never arrest anyone on a video call or ask for money to "close a case". If you get a call like this, hang up and tell {name} straight away. Scammers say "tell no one" for a reason. | સાચી પોલીસ વીડિયો કૉલ પર કોઈની ધરપકડ કરતી નથી, કે "કેસ બંધ કરવા" પૈસા માંગતી નથી. આવો ફોન આવે તો ફોન મૂકી દો અને તરત {name}ને કહો. છેતરનારા એટલે જ કહે છે કે કોઈને ન કહેતા. |
+| `personal.story.fake-kyc-link` | If a message says "update your KYC or your account closes", don't open the link. Show the message to {name}, or go to your branch. | મેસેજ આવે કે "KYC કરો નહીં તો ખાતું બંધ થશે", તો લિંક ન ખોલો. એ મેસેજ {name}ને બતાવો, કે શાખામાં જાઓ. |
+| `personal.setupTitle` | Who is in your life? | તમારા જીવનમાં કોણ કોણ છે? |
+| `personal.setupBody` | Tell me a few names, like a grandchild or a neighbour. I'll explain banking with them in the story, so it feels familiar. | થોડાં નામ કહો, જેમ કે પૌત્ર કે પાડોશી. હું વાર્તામાં એમના નામથી બેંકિંગ સમજાવીશ, જેથી વાત જાણીતી લાગે. |
+| `personal.setupPrivacy` | Names stay only on this phone. They are never sent anywhere, and never read aloud. | નામ ફક્ત આ ફોનમાં જ રહે છે. ક્યાંય મોકલાતાં નથી, અને મોટેથી વંચાતાં નથી. |
+| `personal.nameLabel` | Name | નામ |
+| `personal.namePlaceholder` | e.g. Raju | દા.ત. રાજુ |
+| `personal.relationLabel` | Who is this? | એ તમારા કોણ છે? |
+| `personal.relations.grandson` | Grandson | પૌત્ર |
+| `personal.relations.granddaughter` | Granddaughter | પૌત્રી |
+| `personal.relations.son` | Son | દીકરો |
+| `personal.relations.daughter` | Daughter | દીકરી |
+| `personal.relations.husband` | Husband | પતિ |
+| `personal.relations.wife` | Wife | પત્ની |
+| `personal.relations.friend` | Friend | મિત્ર |
+| `personal.relations.neighbour` | Neighbour | પાડોશી |
+| `personal.add` | Add | ઉમેરો |
+| `personal.addAnother` | Add one more | એક વધુ ઉમેરો |
+| `personal.done` | Done | થઈ ગયું |
+| `personal.remove` | Remove | કાઢી નાખો |
+| `personal.edit` | Change | બદલો |
+| `personal.later` | Not now | હમણાં નહીં |
+| `personal.peopleTitle` | Your people | તમારા લોકો |
+| `personal.withPerson` | With {1} | {1} સાથે સમજો |
+| `personal.withSomeone` | With someone you know | કોઈ જાણીતા સાથે સમજો |
+| `personal.addPeopleCta` | Add your family, and I'll explain with them | પરિવારનાં નામ ઉમેરો, હું એમની સાથે સમજાવીશ |
+| `personal.gameTitle` | Quick game: true or false? | નાની રમત: સાચું કે ખોટું? |
+| `personal.gameHint` | Tap your answer. There is no score to lose. | તમારો જવાબ દબાવો. અહીં કોઈ માર્ક કપાતા નથી. |
+| `personal.trueBtn` | True | સાચું |
+| `personal.falseBtn` | False | ખોટું |
+| `personal.right` | Yes, that's right! | હા, બરાબર! |
+| `personal.notQuite` | Not quite. | થોડું ચૂકી ગયા. |
+| `personal.itIsTrue` | This one is true. | આ વાત સાચી છે. |
+| `personal.itIsFalse` | This one is false. | આ વાત ખોટી છે. |
+| `personal.gameDone` | {1} of {2} right. Well done for trying them all. | {2}માંથી {1} સાચા. બધા પ્રયત્ન કર્યા, શાબાશ! |
+| `personal.guideSays` | Samjho says | સમજો કહે છે |
+| `personal.privacyPeopleTitle` | Names of your family and friends | તમારા પરિવાર અને મિત્રોનાં નામ |
+| `personal.privacyPeople` | If you add names for lessons, they are kept only in this phone's browser. They are not sent to the AI or to any server, and the Listen button reads the story without the name. Deleting all data on the settings page removes them. | પાઠ માટે તમે જે નામ ઉમેરો, તે ફક્ત આ ફોનના બ્રાઉઝરમાં જ રહે છે. એ AI કે કોઈ સર્વરને મોકલાતાં નથી, અને સાંભળો બટન વાર્તા નામ વગર વાંચે છે. સેટિંગ્સમાં બધો ડેટા કાઢી નાખવાથી એ પણ નીકળી જાય છે. |
+
 ## New since Samjho 2.0: verdicts and spoken replies (13)
 
 | Id | English | Gujarati draft |
@@ -201,3 +272,11 @@ Said when somebody asks the same thing again, finds a lesson hard, or asks about
 | `scan.weekly.none` | No new lesson this week. Your saved lessons are below. | આ અઠવાડિયે નવો પાઠ નથી. તમારા સાચવેલા પાઠ નીચે છે. |
 
 The check for scams also uses new Gujarati and romanised **keywords** (for example ગુનો, નાખી દીધ, chalu rakho). They are never shown, but a speaker can suggest words people really use: see `src/engine/safety.ts`, `notice.ts` and `sideQuestion.ts`.
+
+## Hindi drafts (December 2026)
+
+About 230 everyday Hindi lines were written by hand (by Claude, not by Sarvam) because the paid translation run had not covered them:
+- `src/i18n/extra/drafts.json`: lines for the app text, lessons with your people, the screenshot check, banking words and three lesson facts. Each keeps the hash of its English line, so it stops showing if the English changes.
+- `src/i18n/easy.ts` (`hi`): the call screens, the first-screen "AI helper, not a bank" line and the spoken Home tour.
+
+They need checking by a fluent Hindi reader. Safety lines (RUKO steps, verdicts, "never share", 1930) are NOT in the drafts: they still show in English until a person checks and locks them with `scripts/lock-safety.mjs`.

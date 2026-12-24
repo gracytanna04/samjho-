@@ -13,6 +13,8 @@ import { ScreenHeader } from "../ui/ScreenHeader";
 import { ListenButton } from "../ListenButton";
 import { AnswerInput } from "../AnswerInput";
 import { ConceptArt } from "../illustrations";
+import { PersonalStory } from "../lesson/PersonalStory";
+import { TrueFalse } from "../lesson/TrueFalse";
 import { CONCEPT_ICONS } from "./LearnScreen";
 import { contentLanguage, type ConceptId } from "@/content/concepts";
 import { getPack } from "@/content/packs";
@@ -192,6 +194,8 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
               {l.explainDifferently}
             </button>
           </div>
+          {/* The everyday-example step is told with one of your own people. */}
+          {step === 1 && <PersonalStory conceptId={conceptId} />}
           {altIndex !== null && (
             <div className="alt-explanation" aria-live="polite">
               <p className="alt-explanation__label"><Sparkles size={16} aria-hidden="true" /> {l.anotherWay}</p>
@@ -221,6 +225,8 @@ export function ConceptScreen({ conceptId }: { conceptId: ConceptId }) {
       {step === 3 && (
         <section className="lesson-card teachback">
           <p className="muted small">{l.stepOf(4, 4)}</p>
+          {/* Warm-up with no typing: true or false, from the lesson's own facts and myths. */}
+          {!evaluation && <TrueFalse facts={pack.facts} myths={pack.misunderstandings} />}
           <h2 className="lesson-card__title">{l.teachBackTitle}</h2>
           <p className="muted">{l.teachBackIntro}</p>
           <p className="teachback__question" lang={htmlLang(lang)}>{question.text}</p>
