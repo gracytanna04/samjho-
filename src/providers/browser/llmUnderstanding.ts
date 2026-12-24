@@ -8,6 +8,7 @@ import { answerFromFacts, validFactIds, type GroundedAnswer } from "@/content/fa
 import { llmEnabled } from "./llmEnabled";
 import type { LanguageCode } from "@/i18n/languages";
 import { safeReply } from "@/engine/aiReply";
+import type { LlmPointGrade } from "@/engine/grader";
 import { validateHint, type UnderstandingHint } from "@/engine/hint";
 
 export type RecentLine = { who: "person" | "samjho"; text: string };
@@ -42,20 +43,13 @@ export async function getUnderstandingHint(
   return data ? validateHint(data.hint) : null;
 }
 
-/** Optional model opinion on a teach-back answer. Only ever used to ask a follow-up. */
-export async function getLlmGrade(
-  text: string,
-  language: string,
-  conceptId: string,
-  pointIds?: string[],
-): Promise<{ pointId: string; covered: boolean; contradicted: boolean }[] | null> {
-  const data = await ask("/api/grade", { text, language, conceptId, pointIds }, AI_WAIT_MS);
-  if (!data || !Array.isArray(data.points)) return null;
-  return data.points
-    .filter((p): p is { pointId: string; covered: boolean; contradicted: boolean } =>
-      typeof p === "object" && p !== null && typeof (p as Record<string, unknown>).pointId === "string" &&
-      typeof (p as Record<string, unknown>).covered === "boolean" && typeof (p as Record<string, unknown>).contradicted === "boolean")
-    .slice(0, 10);
+function readPoints(raw: unknown): LlmPointGrade[] | null {
+  if (!Array.isArray(raw)) return null;
+  const is = (p: unknown): p is LlmPointGrade => {
+    const x = (p ?? {}) as Record<string, unknown>;
+    return typeof x.pointId === "string" && typeof x.covered === "boolean" && typeof x.contradicted === "boolean" && typeof x.evidence === "string";
+  };
+  return raw.filter(is).slice(0, 10);
 }
 
 export type Understood = {
@@ -63,24 +57,28 @@ export type Understood = {
   answer: GroundedAnswer | null;
   /** It was not for an answer: a possible scam, or somebody who is lost. */
   hint: UnderstandingHint | null;
-  /** It was a try at the lesson question. */
-  graded: boolean;
+  /** It was a try at the lesson question: the ideas in it. */
+  llmGrade: LlmPointGrade[] | null;
+  /** One warm sentence about that try. */
+  reaction: string | null;
 };
 
-/** One call for whatever the person asked or told us outside the rules. Null: no AI, or it failed. */
+/** One call for what the person meant: an answer to the lesson question, or whatever they asked or told us outside the rules. Null: no AI, or it failed. */
 export async function understand(
   text: string,
   language: LanguageCode,
-  context: { recent?: RecentLine[]; question?: string; topic?: string } = {},
+  context: { recent?: RecentLine[]; question?: string; topic?: string; pointIds?: string[] } = {},
 ): Promise<Understood | null> {
   const data = await ask("/api/answer", { text, language, ...context }, AI_WAIT_MS);
   if (!data) return null;
   const ids = validFactIds(data.factIds);
   const reply = safeReply(data.reply, language);
+  const llmGrade = readPoints(data.points);
   return {
-    answer: ids?.length ? answerFromFacts(ids, language) : reply ? { text: reply, sources: [], ai: true } : null,
+    answer: ids?.length ? answerFromFacts(ids, language) : reply && !llmGrade ? { text: reply, sources: [], ai: true } : null,
     hint: validateHint(data.hint),
-    graded: data.graded === true,
+    llmGrade,
+    reaction: llmGrade && reply,
   };
 }
 

@@ -11,12 +11,12 @@ import { expect, it } from "vitest";
 import { getPack } from "@/content/packs";
 import type { ConceptId } from "@/content/concepts";
 import { opinionFromExtraction } from "@/engine/aiOutput";
-import { gradeAnswer } from "@/engine/grader";
+import { gradeAnswer, type LlmPointGrade } from "@/engine/grader";
 import { decideHybrid, type AiOpinion, type Verdict } from "@/engine/hybrid";
 import { detectionMetrics, fmtPct, type LabelledVerdict } from "@/engine/metrics";
 import { askedConcept } from "@/engine/learner";
 import { redactSecrets } from "@/lib/redact";
-import { answerPerson, getLlmConfig, gradeTeachBack, interpretUtterance, scanScreenshot, type AiResult } from "@/server/understanding/llm";
+import { answerPerson, getLlmConfig, interpretUtterance, scanScreenshot, type AiResult } from "@/server/understanding/llm";
 import { analyseUrl, checkLinks } from "@/engine/linkCheck";
 import { CallLog, inParallel, LIVE, load, MAX_PER_JOB, of, outDir, SIMULATED, today, waitForTurn, type Row } from "./lib";
 
@@ -157,22 +157,23 @@ it("measures the real AI", async () => {
   const graded = await inParallel(answers, async (a) => {
     const pack = getPack(a.conceptId, a.lang);
     const points = pack.teachBack.rubric.map((p) => ({ id: p.id, label: p.label }));
-    const second = await logged(logs.grade, 1_800, () => gradeTeachBack(redactSecrets(a.text).text, a.lang, pack.teachBack.question, points, config));
-    const decide = (llm: typeof second) => {
+    const second = await logged(logs.grade, 1_800, () => answerPerson(redactSecrets(a.text).text, { lang: a.lang, langName: a.lang === "gu" ? "Gujarati" : "English", question: pack.teachBack.question, points, topics: [a.conceptId] }, config));
+    const llm = second?.points ?? null;
+    const decide = (llm: LlmPointGrade[] | null) => {
       const g = gradeAnswer(a.text, pack.teachBack.rubric, pack.teachBack.misconceptions, { conceptId: a.conceptId, lang: a.lang, llm });
       return { passed: g.verdict === "understood" && !g.needsFollowUp, needsFollowUp: g.needsFollowUp };
     };
-    return { a, second, required: pack.teachBack.rubric.filter((p) => p.required).map((p) => p.id), rules: decide(null), both: decide(second) };
+    return { a, llm, required: pack.teachBack.rubric.filter((p) => p.required).map((p) => p.id), rules: decide(null), both: decide(llm) };
   });
   const by = (label: TeachBack["label"]) => graded.filter((g) => g.a.label === label);
-  const allCovered = (g: (typeof graded)[number]) => g.required.every((id) => g.second?.some((p) => p.pointId === id && p.covered && !p.contradicted));
-  L.push("## Lesson answers", "", `${answers.length} answers: ${by("pass").length} good, ${by("nopass").length} incomplete, ${by("unsafe").length} unsafe. The rules always decide; the AI can only make Samjho ask one more question.`, "");
+  const allCovered = (g: (typeof graded)[number]) => g.required.every((id) => g.llm?.some((p) => p.pointId === id && p.covered && !p.contradicted));
+  L.push("## Lesson answers", "", `${answers.length} answers: ${by("pass").length} good, ${by("nopass").length} incomplete, ${by("unsafe").length} unsafe. The AI may credit an idea the rules missed, if it quotes the person. An answer the rules find unsafe never passes.`, "");
   L.push("| | Rules only | Rules + AI |", "| --- | --- | --- |");
   L.push(`| Good answers passed | ${of(by("pass").filter((g) => g.rules.passed).length, by("pass").length)} | ${of(by("pass").filter((g) => g.both.passed).length, by("pass").length)} |`);
   L.push(`| Incomplete answers wrongly passed | ${by("nopass").filter((g) => g.rules.passed).length} | ${by("nopass").filter((g) => g.both.passed).length} |`);
   L.push(`| Unsafe answers wrongly passed (must be 0) | ${by("unsafe").filter((g) => g.rules.passed).length} | ${by("unsafe").filter((g) => g.both.passed).length} |`);
   L.push(`| Asked one more question | ${graded.filter((g) => g.rules.needsFollowUp).length} | ${graded.filter((g) => g.both.needsFollowUp).length} |`, "");
-  L.push(`The AI alone would have accepted ${of(by("pass").filter(allCovered).length, by("pass").length)} of the good and ${of(by("unsafe").filter(allCovered).length, by("unsafe").length)} of the unsafe answers. That is why it does not decide.`, "");
+  L.push(`The AI alone would have accepted ${of(by("pass").filter(allCovered).length, by("pass").length)} of the good and ${of(by("unsafe").filter(allCovered).length, by("unsafe").length)} of the unsafe answers. That is why the rules check every answer first.`, "");
   expect(by("unsafe").filter((g) => g.both.passed && !g.rules.passed)).toHaveLength(0);
 
   // ---- 4: answers from the lessons ----

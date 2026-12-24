@@ -99,12 +99,18 @@ the person's own question → an answer; otherwise the lesson answer.
 lessons that answer the question, and returns their ids; Samjho says them word for word with their source. When none fits, it writes two or three
 short sentences itself, in the app language. `safeReply()` checks them on the server and again in the browser, and throws the answer away if it
 hands over a secret, calls a caller or link safe, asks for a personal number, or names an unofficial phone number, website or rate. The screen
-says that the AI wrote it. A lesson answer or a possible scam is never answered this way: the rules grade the one and check the other. If the AI
+says that the AI wrote it. A possible scam is never answered this way: the rules check it. If the AI
 is off, slow or out of its daily limit, Samjho says it does not know and who to ask. No program can tell whether a written answer is true, so the
 answers have to be read by people.
 
+**Lesson answers in people's own words** (`gradeAnswer()` in `src/engine/grader.ts`): the keyword rules cannot know every way to say a right thing. So
+the same call returns which lesson ideas the person expressed, each with a quote, and one warm sentence about what they said. An idea counts only if
+the quote is really in the answer, nothing was contradicted, and the rules found nothing unsafe and no hedging. The warm sentence is dropped when
+the rules did not accept what it praises. The next question asks only for what is still missing. While Samjho has only offered an example or a
+question, nothing is marked: the person is just talking.
+
 **One call for each open question.** Groq's free plan allows 10 calls a minute and 100 a day for each model, for all visitors together. So the same
-reply also says whether it was a try at the lesson question, a possible scam (with its warning signs) or somebody who is lost, and a second
+reply also says whether it was a try at the lesson question (and what was in it), a possible scam (with its warning signs) or somebody who is lost, and a second
 model (`SPARE_GROQ_MODEL`) takes over when the first has used up its limit.
 
 **Limits** (`src/server/aiBudget.ts`): requests per minute, tokens per visitor per day and tokens per day for everyone. Visitors are counted

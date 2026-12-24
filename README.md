@@ -395,7 +395,7 @@ own copy (needs your accounts; no `vercel.json` is needed, Vercel detects Next.j
 | `LLM_PROVIDER` | no | unset | `anthropic`, `groq`, or `off` to switch the AI layer off even with a key. |
 | `LLM_MODEL` | no | `claude-haiku-5-5` (Groq: `openai/gpt-oss-120b`) | Small, fast model for understanding and teach-back hints. |
 | `LLM_VISION_MODEL` | no | same as `LLM_MODEL` (Groq: `qwen/qwen3.8-27b`) | Model that reads screenshots. |
-| `LLM_GRADER` | no | on | `off` stops AI teach-back hints (they can only trigger a follow-up question, never pass an answer). |
+| `LLM_GRADER` | no | on | `off` stops the AI reading lesson answers. When on, it can credit an idea said in other words and ask a follow-up; the rules still fail every unsafe answer they find. |
 | `LLM_DAILY_TOKEN_BUDGET` | no | `2000000` | Estimated AI tokens per day for everyone together. |
 | `LLM_VISITOR_DAILY_TOKENS` | no | `200000` | Estimated AI tokens per day for one visitor. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | no | set by Vercel → Storage → Upstash | Shared counter for the two limits. Without it each server copy counts on its own. |
