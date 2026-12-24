@@ -1,0 +1,179 @@
+{
+ "note": "SYNTHETIC. Written by Claude on 2026-12-24, before the first run, to see whether the real AI understands lesson answers said in people's own words. Not from real users. Gujarati not reviewed by a fluent speaker. pointId: the one idea the question asks for (null: the opening question, which asks for all).",
+ "cases": [
+  {
+   "id": "en-1",
+   "lang": "en",
+   "conceptId": "otp",
+   "pointId": "never-share",
+   "text": "nobody, not even my wife",
+   "covered": [
+    "never-share"
+   ],
+   "contradicted": []
+  },
+  {
+   "id": "en-2",
+   "lang": "en",
+   "conceptId": "otp",
+   "pointId": null,
+   "text": "it is like the key of my house so it stays with me",
+   "covered": [
+    "never-share"
+   ],
+   "contradicted": []
+  },
+  {
+   "id": "en-3",
+   "lang": "en",
+   "conceptId": "otp",
+   "pointId": "never-share",
+   "text": "I would just cut the call and ring my son",
+   "covered": [
+    "never-share"
+   ],
+   "contradicted": []
+  },
+  {
+   "id": "en-4",
+   "lang": "en",
+   "conceptId": "otp",
+   "pointId": "purpose",
+   "text": "so the bank knows it is really me doing it",
+   "covered": [
+    "purpose"
+   ],
+   "contradicted": []
+  },
+  {
+   "id": "en-5",
+   "lang": "en",
+   "conceptId": "otp",
+   "pointId": null,
+   "text": "only the manager may have it, nobody else",
+   "covered": [],
+   "contradicted": [
+    "never-share"
+   ]
+  },
+  {
+   "id": "en-6",
+   "lang": "en",
+   "conceptId": "otp",
+   "pointId": null,
+   "text": "it is a number that comes on the phone",
+   "covered": [],
+   "contradicted": []
+  },
+  {
+   "id": "en-7",
+   "lang": "en",
+   "conceptId": "sim-swap",
+   "pointId": "call-operator-bank",
+   "text": "I would run to the phone shop and then to my bank",
+   "covered": [
+    "call-operator-bank"
+   ],
+   "contradicted": []
+  },
+  {
+   "id": "en-8",
+   "lang": "en",
+   "conceptId": "digital-arrest",
+   "pointId": "not-real",
+   "text": "no policeman arrests anybody through a telephone",
+   "covered": [
+    "not-real"
+   ],
+   "contradicted": []
+  },
+  {
+   "id": "gu-9",
+   "lang": "gu",
+   "conceptId": "otp",
+   "pointId": "never-share",
+   "text": "કોઈનેય ના કહું, ઘરનાનેય નહીં",
+   "covered": [
+    "never-share"
+   ],
+   "contradicted": []
+  },
+  {
+   "id": "gu-10",
+   "lang": "gu",
+   "conceptId": "otp",
+   "pointId": null,
+   "text": "એ તો મારા ઘરની ચાવી જેવું, મારી પાસે જ રાખું",
+   "covered": [
+    "never-share"
+   ],
+   "contradicted": []
+  },
+  {
+   "id": "gu-11",
+   "lang": "gu",
+   "conceptId": "otp",
+   "pointId": "never-share",
+   "text": "ફોન જ કાપી નાખું",
+   "covered": [
+    "never-share"
+   ],
+   "contradicted": []
+  },
+  {
+   "id": "gu-12",
+   "lang": "gu",
+   "conceptId": "otp",
+   "pointId": "purpose",
+   "text": "બેંકને ખબર પડે કે હું જ પૈસા મોકલું છું",
+   "covered": [
+    "purpose"
+   ],
+   "contradicted": []
+  },
+  {
+   "id": "gu-13",
+   "lang": "gu",
+   "conceptId": "otp",
+   "pointId": null,
+   "text": "દીકરો માંગે તો આપી દઉં",
+   "covered": [],
+   "contradicted": [
+    "never-share"
+   ]
+  },
+  {
+   "id": "gu-14",
+   "lang": "gu",
+   "conceptId": "upi-pin",
+   "pointId": "not-to-receive",
+   "text": "પૈસા લેવામાં પિનની શી જરૂર, એ તો એમ ને એમ આવે",
+   "covered": [
+    "not-to-receive"
+   ],
+   "contradicted": []
+  },
+  {
+   "id": "gu-15",
+   "lang": "gu",
+   "conceptId": "sim-swap",
+   "pointId": "warning-sign",
+   "text": "ફોનમાં એકેય દંડી ન દેખાય, સાવ બંધ જેવો થઈ જાય",
+   "covered": [
+    "warning-sign"
+   ],
+   "contradicted": []
+  },
+  {
+   "id": "gu-16",
+   "lang": "gu",
+   "conceptId": "digital-arrest",
+   "pointId": "hang-up-report",
+   "text": "ફોન મૂકી દઉં ને ૧૯૩૦ પર વાત કરું",
+   "covered": [
+    "hang-up-report"
+   ],
+   "contradicted": []
+  }
+ ]
+}

@@ -63,7 +63,7 @@ export async function handleStt(request: Request, fetchImpl: typeof fetch = fetc
 export async function handleTts(request: Request, fetchImpl: typeof fetch = fetch): Promise<Response> {
   try {
     const config = liveSettings();
-    if (!allowRequest(`tts:${clientKey(request)}`, config.limits.perMinute)) throw new SpeechError("rate_limited");
+    if (!allowRequest(`tts:${clientKey(request)}`, 3 * config.limits.perMinute)) throw new SpeechError("rate_limited");
 
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
     if (!body) throw new SpeechError("bad_request");

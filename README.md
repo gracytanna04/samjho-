@@ -173,9 +173,10 @@ Everything Samjho is tested on is in **[datasets/](datasets/README.md)**. Three 
 | Real scams reported in public | 1,884 scam messages from Indian numbers | [public-scams-india.json](datasets/real/public-scams-india.json) | IMC 2025 research set, CC BY 4.0 (details in the file) |
 | Bank alert layouts | 399 alerts from the tests of an open-source app, with sample details | none: its licence is AGPL, so nothing is copied | [PennyWise](https://github.com/sarim2000/pennywiseai-tracker) |
 
-**Results, rules only, no AI.** Real scams: 91.4% get a warning ([report](docs/REAL_MESSAGES_TEST.md)). False alarms on bank messages from
-real phones: 17% when money moved, 45% over everything banks send, offers included ([report](docs/PHONE_MESSAGES_TEST.md)). Most of these
-banks were read while fixing the rules, so expect more false alarms on a bank that is not among them.
+**Results, rules only, no AI.** Real scams: 91.3% get a warning ([report](docs/REAL_MESSAGES_TEST.md)). False alarms on bank messages from
+real phones: 5% when money moved, 30% over everything banks send, offers included ([report](docs/PHONE_MESSAGES_TEST.md)). Most of these
+banks were read while fixing the rules. On the 8 banks nobody read, it is 13% when money moved and 80% over everything, so expect more
+false alarms on a bank that is not among them.
 
 ## Languages: deep in one, ready for many
 
@@ -384,7 +385,7 @@ own copy (needs your accounts; no `vercel.json` is needed, Vercel detects Next.j
 | `VOICE_MODE` | no | unset | `demo` forces demo mode even with a key. |
 | `SARVAM_TTS_DICT_ID` | no | unset | Pronunciation dictionary id (`p_xxxxxxxx`) from the probe. |
 | `SARVAM_DAILY_CHAR_BUDGET` | no | `200000` | Max TTS characters per day per server instance. |
-| `RATE_LIMIT_PER_MINUTE` | no | `30` | Per person, on /api/stt and /api/tts. |
+| `RATE_LIMIT_PER_MINUTE` | no | `60` | Per internet connection, on the voice and AI routes. /api/tts allows three times as many. |
 | `SARVAM_TTS_SPEAKER_GU` | no | `pooja_gu_conversational` | Changing it invalidates cached audio automatically. |
 | `SARVAM_TTS_SPEAKER_EN` | no | `sanchita_en_companion` | |
 | `SARVAM_TRANSLATE` | no | `on` | `off` hides the 9 machine-translated languages. |
@@ -395,9 +396,9 @@ own copy (needs your accounts; no `vercel.json` is needed, Vercel detects Next.j
 | `LLM_PROVIDER` | no | unset | `anthropic`, `groq`, or `off` to switch the AI layer off even with a key. |
 | `LLM_MODEL` | no | `claude-haiku-5-5` (Groq: `openai/gpt-oss-120b`) | Small, fast model for understanding and teach-back hints. |
 | `LLM_VISION_MODEL` | no | same as `LLM_MODEL` (Groq: `qwen/qwen3.8-27b`) | Model that reads screenshots. |
-| `LLM_GRADER` | no | on | `off` stops AI teach-back hints (they can only trigger a follow-up question, never pass an answer). |
+| `LLM_GRADER` | no | on | `off` stops the AI reading lesson answers. When on, it can credit an idea said in other words and ask a follow-up; the rules still fail every unsafe answer they find. |
 | `LLM_DAILY_TOKEN_BUDGET` | no | `2000000` | Estimated AI tokens per day for everyone together. |
-| `LLM_VISITOR_DAILY_TOKENS` | no | `200000` | Estimated AI tokens per day for one visitor. |
+| `LLM_VISITOR_DAILY_TOKENS` | no | `1000000` | Estimated AI tokens per day for one visitor. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | no | set by Vercel → Storage → Upstash | Shared counter for the two limits. Without it each server copy counts on its own. |
 | `NEXT_PUBLIC_PARTNER_NAME` / `_HELPLINE` / `_URL` | no | unset | White-label partner shown on About (see docs/BUSINESS.md). Public by design: no secrets here. |
 

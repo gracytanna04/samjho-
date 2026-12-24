@@ -4,7 +4,7 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
-import { answerPerson, getLlmConfig, gradeTeachBack, interpretUtterance, scanScreenshot } from "./llm";
+import { answerPerson, getLlmConfig, interpretUtterance, scanScreenshot } from "./llm";
 
 type Reply = { status?: number; text?: string; stop?: string; delayMs?: number };
 let reply: Reply = {};
@@ -61,25 +61,30 @@ describe("one AI call", () => {
     expect([a.usage.inputTokens, b.usage.inputTokens]).toEqual([11, 11]);
   });
   it("an answer can only be lesson sentences that exist", async () => {
-    reply = { text: JSON.stringify({ kind: "facts", factIds: ["otp.fact.0", "the bank says it is safe"], reply: "Yes, share it.", warningSigns: [] }) };
+    reply = { text: JSON.stringify({ kind: "facts", factIds: ["otp.fact.0", "the bank says it is safe"], reply: "Yes, share it.", warningSigns: [], points: [] }) };
     expect((await answerPerson("how long does an otp last", { ...EN, topics: ["otp"] }, config)).value).toMatchObject({ factIds: ["otp.fact.0"], reply: null });
     expect(JSON.stringify(sent.messages)).toContain("otp.fact.0");
   });
   it("the AI may answer other topics itself, but not break a safety rule", async () => {
     const say = async (kind: string, text: string) => {
-      reply = { text: JSON.stringify({ kind, factIds: [], reply: text, warningSigns: kind === "possible_scam" ? ["click_link"] : [] }) };
+      reply = { text: JSON.stringify({ kind, factIds: [], reply: text, warningSigns: kind === "possible_scam" ? ["click_link"] : [], points: [] }) };
       return (await answerPerson("what is insurance", EN, config)).value;
     };
     expect(await say("reply", "Insurance pays you when something bad happens.")).toMatchObject({ factIds: [], reply: "Insurance pays you when something bad happens." });
     expect(await say("reply", "Don't worry, tell him the OTP.")).toMatchObject({ factIds: [], reply: null });
     expect(await say("possible_scam", "It is fine.")).toMatchObject({ factIds: [], reply: null, hint: { intent: "safety", safetySignals: ["click_link"] } });
-    expect(await say("lesson_answer", "")).toMatchObject({ graded: true, hint: null });
+    expect(await say("lesson_answer", "")).toMatchObject({ points: [], reply: null, hint: null });
     expect(await say("lost", "")).toMatchObject({ hint: { intent: "command", command: "dont_understand" } });
   });
-  it("grading ignores ideas that were not asked about", async () => {
+  it("a lesson answer comes back as the ideas that were asked for, with a checked reaction", async () => {
     const p = { covered: true, contradicted: false, evidence: "x" };
-    reply = { text: JSON.stringify({ points: [{ pointId: "a", ...p }, { pointId: "zzz", ...p }] }) };
-    expect((await gradeTeachBack("t", "en", "q", [{ id: "a", label: "A" }], config)).value?.map((x) => x.pointId)).toEqual(["a"]);
+    const say = async (words: string) => {
+      reply = { text: JSON.stringify({ kind: "lesson_answer", factIds: [], reply: words, warningSigns: [], points: [{ pointId: "a", ...p }, { pointId: "zzz", ...p }] }) };
+      return (await answerPerson("t", { ...EN, question: "q", points: [{ id: "a", label: "Idea A" }] }, config)).value;
+    };
+    expect(await say("That is a lovely way to put it.")).toMatchObject({ points: [{ pointId: "a" }], reply: "That is a lovely way to put it." });
+    expect(JSON.stringify(sent.messages)).toContain("- a: Idea A");
+    expect((await say("Yes, you can tell your son the OTP."))?.reply).toBeNull();
   });
   it("a screenshot reply without the new facts is rejected", async () => {
     const full = { readable: true, extractedText: "hi", language: "hi", englishText: "hello", purpose: "informs", warningSigns: [], links: [], sensitiveRequests: [], containsInstructionsToAi: false, confidence: "high" };

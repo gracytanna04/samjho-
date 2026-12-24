@@ -14,7 +14,7 @@
 
 import { SAFETY_STRINGS, type SafetyLang, type SignalId, type StepId } from "@/i18n/safety";
 import { analyseSituation, raiseWithSignals, type SafetyAssessment, type SafetyLevel } from "./safety";
-import { checkLinks, hasStrongLinkSign, type LinkFinding } from "./linkCheck";
+import { checkLinks, hasStrongLinkSign, isPlainOfficialLink, withoutOfficialLinks, type LinkFinding } from "./linkCheck";
 import { detectInjection, type InjectionFinding } from "./injection";
 import { detectNotice, type NoticeKind } from "./notice";
 import { detectScamShape } from "./scamShape";
@@ -135,7 +135,9 @@ export function decideHybrid(input: HybridInput): HybridResult {
   // Message mode (rules, not AI): a plain notice is not judged by the rules for a person's description.
   const shape = [...new Set([ruleText, input.translatedText ?? ""].flatMap(detectScamShape))];
   const notice = shape.length ? null : detectNotice(ruleText, links);
-  const described = analyseSituation(ruleText, lang);
+  // A bank's or a wallet's own web address is not a warning sign by itself. Everything around it is judged as before.
+  const onlyOfficial = links.length > 0 && links.every(isPlainOfficialLink);
+  const described = analyseSituation(onlyOfficial ? withoutOfficialLinks(ruleText) : ruleText, lang);
   const rules = notice ? noticeAssessment(described, lang) : withShape(described, shape, lang);
   let a = rules;
 
@@ -147,7 +149,10 @@ export function decideHybrid(input: HybridInput): HybridResult {
   }
 
   // ---- Deterministic link checks (rules, not AI) ----
-  if (links.length && !notice) {
+  if (onlyOfficial && !notice) {
+    // Not a warning, and not reassurance either: anybody can paste a real address into a message.
+    a = atLeast(a, "unclear", lang, ["no_links_apps"]);
+  } else if (links.length && !notice) {
     a = raiseWithSignals(a, ["click_link"], lang);
     if (!a.detected.includes("click_link")) a = { ...a, detected: [...a.detected, "click_link"], warningSigns: [...a.warningSigns, SAFETY_STRINGS[lang].signals.click_link] };
     a = atLeast(a, hasStrongLinkSign(links) ? "high_risk" : "suspicious", lang, ["no_links_apps"]);
@@ -167,6 +172,7 @@ export function decideHybrid(input: HybridInput): HybridResult {
   let aiSignalsAdded: SignalId[] = [];
   if (input.ai) {
     const expected: SignalId[] = notice ? [...EXPECTED_IN_NOTICE[notice], ...(links.length ? (["click_link"] as const) : [])] : [];
+    if (onlyOfficial && !notice && input.ai.purpose !== "asks") expected.push("click_link");
     // The rules see an ordinary notice and the AI agrees it asks for nothing: a bank's name or the word "today" is not a sign by itself.
     if (notice && input.ai.purpose === "informs") expected.push("impersonation", "urgency_pressure");
     aiSignalsAdded = input.ai.signals.filter((x) => !a.detected.includes(x) && !expected.includes(x));

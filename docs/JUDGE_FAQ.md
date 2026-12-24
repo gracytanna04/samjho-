@@ -54,5 +54,6 @@ scripts we wrote, not real calls.
 **How does it grade an explanation without saying "correct" to a dangerous answer?**
 A layered grader ([GRADER_REPORT.md](GRADER_REPORT.md)): it normalises the text, checks for "not / never / don't", spots answers that
 contradict themselves, and always fails an answer that says it's fine to share a code or PIN. When unsure it asks one short yes/no
-follow-up instead of guessing. On 780 synthetic answers (60 per concept) that the team wrote alongside the rules (a tuning set, not an independent test), 0 unsafe answers passed. There is no held-out result yet ([datasets/heldout](../datasets/heldout/README.md)). An optional AI check (off by
-default) can only trigger a follow-up, never a pass.
+follow-up instead of guessing. On 780 synthetic answers (60 per concept) that the team wrote alongside the rules (a tuning set, not an independent test), 0 unsafe answers passed. There is no held-out result yet ([datasets/heldout](../datasets/heldout/README.md)). With an AI key, the AI
+may also credit an idea said in other words ("nobody, not even my wife"), but only by quoting the person, and never when the rules found
+something unsafe, a contradiction or hedging.

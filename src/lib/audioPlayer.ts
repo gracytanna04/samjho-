@@ -13,6 +13,9 @@ import { levelsFrom, type LevelSource } from "./audioLevels";
 // Web Audio and never sped up here: on phones both can make a voice crackle, above all
 // after the microphone was used. The speaking speed is set where the voice is made
 // (src/voice/pace.ts), and the moving bars read a separate copy of the clip.
+//
+// Every clip plays through ONE audio element. Safari only lets a page make sound in answer to a tap, and the
+// reply comes seconds after it. An element that a tap has started once may go on playing later; a new one may not.
 
 export type PlaybackState = "idle" | "buffering" | "playing" | "paused";
 type Snapshot = { state: PlaybackState; playing: boolean; analyser: LevelSource | null };
@@ -20,6 +23,8 @@ type Listener = (s: Snapshot) => void;
 
 const listeners = new Set<Listener>();
 let state: PlaybackState = "idle";
+/** The one element, and whether a clip is loaded in it. */
+let player: HTMLAudioElement | null = null;
 let audio: HTMLAudioElement | null = null;
 let url: string | null = null;
 /** Loudness of the clip that is playing, for the moving bars. */
@@ -50,15 +55,37 @@ function releaseElement() {
   levels = null;
 }
 
+const getPlayer = () => (player ??= new Audio());
+
+/** One sample of silence, as a WAV file. */
+const SILENCE = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
+const TAPS = ["pointerdown", "touchend", "click", "keydown"] as const;
+
+/** On the first tap anywhere, starts the element with silence, so that Safari lets it speak later. */
+export function allowSoundAfterTap(target: Pick<Window, "addEventListener" | "removeEventListener">): void {
+  const done = () => TAPS.forEach((t) => target.removeEventListener(t, onTap, { capture: true }));
+  function onTap() {
+    if (audio) return; // a clip is loaded: leave it alone
+    const el = getPlayer();
+    el.src = SILENCE;
+    // Not every kind of tap counts for every browser, so listen until one has worked.
+    el.play().then(done, () => {});
+  }
+  TAPS.forEach((t) => target.addEventListener(t, onTap, { capture: true }));
+}
+if (typeof window !== "undefined") allowSoundAfterTap(window);
+
 /** Plays one blob. Resolves when it ends or is stopped; rejects on playback error. */
 function playOne(blob: Blob, gen: number): Promise<void> {
   releaseElement();
-  url = URL.createObjectURL(blob);
-  const el = new Audio(url);
+  const clip = URL.createObjectURL(blob);
+  url = clip;
+  const el = getPlayer();
+  el.src = clip;
   audio = el;
   levels = null;
   void levelsFrom(blob, () => el.currentTime).then((found) => {
-    if (audio !== el) return;
+    if (url !== clip) return;
     levels = found;
     if (state === "playing") setState("playing"); // the bars start moving
   });
@@ -74,7 +101,7 @@ function playOne(blob: Blob, gen: number): Promise<void> {
       reject(new SpeechError("playback_failed"));
     };
     el.play().catch((err) => {
-      finishCurrent = null;
+      if (url === clip) finishCurrent = null;
       // Autoplay blocked or unsupported audio: a clear playback error.
       reject(err instanceof DOMException && err.name === "AbortError" ? err : new SpeechError("playback_failed"));
     });

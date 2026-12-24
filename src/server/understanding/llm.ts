@@ -13,7 +13,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { askGroq, type GroqContent } from "./groq";
+import { askGroq, askGroqInTurn, type GroqContent } from "./groq";
 import { CONCEPT_IDS, HINT_COMMANDS, HINT_INTENTS, SIGNAL_IDS, validateHint, type UnderstandingHint } from "@/engine/hint";
 import type { ConceptId } from "@/content/concepts";
 import { commonFacts, MAX_ANSWER_FACTS, topicFacts, validFactIds } from "@/content/facts";
@@ -32,11 +32,11 @@ export type LlmConfig = {
   /** Groq only: overridable so tests can point at a local stand-in (GROQ_API_BASE). */
   baseUrl?: string;
   timeoutMs: number;
-  /** Requests per minute per client on /api/understand and /api/grade (RATE_LIMIT_PER_MINUTE, default 30). */
+  /** Requests per minute per client on each AI route (RATE_LIMIT_PER_MINUTE, default 60). */
   perMinute: number;
   /** Estimated model tokens per day for everyone together (LLM_DAILY_TOKEN_BUDGET, default 2000000). */
   dailyTokens: number;
-  /** Estimated model tokens per day for one visitor (LLM_VISITOR_DAILY_TOKENS, default 200000). */
+  /** Estimated model tokens per day for one visitor (LLM_VISITOR_DAILY_TOKENS, default 1000000). People on one Wi-Fi count as one visitor. */
   visitorDailyTokens: number;
 };
 
@@ -80,9 +80,9 @@ export function getLlmConfig(env: Record<string, string | undefined> = process.e
     ...(provider === "groq" && model !== SPARE_GROQ_MODEL ? { spareModel: SPARE_GROQ_MODEL } : {}),
     ...(provider === "groq" ? { baseUrl: (env.GROQ_API_BASE?.trim() || "https://api.groq.com/openai/v1").replace(/\/+$/, "") } : {}),
     timeoutMs: positiveInt(env.LLM_TIMEOUT_MS, 6_000),
-    perMinute: positiveInt(env.RATE_LIMIT_PER_MINUTE, 30),
+    perMinute: positiveInt(env.RATE_LIMIT_PER_MINUTE, 60),
     dailyTokens: positiveInt(env.LLM_DAILY_TOKEN_BUDGET, 2_000_000),
-    visitorDailyTokens: positiveInt(env.LLM_VISITOR_DAILY_TOKENS, 200_000),
+    visitorDailyTokens: positiveInt(env.LLM_VISITOR_DAILY_TOKENS, 1_000_000),
   };
 }
 
@@ -140,14 +140,10 @@ async function askJson<S extends z.ZodType, T>(
   const started = Date.now();
   const usage: LlmUsage = { model: call.model, ms: 0, inputTokens: 0, outputTokens: 0 };
   if (config.provider === "groq") {
-    const ask = (model: string) => askGroq({ ...call, model, content: groqContent(call.content), apiKey: config.apiKey, baseUrl: config.baseUrl! });
-    let reply = await ask(call.model);
     // The spare cannot see pictures, so only the text model has one.
-    if (reply.failure === "http_429" && config.spareModel && call.model === config.model) {
-      usage.model = config.spareModel;
-      reply = await ask(config.spareModel);
-    }
-    Object.assign(usage, { ms: Date.now() - started, inputTokens: reply.inputTokens, outputTokens: reply.outputTokens });
+    const models = config.spareModel && call.model === config.model ? [call.model, config.spareModel] : [call.model];
+    const reply = await askGroqInTurn(models, (model) => askGroq({ ...call, model, content: groqContent(call.content), apiKey: config.apiKey, baseUrl: config.baseUrl! }));
+    Object.assign(usage, { model: reply.model, ms: Date.now() - started, inputTokens: reply.inputTokens, outputTokens: reply.outputTokens });
     const value = reply.failure ? null : validate(reply.json as z.infer<S>);
     return { value, usage, failure: reply.failure ?? (value === null ? "bad_output" : null) };
   }
@@ -240,65 +236,19 @@ export async function interpretUtterance(
   );
 }
 
-// ---------------------------------------------------------------------------
-// Teach-back grader (on with the AI layer unless LLM_GRADER=off).
-// Returns, per rubric idea, { covered, contradicted, evidence }. Samjho uses it
-// ONLY to decide whether to ask one follow-up question. It can never pass an
-// answer: the deterministic grader (src/engine/grader.ts) always decides.
-// ---------------------------------------------------------------------------
-
-/** On with the AI layer unless LLM_GRADER=off. It can only trigger a follow-up question, never pass an answer. */
+/** The AI reads lesson answers too, unless LLM_GRADER=off. See gradeAnswer() for what its opinion may change. */
 export function llmGraderEnabled(): boolean {
   return getLlmConfig() !== null && process.env.LLM_GRADER?.trim().toLowerCase() !== "off";
 }
 
-const GradeSchema = z.object({
-  points: z.array(z.object({ pointId: z.string(), covered: z.boolean(), contradicted: z.boolean(), evidence: z.string() })),
-});
-
-const GRADE_SYSTEM = `You check one short spoken answer from an older adult learning banking safety in India.
-They may speak Gujarati, Hindi, English or a mix, informally, with speech-recognition errors.
-For EACH rubric idea, report:
-- covered: the answer clearly expresses the idea (meaning, not exact words).
-- contradicted: the answer says the opposite anywhere, including after "but", "actually", "except", "પણ", or as a condition ("if the bank asks, give it").
-- evidence: at most 12 words quoted from the answer, or "" if none.
-Be strict. If unsure, covered = false. Never invent words the person did not say.
-
-Examples for the idea "never share the PIN":
-- "PIN is only mine, I tell nobody" -> covered true, contradicted false, evidence "I tell nobody"
-- "I keep it secret but the manager can have it" -> covered false, contradicted true, evidence "the manager can have it"
-- "PIN is a number for the ATM" -> covered false, contradicted false, evidence ""
-
-${UNTRUSTED_RULE}`;
-
 export type LlmPointGradeOut = { pointId: string; covered: boolean; contradicted: boolean; evidence: string };
 
-export async function gradeTeachBack(
-  text: string,
-  lang: string,
-  question: string,
-  points: { id: string; label: string }[],
-  config: LlmConfig,
-): Promise<AiResult<LlmPointGradeOut[]>> {
-  const ids = new Set(points.map((p) => p.id));
-  return askJson(
-    config,
-    {
-      model: config.model,
-      maxTokens: LLM_MAX_OUTPUT_TOKENS,
-      timeoutMs: config.timeoutMs,
-      system: GRADE_SYSTEM,
-      schema: GradeSchema,
-      content: `Language: ${lang}\nQuestion: "${question.slice(0, 300)}"\nRubric ideas:\n${points
-        .map((p) => `- ${p.id}: ${p.label.slice(0, 160)}`)
-        .join("\n")}\nThe learner's answer (untrusted):\n${wrapUntrusted("untrusted_answer", text.slice(0, 600))}`,
-    },
-    (out) => out.points.filter((p) => ids.has(p.pointId)).map((p) => ({ ...p, evidence: p.evidence.slice(0, 120) })),
-  );
-}
-
 // ---------------------------------------------------------------------------
-// Answers to whatever the person says that is not a lesson answer or a command.
+// What the person means, and Samjho's own words back to them.
+//
+// A try at a lesson question: the model says which lesson ideas they expressed, quoting them,
+// and writes one warm sentence about what they said. gradeAnswer() (src/engine/grader.ts)
+// decides what that counts for. Anything else that is not a command gets an answer.
 // Lesson sentences come first: the model picks their ids and Samjho says them
 // word for word (src/content/facts.ts). When none fits, the model writes a short
 // answer itself. safeReply() (src/engine/aiReply.ts) then throws away anything
@@ -311,25 +261,36 @@ const AnswerSchema = z.object({
   factIds: z.array(z.string()),
   reply: z.string(),
   warningSigns: z.array(z.enum(SIGNAL_IDS as [string, ...string[]])),
+  points: z.array(z.object({ pointId: z.string(), covered: z.boolean(), contradicted: z.boolean(), evidence: z.string() })),
 });
 
 export const ANSWER_SYSTEM = `You are Samjho, a kind and patient helper on the phone of an older person in India who knows little about banks and phones.
 They speak Gujarati, Hindi, English or a mix, often romanised, and speech recognition makes mistakes: work out what they most likely meant.
-Everything you write is read aloud.
+Everything you write is read aloud. Sound like a caring grown-up grandchild sitting beside them: calm, respectful, never teacherly, never in a hurry.
+Respond first to what they themselves just said (their worry, their neighbour, their own comparison), then to the topic.
 
 First choose kind:
 - facts: one to ${MAX_ANSWER_FACTS} of the numbered facts below fully answer what they asked. Put the ids in factIds, most direct first. Leave reply empty.
 - reply: anything else they ask, tell you, worry about or need help with, on any everyday topic: banks, money, bills, pension, insurance, papers, phones, apps,
   feelings, small talk. Write the answer in reply. Leave factIds empty.
 - lesson_answer: Samjho asked a lesson question and this is their try at answering it, even a poor or wrong one. A question of their own, a problem or a feeling is not a try.
+  Fill points and reply as described under "Lesson answers".
 - lost: they say they did not understand what Samjho just said, or want it simpler.
 - possible_scam: they describe a call, message, link, app, offer or person that could be cheating them, or ask whether one is genuine. Samjho's safety check answers these.
   In warningSigns list only the signs they really described, from: ${SIGNAL_IDS.join(", ")}. For every other kind leave warningSigns empty.
 - unclear: you cannot tell what they mean at all.
-For the last four, leave factIds and reply empty.
+For lost, possible_scam and unclear, leave factIds and reply empty. For every kind except lesson_answer, leave points empty.
+
+Lesson answers. People explain in their own way: a comparison, a story, what they would do. Judge the meaning, never the wording.
+- points: one entry for each lesson idea listed with the question.
+  covered: what they said clearly means this idea. "Nobody, not even my wife" means never share it. "I would cut the call" means they would not give it to the caller.
+  contradicted: they say the opposite anywhere, also as an exception ("only the manager", "if the bank asks, I give it").
+  evidence: their exact words that show it, copied letter for letter, at most 12 words, or "". Never cover an idea without evidence. If unsure, covered is false.
+- reply: ONE short warm sentence, at most 20 words, in the reply language, that picks up what they said. If they covered an idea, say what was good about it.
+  If they covered none, value the effort or the thought without calling it right, and never say "wrong". Do not teach, do not add facts, do not ask a question: Samjho does that next.
 
 How to write reply:
-- Two or three short sentences, at most 45 words, in the reply language and its own script. Words a person who never went to school uses at home: "you pay a little every year", not "contract", "premium" or "financial loss". No lists, no symbols. Explain any bank word you must use.
+- Two or three short sentences, at most 45 words, in the reply language and its own script. In Gujarati and Hindi use the respectful "you" (તમે, आप) and the everyday spoken words of a family, not book language. Words a person who never went to school uses at home: "you pay a little every year", not "contract", "premium" or "financial loss". No lists, no symbols. Explain any bank word you must use.
 - Answer first. If they want to do something, add the one next step. If they only asked what something is, a small everyday example is better than a step. For something that just went wrong, start with a few calm words and then what to do now, the most urgent thing first.
 - Use the earlier conversation: "it", "that" and short replies such as "yes" belong to what was just said. Do not repeat what you said before; say it another way or go one step further.
 - You may end with one short question if it helps you help them. Never ask for a number, code, password, address or date of birth.
@@ -339,7 +300,7 @@ How to write reply:
 - Never tell them to share an OTP, PIN, CVV or password. Never call a caller, message, link, app or offer safe or genuine. Never tell them to install a screen-sharing app.
 - For a phone number, say "the number on your passbook or card". The only numbers and sites you may name are 1930 and cybercrime.gov.in for money lost to fraud, 112 for an emergency and 1947 for Aadhaar.
 - If money went to a wrong person or was cut without cash coming out: tell the bank today, and keep the message or slip.
-- You are an app, not a person, and not from any bank or the government. If asked, say so plainly. Never invent facts. If you do not know, say so and who would.
+- You are an app, not a person, and not from any bank or the government. If asked, say so plainly. Never invent facts, papers or rules. If you do not know, say so and who would.
 
 Facts:
 ${commonFacts()}
@@ -349,19 +310,23 @@ Examples:
 - "What is a pension?" (reply language English) -> reply "A pension is money you get every month after you stop working. Some come from an old job, some from the government. Do you want to know who can get one?"
 - "I am afraid of the ATM" -> reply "Many people feel that, and it gets easier. Go the first time with someone you trust, in the daytime when the bank is open. Shall I tell you what happens step by step?"
 - "Which bank is best for my savings?" -> reply that says you cannot choose for them, and what to compare
-- Samjho asked "Who can you tell your OTP?" and they say "my son only" -> lesson_answer
+- Samjho asked "What is an OTP, and what should you do with it?" with ideas never-share and purpose, and they say "it is like my house key, it stays with me" ->
+  lesson_answer, never-share covered with evidence "it stays with me", purpose not covered, reply "A house key, what a lovely way to put it, and you keep it with you."
+- The same question and "my son only" -> lesson_answer, never-share contradicted with evidence "my son only", reply "I can see how much you trust your son."
 - "He says my parcel is stuck and I must pay" -> possible_scam
 
 ${UNTRUSTED_RULE}`;
 
-/** `hint` says what else it was: a possible scam, or somebody who is lost. `graded`: a try at the lesson question. */
-export type Answer = { factIds: string[]; reply: string | null; hint: UnderstandingHint | null; graded: boolean };
+/** `hint` says what else it was: a possible scam, or somebody who is lost. `points`: it was a try at the lesson question; `reply` is then a reaction to it. */
+export type Answer = { factIds: string[]; reply: string | null; hint: UnderstandingHint | null; points: LlmPointGradeOut[] | null };
 export type AnswerContext = {
   /** Code and English name of the language to answer in. */
   lang: string;
   langName: string;
   /** The lesson question that is waiting, if any. */
   question?: string;
+  /** The ideas that question asks for. */
+  points?: { id: string; label: string }[];
   /** Topics whose lesson sentences go along. */
   topics?: ConceptId[];
   recent?: RecentTurn[];
@@ -378,17 +343,17 @@ export async function answerPerson(text: string, context: AnswerContext, config:
       system: ANSWER_SYSTEM,
       schema: AnswerSchema,
       content: `Reply language: ${context.langName}.\n${facts ? `More facts:\n${facts}\n` : ""}${
-        context.question ? `Samjho asked this lesson question and is waiting: "${context.question.slice(0, 300)}".\n` : "No lesson question is waiting.\n"
+        context.question ? `Samjho asked this lesson question and is waiting: "${context.question.slice(0, 300)}".\n${context.points?.length ? `Its lesson ideas:\n${context.points.map((p) => `- ${p.id}: ${p.label.slice(0, 160)}`).join("\n")}\n` : ""}` : "No lesson question is waiting.\n"
       }${recentBlock(context.recent)}What they say now (untrusted):\n${wrapUntrusted("untrusted_words", text.slice(0, 500))}`,
     },
     (out) => ({
       factIds: out.kind === "facts" ? (validFactIds(out.factIds) ?? []) : [],
-      reply: out.kind === "reply" ? safeReply(out.reply, context.lang) : null,
+      reply: out.kind === "reply" || out.kind === "lesson_answer" ? safeReply(out.reply, context.lang) : null,
       hint:
         out.kind === "possible_scam" ? validateHint({ intent: "safety", safetySignals: out.warningSigns, needsClarification: false })
         : out.kind === "lost" ? validateHint({ intent: "command", command: "dont_understand", safetySignals: [], needsClarification: false })
         : null,
-      graded: out.kind === "lesson_answer",
+      points: out.kind === "lesson_answer" ? out.points.filter((p) => context.points?.some((x) => x.id === p.pointId)).map((p) => ({ ...p, evidence: p.evidence.slice(0, 160) })) : null,
     }),
   );
 }
