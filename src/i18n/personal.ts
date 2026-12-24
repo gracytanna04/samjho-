@@ -1,5 +1,6 @@
 // Strings for "your people" and the livelier lesson steps.
 // Gujarati is a DRAFT (new in this redesign) and is listed for review.
+import { pickStrings } from "./extra/registry";
 import type { LanguageCode } from "./languages";
 import type { Relation } from "@/lib/people";
 
@@ -101,6 +102,7 @@ const gu: PersonalStrings = {
 
 export const PERSONAL_STRINGS_GU_DRAFT = gu;
 
+/** Hindi and other preview languages read their translated text when there is some, else English. */
 export function getPersonalStrings(lang: LanguageCode | string): PersonalStrings {
-  return lang === "gu" ? gu : en;
+  return pickStrings("personal", lang, gu, en);
 }

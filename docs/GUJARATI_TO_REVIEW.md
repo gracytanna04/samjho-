@@ -272,3 +272,11 @@ Each lesson's everyday example can name somebody the learner added, such as a gr
 | `scan.weekly.none` | No new lesson this week. Your saved lessons are below. | આ અઠવાડિયે નવો પાઠ નથી. તમારા સાચવેલા પાઠ નીચે છે. |
 
 The check for scams also uses new Gujarati and romanised **keywords** (for example ગુનો, નાખી દીધ, chalu rakho). They are never shown, but a speaker can suggest words people really use: see `src/engine/safety.ts`, `notice.ts` and `sideQuestion.ts`.
+
+## Hindi drafts (December 2026)
+
+About 230 everyday Hindi lines were written by hand (by Claude, not by Sarvam) because the paid translation run had not covered them:
+- `src/i18n/extra/drafts.json`: lines for the app text, lessons with your people, the screenshot check, banking words and three lesson facts. Each keeps the hash of its English line, so it stops showing if the English changes.
+- `src/i18n/easy.ts` (`hi`): the call screens, the first-screen "AI helper, not a bank" line and the spoken Home tour.
+
+They need checking by a fluent Hindi reader. Safety lines (RUKO steps, verdicts, "never share", 1930) are NOT in the drafts: they still show in English until a person checks and locks them with `scripts/lock-safety.mjs`.
