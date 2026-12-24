@@ -300,3 +300,44 @@
 .safetyCard { grid-column: 1 / -1; min-height: 60px !important; background: #fde4d6 !important; border-color: #f7cdb7 !important; font-weight: 800; gap: 8px; }
 .quickRow { display: flex; flex-wrap: wrap; }
 .quickRow :global(.chip) { width: auto; }
+
+/* ---------- v5: Talk works like a phone call (Dec 2026 user journey) ----------
+   Order on screen: Samjho's face and whose turn it is, then the latest lines,
+   then the big talk button, then ideas to start, then typing. */
+.page > * { order: 5; }
+.page > :global(.safety-calm), .alertRuko { order: 0; }
+.stage { order: 1; }
+.demoNote { order: 2; }
+.wholeToggle { order: 3; }
+.log { order: 4; }
+.dock { order: 5; }
+.starters { order: 6; }
+.typeRow { order: 7; }
+
+.stage {
+  flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px;
+  padding: 22px 16px 18px; background: radial-gradient(circle at 50% 30%, #fff6e2 0%, #fdeccd 60%, #f9e2b8 100%);
+}
+.stageOrb { width: 168px; height: 168px; }
+.stageOrb::after { inset: -10px; border-width: 4px; }
+.stage .title { font-size: var(--fs-h3); }
+.turnLine { margin: 0; font-size: var(--fs-lead); font-weight: 800; color: var(--deep-navy); line-height: 1.35; max-width: 30ch; }
+.stage .headMeta { justify-content: center; }
+.wholeToggle {
+  align-self: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--card-border);
+  background: var(--white); color: var(--teal); font: inherit; font-weight: 700; cursor: pointer;
+}
+.wholeToggle:focus-visible { outline: 3px solid var(--deep-navy); outline-offset: 2px; }
+/* The latest Samjho line reads like a caption: big and easy. */
+.log .samjho:last-of-type .turnText { font-size: var(--fs-lead); }
+/* Only the latest lines show now, so the talk button can sit right under them
+   instead of floating over Samjho's face. */
+.dock { position: static; }
+.log > *, .log > :last-child { scroll-margin-bottom: 24px; }
+@media (max-width: 480px) {
+  .stageOrb { width: 120px; height: 120px; }
+  .stageOrb :global(svg) { width: 96px; height: 96px; }
+  .stage { padding: 14px 12px 12px; gap: 6px; }
+}
+/* Few lines at a time, so the log no longer needs its own scroll box. */
+.log { max-height: none; min-height: 0; overflow: visible; }

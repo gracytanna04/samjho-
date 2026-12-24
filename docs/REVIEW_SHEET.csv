@@ -1471,6 +1471,15 @@ easy.copySteps.0,Open the message. Press and hold it with your finger.,મેસ
 easy.copySteps.1,Tap Copy.,કૉપી દબાવો.,"Help for people new to phones: Home word, spoken Home tour, copying a message",,draft,,d953a1ad
 easy.copySteps.2,"Come back here. Tap Paste, or press and hold the box and tap Paste.","અહીં પાછા આવો. પેસ્ટ દબાવો, અથવા ખાના પર આંગળી દબાવી રાખી પેસ્ટ દબાવો.","Help for people new to phones: Home word, spoken Home tour, copying a message",,draft,,94004dea
 easy.copyOr,Hard to do? Just tell me what happened in your own words.,અઘરું લાગે છે? જે થયું તે તમારા શબ્દોમાં કહો.,"Help for people new to phones: Home word, spoken Home tour, copying a message",,draft,,1576ed48
+easy.callBtn,Call Samjho,સમજોને ફોન કરો,"Help for people new to phones: Home word, spoken Home tour, copying a message",,draft,,57e1b559
+easy.callHint,"Like a phone call. Just speak, no typing.","ફોન પર વાત કરો તેમ. બસ બોલો, લખવાની જરૂર નથી.","Help for people new to phones: Home word, spoken Home tour, copying a message",,draft,,6cddbc23
+easy.orDo,Or choose,અથવા પસંદ કરો,"Help for people new to phones: Home word, spoken Home tour, copying a message",,draft,,1ed90c68
+easy.showWhole,See what we said before ({1}),પહેલાં શું વાત થઈ તે જુઓ ({1}),"Help for people new to phones: Home word, spoken Home tour, copying a message · template: {1} {2} are filled in by the app; wording edits need a code change",,draft,,fc5a9977
+easy.hideWhole,Hide what we said before,પહેલાંની વાત છુપાવો,"Help for people new to phones: Home word, spoken Home tour, copying a message",,draft,,52988cd0
+easy.stateListening,I'm listening. Speak now.,હું સાંભળું છું. હવે બોલો.,"Help for people new to phones: Home word, spoken Home tour, copying a message",,draft,,c405b04d
+easy.stateSpeaking,Samjho is speaking…,સમજો બોલે છે…,"Help for people new to phones: Home word, spoken Home tour, copying a message",,draft,,0f67c268
+easy.stateThinking,Samjho is thinking…,સમજો વિચારે છે…,"Help for people new to phones: Home word, spoken Home tour, copying a message",,draft,,ade8d535
+easy.stateYourTurn,Your turn. Press the big button and speak.,તમારો વારો. મોટું બટન દબાવીને બોલો.,"Help for people new to phones: Home word, spoken Home tour, copying a message",,draft,,049b8936
 elder.close,Close,બંધ કરો,"Comfort controls, menu, Where am I? (core path)",,draft,,74d2f69e
 elder.familyWord,family,પરિવાર,"Comfort controls, menu, Where am I? (core path)",,draft,,85d54b8f
 elder.menu,Menu,મેનુ,"Comfort controls, menu, Where am I? (core path)",,draft,,01c37385

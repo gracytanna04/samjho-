@@ -14,6 +14,17 @@ export type EasyStrings = {
   copyHelpTitle: string;
   copySteps: [string, string, string];
   copyOr: string;
+  /** Home: Samjho works like a phone call. */
+  callBtn: string;
+  callHint: string;
+  orDo: string;
+  /** Talk: only the latest lines show; the rest fold away. */
+  showWhole: (n: number) => string;
+  hideWhole: string;
+  stateListening: string;
+  stateSpeaking: string;
+  stateThinking: string;
+  stateYourTurn: string;
 };
 
 const en: EasyStrings = {
@@ -28,6 +39,15 @@ const en: EasyStrings = {
     "Come back here. Tap Paste, or press and hold the box and tap Paste.",
   ],
   copyOr: "Hard to do? Just tell me what happened in your own words.",
+  callBtn: "Call Samjho",
+  callHint: "Like a phone call. Just speak, no typing.",
+  orDo: "Or choose",
+  showWhole: (n) => `See what we said before (${n})`,
+  hideWhole: "Hide what we said before",
+  stateListening: "I'm listening. Speak now.",
+  stateSpeaking: "Samjho is speaking…",
+  stateThinking: "Samjho is thinking…",
+  stateYourTurn: "Your turn. Press the big button and speak.",
 };
 
 const gu: EasyStrings = {
@@ -42,6 +62,15 @@ const gu: EasyStrings = {
     "અહીં પાછા આવો. પેસ્ટ દબાવો, અથવા ખાના પર આંગળી દબાવી રાખી પેસ્ટ દબાવો.",
   ],
   copyOr: "અઘરું લાગે છે? જે થયું તે તમારા શબ્દોમાં કહો.",
+  callBtn: "સમજોને ફોન કરો",
+  callHint: "ફોન પર વાત કરો તેમ. બસ બોલો, લખવાની જરૂર નથી.",
+  orDo: "અથવા પસંદ કરો",
+  showWhole: (n) => `પહેલાં શું વાત થઈ તે જુઓ (${n})`,
+  hideWhole: "પહેલાંની વાત છુપાવો",
+  stateListening: "હું સાંભળું છું. હવે બોલો.",
+  stateSpeaking: "સમજો બોલે છે…",
+  stateThinking: "સમજો વિચારે છે…",
+  stateYourTurn: "તમારો વારો. મોટું બટન દબાવીને બોલો.",
 };
 
 export const EASY_STRINGS = { en, gu };

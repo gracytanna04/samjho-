@@ -7,7 +7,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, HeartHandshake, LifeBuoy, Mic, Phone } from "lucide-react";
+import { ChevronRight, HeartHandshake, LifeBuoy, Phone } from "lucide-react";
 import { getScanStrings } from "@/i18n/scan";
 import { getPersonalStrings } from "@/i18n/personal";
 import { getEasyStrings } from "@/i18n/easy";
@@ -137,17 +137,24 @@ function ReturningHome() {
   const { companion, loaded } = useCompanion();
   // Say hello by name as soon as you land (same line as Talk, so the audio is shared).
   const canReadPictures = useLlmEnabled();
+  const easy = getEasyStrings(settings.language);
   const hello = withName(CONVERSATION_STRINGS[contentLanguage(settings.language)].greeting, companion.name);
   useSpokenHello(hello, settings.language, voiceMode === "live" && loaded && companion.onboarded);
   return (
     <>
-      {/* Samjho greets you like a friend: its face and a speech bubble. */}
-      <section className="hx-hero">
-        <SamjhoGuide size={92} mood="happy" className="hx-hero__guide" />
-        <div className="hx-bubble">
+      {/* The journey starts with a call: Samjho's face, a hello, and one big button,
+          like ringing someone you trust. Everything else is a second choice below. */}
+      <section className="hx-call" aria-labelledby="home-call-title">
+        <SamjhoGuide size={120} mood="happy" className="hx-call__guide" />
+        <div className="hx-call__hello">
           <Greeting lede={t.homeLede} />
-          <HomeTour />
         </div>
+        <Link href="/talk" className="hx-call__btn" aria-describedby="home-mic-hint" data-testid="home-mic">
+          <span className="hx-call__ring" aria-hidden="true"><Phone size={44} /></span>
+          <span id="home-call-title" className="hx-call__label">{easy.callBtn}</span>
+        </Link>
+        <p id="home-mic-hint" className="hx-call__hint">{easy.callHint}</p>
+        <HomeTour />
       </section>
       <WelcomeBack />
       <FamilyNoteCard />
@@ -155,15 +162,7 @@ function ReturningHome() {
           Desktop: the jobs on the left, learning on the right. */}
       <div className="home-layout">
         <section className="home-jobs" aria-label={t.appName}>
-          {/* 1. Ask: Samjho is voice-first, so the mic is the biggest, sunniest thing to tap. */}
-          <Link href="/talk" className="hx-talk" aria-describedby="home-mic-hint" data-testid="home-mic">
-            <span className="hx-talk__mic"><Mic size={40} aria-hidden="true" /></span>
-            <span className="hx-talk__text">
-              <span className="hx-talk__label">{t.talkCta}</span>
-              <span id="home-mic-hint" className="hx-talk__hint">{t.talkHint}</span>
-            </span>
-            <span className="hx-talk__waves" aria-hidden="true"><i /><i /><i /><i /></span>
-          </Link>
+          <h2 className="home-section-title hx-or">{easy.orDo}</h2>
 
           <div className="hx-tiles">
             {/* 2. Check a call, a message or a screenshot. */}

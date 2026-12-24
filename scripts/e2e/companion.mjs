@@ -226,7 +226,8 @@ const store = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("samjho.co
       if (r.width === 0) continue;
       if (r.height < 44 || r.width < 44) bad.push(`${el.className.split(" ")[0]}:${Math.round(r.width)}x${Math.round(r.height)}`);
     }
-    const mic = document.querySelector(".home-mic__button").getBoundingClientRect();
+    // The round call button on Home (the old layout used .home-mic__button).
+    const mic = (document.querySelector("[data-testid=home-mic] .hx-call__ring") ?? document.querySelector(".home-mic__button")).getBoundingClientRect();
     return { bad, mic: Math.round(mic.width) };
   });
   ok("C7 tap targets ≥ 44–48 px on Home", small.bad.length === 0, small.bad.join(" "));

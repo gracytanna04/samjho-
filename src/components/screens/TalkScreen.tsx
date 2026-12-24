@@ -53,6 +53,7 @@ import { getTalkStrings } from "@/i18n/talk";
 import { SAFETY_STRINGS } from "@/i18n/safety";
 import styles from "./TalkScreen.module.css";
 import { SamjhoGuide } from "../guide/SamjhoGuide";
+import { getEasyStrings } from "@/i18n/easy";
 import { ConceptArt } from "../illustrations";
 
 type Message =
@@ -65,6 +66,7 @@ let nextId = 1;
 export function TalkScreen() {
   const { t, settings, voiceMode } = useSettings();
   const elder = getElderStrings(settings.language);
+  const easy = getEasyStrings(settings.language);
   const learning = useLearning();
   const { companion, loaded: companionLoaded } = useCompanion();
   const nameRef = useRef("");
@@ -75,6 +77,8 @@ export function TalkScreen() {
   const lang = contentLanguage(language);
   const s = getTalkStrings(lang);
   const [showAllTopics, setShowAllTopics] = useState(false);
+  // Like a call: only the latest lines show; earlier ones fold away until asked for.
+  const [showWhole, setShowWhole] = useState(false);
   const cs = getCompanionStrings(lang);
   const safetyStrings = SAFETY_STRINGS[lang];
   const live = voiceMode === "live";
@@ -423,6 +427,8 @@ export function TalkScreen() {
   // Samjho just judged what you described as HIGH RISK: the whole screen turns red with a big RUKO.
   // Stays red until you say something new (or start a new conversation).
   const lastYouIdx = messages.map((m) => m.role).lastIndexOf("you");
+  // During the call you see your last words and everything Samjho said after them.
+  const hiddenCount = Math.max(0, lastYouIdx);
   const highRisk = messages.slice(lastYouIdx + 1).some((m) => m.role === "samjho" && m.turn.safety?.level === "high_risk");
   const due = learning.loaded ? summariseProgress(learning.progress, learning.now()).dueIds : [];
 
@@ -440,18 +446,17 @@ export function TalkScreen() {
           </span>
         </Link>
       )}
-      <header className={styles.head}>
-        <div className={styles.hero}>
-          <span className={`${styles.orb} ${speaking ? styles.orbTalking : ""} ${voice === "LISTENING" ? styles.orbListening : ""}`} aria-hidden="true">
-            <SamjhoGuide size={68} mood={voice === "LISTENING" ? "listening" : busy ? "thinking" : "happy"} />
-          </span>
-          <div>
-            <h1 className={styles.title} data-testid="talk-hello">
-              {companionLoaded && companion.name ? `${t.greeting}, ${companion.name}` : s.title}
-            </h1>
-            <p className={styles.intro}>{s.intro}</p>
-          </div>
-        </div>
+      {/* The call: Samjho's face in the middle, one plain line saying whose turn it is. */}
+      <header className={`${styles.head} ${styles.stage}`}>
+        <span className={`${styles.orb} ${styles.stageOrb} ${speaking ? styles.orbTalking : ""} ${voice === "LISTENING" ? styles.orbListening : ""}`} aria-hidden="true">
+          <SamjhoGuide size={132} mood={voice === "LISTENING" ? "listening" : busy ? "thinking" : "happy"} />
+        </span>
+        <h1 className={styles.title} data-testid="talk-hello">
+          {companionLoaded && companion.name ? `${t.greeting}, ${companion.name}` : s.title}
+        </h1>
+        <p className={styles.turnLine} data-testid="talk-turn" aria-hidden="true">
+          {!live ? s.intro : voice === "LISTENING" ? easy.stateListening : speaking ? easy.stateSpeaking : busy ? easy.stateThinking : easy.stateYourTurn}
+        </p>
         <div className={styles.headMeta}>
           <span className={`mode-chip mode-chip--${live ? "live" : "demo"}`}>
             <span className="mode-chip__dot" aria-hidden="true" />
@@ -463,8 +468,13 @@ export function TalkScreen() {
 
       {!live && voiceMode !== "checking" && <p className={styles.demoNote}>{s.demoNote}</p>}
 
+      {hiddenCount > 0 && (
+        <button type="button" className={styles.wholeToggle} aria-expanded={showWhole} data-testid="talk-show-whole" onClick={() => setShowWhole((v) => !v)}>
+          {showWhole ? easy.hideWhole : easy.showWhole(hiddenCount)}
+        </button>
+      )}
       <section className={styles.log} role="log" aria-live="polite" aria-label={s.title}>
-        {messages.map((m) =>
+        {(showWhole ? messages : messages.slice(hiddenCount)).map((m) =>
           m.role === "you" ? (
             <div key={m.id} className={`${styles.bubble} ${styles.you}`} data-role="you">
               <span className={styles.who}>{s.you}</span>
