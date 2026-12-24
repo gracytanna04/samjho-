@@ -1,0 +1,772 @@
+{
+ "note": "Banking questions in Gujarati, Hindi and English, and the notes (ids from src/content/bankNotes.ts) that answer each one. An empty list means none does, and Samjho must not bring one. The Reserve Bank's questions are reproduced from its public FAQ pages, with the bank as the source; it does not endorse Samjho. Written and labelled before the finder was scored on them. Scored once, then used to correct it: docs/BANKING_NOTES_TEST.md.",
+ "cases": [
+  {
+   "id": "bq-gu-01",
+   "lang": "gu",
+   "source": "RBI KYC FAQ, Gujarati (commonman/Gujarati/Scripts/FAQs.aspx?Id=840)",
+   "text": "કેવાયસી શું છે? તે કેમ જરૂરી છે?",
+   "accept": [
+    "kyc"
+   ]
+  },
+  {
+   "id": "bq-gu-02",
+   "lang": "gu",
+   "source": "RBI KYC FAQ, Gujarati (commonman/Gujarati/Scripts/FAQs.aspx?Id=840)",
+   "text": "બેંક ખાતુ ખોલાવવા માટે કેવાયસી સંબંધિત શું શું જરૂરિયાતો હોય છે?",
+   "accept": [
+    "open-account",
+    "kyc"
+   ]
+  },
+  {
+   "id": "bq-gu-03",
+   "lang": "gu",
+   "source": "RBI KYC FAQ, Gujarati (commonman/Gujarati/Scripts/FAQs.aspx?Id=840)",
+   "text": "‘ઓળખના પુરાવા’ અને ‘સરનામાના પુરાવા’ ના રૂપમાં કયા કયા દસ્તાવેજ રજૂ કરવાના હોય છે?",
+   "accept": [
+    "open-account",
+    "kyc"
+   ]
+  },
+  {
+   "id": "bq-gu-04",
+   "lang": "gu",
+   "source": "RBI KYC FAQ, Gujarati (commonman/Gujarati/Scripts/FAQs.aspx?Id=840)",
+   "text": "શું આવા ‘લઘુ ખાતા’ અને અન્ય ખાતા વચ્ચે કોઈ અંતર છે?",
+   "accept": [
+    "open-account",
+    "zero-balance"
+   ]
+  },
+  {
+   "id": "bq-gu-05",
+   "lang": "gu",
+   "source": "RBI KYC FAQ, Gujarati (commonman/Gujarati/Scripts/FAQs.aspx?Id=840)",
+   "text": "શું હું ફક્ત આધાર કાર્ડ દ્વારા બેંક ખાતુ ખોલાવી શકું છું?",
+   "accept": [
+    "open-account"
+   ]
+  },
+  {
+   "id": "bq-gu-06",
+   "lang": "gu",
+   "source": "RBI KYC FAQ, Gujarati (commonman/Gujarati/Scripts/FAQs.aspx?Id=840)",
+   "text": "શું ખાતુ ખોલાવવા માટે આધાર કાર્ડ રજૂ કરવું ફરજિયાત છે?",
+   "accept": [
+    "open-account"
+   ]
+  },
+  {
+   "id": "bq-gu-07",
+   "lang": "gu",
+   "source": "RBI KYC FAQ, Gujarati (commonman/Gujarati/Scripts/FAQs.aspx?Id=840)",
+   "text": "ઈ-કેવાયસી શું છે? ઈ-કેવાયસી કેવી રીતે કામ કરે છે?",
+   "accept": [
+    "kyc"
+   ]
+  },
+  {
+   "id": "bq-gu-08",
+   "lang": "gu",
+   "source": "RBI KYC FAQ, Gujarati (commonman/Gujarati/Scripts/FAQs.aspx?Id=840)",
+   "text": "શું બેંક ખાતુ ખોલાવવા પરિચય આપવો આવશ્યક છે?",
+   "accept": [
+    "open-account"
+   ]
+  },
+  {
+   "id": "bq-gu-09",
+   "lang": "gu",
+   "source": "RBI KYC FAQ, Gujarati (commonman/Gujarati/Scripts/FAQs.aspx?Id=840)",
+   "text": "કેવાયસીના સામયિક અપડેશન સંબંધિત નિયમો શું છે?",
+   "accept": [
+    "kyc"
+   ]
+  },
+  {
+   "id": "bq-gu-10",
+   "lang": "gu",
+   "source": "RBI KYC FAQ, Gujarati (commonman/Gujarati/Scripts/FAQs.aspx?Id=840)",
+   "text": "આંશિક ફ્રિઝિંગ કેવી રીતે લાગૂ કરી શકાય છે?",
+   "accept": []
+  },
+  {
+   "id": "bq-gu-11",
+   "lang": "gu",
+   "source": "Finance-Conversational-Dataset-Indic, gu, Banking XI class (MIT)",
+   "text": "એક સગીર ખાતું કેવી રીતે ખોલી શકે છે?",
+   "accept": [
+    "child-account"
+   ]
+  },
+  {
+   "id": "bq-gu-12",
+   "lang": "gu",
+   "source": "Finance-Conversational-Dataset-Indic, gu, Banking XI class (MIT)",
+   "text": "બેંકમાં નોમિનેશનની પ્રક્રિયા શું છે?",
+   "accept": [
+    "nominee"
+   ]
+  },
+  {
+   "id": "bq-gu-13",
+   "lang": "gu",
+   "source": "Finance-Conversational-Dataset-Indic, gu, Banking XI class (MIT)",
+   "text": "ફિક્સ્ડ ડિપોઝિટ વિશે શું?",
+   "accept": [
+    "fixed-deposit"
+   ]
+  },
+  {
+   "id": "bq-gu-14",
+   "lang": "gu",
+   "source": "Finance-Conversational-Dataset-Indic, gu, Banking XI class (MIT)",
+   "text": "મારે મારી પાસબુકને કેટલી વાર અપડેટ કરવી જોઈએ?",
+   "accept": [
+    "passbook"
+   ]
+  },
+  {
+   "id": "bq-gu-15",
+   "lang": "gu",
+   "source": "Finance-Conversational-Dataset-Indic, gu, Banking XI class (MIT)",
+   "text": "જો ચેક ફાટી ગયો હોય, તો મારે શું કરવું જોઈએ?",
+   "accept": [
+    "cheque"
+   ]
+  },
+  {
+   "id": "bq-gu-16",
+   "lang": "gu",
+   "source": "Finance-Conversational-Dataset-Indic, gu, Banking XI class (MIT)",
+   "text": "મારે પૈસા ટ્રાન્સફર કરવા છે.",
+   "accept": [
+    "send-money"
+   ]
+  },
+  {
+   "id": "bq-gu-17",
+   "lang": "gu",
+   "source": "Finance-Conversational-Dataset-Indic, gu, Banking XI class (MIT)",
+   "text": "ઓળખના પુરાવા તરીકે હું શું બતાવી શકું?",
+   "accept": [
+    "open-account",
+    "kyc"
+   ]
+  },
+  {
+   "id": "bq-gu-18",
+   "lang": "gu",
+   "source": "Finance-Conversational-Dataset-Indic, gu, Banking XI class (MIT)",
+   "text": "જો હું લોન વહેલી ચૂકવી દઉં તો શું થશે?",
+   "accept": [
+    "loan"
+   ]
+  },
+  {
+   "id": "bq-gu-19",
+   "lang": "gu",
+   "source": "Finance-Conversational-Dataset-Indic, gu, Banking XI class (MIT)",
+   "text": "કંપનીના પ્રકારો કયા છે?",
+   "accept": []
+  },
+  {
+   "id": "bq-gu-20",
+   "lang": "gu",
+   "source": "Finance-Conversational-Dataset-Indic, gu, Banking XI class (MIT)",
+   "text": "હું યોગ્ય રીતે પોશાક કેવી રીતે પહેરું?",
+   "accept": []
+  },
+  {
+   "id": "bq-gu-21",
+   "lang": "gu",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "khatu kholva mate kya kagal joie?",
+   "accept": [
+    "open-account"
+   ]
+  },
+  {
+   "id": "bq-gu-22",
+   "lang": "gu",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "mara dikra nu khatu kholvu chhe",
+   "accept": [
+    "child-account",
+    "open-account"
+   ]
+  },
+  {
+   "id": "bq-gu-23",
+   "lang": "gu",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "ATM ma thi paisa na nikalya pan kapai gaya",
+   "accept": [
+    "atm-no-cash"
+   ]
+  },
+  {
+   "id": "bq-gu-24",
+   "lang": "gu",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "vima etle shu?",
+   "accept": [
+    "insurance"
+   ]
+  },
+  {
+   "id": "bq-gu-25",
+   "lang": "gu",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "ghardi umar nu pension kone male?",
+   "accept": [
+    "old-age-pension",
+    "atal-pension"
+   ]
+  },
+  {
+   "id": "bq-gu-26",
+   "lang": "gu",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "બેંક મારું સાંભળતી નથી, ક્યાં જાઉં?",
+   "accept": [
+    "complain"
+   ]
+  },
+  {
+   "id": "bq-gu-27",
+   "lang": "gu",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "દાદાના મરણ પછી ખાતાના પૈસા કોને મળે?",
+   "accept": [
+    "nominee"
+   ]
+  },
+  {
+   "id": "bq-gu-28",
+   "lang": "gu",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "ફાટેલી નોટ ક્યાં બદલાય?",
+   "accept": [
+    "torn-notes"
+   ]
+  },
+  {
+   "id": "bq-gu-29",
+   "lang": "gu",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "જૂના ખાતામાં પૈસા પડ્યા છે, પાછા મળે?",
+   "accept": [
+    "old-account"
+   ]
+  },
+  {
+   "id": "bq-gu-30",
+   "lang": "gu",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "ભૂલથી બીજાના ખાતામાં પૈસા જતા રહ્યા",
+   "accept": [
+    "wrong-transfer",
+    "money-stolen"
+   ]
+  },
+  {
+   "id": "bq-hi-01",
+   "lang": "hi",
+   "source": "RBI ATM FAQ, Hindi (commonman/Hindi/scripts/FAQs.aspx?Id=497)",
+   "text": "ऑटोमेटेड टेलर मशीन (एटीएम) क्या है?",
+   "accept": [
+    "atm-use"
+   ]
+  },
+  {
+   "id": "bq-hi-02",
+   "lang": "hi",
+   "source": "RBI ATM FAQ, Hindi (commonman/Hindi/scripts/FAQs.aspx?Id=497)",
+   "text": "व्यक्तिगत पहचान संख्या (पिन) क्‍या है?",
+   "accept": []
+  },
+  {
+   "id": "bq-hi-03",
+   "lang": "hi",
+   "source": "RBI ATM FAQ, Hindi (commonman/Hindi/scripts/FAQs.aspx?Id=497)",
+   "text": "क्या ग्राहक एटीएम पर कुछ मुफ्त लेनदेन के लिए भी पात्र होते हैं?",
+   "accept": [
+    "atm-use"
+   ]
+  },
+  {
+   "id": "bq-hi-04",
+   "lang": "hi",
+   "source": "RBI ATM FAQ, Hindi (commonman/Hindi/scripts/FAQs.aspx?Id=497)",
+   "text": "क्या एटीएम पर किए गए लेनदेन के संबंध में ग्राहकों से कोई शुल्क लिया जाता है?",
+   "accept": [
+    "atm-use"
+   ]
+  },
+  {
+   "id": "bq-hi-05",
+   "lang": "hi",
+   "source": "RBI ATM FAQ, Hindi (commonman/Hindi/scripts/FAQs.aspx?Id=497)",
+   "text": "क्या ग्राहक विफल लेनदेन के दिनों से अधिक देरी के लिए मुआवजे के पात्र हैं?",
+   "accept": [
+    "atm-no-cash"
+   ]
+  },
+  {
+   "id": "bq-hi-06",
+   "lang": "hi",
+   "source": "RBI ATM FAQ, Hindi (commonman/Hindi/scripts/FAQs.aspx?Id=497)",
+   "text": "शिकायत दर्ज कराने के लिए ग्राहकों को संपर्क नंबर कहाँ से मिल सकता है?",
+   "accept": [
+    "complain"
+   ]
+  },
+  {
+   "id": "bq-hi-07",
+   "lang": "hi",
+   "source": "RBI ATM FAQ, Hindi (commonman/Hindi/scripts/FAQs.aspx?Id=497)",
+   "text": "कार्ड के खो जाने या चोरी होने पर क्‍या करना चाहिए?",
+   "accept": [
+    "lost-card"
+   ]
+  },
+  {
+   "id": "bq-hi-08",
+   "lang": "hi",
+   "source": "RBI pension FAQ, Hindi (Id=354)",
+   "text": "क्या पेंशनभोगी की मृत्यु के उपरांत पारिवारिक पेंशन के लिए संयुक्त खाता जारी रखा जा सकता है?",
+   "accept": [
+    "family-pension"
+   ]
+  },
+  {
+   "id": "bq-hi-09",
+   "lang": "hi",
+   "source": "RBI pension FAQ, Hindi (Id=354)",
+   "text": "क्या शाखा में जाए बिना जीवन प्रमाण पत्र जमा करना संभव है?",
+   "accept": [
+    "life-certificate"
+   ]
+  },
+  {
+   "id": "bq-hi-10",
+   "lang": "hi",
+   "source": "RBI pension FAQ, Hindi (Id=354)",
+   "text": "भुगतान करने वाली शाखा द्वारा पेंशनभोगी के खाते में पेंशन कब जमा की जाती है?",
+   "accept": []
+  },
+  {
+   "id": "bq-hi-11",
+   "lang": "hi",
+   "source": "RBI UDGAM and cheque FAQs, Hindi (Id=3579, 3878)",
+   "text": "उद्गम (UDGAM) पोर्टल क्या है?",
+   "accept": [
+    "old-account"
+   ]
+  },
+  {
+   "id": "bq-hi-12",
+   "lang": "hi",
+   "source": "RBI UDGAM and cheque FAQs, Hindi (Id=3579, 3878)",
+   "text": "चेक लिखते समय ग्राहकों को किस प्रकार की सावधानी बरतनी चाहिए?",
+   "accept": [
+    "cheque"
+   ]
+  },
+  {
+   "id": "bq-hi-13",
+   "lang": "hi",
+   "source": "RBI UDGAM and cheque FAQs, Hindi (Id=3579, 3878)",
+   "text": "क्या मुझे बैंक में जमा किए गए चेक के संग्रह के लिए प्राप्ति देने का अधिकार है?",
+   "accept": [
+    "cheque"
+   ]
+  },
+  {
+   "id": "bq-hi-14",
+   "lang": "hi",
+   "source": "RBI UDGAM and cheque FAQs, Hindi (Id=3579, 3878)",
+   "text": "यदि मुझे अभी भी कोई शिकायत है तो मुझे क्या करना चाहिए?",
+   "accept": [
+    "complain"
+   ]
+  },
+  {
+   "id": "bq-hi-15",
+   "lang": "hi",
+   "source": "Finance-Conversational-Dataset-Indic, hi, Banking XI class (MIT)",
+   "text": "मुझे बैंक में एक नया खाता खोलना है। मुझे क्या दस्तावेज चाहिए होंगे?",
+   "accept": [
+    "open-account"
+   ]
+  },
+  {
+   "id": "bq-hi-16",
+   "lang": "hi",
+   "source": "Finance-Conversational-Dataset-Indic, hi, Banking XI class (MIT)",
+   "text": "मुझे बैंक में एक नाबालिग का खाता खोलना है। क्या यह संभव है?",
+   "accept": [
+    "child-account"
+   ]
+  },
+  {
+   "id": "bq-hi-17",
+   "lang": "hi",
+   "source": "Finance-Conversational-Dataset-Indic, hi, Banking XI class (MIT)",
+   "text": "क्या मैं सावधि जमा से समय से पहले पैसे निकाल सकता हूँ?",
+   "accept": [
+    "fixed-deposit"
+   ]
+  },
+  {
+   "id": "bq-hi-18",
+   "lang": "hi",
+   "source": "Finance-Conversational-Dataset-Indic, hi, Banking XI class (MIT)",
+   "text": "बचत खाते और चालू खाते में क्या अंतर है?",
+   "accept": [
+    "savings-current"
+   ]
+  },
+  {
+   "id": "bq-hi-19",
+   "lang": "hi",
+   "source": "Finance-Conversational-Dataset-Indic, hi, Banking XI class (MIT)",
+   "text": "क्या मुझे कोई न्यूनतम राशि जमा करनी होगी?",
+   "accept": [
+    "zero-balance"
+   ]
+  },
+  {
+   "id": "bq-hi-20",
+   "lang": "hi",
+   "source": "Finance-Conversational-Dataset-Indic, hi, Banking XI class (MIT)",
+   "text": "क्या पासबुक खो जाने पर मुझे नया मिल सकता है?",
+   "accept": [
+    "passbook"
+   ]
+  },
+  {
+   "id": "bq-hi-21",
+   "lang": "hi",
+   "source": "Finance-Conversational-Dataset-Indic, hi, Banking XI class (MIT)",
+   "text": "पहचान प्रमाण के लिए कौन से दस्तावेज़ स्वीकार किए जाते हैं?",
+   "accept": [
+    "open-account",
+    "kyc"
+   ]
+  },
+  {
+   "id": "bq-hi-22",
+   "lang": "hi",
+   "source": "Finance-Conversational-Dataset-Indic, hi, Banking XI class (MIT)",
+   "text": "क्या मुझे अभ्यास करना चाहिए?",
+   "accept": []
+  },
+  {
+   "id": "bq-hi-23",
+   "lang": "hi",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "khata kholne ke liye kya chahiye",
+   "accept": [
+    "open-account"
+   ]
+  },
+  {
+   "id": "bq-hi-24",
+   "lang": "hi",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "bank doob gaya to paisa milega kya?",
+   "accept": [
+    "deposit-insurance"
+   ]
+  },
+  {
+   "id": "bq-hi-25",
+   "lang": "hi",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "paisa galat number par chala gaya",
+   "accept": [
+    "wrong-transfer"
+   ]
+  },
+  {
+   "id": "bq-hi-26",
+   "lang": "hi",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "byaj kya hota hai",
+   "accept": [
+    "interest"
+   ]
+  },
+  {
+   "id": "bq-hi-27",
+   "lang": "hi",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "पति के गुजर जाने के बाद पेंशन मिलेगी?",
+   "accept": [
+    "family-pension"
+   ]
+  },
+  {
+   "id": "bq-hi-28",
+   "lang": "hi",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "बुढ़ापे की पेंशन कैसे मिलती है?",
+   "accept": [
+    "old-age-pension",
+    "atal-pension"
+   ]
+  },
+  {
+   "id": "bq-hi-29",
+   "lang": "hi",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "बीमा करवाना चाहिए क्या?",
+   "accept": [
+    "insurance"
+   ]
+  },
+  {
+   "id": "bq-hi-30",
+   "lang": "hi",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "बैंक वाले ठीक से बात नहीं करते, कहाँ बोलूँ?",
+   "accept": [
+    "complain"
+   ]
+  },
+  {
+   "id": "bq-en-01",
+   "lang": "en",
+   "source": "RBI KYC, ATM, ombudsman and deposit insurance FAQs, in our words",
+   "text": "Can I open an account if I have no identity papers?",
+   "accept": [
+    "open-account"
+   ]
+  },
+  {
+   "id": "bq-en-02",
+   "lang": "en",
+   "source": "RBI KYC, ATM, ombudsman and deposit insurance FAQs, in our words",
+   "text": "Is Aadhaar compulsory for a bank account?",
+   "accept": [
+    "open-account"
+   ]
+  },
+  {
+   "id": "bq-en-03",
+   "lang": "en",
+   "source": "RBI KYC, ATM, ombudsman and deposit insurance FAQs, in our words",
+   "text": "I moved house, how do I update my address in the bank?",
+   "accept": [
+    "kyc",
+    "open-account"
+   ]
+  },
+  {
+   "id": "bq-en-04",
+   "lang": "en",
+   "source": "RBI KYC, ATM, ombudsman and deposit insurance FAQs, in our words",
+   "text": "How many free withdrawals do I get at an ATM?",
+   "accept": [
+    "atm-use"
+   ]
+  },
+  {
+   "id": "bq-en-05",
+   "lang": "en",
+   "source": "RBI KYC, ATM, ombudsman and deposit insurance FAQs, in our words",
+   "text": "The machine did not give money but it was cut from my account",
+   "accept": [
+    "atm-no-cash"
+   ]
+  },
+  {
+   "id": "bq-en-06",
+   "lang": "en",
+   "source": "RBI KYC, ATM, ombudsman and deposit insurance FAQs, in our words",
+   "text": "How long should I wait before I go to the ombudsman?",
+   "accept": [
+    "complain"
+   ]
+  },
+  {
+   "id": "bq-en-07",
+   "lang": "en",
+   "source": "RBI KYC, ATM, ombudsman and deposit insurance FAQs, in our words",
+   "text": "Are deposits in different banks insured separately?",
+   "accept": [
+    "deposit-insurance"
+   ]
+  },
+  {
+   "id": "bq-en-08",
+   "lang": "en",
+   "source": "RBI KYC, ATM, ombudsman and deposit insurance FAQs, in our words",
+   "text": "Do I have to pay for deposit insurance?",
+   "accept": [
+    "deposit-insurance"
+   ]
+  },
+  {
+   "id": "bq-en-09",
+   "lang": "en",
+   "source": "Finance-Conversational-Dataset-Indic, en, Banking XI class (MIT)",
+   "text": "Can you tell me about the documents I need to open a bank account?",
+   "accept": [
+    "open-account"
+   ]
+  },
+  {
+   "id": "bq-en-10",
+   "lang": "en",
+   "source": "Finance-Conversational-Dataset-Indic, en, Banking XI class (MIT)",
+   "text": "Are bank deposits insured?",
+   "accept": [
+    "deposit-insurance"
+   ]
+  },
+  {
+   "id": "bq-en-11",
+   "lang": "en",
+   "source": "Finance-Conversational-Dataset-Indic, en, Banking XI class (MIT)",
+   "text": "What's the main difference between a savings account and a current account?",
+   "accept": [
+    "savings-current"
+   ]
+  },
+  {
+   "id": "bq-en-12",
+   "lang": "en",
+   "source": "Finance-Conversational-Dataset-Indic, en, Banking XI class (MIT)",
+   "text": "What are the advantages of a fixed deposit account?",
+   "accept": [
+    "fixed-deposit"
+   ]
+  },
+  {
+   "id": "bq-en-13",
+   "lang": "en",
+   "source": "Finance-Conversational-Dataset-Indic, en, Banking XI class (MIT)",
+   "text": "Can you explain what RTGS is?",
+   "accept": [
+    "send-money"
+   ]
+  },
+  {
+   "id": "bq-en-14",
+   "lang": "en",
+   "source": "Finance-Conversational-Dataset-Indic, en, Banking XI class (MIT)",
+   "text": "What is the significance of 'Account Payee Only' crossing on a cheque?",
+   "accept": [
+    "cheque"
+   ]
+  },
+  {
+   "id": "bq-en-15",
+   "lang": "en",
+   "source": "Finance-Conversational-Dataset-Indic, en, Banking XI class (MIT)",
+   "text": "What are the advantages of opening a minor account?",
+   "accept": [
+    "child-account"
+   ]
+  },
+  {
+   "id": "bq-en-16",
+   "lang": "en",
+   "source": "Finance-Conversational-Dataset-Indic, en, Banking XI class (MIT)",
+   "text": "What is the role of a PMLA officer in a bank?",
+   "accept": []
+  },
+  {
+   "id": "bq-en-17",
+   "lang": "en",
+   "source": "Finance-Conversational-Dataset-Indic, en, Banking XI class (MIT)",
+   "text": "How can I make a good impression?",
+   "accept": []
+  },
+  {
+   "id": "bq-en-18",
+   "lang": "en",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "My husband passed away, what happens to his pension?",
+   "accept": [
+    "family-pension"
+   ]
+  },
+  {
+   "id": "bq-en-19",
+   "lang": "en",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "I am 63 and never had a job, can I get a pension?",
+   "accept": [
+    "old-age-pension",
+    "atal-pension"
+   ]
+  },
+  {
+   "id": "bq-en-20",
+   "lang": "en",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "My pension did not come this month",
+   "accept": [
+    "life-certificate"
+   ]
+  },
+  {
+   "id": "bq-en-21",
+   "lang": "en",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "Who gets my money when I am gone?",
+   "accept": [
+    "nominee"
+   ]
+  },
+  {
+   "id": "bq-en-22",
+   "lang": "en",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "I sent money to the wrong person",
+   "accept": [
+    "wrong-transfer"
+   ]
+  },
+  {
+   "id": "bq-en-23",
+   "lang": "en",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "I found my father's old passbook from 1995",
+   "accept": [
+    "old-account"
+   ]
+  },
+  {
+   "id": "bq-en-24",
+   "lang": "en",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "What is insurance?",
+   "accept": [
+    "insurance"
+   ]
+  },
+  {
+   "id": "bq-en-25",
+   "lang": "en",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "The shop refused my ten rupee coin",
+   "accept": [
+    "torn-notes"
+   ]
+  },
+  {
+   "id": "bq-en-26",
+   "lang": "en",
+   "source": "Written by Claude, 24 Dec 2026, as people speak or type",
+   "text": "I am feeling lonely today",
+   "accept": []
+  }
+ ]
+}
