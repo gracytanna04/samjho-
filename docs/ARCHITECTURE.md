@@ -123,6 +123,7 @@ The model never decides whether something is safe, and nothing it returns is sto
 
 - **Playing:** clips go straight from the audio element to the speaker (`src/lib/audioPlayer.ts`), at the speed the voice service made them (`src/voice/pace.ts`). Never
   route them through Web Audio or change their speed in the browser: on phones that can crackle. The moving bars read a decoded copy (`src/lib/audioLevels.ts`).
+  One audio element plays everything, and the first tap anywhere starts it with silence: Safari blocks a new element that starts seconds after a tap.
 - **STT:** Sarvam Saaras v4 REST, `mode=transcribe`, language `gu-IN` / `en-IN`.
   Recordings stop automatically ~1.2 s after the user goes quiet (energy-based
   VAD with background-noise calibration; tapping still works). Recordings up to
