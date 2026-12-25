@@ -65,6 +65,11 @@ export type ConversationStrings = {
   neverTell: string;
   /** "How do I block my card?", "my card is lost". */
   blockCard: string;
+  /** Ordinary money problems, with no sign of a cheat (src/engine/moneyProblem.ts). Each is followed by `moneyIfCheated`. */
+  wrongTransfer: string;
+  noCash: string;
+  failedPayment: string;
+  moneyIfCheated: string;
   /** Talk opened from the Check page. `word` is the verdict word. */
   aboutChecked: (word: string) => string;
   stillChecked: string;
@@ -126,6 +131,14 @@ const gu: ConversationStrings = {
   neverTell: "એ કોઈને ન કહેશો. બેંક, પોલીસ કે કોઈ કંપની તમને PIN, OTP, CVV કે પાસવર્ડ કહેવાનું ક્યારેય ન કહે.",
   blockCard:
     "હમણાં જ બેંકને ફોન કરો. નંબર પાસબુક કે બેંકની સત્તાવાર ઍપમાંથી લો. કહો: મારું કાર્ડ બંધ કરો. ઘણી બેંકોની ઍપમાં તમે જાતે પણ કાર્ડ બંધ કરી શકો. બેંક જે ફરિયાદ નંબર આપે તે લખી લો. ખાતામાંથી પૈસા ગયા હોય તો 1930 પર પણ ફોન કરો.",
+  wrongTransfer:
+    "આમાં બીજું કોઈ સામેલ ન હોય, તો ચિંતા ન કરો, આવું ઘણાથી થાય છે. આજે જ તમારી બેંકને કહો: પૈસા ખોટી જગ્યાએ ગયા છે. પાસબુક કે કાર્ડ પરના નંબર પર ફોન કરો, અથવા શાખામાં જાઓ. પેમેન્ટનો મેસેજ સાચવી રાખો. ઍપમાંથી મોકલ્યા હોય, તો એ જ ઍપમાં પણ ફરિયાદ કરો. બેંક સામેવાળાની બેંકને પૂછી શકે, પણ પૈસા પાછા આવશે જ એવું નક્કી ન કહેવાય.",
+  noCash:
+    "આમાં બીજું કોઈ સામેલ ન હોય, તો ચિંતા ન કરો, મશીનમાં ક્યારેક આવું થાય છે. ATM ની ચિઠ્ઠી કે મેસેજ સાચવી રાખો. તમારી પોતાની બેંકને આજે જ કહો, ભલે મશીન બીજી બેંકનું હોય. ફરિયાદ નંબર લખી લો. RBI ના નિયમ પ્રમાણે બેંકે આવા પૈસા 5 દિવસમાં પાછા જમા કરવાના હોય છે.",
+  failedPayment:
+    "આમાં બીજું કોઈ સામેલ ન હોય, તો ચિંતા ન કરો, આવું ક્યારેક થાય છે. હમણાં ફરી પૈસા ન ભરો. પહેલાં ઍપ કે પાસબુકમાં જુઓ કે પેમેન્ટ થયું છે કે નહીં. પેમેન્ટ ન થયું હોય, તો કપાયેલા પૈસા મોટે ભાગે થોડા દિવસમાં જાતે પાછા આવે છે. ન આવે, અથવા બે વાર કપાયા હોય, તો એ જ ઍપમાં ફરિયાદ કરો અને તમારી બેંકને કહો. મેસેજ સાચવી રાખો.",
+  moneyIfCheated:
+    "પૈસા પાછા મેળવવા OTP કે PIN કોઈને આપવાની જરૂર નથી. કોઈએ ફોન કર્યો હોય, મદદ કરી હોય કે કોઈના કહેવાથી આ થયું હોય, અથવા પૈસા કેમ ગયા એ સમજાતું ન હોય, તો તરત 1930 પર ફોન કરો અને બેંકને કાર્ડ અને UPI બંધ કરવાનું કહો.",
   aboutChecked: (word) => `તમે હમણાં તપાસેલો મેસેજ મારી પાસે છે. મારું પરિણામ હતું: ${word}. તેના વિશે શું પૂછવું છે?`,
   stillChecked: "તમે તપાસેલા મેસેજ વિશે:",
 };
@@ -186,6 +199,14 @@ const en: ConversationStrings = {
   neverTell: "Don't tell them. No bank, police officer or company should ever ask you to tell them your PIN, OTP, CVV or password.",
   blockCard:
     "Call your bank now. Take the number from your passbook or the bank's official app. Say: please block my card. In many bank apps you can also block it yourself. Write down the complaint number they give you. If money has left your account, call 1930 too.",
+  wrongTransfer:
+    "If nobody else was involved, don't worry, this happens to many people. Tell your bank today that the money went to the wrong place. Call the number on your passbook or card, or go to your branch. Keep the payment message. If you sent it from an app, report it in that same app too. Your bank can ask the other person's bank, but nobody can promise that the money will come back.",
+  noCash:
+    "If nobody else was involved, don't worry, machines sometimes do this. Keep the ATM slip or the message. Tell your own bank today, even if the machine belongs to another bank. Write down the complaint number. Under RBI rules, the bank should put this money back within 5 days.",
+  failedPayment:
+    "If nobody else was involved, don't worry, this happens sometimes. Don't pay again yet. First look in the app or your passbook to see if the payment went through. If it did not, the money usually comes back by itself in a few days. If it doesn't, or if you paid twice, report it in that same app and tell your bank. Keep the message.",
+  moneyIfCheated:
+    "You never need to give anyone an OTP or PIN to get money back. If somebody called you, helped you or talked you into this, or money left that you cannot explain, call 1930 right away and ask your bank to block your card and UPI.",
   aboutChecked: (word) => `I still have the message you just checked. My result was: ${word}. What would you like to know about it?`,
   stillChecked: "About the message you checked:",
 };
