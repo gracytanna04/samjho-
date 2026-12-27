@@ -23,5 +23,8 @@ for (const [id, name] of Object.entries(SCRIPTS)) {
       `src:${locals.map((l) => `local("${l}")`).join(",")},url(/fonts/${file}) format("woff2");unicode-range:${range}}`);
   }
 }
+// Passbook headings: Mukta for Latin letters only (22 KB, copied by hand from @fontsource/mukta 6.0.0, OFL).
+// Indic headings use the Noto bold faces above instead of a further 95 KB Mukta file per script.
+out.push('@font-face{font-family:"Mukta";font-style:normal;font-weight:700;font-display:swap;src:local("Mukta Bold"),local("Mukta-Bold"),url(/fonts/mukta-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+20B9,U+2122}');
 writeFileSync("src/app/fonts.css", out.join("\n") + "\n");
 console.log(`wrote src/app/fonts.css and ${Object.keys(SCRIPTS).length * 2} fonts in public/fonts`);

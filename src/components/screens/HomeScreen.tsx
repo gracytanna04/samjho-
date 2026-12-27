@@ -166,7 +166,7 @@ function ReturningHome() {
 
           <div className="hx-tiles">
             {/* 2. Check a call, a message or a screenshot. */}
-            <Link href="/check" className="hx-tile hx-tile--check" data-testid="home-safety">
+            <Link href="/case" className="hx-tile hx-tile--check" data-testid="home-safety">
               <CheckArt className="hx-tile__art" />
               <span className="hx-tile__label">{t.checkShort}</span>
               <span className="hx-tile__hint">{canReadPictures ? `${t.homeCheckPaste} · ${getScanStrings(settings.language).cardTitle}` : t.homeCheckPaste}</span>
