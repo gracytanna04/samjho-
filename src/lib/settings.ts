@@ -59,6 +59,7 @@ export const ALL_STORAGE_KEYS = [
   "samjho.metrics.v1",
   "samjho.study.v1",
   "samjho.feedback.v1",
+  "samjho.people.v1",
 ] as const;
 
 export const DEFAULT_SETTINGS: Settings = {
