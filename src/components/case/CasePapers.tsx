@@ -4,13 +4,14 @@
 // person copies or shares. Sharing asks once first, since a sent message can't
 // be taken back. Samjho sends nothing itself.
 
-import { useState, useSyncExternalStore } from "react";
-import { Copy, Share2, Check, Trash2, Save } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Copy, Share2, Check, Trash2 } from "lucide-react";
 import { useSettings } from "../SettingsProvider";
 import { getCaseStrings } from "@/i18n/caseStrings";
 import { writePapers, daysLeft, type CaseFacts } from "@/lib/casePapers";
 import { saveCase, forgetCase, loadCase } from "@/lib/caseStore";
 import { redactSecrets } from "@/lib/redact";
+import type { FoundFacts } from "@/lib/caseFacts";
 import styles from "./case.module.css";
 
 const noSubscribe = () => () => {};
@@ -24,18 +25,18 @@ function isoDay(offset = 0): string {
 
 type PaperId = "p1930" | "portal" | "bank";
 
-export function CasePapers({ story, lost, sample }: { story: string; lost: "today" | "days" | "older" | null; sample: boolean }) {
+export function CasePapers({ story, lost, sample, found = {} }: { story: string; lost: "today" | "days" | "older" | null; sample: boolean; found?: FoundFacts }) {
   const { settings } = useSettings();
   const k = getCaseStrings(settings.language);
   const canShare = useSyncExternalStore(noSubscribe, () => typeof navigator.share === "function", () => false);
   const [facts, setFacts] = useState<CaseFacts>(() => {
     const kept = loadCase();
-    if (kept && !sample) return kept.facts;
+    if (kept && !sample && kept.facts.story === story) return kept.facts;
     return {
-      when: lost === "today" || sample ? isoDay(0) : lost === "days" ? isoDay(2) : "",
-      amount: sample ? "18000" : "",
-      how: "upi",
-      ref: "",
+      when: found.when ?? (lost === "today" || sample ? isoDay(0) : lost === "days" ? isoDay(2) : ""),
+      amount: found.amount ?? (sample ? "18000" : ""),
+      how: found.how ?? "upi",
+      ref: found.ref ?? "",
       other: "",
       story,
     };
@@ -43,14 +44,18 @@ export function CasePapers({ story, lost, sample }: { story: string; lost: "toda
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState<PaperId | null>(null);
   const [confirm, setConfirm] = useState<PaperId | null>(null);
-  const [saved, setSaved] = useState(false);
+  const saved = open && !sample;
+  const autoFilled = Object.keys(found).length > 0;
+
+  // The case is kept on this phone as soon as the papers are open, so the count and the drafts are there next time.
+  useEffect(() => {
+    if (!open || sample) return;
+    saveCase(facts);
+  }, [open, sample, facts]);
 
   const papers = writePapers(facts);
   const left = daysLeft(facts.when, new Date());
-  const set = (patch: Partial<CaseFacts>) => {
-    setFacts((f) => ({ ...f, ...patch }));
-    setSaved(false);
-  };
+  const set = (patch: Partial<CaseFacts>) => setFacts((f) => ({ ...f, ...patch }));
 
   async function copy(id: PaperId) {
     try {
@@ -92,6 +97,7 @@ export function CasePapers({ story, lost, sample }: { story: string; lost: "toda
       ) : (
         <>
           <p className={styles.never} role="note">{k.fieldHint.never}</p>
+          {autoFilled && <p className={styles.small} data-testid="case-autofilled">{k.autoFilled}</p>}
           <div className={styles.form}>
             <label className={styles.field}>
               <span>{k.field.when}</span>
@@ -153,30 +159,20 @@ export function CasePapers({ story, lost, sample }: { story: string; lost: "toda
             </article>
           ))}
 
-          {!sample && (
+          {!sample && saved && (
             <div className={styles.resultRow}>
-              <button
-                type="button"
-                className={styles.ghost}
-                onClick={() => {
-                  saveCase(facts);
-                  setSaved(true);
-                }}
-                data-testid="case-save"
-              >
-                <Save size={18} aria-hidden="true" /> {k.saveCase}
-              </button>
+              <p className={styles.small} role="status" data-testid="case-saved">{k.saved}</p>
               <button
                 type="button"
                 className={styles.ghost}
                 onClick={() => {
                   forgetCase();
-                  setSaved(false);
+                  setOpen(false);
                 }}
+                data-testid="case-forget"
               >
                 <Trash2 size={18} aria-hidden="true" /> {k.forget}
               </button>
-              {saved && <p className={styles.small} role="status">{k.saved}</p>}
             </div>
           )}
         </>

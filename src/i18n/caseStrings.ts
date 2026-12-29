@@ -26,6 +26,7 @@ export type CaseStrings = {
   note: {
     readSame: string;
     readTranslated: string;
+    readPhoto: string;
     hid: string;
     hidNone: string;
     linksNone: string;
@@ -88,6 +89,18 @@ export type CaseStrings = {
   clockNote: string;
   savedTitle: string;
   draftNote: string;
+  speak: string;
+  listening: string;
+  doneSpeaking: string;
+  hearing: string;
+  photo: string;
+  readingPhoto: string;
+  micError: string;
+  photoError: string;
+  autoFilled: string;
+  foundWhen: (when: string) => string;
+  openCase: string;
+  sharedIn: string;
 };
 
 const en: CaseStrings = {
@@ -115,6 +128,7 @@ const en: CaseStrings = {
   note: {
     readSame: "Read as you wrote it.",
     readTranslated: "Turned into English for the checks. You still see your words.",
+    readPhoto: "Read the words in your picture.",
     hid: "Hid numbers that look like a code or card number. They stay on this phone.",
     hidNone: "No secret numbers found.",
     linksNone: "No links.",
@@ -177,6 +191,18 @@ const en: CaseStrings = {
   clockNote: "RBI rule: if a fraud wasn't your fault and you tell your bank within 3 working days, you lose nothing. Within 4 to 7 days your loss is limited. If you shared an OTP or PIN, report at once: the loss until you report may be yours.",
   savedTitle: "Your open case",
   draftNote: "Drafts. Read them before you send.",
+  speak: "Say it",
+  listening: "Listening… tap when you've finished",
+  doneSpeaking: "I've finished",
+  hearing: "Writing down what you said…",
+  photo: "Send a picture",
+  readingPhoto: "Reading your picture…",
+  micError: "I couldn't hear that. Please type it, or try again.",
+  photoError: "I couldn't read that picture. Please paste or type the message.",
+  autoFilled: "I filled in what you already told me. Please check it.",
+  foundWhen: (when) => `You said when: ${when}. I used that.`,
+  openCase: "Open my papers",
+  sharedIn: "You shared this with Samjho. I'm checking it now.",
 };
 
 // Draft Gujarati: needs review by a fluent speaker.
@@ -205,6 +231,7 @@ const gu: CaseStrings = {
   note: {
     readSame: "તમે લખ્યું તેમ વાંચ્યું.",
     readTranslated: "તપાસ માટે અંગ્રેજીમાં ફેરવ્યું. તમને તમારા જ શબ્દો દેખાય છે.",
+    readPhoto: "તમારા ફોટામાંના શબ્દો વાંચ્યા.",
     hid: "કોડ કે કાર્ડ નંબર જેવા અંકો છુપાવ્યા. તે આ ફોન પર જ રહે છે.",
     hidNone: "કોઈ ગુપ્ત નંબર મળ્યો નથી.",
     linksNone: "કોઈ લિંક નથી.",
@@ -267,6 +294,18 @@ const gu: CaseStrings = {
   clockNote: "RBI નો નિયમ: છેતરપિંડી તમારી ભૂલથી ન થઈ હોય અને 3 કામકાજના દિવસમાં બેંકને કહો, તો તમારું કંઈ નુકસાન નથી. 4 થી 7 દિવસમાં નુકસાન મર્યાદિત છે. OTP કે PIN આપ્યો હોય તો તરત ફરિયાદ કરો: ફરિયાદ સુધીનું નુકસાન તમારું ગણાઈ શકે.",
   savedTitle: "તમારો ચાલુ કેસ",
   draftNote: "મુસદ્દા છે. મોકલતા પહેલાં વાંચી લો.",
+  speak: "બોલીને કહો",
+  listening: "સાંભળું છું… બોલી લો એટલે ટૅપ કરો",
+  doneSpeaking: "બોલી લીધું",
+  hearing: "તમે જે કહ્યું તે લખું છું…",
+  photo: "ફોટો મોકલો",
+  readingPhoto: "તમારો ફોટો વાંચું છું…",
+  micError: "મને સંભળાયું નહીં. લખીને કહો, કે ફરી પ્રયાસ કરો.",
+  photoError: "હું એ ફોટો વાંચી ન શક્યો. મેસેજ ચોંટાડો કે લખો.",
+  autoFilled: "તમે કહ્યું હતું તે મેં ભરી દીધું. એક વાર જોઈ લો.",
+  foundWhen: (when) => `તમે ક્યારે થયું તે કહ્યું હતું: ${when}. મેં તે વાપર્યું.`,
+  openCase: "મારા કાગળ ખોલો",
+  sharedIn: "તમે આ સમજોને મોકલ્યું. હું હમણાં તપાસું છું.",
 };
 
 // Draft Hindi: needs review by a fluent speaker.
@@ -295,6 +334,7 @@ const hi: CaseStrings = {
   note: {
     readSame: "जैसा आपने लिखा, वैसा पढ़ा।",
     readTranslated: "जाँच के लिए अंग्रेज़ी में बदला। आपको अपने ही शब्द दिखते हैं।",
+    readPhoto: "आपकी फ़ोटो के शब्द पढ़े।",
     hid: "कोड या कार्ड नंबर जैसे अंक छिपा दिए। वे इसी फ़ोन पर रहते हैं।",
     hidNone: "कोई गुप्त नंबर नहीं मिला।",
     linksNone: "कोई लिंक नहीं।",
@@ -357,6 +397,18 @@ const hi: CaseStrings = {
   clockNote: "RBI का नियम: धोखा आपकी गलती से नहीं हुआ और आपने 3 कामकाजी दिन में बैंक को बताया, तो आपका कोई नुकसान नहीं। 4 से 7 दिन में नुकसान सीमित है। OTP या PIN दिया हो तो तुरंत शिकायत करें: शिकायत तक का नुकसान आपका माना जा सकता है।",
   savedTitle: "आपका खुला केस",
   draftNote: "मसौदे हैं। भेजने से पहले पढ़ लें।",
+  speak: "बोलकर बताएँ",
+  listening: "सुन रहा हूँ… बोल लें तो टैप करें",
+  doneSpeaking: "बोल लिया",
+  hearing: "आपने जो कहा वह लिख रहा हूँ…",
+  photo: "फ़ोटो भेजें",
+  readingPhoto: "आपकी फ़ोटो पढ़ रहा हूँ…",
+  micError: "मुझे सुनाई नहीं दिया। लिखकर बताएँ, या फिर कोशिश करें।",
+  photoError: "मैं वह फ़ोटो नहीं पढ़ सका। मैसेज चिपकाएँ या लिखें।",
+  autoFilled: "आपने जो बताया था वह मैंने भर दिया। एक बार देख लें।",
+  foundWhen: (when) => `आपने बताया था कब हुआ: ${when}। मैंने वही लिया।`,
+  openCase: "मेरे कागज़ खोलें",
+  sharedIn: "आपने यह Samjho को भेजा। मैं अभी जाँच रहा हूँ।",
 };
 
 export function getCaseStrings(lang: LanguageCode | string): CaseStrings {

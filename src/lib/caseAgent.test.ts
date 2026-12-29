@@ -93,3 +93,17 @@ describe("case agent", () => {
     expect(out.type).toBe("answer");
   });
 });
+
+describe("case agent with a screenshot", () => {
+  it("uses the server's reading and the AI's opinion, which can only raise", async () => {
+    const events: CaseEvent[] = [];
+    const out = await runCase("Your parcel is held. Pay the fee here.", "en", base, (e) => events.push(e), undefined, {
+      englishText: "Your parcel is held. Pay the fee here.",
+      links: [],
+      ai: { signals: ["send_money", "urgency_pressure"], confidence: "medium", needsClarification: false },
+    });
+    expect(events.find((e) => e.kind === "read" && e.state === "done")?.note).toContain("picture");
+    expect(events.find((e) => e.kind === "ai" && e.state === "done")).toBeTruthy();
+    expect(out.type === "verdict" && ["stop", "caution"].includes(out.hybrid.verdict)).toBe(true);
+  });
+});

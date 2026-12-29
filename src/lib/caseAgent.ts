@@ -9,7 +9,7 @@
 // Dependencies are passed in so the runner can be tested without a browser.
 
 import { redactSecrets } from "@/lib/redact";
-import { checkLinks } from "@/engine/linkCheck";
+import { checkLinks, type LinkFinding } from "@/engine/linkCheck";
 import { decideHybrid, type AiOpinion, type HybridResult } from "@/engine/hybrid";
 import { answerInsteadOfCheck, type Turn } from "@/engine/conversation";
 import { getCaseStrings, type CaseStepKind } from "@/i18n/caseStrings";
@@ -39,6 +39,9 @@ export type CaseOutcome =
   | { type: "answer"; turn: Turn }
   | { type: "verdict"; hybrid: HybridResult; engineText: string; redactedText: string };
 
+/** A screenshot already read on the server: its words, an English version, its links and the AI's validated opinion. */
+export type PhotoInput = { englishText: string; links: LinkFinding[]; ai: AiOpinion | null };
+
 export class CaseStopped extends Error {
   constructor() {
     super("stopped");
@@ -52,6 +55,7 @@ export async function runCase(
   deps: CaseDeps,
   emit: (e: CaseEvent) => void,
   signal?: AbortSignal,
+  photo?: PhotoInput,
 ): Promise<CaseOutcome> {
   const n = getCaseStrings(lang).note;
   const now = deps.now ?? Date.now;
@@ -63,12 +67,12 @@ export async function runCase(
   // 1. Read (and, for Hindi, translate for the English rules).
   check();
   step("read", "running");
-  const engineText = await deps.toEngineText(text, lang);
+  const engineText = photo ? text : await deps.toEngineText(text, lang);
   check();
-  step("read", "done", engineText !== text ? n.readTranslated : n.readSame);
+  step("read", "done", photo ? n.readPhoto : engineText !== text ? n.readTranslated : n.readSame);
 
   // A plain banking question ("how do I block my card?") gets an answer, not a verdict.
-  const reply = answerInsteadOfCheck(engineText, lang);
+  const reply = photo ? null : answerInsteadOfCheck(engineText, lang);
   if (reply) {
     step("decide", "done", n.decided);
     return { type: "answer", turn: reply.turn };
@@ -81,18 +85,23 @@ export async function runCase(
 
   // 3. Links.
   step("links", "running");
-  const links = checkLinks(text);
+  const links = photo ? photo.links : checkLinks(text);
   step("links", "done", links.length ? n.links(links.length, links.map((l) => l.host).slice(0, 3).join(", ")) : n.linksNone);
 
   // 4. Rules.
   step("rules", "running");
-  let hybrid = decideHybrid({ text, engineText, lang });
+  const extra = photo ? { translatedText: photo.englishText, links: photo.links } : {};
+  let hybrid = decideHybrid({ text, engineText, lang, ...extra });
   const signs = hybrid.assessment.detected.length;
   step("rules", "done", hybrid.notice ? n.notice : signs ? n.signs(signs) : n.signsNone);
 
   // 5. Optional AI second look. It can add warning signs only.
   check();
-  if (!deps.online()) {
+  if (photo) {
+    // The AI already read the picture on the server; its opinion can only add warning signs.
+    hybrid = decideHybrid({ text, engineText, lang, ...extra, ai: photo.ai });
+    step("ai", photo.ai ? "done" : "failed", photo.ai ? (hybrid.aiSignalsAdded.length ? n.aiAdded(hybrid.aiSignalsAdded.length) : n.aiNothing) : n.aiNoAnswer);
+  } else if (!deps.online()) {
     step("ai", "skipped", n.aiOff);
   } else if (!(await deps.llmEnabled())) {
     check();
