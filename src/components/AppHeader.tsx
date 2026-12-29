@@ -14,12 +14,15 @@ import { useSettings } from "./SettingsProvider";
 import { ModeChip } from "./ui/ModeChip";
 import { TrustStrip } from "./companion/TrustStrip";
 import { getElderStrings } from "@/i18n/elder";
+import { getEasyStrings } from "@/i18n/easy";
 
 export function AppHeader() {
   const { t, settings } = useSettings();
   const e = getElderStrings(settings.language);
+  const easy = getEasyStrings(settings.language);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const onHome = pathname === "/";
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -62,8 +65,14 @@ export function AppHeader() {
   return (
     <header className="app-header" data-testid="app-header">
       <div className="app-header__inner" ref={rootRef}>
-        <Link href="/" className="brand" aria-label={`${t.appName}: ${t.tagline}`}>
+        <Link href="/" className={`brand${onHome ? "" : " brand--away"}`} aria-label={onHome ? `${t.appName}: ${t.tagline}` : `${easy.homeLabel}: ${t.appName}`}>
           <LogoMark />
+          {/* Away from Home, the logo also says "Home" in words: a way back that needs no guessing. */}
+          {!onHome && (
+            <span className="brand__home" data-testid="header-home">
+              <Home size={18} aria-hidden="true" /> {easy.homeLabel}
+            </span>
+          )}
           <span className="brand__text">
             <span className="brand__name">SAMJHO</span>
             <span className="brand__tagline">{t.tagline}</span>

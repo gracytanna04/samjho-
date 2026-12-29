@@ -5,9 +5,9 @@ import { getLearningStrings } from "./learning";
 import { PACKS } from "@/content/packs";
 
 describe("language rollout", () => {
-  it("offers Gujarati and English as written languages, and 9 machine-translated drafts", () => {
-    expect(availableLanguages().map((l) => l.code)).toEqual(["gu", "en", "hi", "mr", "bn", "ta", "te", "kn", "pa", "ml", "od"]);
-    expect(availableLanguages().filter((l) => l.machine).map((l) => l.code)).toEqual(["hi", "mr", "bn", "ta", "te", "kn", "pa", "ml", "od"]);
+  it("starts with three languages: Gujarati and English written, Hindi machine-translated", () => {
+    expect(availableLanguages().map((l) => l.code)).toEqual(["gu", "en", "hi"]);
+    expect(availableLanguages().filter((l) => l.machine).map((l) => l.code)).toEqual(["hi"]);
     expect(plannedLanguages()).toEqual([]);
   });
 
