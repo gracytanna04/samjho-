@@ -280,3 +280,15 @@ About 230 everyday Hindi lines were written by hand (by Claude, not by Sarvam) b
 - `src/i18n/easy.ts` (`hi`): the call screens, the first-screen "AI helper, not a bank" line and the spoken Home tour.
 
 They need checking by a fluent Hindi reader. Safety lines (RUKO steps, verdicts, "never share", 1930) are NOT in the drafts: they still show in English until a person checks and locks them with `scripts/lock-safety.mjs`.
+
+## Case journey, Passbook redesign (December 2026)
+
+All Gujarati and Hindi lines in `src/i18n/caseStrings.ts` are drafts written by Claude and need a fluent speaker's review.
+Lines to read most carefully, because they give advice:
+
+- `clockNote` (the RBI 3-working-day rule) in Gujarati and Hindi.
+- `fieldHint.never` ("never write an OTP, PIN, CVV or password here").
+- `confirmBody` (before sharing a paper).
+- `cantDo` (what Samjho can't do).
+
+The safety steps, warning signs and verdict words on the case screen are not new: they come from `src/i18n/safety.ts` and `src/i18n/scan.ts`.
