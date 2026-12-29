@@ -28,8 +28,8 @@ const ASKS_PERSONAL =
 
 const OFFICIAL_SITES = /\b(?:www\.)?(?:cybercrime\.gov\.in|uidai\.gov\.in|rbi\.org\.in)\b/gi;
 const ANY_SITE = /https?:|www\.|\b[a-z0-9-]+\.(?:com|in|org|net|co|app|io|info|xyz|top)\b|\S@\S/i;
-/** 1930 cyber fraud, 112 emergency, 1947 Aadhaar. */
-const OFFICIAL_NUMBERS = new Set(["1930", "112", "1947"]);
+/** 1930 cyber fraud, 112 emergency, 1947 Aadhaar, 14448 the Reserve Bank's helpline about complaints. */
+const OFFICIAL_NUMBERS = new Set(["1930", "112", "1947", "14448"]);
 const DIALS = /\b(?:call|dial|ring|phone|helpline|sms)\b|ફોન|કૉલ|હેલ્પલાઇન|फोन|कॉल|हेल्पलाइन/i;
 const RATE = /[\d૦-૯०-९]\s*(?:%|percent|per cent|ટકા|प्रतिशत|फीसदी)/i;
 

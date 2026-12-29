@@ -47,3 +47,13 @@ it("does not keep a failed or unclear answer", async () => {
   await ask({ text: "What is a pension?" });
   expect(calls).toBe(2);
 });
+
+it("sends a banking note only when the words point to one, and answers without one as well", async () => {
+  const sent: string[] = [];
+  const answer = globalThis.fetch;
+  vi.stubGlobal("fetch", async (url: string, init: RequestInit) => { sent.push(String(init.body)); return answer(url, init); });
+  expect((await ask({ text: "Who is a nominee?" })).reply).not.toBeNull();
+  expect((await ask({ text: "The app asks for a new mpin again and again" })).reply).not.toBeNull();
+  expect(sent[0]).toContain("Checked notes (for kind reply");
+  expect(sent[1]).not.toContain("Checked notes (for kind reply");
+});

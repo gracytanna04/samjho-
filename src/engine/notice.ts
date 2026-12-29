@@ -13,6 +13,7 @@
 // result always comes with a line saying what to do if the reader did not expect it.
 // Keep it strict. A missed notice is an unneeded warning; a missed veto could hide a scam.
 
+import { indicNotice } from "./indicMessages";
 import { isPlainOfficialLink, withoutOfficialLinks, type LinkFinding } from "./linkCheck";
 
 export type NoticeKind = "otp" | "debit" | "credit" | "info" | "personal";
@@ -194,6 +195,8 @@ function isPersonal(t: string): boolean {
 /** The kind of ordinary notice this text is, or null when it is not one (or anything in it is a reason to doubt it). */
 export function detectNotice(input: string, links: LinkFinding[]): NoticeKind | null {
   if (input.length > 600 || !links.every(isPlainOfficialLink)) return null;
+  const indic = indicNotice(links.length ? withoutOfficialLinks(input) : input);
+  if (indic) return indic;
   let t = (links.length ? withoutOfficialLinks(input) : input).toLowerCase().normalize("NFC").replace(/[’‘]/g, "'").replace(/\bur\b/g, "your").replace(/\bu\b/g, "you").replace(/\s+/g, " ");
   if (!links.length && isPersonal(t)) return "personal";
   t = t.replace(/\b(?:https?:\/\/|www\.)\S+/g, " ");
