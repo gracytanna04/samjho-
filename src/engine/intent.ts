@@ -3,6 +3,7 @@
 // One layer for every place where words come in: Talk (free talk, lessons, revision), the typed
 // answer box on the lesson page, and the Check page. It runs BEFORE quiz grading and before topic
 // matching, in this order:
+//   money_problem  an ordinary slip or failure with their own money, and no sign of a cheat
 //   emergency    it already happened ("I shared my OTP"), or it is happening now
 //   being_asked  somebody wants a secret or money ("someone is asking for my UPI PIN")
 //   block_card   a lost or stuck card, or a card they want stopped
@@ -13,15 +14,19 @@
 
 import { detectConcept } from "@/lib/intent";
 import { NOTHING_COVERED, normaliseText, type Evaluation } from "./evaluate";
+import { moneyProblem } from "./moneyProblem";
 import { analyseSituation } from "./safety";
 import { asksToBlockCard, isBeingAsked, isOwnQuestion, needsSafetyNow, simIsDead } from "./sideQuestion";
 import { wantsToUnderstand } from "./learner";
 import type { SafetyLang, SignalId } from "@/i18n/safety";
 
-export type Intent = "emergency" | "being_asked" | "block_card" | "sim_dead" | "question" | "none";
+export type Intent = "money_problem" | "emergency" | "being_asked" | "block_card" | "sim_dead" | "question" | "none";
 
 /** `evaluation` is what the text would score as an answer to the waiting question (nothing, when no question is waiting). */
 export function readIntent(text: string, lang: SafetyLang, evaluation: Evaluation = NOTHING_COVERED): Intent {
+  // "If the payment fails I ask my bank" may be a lesson answer; "my payment failed" never is.
+  const imagined = evaluation !== NOTHING_COVERED && /\b(?:if|when|would|agar)\b|(?:^|\s)(?:જો|જ્યારે)(?=\s)/.test(normaliseText(text));
+  if (!imagined && moneyProblem(text, lang)) return "money_problem";
   if (needsSafetyNow(text, lang, evaluation)) return "emergency";
   if (asksToBlockCard(text)) return "block_card";
   if (simIsDead(text)) return "sim_dead";

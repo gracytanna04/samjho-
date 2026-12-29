@@ -20,6 +20,7 @@ import { ELDER_STRINGS } from "@/i18n/elder";
 import { analyseSituation, raiseWithSignals, type SafetyAssessment } from "./safety";
 import type { SignalId, StepId } from "@/i18n/safety";
 import { isPlainBankingQuestion, readIntent, type Intent } from "./intent";
+import { moneyProblem } from "./moneyProblem";
 import { SOURCES, type Source } from "@/content/sources";
 import { getScanStrings } from "@/i18n/scan";
 import type { Verdict as CheckVerdict } from "./hybrid";
@@ -633,7 +634,7 @@ export function answerTeachBack(
 export function answerInsteadOfCheck(text: string, lang: ConvLang, found?: FoundAnswer | null): { turn: Turn; openQuestion: boolean } | null {
   const { text: clean, redacted } = redactSecrets(text);
   const intent = readIntent(clean, lang);
-  if (intent !== "block_card" && !(intent === "question" && isPlainBankingQuestion(clean, lang))) return null;
+  if (intent !== "block_card" && intent !== "money_problem" && !(intent === "question" && isPlainBankingQuestion(clean, lang))) return null;
   return directReply(initialContext(lang), clean, redacted, intent, undefined, found);
 }
 
@@ -672,6 +673,10 @@ function directReply(
   }
   if (intent === "block_card") {
     return { turn: { role: "samjho", text: s.blockCard, kind: "explanation", sources: [SOURCES.rbi, SOURCES.helpline_1930] }, openQuestion: false, settled: true };
+  }
+  if (intent === "money_problem") {
+    const said = { wrong_transfer: s.wrongTransfer, no_cash: s.noCash, failed_payment: s.failedPayment }[moneyProblem(text, ctx.lang)!];
+    return { turn: { role: "samjho", text: `${said} ${s.moneyIfCheated}`, kind: "explanation", sources: [SOURCES.rbi, SOURCES.helpline_1930] }, openQuestion: false, settled: true };
   }
   if (intent === "sim_dead") {
     const { steps } = SAFETY_STRINGS[ctx.lang];
@@ -725,8 +730,8 @@ function beforeGrading(ctx: ConvContext, text: string, redacted: boolean, deps: 
   if (intent === "emergency" || intent === "being_asked") {
     return respondSafety({ ...idleCtx(ctx), mode: "safety", safetyText: "", safetyClarifyCount: 0 }, text, redacted);
   }
-  // Their SIM just died: the steps, at once, and no quiz after them.
-  if (ctx.mode === "learning" && intent === "sim_dead") {
+  // Their SIM just died, or their money went astray: the steps, at once, and no quiz after them.
+  if (ctx.mode === "learning" && (intent === "sim_dead" || intent === "money_problem")) {
     const r = respondIdle(idleCtx(ctx), text, redacted, deps);
     return { ...r, ctx: { ...r.ctx, paused: ctx.conceptId } };
   }
@@ -735,7 +740,7 @@ function beforeGrading(ctx: ConvContext, text: string, redacted: boolean, deps: 
   const again = !ctx.followUp && askedConcept(text) === ctx.conceptId && asksAgain(ctx, topic, text) &&
     (evaluation.covered.length === 0 || !isOnlyTheWord(text));
   if (again && ctx.mode === "learning") return { ...startLesson(ctx, ctx.conceptId!, text, deps), settled: true };
-  if (!again && intent !== "block_card" && intent !== "sim_dead" && !WEAK_COMMANDS.includes(detectCommand(text))) return null;
+  if (!again && !["block_card", "sim_dead", "money_problem"].includes(intent) && !WEAK_COMMANDS.includes(detectCommand(text))) return null;
   // They left the lesson for something else ("I am scared of the ATM"): go with them, do not pull them back to the quiz.
   if (found?.ai && ctx.mode === "learning" && askedConcept(text) !== ctx.conceptId) return chat({ ...ctx, paused: ctx.conceptId }, found);
   const own = again || (found && mayBeTalk(ctx, text, evaluation));
@@ -1087,11 +1092,13 @@ function respondIdle(ctx: ConvContext, text: string, redacted: boolean, deps: Co
   }
 
   if (saysStop(text, ctx.lang) && !asksToBlockCard(text)) return finish(idleCtx(ctx), [{ role: "samjho", text: s.stopping, kind: "help" }], [{ type: "showRuko" }]);
-  // Money already lost or a secret already shared: recovery steps first, before any other rule.
-  const a = analyseSituation(text, ctx.lang);
-  if (a.postIncident) return safetyGuidance({ ...idleCtx(ctx), mode: "safety" }, a, redacted || a.redacted);
   const intent = readIntent(text, ctx.lang);
-  if (intent === "block_card" || intent === "sim_dead" || (intent === "question" && asksWhereToReport(text))) {
+  // Money already lost or a secret already shared: recovery steps first, before any other rule. Not for an
+  // ordinary slip or a failed payment, unless they came from a message that was just checked.
+  const ordinary = intent === "money_problem" && !ctx.checked;
+  const a = analyseSituation(text, ctx.lang);
+  if (a.postIncident && !ordinary) return safetyGuidance({ ...idleCtx(ctx), mode: "safety" }, a, redacted || a.redacted);
+  if (ordinary || intent === "block_card" || intent === "sim_dead" || (intent === "question" && asksWhereToReport(text))) {
     return { ...finish(idleCtx(ctx), [directReply(ctx, text, redacted, intent)!.turn, { role: "samjho", text: s.anythingElse, kind: "help" }]), settled: true };
   }
   const learner = wantsToUnderstand(text, ctx.lang);
@@ -1148,7 +1155,7 @@ function applyHint(ctx: ConvContext, text: string, hint: UnderstandingHint | nul
     return respond(ctx, { text: COMMAND_PHRASE[hint.command] }, deps);
   }
   if (ctx.mode !== "idle" || ctx.pendingConfirm || ctx.checked) return null;
-  if (["block_card", "sim_dead"].includes(readIntent(text, ctx.lang)) || asksHowTo(text, ctx.lang)) return null;
+  if (["block_card", "sim_dead", "money_problem"].includes(readIntent(text, ctx.lang)) || asksHowTo(text, ctx.lang)) return null;
   if (detectConcept(text).conceptId) return null; // keywords already know the topic
   if (hint.intent === "learn" && hint.conceptId) return startLesson(ctx, hint.conceptId, text, deps);
   if (hint.intent === "revise") return startRevision(ctx, deps.dueIds);
