@@ -115,6 +115,12 @@ model (`SPARE_GROQ_MODEL`) takes over when the first has used up its limit. A mo
 nobody waits for a call that will be refused. When both are used up, the rules answer alone. A first question that somebody already asked today in
 the same words gets the AI's same answer again, without a new call (`src/server/understanding/remembered.ts`).
 
+**When an answer cannot be used.** The safety check (`src/engine/aiReply.ts`) throws away an answer that hands over a secret, vouches for a caller, names an
+unknown number and so on. The AI is then told which rule it broke and may write the answer once more, which is checked in the same way. The same
+happens when it calls a whole sentence unclear or names no valid lesson sentence. If there is still nothing, or the AI is busy or too slow, Samjho says
+that it could not get the answer just now and invites the person to ask again. "I don't know" is kept for when there is no AI or nobody could tell what was meant. The log line
+says which rule it was (`withheld_secret`, `withheld_unclear`, …), never the text.
+
 **Limits** (`src/server/aiBudget.ts`): requests per minute, tokens per visitor per day and tokens per day for everyone. Visitors are counted
 under a hash that changes daily. Counts live in memory, or in a shared Redis store if one is configured. Each call leaves one log line with
 its kind, time, tokens and failure code, never any text.

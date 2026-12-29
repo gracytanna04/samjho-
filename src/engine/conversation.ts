@@ -637,6 +637,21 @@ export function answerInsteadOfCheck(text: string, lang: ConvLang, found?: Found
   return directReply(initialContext(lang), clean, redacted, intent, undefined, found);
 }
 
+/**
+ * "I don't know" is only true when nobody could answer. When the AI was busy or too slow, or its answer was not used, say that and
+ * invite them to ask again: the next try often works.
+ */
+export function askOnceMore<R extends { turns: Turn[]; ctx?: ConvContext; aside?: Turn }>(r: R, lang: ConvLang): R {
+  const { sideUnknown, sideMissed } = CONVERSATION_STRINGS[lang];
+  const swap = (t: Turn): Turn => (t.text === sideUnknown ? { ...t, text: sideMissed } : t);
+  return {
+    ...r,
+    turns: r.turns.map(swap),
+    ...(r.aside ? { aside: swap(r.aside) } : {}),
+    ...(r.ctx?.lastSpoken === sideUnknown ? { ctx: { ...r.ctx, lastSpoken: sideMissed } } : {}),
+  };
+}
+
 /** A lesson context waiting for the teach-back answer (no turns, no effects). */
 export function lessonContext(lang: ConvLang, conceptId: ConceptId): ConvContext {
   return teachbackCtx(initialContext(lang), conceptId, "analogy");

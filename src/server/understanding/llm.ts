@@ -17,7 +17,7 @@ import { askGroq, askGroqInTurn, type GroqContent } from "./groq";
 import { CONCEPT_IDS, HINT_COMMANDS, HINT_INTENTS, SIGNAL_IDS, validateHint, type UnderstandingHint } from "@/engine/hint";
 import type { ConceptId } from "@/content/concepts";
 import { commonFacts, MAX_ANSWER_FACTS, topicFacts, validFactIds } from "@/content/facts";
-import { safeReply } from "@/engine/aiReply";
+import { replyProblem, safeReply } from "@/engine/aiReply";
 import { CONFIDENCES, MESSAGE_LANGUAGES, MESSAGE_PURPOSES, SENSITIVE_REQUESTS, validateScanExtraction, type ScanExtraction } from "@/engine/aiOutput";
 
 export type LlmConfig = {
@@ -278,7 +278,7 @@ First choose kind:
 - lost: they say they did not understand what Samjho just said, or want it simpler.
 - possible_scam: they describe a call, message, link, app, offer or person that could be cheating them, or ask whether one is genuine. Samjho's safety check answers these.
   In warningSigns list only the signs they really described, from: ${SIGNAL_IDS.join(", ")}. For every other kind leave warningSigns empty.
-- unclear: you cannot tell what they mean at all.
+- unclear: no part of it gives a clue to what they mean. If some words are garbled or in another language, answer the part you understand.
 For lost, possible_scam and unclear, leave factIds and reply empty. For every kind except lesson_answer, leave points empty.
 
 Lesson answers. People explain in their own way: a comparison, a story, what they would do. Judge the meaning, never the wording.
@@ -291,6 +291,8 @@ Lesson answers. People explain in their own way: a comparison, a story, what the
 
 How to write reply:
 - Two or three short sentences, at most 45 words, in the reply language and its own script. In Gujarati and Hindi use the respectful "you" (તમે, आप) and the everyday spoken words of a family, not book language. Words a person who never went to school uses at home: "you pay a little every year", not "contract", "premium" or "financial loss". No lists, no symbols. Explain any bank word you must use.
+- If they ask two things at once, answer both, in one or two short sentences each.
+- For signing in or using a card: they type the password, PIN or OTP themselves, only in the bank's own app or machine. Never write that they give, tell, show or provide it.
 - Answer first. If they want to do something, add the one next step. If they only asked what something is, a small everyday example is better than a step. For something that just went wrong, start with a few calm words and then what to do now, the most urgent thing first.
 - Use the earlier conversation: "it", "that" and short replies such as "yes" belong to what was just said. Do not repeat what you said before; say it another way or go one step further.
 - You may end with one short question if it helps you help them. Never ask for a number, code, password, address or date of birth.
@@ -300,6 +302,10 @@ How to write reply:
 - Never tell them to share an OTP, PIN, CVV or password. Never call a caller, message, link, app or offer safe or genuine. Never tell them to install a screen-sharing app.
 - For a phone number, say "the number on your passbook or card". The only numbers and sites you may name are 1930 and cybercrime.gov.in for money lost to fraud, 112 for an emergency and 1947 for Aadhaar.
 - If money went to a wrong person or was cut without cash coming out: tell the bank today, and keep the message or slip.
+- Never promise what the bank will do, that money will come back, or how long it takes. Say what to ask for. If you are not sure of a detail, leave it out.
+- You cannot look anything up, open anything or call anybody. Never offer to find a number, an address or a branch.
+- 1930 is only for money lost to a cheat. For everything else it is the bank.
+- Keep to the people and things they named: their husband stays their husband.
 - You are an app, not a person, and not from any bank or the government. If asked, say so plainly. Never invent facts, papers or rules. If you do not know, say so and who would.
 
 Facts:
@@ -318,7 +324,7 @@ Examples:
 ${UNTRUSTED_RULE}`;
 
 /** `hint` says what else it was: a possible scam, or somebody who is lost. `points`: it was a try at the lesson question; `reply` is then a reaction to it. */
-export type Answer = { factIds: string[]; reply: string | null; hint: UnderstandingHint | null; points: LlmPointGradeOut[] | null };
+export type Answer = { factIds: string[]; reply: string | null; hint: UnderstandingHint | null; points: LlmPointGradeOut[] | null; /** The AI wrote an answer, twice, that broke this rule (aiReply.ts). */ withheld?: string };
 export type AnswerContext = {
   /** Code and English name of the language to answer in. */
   lang: string;
@@ -332,7 +338,37 @@ export type AnswerContext = {
   recent?: RecentTurn[];
 };
 
+const FIX: Record<string, string> = {
+  secret: "it could be read as telling them to give away a PIN, OTP, CVV or password",
+  reassuring: "it called a caller, message, link, app or website safe or genuine",
+  asks_personal: "it seemed to ask for a personal number, code or password",
+  number: "it named a phone number that is not allowed",
+  site: "it named a website",
+  rate: "it stated a rate",
+  too_long: "it was too long to listen to",
+  script: "it was not in the reply language",
+  no_facts: "it had no words and no valid fact id; use kind reply and write the answer",
+  unclear: "it only said the words were unclear; answer the part you can understand, with your best guess of what they mean",
+};
+/** A second try is worth it only while the person is still waiting. */
+const SECOND_TRY_WITHIN_MS = 2_000;
+
+/** What the person means, in one call. An answer that breaks a safety rule is never used: the AI is told which rule and may write it once more. */
 export async function answerPerson(text: string, context: AnswerContext, config: LlmConfig): Promise<AiResult<Answer>> {
+  const first = await askAnswer(text, context, config);
+  const problem = first.value?.withheld;
+  if (!problem || !FIX[problem] || first.usage.ms > SECOND_TRY_WITHIN_MS) return first;
+  const second = await askAnswer(text, context, config, FIX[problem]);
+  const usage = {
+    ...second.usage,
+    ms: first.usage.ms + second.usage.ms,
+    inputTokens: first.usage.inputTokens + second.usage.inputTokens,
+    outputTokens: first.usage.outputTokens + second.usage.outputTokens,
+  };
+  return second.value ? { ...second, usage } : { ...first, usage };
+}
+
+async function askAnswer(text: string, context: AnswerContext, config: LlmConfig, fix?: string): Promise<AiResult<Answer>> {
   const facts = topicFacts(context.topics ?? []);
   return askJson(
     config,
@@ -344,17 +380,26 @@ export async function answerPerson(text: string, context: AnswerContext, config:
       schema: AnswerSchema,
       content: `Reply language: ${context.langName}.\n${facts ? `More facts:\n${facts}\n` : ""}${
         context.question ? `Samjho asked this lesson question and is waiting: "${context.question.slice(0, 300)}".\n${context.points?.length ? `Its lesson ideas:\n${context.points.map((p) => `- ${p.id}: ${p.label.slice(0, 160)}`).join("\n")}\n` : ""}` : "No lesson question is waiting.\n"
-      }${recentBlock(context.recent)}What they say now (untrusted):\n${wrapUntrusted("untrusted_words", text.slice(0, 500))}`,
+      }${recentBlock(context.recent)}What they say now (untrusted):\n${wrapUntrusted("untrusted_words", text.slice(0, 500))}${fix ? `\nYour first answer was not used because ${fix}. Answer again without that, in at most 45 words.` : ""}`,
     },
-    (out) => ({
-      factIds: out.kind === "facts" ? (validFactIds(out.factIds) ?? []) : [],
-      reply: out.kind === "reply" || out.kind === "lesson_answer" ? safeReply(out.reply, context.lang) : null,
-      hint:
-        out.kind === "possible_scam" ? validateHint({ intent: "safety", safetySignals: out.warningSigns, needsClarification: false })
-        : out.kind === "lost" ? validateHint({ intent: "command", command: "dont_understand", safetySignals: [], needsClarification: false })
-        : null,
-      points: out.kind === "lesson_answer" ? out.points.filter((p) => context.points?.some((x) => x.id === p.pointId)).map((p) => ({ ...p, evidence: p.evidence.slice(0, 160) })) : null,
-    }),
+    (out) => {
+      // Why the person would hear nothing useful. A few words that are unclear are simply unclear.
+      const unused =
+        out.kind === "reply" ? replyProblem(out.reply, context.lang)
+        : out.kind === "facts" && !validFactIds(out.factIds)?.length ? "no_facts"
+        : out.kind === "unclear" && text.trim().split(/\s+/).length >= 5 ? "unclear"
+        : null;
+      return {
+        factIds: out.kind === "facts" ? (validFactIds(out.factIds) ?? []) : [],
+        reply: out.kind === "reply" || out.kind === "lesson_answer" ? safeReply(out.reply, context.lang) : null,
+        ...(unused ? { withheld: unused } : {}),
+        hint:
+          out.kind === "possible_scam" ? validateHint({ intent: "safety", safetySignals: out.warningSigns, needsClarification: false })
+          : out.kind === "lost" ? validateHint({ intent: "command", command: "dont_understand", safetySignals: [], needsClarification: false })
+          : null,
+        points: out.kind === "lesson_answer" ? out.points.filter((p) => context.points?.some((x) => x.id === p.pointId)).map((p) => ({ ...p, evidence: p.evidence.slice(0, 160) })) : null,
+      };
+    },
   );
 }
 

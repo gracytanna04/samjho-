@@ -15,7 +15,6 @@ export type RecentLine = { who: "person" | "samjho"; text: string };
 
 /** One call to an AI route. Gives up after `ms`; any problem → null, and the fixed rules carry on alone. */
 async function ask(path: string, body: object, ms: number): Promise<Record<string, unknown> | null> {
-  if (!(await llmEnabled())) return null;
   try {
     const res = await fetch(path, {
       method: "POST",
@@ -33,12 +32,15 @@ async function ask(path: string, body: object, ms: number): Promise<Record<strin
 
 /** The most Samjho keeps a person waiting for the AI before it answers with its rules. */
 export const AI_WAIT_MS = 3_000;
+/** For an open question the rules have no answer of their own, so a little longer is worth it. Most answers come within a second or two. */
+export const ANSWER_WAIT_MS = 5_000;
 
 export async function getUnderstandingHint(
   text: string,
   language: string,
   context: { mode: string; question?: string; recent?: RecentLine[] },
 ): Promise<UnderstandingHint | null> {
+  if (!(await llmEnabled())) return null;
   const data = await ask("/api/understand", { text, language, ...context }, AI_WAIT_MS);
   return data ? validateHint(data.hint) : null;
 }
@@ -61,16 +63,19 @@ export type Understood = {
   llmGrade: LlmPointGrade[] | null;
   /** One warm sentence about that try. */
   reaction: string | null;
+  /** There is an AI, but no usable answer came: it was busy, too slow, or what it wrote broke a safety rule. */
+  missed: boolean;
 };
 
-/** One call for what the person meant: an answer to the lesson question, or whatever they asked or told us outside the rules. Null: no AI, or it failed. */
+/** One call for what the person meant: an answer to the lesson question, or whatever they asked or told us outside the rules. Null: no AI. */
 export async function understand(
   text: string,
   language: LanguageCode,
   context: { recent?: RecentLine[]; question?: string; topic?: string; pointIds?: string[] } = {},
 ): Promise<Understood | null> {
-  const data = await ask("/api/answer", { text, language, ...context }, AI_WAIT_MS);
-  if (!data) return null;
+  if (!(await llmEnabled())) return null;
+  const data = await ask("/api/answer", { text, language, ...context }, ANSWER_WAIT_MS);
+  if (!data) return { answer: null, hint: null, llmGrade: null, reaction: null, missed: true };
   const ids = validFactIds(data.factIds);
   const reply = safeReply(data.reply, language);
   const llmGrade = readPoints(data.points);
@@ -79,9 +84,6 @@ export async function understand(
     hint: validateHint(data.hint),
     llmGrade,
     reaction: llmGrade && reply,
+    missed: data.factIds === null || (typeof data.withheld === "string" && data.withheld !== "unclear"),
   };
-}
-
-export async function findAnswer(...args: Parameters<typeof understand>): Promise<GroundedAnswer | null> {
-  return (await understand(...args))?.answer ?? null;
 }
