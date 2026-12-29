@@ -247,7 +247,18 @@ const LOSS_VERB = w(
   "lost", "gone", "stolen", "taken", "debited", "deducted", "withdrawn", "cut",
   "કપાઈ", "કપાયા", "કપાઇ", "કપાય", "ઉપડી ગયા", "ઉપડી ગયા", "જતા રહ્યા", "ચાલ્યા ગયા",
   "kapai", "kapaai", "kapaya", "upadi gaya", "jata rahya", "kat gaye", "kat gaya", "chale gaye", "chala gaya", "nikal gaye",
+  // Someone else took it: these words only ever describe a loss.
+  "stole", "stolen", "looted", "robbed", "swindled", "duped", "ચોરી", "ચોરાઈ", "ચોરાયા", "લૂંટ", "ઠગ",
+  "कट गए", "कट गया", "कटे", "चले गए", "चला गया", "निकल गए", "चोरी", "चुरा", "लूट", "ठग",
+  "chura liye", "chura liya", "loot liye", "loot liya", "thag liya", "thag liye",
 );
+/** "He took ₹18,000", "they withdrew 5000": a taking verb counts as a loss when the taker is not the person ("I took 500 from the ATM" is normal). */
+const TAKEN_BY_OTHER = w(
+  "took", "taken away", "withdrew", "has withdrawn", "took out", "le liye", "le liya", "le gaya", "le gaye", "nikal liye", "nikal liya", "uda liye", "uda liya",
+  "લઈ લીધા", "લઈ લીધ", "લઈ ગયો", "લઈ ગયા", "ઉપાડી લીધ", "કાઢી લીધ", "laee lidha", "lai lidha", "lai gayo", "upadi lidha",
+  "ले लिए", "ले लिया", "ले गया", "ले गए", "निकाल लिए", "निकाल लिया", "उड़ा लिए", "उड़ा लिया",
+);
+const SELF = new Set(["i", "we", "મેં", "અમે", "મેઁ", "मैंने", "हमने", "maine", "mene", "hamne"]);
 const MONEY_WORD = w(
   "money", "rupees", "rupee", "rs", "inr", "₹", "amount", "balance", "paisa", "paise", "paisaa", "lakh", "lakhs", "thousand",
   "પૈસા", "રૂપિયા", "રૂ", "રકમ", "पैसे", "पैसा", "रुपये",
@@ -324,11 +335,25 @@ function joinAppNames(t: string[]): string[] {
 const entryLen = (entry: string) => tokenize(entry).length || 1;
 
 /** Money already gone, or a secret already handed over. Deterministic; see the lexicons above. */
+/** A taking verb whose taker is someone else (no "I" or "we" just before it). */
+function takenByOther(t: string[]): boolean {
+  for (const [entry] of TAKEN_BY_OTHER) {
+    let i = findEntry(t, entry);
+    while (i >= 0) {
+      const before = t.slice(Math.max(0, i - 4), i);
+      if (!before.some((x) => SELF.has(x) || NEG_BEFORE.has(x))) return true;
+      i = findEntry(t, entry, i + 1);
+    }
+  }
+  return false;
+}
+
 export function detectPostIncident(t: string[], otherRedFlag: boolean, otpDescribed: boolean): PostIncident {
   const fraud = has(t, FRAUD_CONTEXT) || otherRedFlag;
   const money = has(t, MONEY_WORD) || has(t, FROM_ACCOUNT);
   const planned = has(t, PLANNED_DEBIT) && !fraud;
   if (has(t, LOSS_VERB) && money && !planned) return "money_lost";
+  if (money && takenByOther(t) && !planned) return "money_lost";
   if (money && fraud && handedOver(t, HANDOVER_MONEY, true)) return "money_lost";
   const secret = has(t, SECRET_WORD) || otpDescribed;
   if (secret && handedOver(t, HANDOVER_SECRET, fraud)) return "secret_shared";
